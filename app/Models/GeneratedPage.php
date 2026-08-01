@@ -8,6 +8,7 @@ class GeneratedPage extends Model
 {
     protected $fillable = [
         'lead_id',
+        'operator_id',
         'template_name',
         'copy_data',
         'status',
@@ -20,5 +21,10 @@ class GeneratedPage extends Model
     public function lead()
     {
         return $this->belongsTo(Lead::class);
+    }
+
+    public function operator()
+    {
+        return $this->belongsTo(User::class, 'operator_id');
     }
 }

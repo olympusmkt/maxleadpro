@@ -20,7 +20,11 @@ class UserController extends Controller
         }
 
         $users = User::orderBy('name', 'asc')->get();
-        return view('admin.users.index', compact('users'));
+        
+        $recentExtractions = \App\Models\LeadAudit::with('operator')->latest()->take(10)->get();
+        $recentGenerations = \App\Models\GeneratedPage::with(['operator', 'lead'])->latest()->take(10)->get();
+
+        return view('admin.users.index', compact('users', 'recentExtractions', 'recentGenerations'));
     }
 
     /**

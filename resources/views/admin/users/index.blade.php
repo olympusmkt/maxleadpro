@@ -92,4 +92,48 @@
         </div>
 
     </div>
+
+    <!-- Activity Logs -->
+    <div style="margin-top: 2rem;">
+        <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--text-primary);">Últimas Atividades (Auditoria)</h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+            <!-- Extractions -->
+            <div class="card">
+                <h4 style="font-size: 1rem; color: var(--text-secondary); margin-bottom: 1rem;">Extrações de Leads Recentes</h4>
+                @if($recentExtractions->isEmpty())
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Nenhuma extração registrada.</p>
+                @else
+                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+                        @foreach($recentExtractions as $audit)
+                            <li style="font-size: 0.85rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color);">
+                                <strong style="color: var(--text-primary);">{{ $audit->operator ? $audit->operator->name : 'Sistema' }}</strong> 
+                                buscou por <span style="color: var(--primary);">{{ $audit->search_query }}</span> 
+                                - <span style="color: var(--text-muted);">{{ $audit->created_at->format('d/m/Y H:i') }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+
+            <!-- Page Generations -->
+            <div class="card">
+                <h4 style="font-size: 1rem; color: var(--text-secondary); margin-bottom: 1rem;">Gerações de Páginas Recentes</h4>
+                @if($recentGenerations->isEmpty())
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Nenhuma página gerada recentemente.</p>
+                @else
+                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+                        @foreach($recentGenerations as $gen)
+                            <li style="font-size: 0.85rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color);">
+                                <strong style="color: var(--text-primary);">{{ $gen->operator ? $gen->operator->name : 'Sistema' }}</strong> 
+                                gerou a página <span style="color: var(--primary);">{{ $gen->template_name }}</span> 
+                                para o cliente <strong>{{ $gen->lead->name ?? 'Desconhecido' }}</strong> 
+                                - <span style="color: var(--text-muted);">{{ $gen->created_at->format('d/m/Y H:i') }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </div>
+    </div>
 @endsection

@@ -68,12 +68,15 @@ class PageGeneratorController extends Controller
             $copyData['scraped_images'] = $scrapedData['images'] ?? [];
             $copyData['scraped_colors'] = $scrapedData['colors'] ?? [];
 
-            // 4. Create GeneratedPage record
-            $generatedPage = $lead->generatedPages()->create([
-                'template_name' => $templateName,
-                'copy_data' => $copyData,
-                'status' => 'published'
-            ]);
+            // 4. Create or Update GeneratedPage record to avoid duplicates
+            $generatedPage = $lead->generatedPages()->updateOrCreate(
+                ['template_name' => $templateName],
+                [
+                    'operator_id' => auth()->id(),
+                    'copy_data' => $copyData,
+                    'status' => 'published'
+                ]
+            );
 
             return redirect()->back()->with('success', "Novo modelo '$templateName' gerado com sucesso para {$lead->name}!")
                                      ->with('generated_url', route('admin.page-generator.preview', $generatedPage->id));
@@ -208,11 +211,14 @@ class PageGeneratorController extends Controller
                     $copyData['scraped_images'] = $scrapedData['images'] ?? [];
                     $copyData['scraped_colors'] = $scrapedData['colors'] ?? [];
 
-                    $lead->generatedPages()->create([
-                        'template_name' => $templateName,
-                        'copy_data' => $copyData,
-                        'status' => 'published'
-                    ]);
+                    $lead->generatedPages()->updateOrCreate(
+                        ['template_name' => $templateName],
+                        [
+                            'operator_id' => auth()->id(),
+                            'copy_data' => $copyData,
+                            'status' => 'published'
+                        ]
+                    );
                     $successCount++;
                 } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::error('Erro ao gerar template no Batch: ' . $e->getMessage(), ['lead_id' => $id, 'exception' => $e]);
