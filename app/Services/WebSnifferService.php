@@ -23,7 +23,9 @@ class WebSnifferService
 
             // Ignorar domínios genéricos de redes sociais e Linktree
             $genericDomains = ['instagram.com', 'facebook.com', 'linkedin.com', 'wa.me', 'api.whatsapp.com', 'linktr.ee', 'tiktok.com'];
-            $host = parse_url($url, PHP_URL_HOST) ?? '';
+            $parsedHost = parse_url($url, PHP_URL_HOST);
+            $host = (string) ($parsedHost ?: '');
+            
             foreach ($genericDomains as $domain) {
                 if (str_contains($host, $domain)) {
                     // Retorna dados vazios para que o gerador preencha com o nicho (fallback)

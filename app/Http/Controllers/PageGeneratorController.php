@@ -214,7 +214,8 @@ class PageGeneratorController extends Controller
                         'status' => 'published'
                     ]);
                     $successCount++;
-                } catch (\Exception $e) {
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::error('Erro ao gerar template no Batch: ' . $e->getMessage(), ['lead_id' => $id, 'exception' => $e]);
                     // Skip failures in batch
                 }
             }
