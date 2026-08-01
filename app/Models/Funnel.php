@@ -1,10 +1,12 @@
 <?php
-
 namespace App\Models;
-
 use Illuminate\Database\Eloquent\Model;
-
-class Funnel extends Model
-{
-    //
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+class Funnel extends Model {
+    use SoftDeletes;
+    protected $fillable = ["pipeline_id", "name", "order"];
+    public function pipeline(): BelongsTo { return $this->belongsTo(Pipeline::class); }
+    public function leads(): HasMany { return $this->hasMany(Lead::class); }
 }

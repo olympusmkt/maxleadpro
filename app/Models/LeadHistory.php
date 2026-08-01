@@ -1,10 +1,10 @@
 <?php
-
 namespace App\Models;
-
 use Illuminate\Database\Eloquent\Model;
-
-class LeadHistory extends Model
-{
-    //
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+class LeadHistory extends Model {
+    protected $fillable = ["lead_id", "user_id", "action", "description", "metadata"];
+    protected $casts = ["metadata" => "json"];
+    public function lead(): BelongsTo { return $this->belongsTo(Lead::class); }
+    public function user(): BelongsTo { return $this->belongsTo(User::class); }
 }
