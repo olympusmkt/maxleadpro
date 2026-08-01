@@ -9,19 +9,19 @@
     "routes": [
         {
             "src": "/build/assets/(.*)",
-            "dest": "/public/build/assets/$1"
+            "dest": "/build/assets/$1"
         },
         {
             "src": "/favicon.(.*)",
-            "dest": "/public/favicon.$1"
+            "dest": "/favicon.$1"
         },
         {
             "src": "/apple-touch-icon.png",
-            "dest": "/public/apple-touch-icon.png"
+            "dest": "/apple-touch-icon.png"
         },
         {
             "src": "/robots.txt",
-            "dest": "/public/robots.txt"
+            "dest": "/robots.txt"
         },
         {
             "src": "/(.*)",
