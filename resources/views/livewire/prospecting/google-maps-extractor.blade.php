@@ -1,4 +1,4 @@
-﻿<div>
+<div>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
             {{ __('Captação de Leads (Google Maps)') }}
@@ -91,11 +91,6 @@
                     @endforeach
                 </div>
             @endif
-            
-            @if(count($extractedLeads) === 0 && $isExtracting === false && $searchQuery !== '')
-                <!-- Will only show empty state if not extracting and there's a search query, but handled mostly by logic above -->
-            @endif
         </div>
     </div>
 </div>
-

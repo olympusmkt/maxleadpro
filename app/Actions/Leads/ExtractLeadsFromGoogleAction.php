@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace App\Actions\Leads;
 
@@ -54,4 +54,3 @@ class ExtractLeadsFromGoogleAction
         }
     }
 }
-

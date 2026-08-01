@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace App\DTOs;
 
@@ -29,4 +29,3 @@ class LeadExtractionDTO
         );
     }
 }
-

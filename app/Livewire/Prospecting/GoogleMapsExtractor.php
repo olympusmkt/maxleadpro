@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace App\Livewire\Prospecting;
 
@@ -46,4 +46,3 @@ class GoogleMapsExtractor extends Component
             ->layout('layouts.app');
     }
 }
-
