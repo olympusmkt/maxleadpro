@@ -1,62 +1,61 @@
 <x-guest-layout>
-    <div class="mb-8 text-center">
-        <h2 class="text-2xl font-black text-white mb-2">Crie seu Workspace</h2>
-        <p class="text-gray-400 text-sm">Registre sua Agência e comece a gerar leads e sites no automático hoje mesmo.</p>
+    <div class="mb-6">
+        <h2 class="text-lg font-semibold text-white">Create your Workspace</h2>
+        <p class="text-gray-400 text-xs mt-1">Start automating your agency workflow.</p>
     </div>
 
-    <form method="POST" action="{{ route('register') }}" class="space-y-5">
+    <form method="POST" action="{{ route('register') }}" class="space-y-4">
         @csrf
 
         <!-- Name -->
         <div>
-            <label for="name" class="block text-sm font-medium text-gray-300">Seu Nome Completo</label>
-            <input id="name" class="block mt-1 w-full rounded-lg border-gray-700 bg-gray-900/50 text-white placeholder-gray-500 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" placeholder="João da Silva" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2 text-red-400" />
+            <label for="name" class="block text-xs font-medium text-gray-300">Full Name</label>
+            <input id="name" class="block mt-1 w-full rounded border-gray-700 bg-gray-900 text-white placeholder-gray-500 focus:border-white focus:ring-white text-sm px-3 py-1.5" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" placeholder="John Doe" />
+            <x-input-error :messages="$errors->get('name')" class="mt-1 text-red-400 text-xs" />
         </div>
         
         <!-- Agency Name -->
         <div>
-            <label for="agency_name" class="block text-sm font-medium text-gray-300">Nome da sua Agência</label>
-            <input id="agency_name" class="block mt-1 w-full rounded-lg border-gray-700 bg-gray-900/50 text-white placeholder-gray-500 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" type="text" name="agency_name" :value="old('agency_name')" required placeholder="Ex: Silva Digital" />
-            <p class="mt-1 text-xs text-gray-500">Este será o nome do seu Tenant (Workspace) no sistema.</p>
-            <x-input-error :messages="$errors->get('agency_name')" class="mt-2 text-red-400" />
+            <label for="agency_name" class="block text-xs font-medium text-gray-300">Agency Name</label>
+            <input id="agency_name" class="block mt-1 w-full rounded border-gray-700 bg-gray-900 text-white placeholder-gray-500 focus:border-white focus:ring-white text-sm px-3 py-1.5" type="text" name="agency_name" :value="old('agency_name')" required placeholder="Acme Corp" />
+            <x-input-error :messages="$errors->get('agency_name')" class="mt-1 text-red-400 text-xs" />
         </div>
 
         <!-- Email Address -->
         <div>
-            <label for="email" class="block text-sm font-medium text-gray-300">E-mail Profissional</label>
-            <input id="email" class="block mt-1 w-full rounded-lg border-gray-700 bg-gray-900/50 text-white placeholder-gray-500 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" type="email" name="email" :value="old('email')" required autocomplete="username" placeholder="contato@silvadigital.com" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2 text-red-400" />
+            <label for="email" class="block text-xs font-medium text-gray-300">Work Email</label>
+            <input id="email" class="block mt-1 w-full rounded border-gray-700 bg-gray-900 text-white placeholder-gray-500 focus:border-white focus:ring-white text-sm px-3 py-1.5" type="email" name="email" :value="old('email')" required autocomplete="username" placeholder="john@acme.com" />
+            <x-input-error :messages="$errors->get('email')" class="mt-1 text-red-400 text-xs" />
         </div>
 
         <!-- Password -->
         <div>
-            <label for="password" class="block text-sm font-medium text-gray-300">Senha Segura</label>
-            <input id="password" class="block mt-1 w-full rounded-lg border-gray-700 bg-gray-900/50 text-white placeholder-gray-500 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+            <label for="password" class="block text-xs font-medium text-gray-300">Password</label>
+            <input id="password" class="block mt-1 w-full rounded border-gray-700 bg-gray-900 text-white placeholder-gray-500 focus:border-white focus:ring-white text-sm px-3 py-1.5"
                             type="password"
                             name="password"
                             required autocomplete="new-password" placeholder="••••••••" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2 text-red-400" />
+            <x-input-error :messages="$errors->get('password')" class="mt-1 text-red-400 text-xs" />
         </div>
 
         <!-- Confirm Password -->
         <div>
-            <label for="password_confirmation" class="block text-sm font-medium text-gray-300">Confirmar Senha</label>
-            <input id="password_confirmation" class="block mt-1 w-full rounded-lg border-gray-700 bg-gray-900/50 text-white placeholder-gray-500 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+            <label for="password_confirmation" class="block text-xs font-medium text-gray-300">Confirm Password</label>
+            <input id="password_confirmation" class="block mt-1 w-full rounded border-gray-700 bg-gray-900 text-white placeholder-gray-500 focus:border-white focus:ring-white text-sm px-3 py-1.5"
                             type="password"
                             name="password_confirmation" required autocomplete="new-password" placeholder="••••••••" />
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2 text-red-400" />
+            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-1 text-red-400 text-xs" />
         </div>
 
         <div class="pt-2">
-            <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-[0_0_15px_rgba(79,70,229,0.3)] text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-500 hover:shadow-[0_0_25px_rgba(79,70,229,0.5)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition-all">
-                {{ __('Criar Minha Agência Agora') }}
+            <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded shadow-sm text-sm font-medium text-black bg-white hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white focus:ring-offset-gray-900 transition-colors">
+                {{ __('Create account') }}
             </button>
         </div>
         
-        <div class="text-center mt-4">
-            <a class="text-sm font-semibold text-gray-400 hover:text-white transition-colors" href="{{ route('login') }}">
-                {{ __('Já possui um Workspace? Fazer Login') }}
+        <div class="text-center mt-4 pt-4 border-t border-gray-800">
+            <a class="text-xs text-gray-400 hover:text-white transition-colors" href="{{ route('login') }}">
+                {{ __('Already have an account? Log in') }}
             </a>
         </div>
     </form>
