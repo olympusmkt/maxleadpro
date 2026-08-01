@@ -3,10 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Traits\HasTenant;
 
 class Lead extends Model
 {
+    use HasTenant;
+
     protected $fillable = [
+        'tenant_id',
         'search_query',
         'place_id',
         'name',

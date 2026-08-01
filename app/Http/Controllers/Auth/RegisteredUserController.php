@@ -42,6 +42,17 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        // Create a default Tenant (Agency) for the new user
+        $tenant = \App\Models\Tenant::create([
+            'name' => 'Agência de ' . $user->name,
+        ]);
+
+        // Attach the user as admin of their own tenant
+        $user->tenants()->attach($tenant->id, ['role' => 'admin']);
+        
+        // Set it as their active tenant
+        $user->update(['current_tenant_id' => $tenant->id]);
+
         event(new Registered($user));
 
         Auth::login($user);

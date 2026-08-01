@@ -3,10 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Traits\HasTenant;
 
 class GeneratedPage extends Model
 {
+    use HasTenant;
+
     protected $fillable = [
+        'tenant_id',
         'lead_id',
         'operator_id',
         'template_name',

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'current_tenant_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -30,8 +30,21 @@ class User extends Authenticatable
         ];
     }
 
+    public function tenants()
+    {
+        return $this->belongsToMany(Tenant::class)->withPivot('role')->withTimestamps();
+    }
+
+    public function currentTenant()
+    {
+        return $this->belongsTo(Tenant::class, 'current_tenant_id');
+    }
+
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        if (!$this->current_tenant_id) return false;
+        
+        $tenant = $this->tenants()->where('tenant_id', $this->current_tenant_id)->first();
+        return $tenant && $tenant->pivot->role === 'admin';
     }
 }

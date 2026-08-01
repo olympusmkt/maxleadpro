@@ -67,4 +67,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('users');
     Route::post('/users', [\App\Http\Controllers\Admin\UserController::class, 'store'])->name('users.store');
     Route::delete('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('users.destroy');
+
+    // Tenant Switch
+    Route::post('/tenant/switch/{tenant}', [\App\Http\Controllers\Admin\TenantController::class, 'switch'])->name('tenant.switch');
 });

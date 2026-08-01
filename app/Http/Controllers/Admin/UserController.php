@@ -11,7 +11,7 @@ use Illuminate\Validation\Rules;
 class UserController extends Controller
 {
     /**
-     * Lista todos os usuários cadastrados.
+     * Lista todos os usuários da agência atual.
      */
     public function index()
     {
@@ -19,7 +19,11 @@ class UserController extends Controller
             return redirect()->route('admin.dashboard')->with('error', 'Acesso negado. Apenas administradores podem gerenciar usuários.');
         }
 
-        $users = User::orderBy('name', 'asc')->get();
+        $tenantId = auth()->user()->current_tenant_id;
+        
+        $users = User::whereHas('tenants', function($q) use ($tenantId) {
+            $q->where('tenant_id', $tenantId);
+        })->orderBy('name', 'asc')->get();
         
         $recentExtractions = \App\Models\LeadAudit::with('operator')->latest()->take(10)->get();
         $recentGenerations = \App\Models\GeneratedPage::with(['operator', 'lead'])->latest()->take(10)->get();
@@ -28,7 +32,7 @@ class UserController extends Controller
     }
 
     /**
-     * Cadastra um novo operador/usuário.
+     * Cadastra ou convida um operador/usuário para a agência.
      */
     public function store(Request $request)
     {
@@ -37,23 +41,37 @@ class UserController extends Controller
         }
 
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'email' => ['required', 'string', 'email', 'max:255'],
         ]);
 
-        User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => 'operator' // Garante que novos criados por padrão são operadores
-        ]);
+        $tenantId = auth()->user()->current_tenant_id;
+        $user = User::where('email', $request->email)->first();
 
-        return redirect()->route('admin.users')->with('success', 'Operador cadastrado com sucesso!');
+        if (!$user) {
+            $request->validate([
+                'name' => ['required', 'string', 'max:255'],
+                'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            ]);
+
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'current_tenant_id' => $tenantId
+            ]);
+        }
+
+        // Attach to tenant if not already attached
+        if (!$user->tenants()->where('tenant_id', $tenantId)->exists()) {
+            $user->tenants()->attach($tenantId, ['role' => 'operator']);
+            return redirect()->route('admin.users')->with('success', 'Usuário adicionado à agência com sucesso!');
+        }
+
+        return redirect()->route('admin.users')->with('error', 'Este usuário já faz parte desta agência.');
     }
 
     /**
-     * Remove um usuário (menos a si próprio).
+     * Remove o acesso de um usuário à agência atual.
      */
     public function destroy(User $user)
     {
@@ -65,7 +83,9 @@ class UserController extends Controller
             return redirect()->back()->with('error', 'Você não pode excluir a si mesmo.');
         }
 
-        $user->delete();
-        return redirect()->back()->with('success', 'Operador removido do sistema.');
+        $tenantId = auth()->user()->current_tenant_id;
+        $user->tenants()->detach($tenantId);
+        
+        return redirect()->back()->with('success', 'Acesso do usuário removido desta agência.');
     }
 }

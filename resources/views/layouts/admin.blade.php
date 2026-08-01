@@ -29,10 +29,26 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.3 16.2L12 18.5l-3.3-2.3m6.6-4.6L12 13.9l-3.3-2.3M12 3.75l7.5 5.25L12 14.25 4.5 9 12 3.75z" />
                     </svg>
                 </div>
-                <span class="logo-text">MaxLead<span>Pro</span></span>
+                <span class="logo-text">MaxLead<span style="color: var(--primary);">Pro</span></span>
             </a>
 
-            <ul class="nav-links" style="flex-shrink: 0;">
+            @if(auth()->check() && auth()->user()->tenants->count() > 0)
+            <div style="padding: 1rem; border-bottom: 1px solid var(--border-color); flex-shrink: 0;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 0.5rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Agência Atual:</label>
+                <form action="{{ route('tenant.switch', '') }}" method="POST" id="tenant-switch-form">
+                    @csrf
+                    <select onchange="document.getElementById('tenant-switch-form').action = '{{ route('tenant.switch', '') }}/' + this.value; document.getElementById('tenant-switch-form').submit();" style="width: 100%; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border-color); background: rgba(255,255,255,0.03); color: var(--text-primary); font-size: 0.9rem; cursor: pointer;">
+                        @foreach(auth()->user()->tenants as $tenant)
+                            <option value="{{ $tenant->id }}" style="background: #12141c;" {{ auth()->user()->current_tenant_id == $tenant->id ? 'selected' : '' }}>
+                                {{ $tenant->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
+            </div>
+            @endif
+
+            <ul class="nav-menu" style="flex-grow: 1; display: flex; flex-direction: column;">
                 <li style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: rgba(255,255,255,0.3); padding-left: 1rem; margin-top: 1rem; margin-bottom: 0.5rem; letter-spacing: 0.5px;">Painéis</li>
                 
                 <li class="nav-item {{ Request::routeIs('admin.dashboard') ? 'active' : '' }}">
