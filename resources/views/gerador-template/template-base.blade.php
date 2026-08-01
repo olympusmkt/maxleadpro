@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $copyData['NOME_EMPRESA'] ?? '' }} | {{ $copyData['NICHO_EMPRESA'] ?? '' }}</title>
-    <link rel="icon" type="image/png" href="fotos/pincelada-andyara-png.png">
+    <link rel="icon" type="image/png" href="/fotos/pincelada-andyara-png.png">
     <meta name="description"
         content="{{ $copyData['NOME_EMPRESA'] ?? '' }}: {{ $copyData['META_DESCRIPTION'] ?? '' }}">
     <meta name="keywords"
@@ -17,7 +17,7 @@
     <meta property="og:title" content="{{ $copyData['NOME_EMPRESA'] ?? '' }} | {{ $copyData['NICHO_EMPRESA'] ?? '' }}">
     <meta property="og:description"
         content="Descubra a sua melhor versão com a {{ $copyData['NOME_EMPRESA'] ?? '' }}. Especializada em Estética Avançada e {{ $copyData['MENU_2'] ?? '' }} Injetável.">
-    <meta property="og:image" content="{{ $copyData['scraped_images'][0] ?? 'fotos/logo-cliente.png' }}">
+    <meta property="og:image" content="{{ $copyData['scraped_images'][0] ?? '/fotos/logo-cliente.png' }}">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
@@ -25,7 +25,7 @@
     <meta property="twitter:title" content="{{ $copyData['NOME_EMPRESA'] ?? '' }} | {{ $copyData['NICHO_EMPRESA'] ?? '' }}">
     <meta property="twitter:description"
         content="Descubra a sua melhor versão com a {{ $copyData['NOME_EMPRESA'] ?? '' }}. Especializada em Estética Avançada e {{ $copyData['MENU_2'] ?? '' }} Injetável.">
-    <meta property="twitter:image" content="{{ $copyData['scraped_images'][0] ?? 'fotos/logo-cliente.png' }}">
+    <meta property="twitter:image" content="{{ $copyData['scraped_images'][0] ?? '/fotos/logo-cliente.png' }}">
     <link
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Montserrat:wght@400;700;900&display=swap"
         rel="stylesheet">
@@ -47,7 +47,7 @@
             <div class="header-wrap">
                 <a href="#" class="logo">
                     <!-- [IMAGEM PADRÃO - TAMANHO: 400x150] Salve a logo... -->
-                    <img src="{{ $copyData['scraped_images'][0] ?? 'fotos/logo-cliente.png' }}" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}" onerror="this.onerror=null; this.src='https://placehold.co/400x150?text=Logo+do+Cliente+(400x150)';">
+                    <img src="{{ $copyData['scraped_images'][0] ?? '/fotos/logo-cliente.png' }}" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}" onerror="this.onerror=null; this.src='https://placehold.co/400x150?text=Logo+do+Cliente+(400x150)';">
                 </a>
                 <nav class="nav">
                     <a href="#home">Início</a>
@@ -99,7 +99,7 @@
                         style="position: absolute; right: 10%; bottom: 0; width: 450px; height: 450px; background: var(--premium-primary); border-radius: 50%; opacity: 0.15; filter: blur(60px); z-index: -1;">
                     </div>
                     <!-- [IMAGEM PADRÃO - TAMANHO: 800x1200] ... -->
-                    <img src="{{ $copyData['scraped_images'][1] ?? 'fotos/foto-principal.jpg' }}" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}" onerror="this.onerror=null; this.src='https://placehold.co/800x1200?text=Foto+Principal+(800x1200)';"
+                    <img src="{{ $copyData['scraped_images'][1] ?? '/fotos/foto-principal.jpg' }}" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}" onerror="this.onerror=null; this.src='https://placehold.co/800x1200?text=Foto+Principal+(800x1200)';"
                         style="position: relative; z-index: 5; border-radius: 0; box-shadow: none; width: 100%; height: auto; object-fit: contain; object-position: center;">
                     <div class="hero-badge">
                         <div class="badge-icon">
@@ -153,7 +153,7 @@
                 </div>
                 <div class="feature-img reveal delay-1"
                     style="border-radius: 30px; overflow: hidden;">
-                    <img src="{{ $copyData['scraped_images'][2] ?? 'fotos/sobre.jpg' }}" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}"
+                    <img src="{{ $copyData['scraped_images'][2] ?? '/fotos/sobre.jpg' }}" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}"
                         style="width: 100%; height: auto; max-height: 550px; object-fit: cover; object-position: top; border-radius: 30px;">
                 </div>
             </div>
@@ -390,7 +390,7 @@
                         gerar resultados seguros e eficazes.</p>
                 </div>
                 <div class="feature-img right-bottom reveal delay-1">
-                    <img src="{{ $copyData['scraped_images'][3] ?? 'fotos/servicos.jpg' }}" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}"
+                    <img src="{{ $copyData['scraped_images'][3] ?? '/fotos/servicos.jpg' }}" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}"
                         style="object-fit: cover; object-position: center;">
                 </div>
             </div>
@@ -708,7 +708,7 @@
             <div class="footer-grid">
                 <div class="footer-about">
                     <div class="footer-logo" style="margin-bottom: 30px;">
-                        <img src="{{ $copyData['scraped_images'][0] ?? 'fotos/logo-cliente.png' }}" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}"
+                        <img src="{{ $copyData['scraped_images'][0] ?? '/fotos/logo-cliente.png' }}" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}"
                             style="height: 70px; width: auto; object-fit: contain;">
                     </div>
                     <p>Especialista em Estética Avançada e {{ $copyData['MENU_2'] ?? '' }} focada em resultados reais, longevidade
@@ -771,7 +771,7 @@
                 <p>&copy; 2026 {{ $copyData['NOME_EMPRESA'] ?? '' }}. Todos os direitos reservados.</p>
                 <p style="display: flex; align-items: center; gap: 8px;">Desenvolvido por <a
                         href="https://insanemarketing.online" target="_blank" style="display: flex;"><img
-                            src="fotos/insane-logo-text.png" alt="INSANE MARKETING"
+                            src="/fotos/insane-logo-text.png" alt="INSANE MARKETING"
                             style="height: 28px; width: auto; filter: grayscale(1) invert(0.2); opacity: 0.8; transition: 0.3s;"></a>
                 </p>
             </div>
