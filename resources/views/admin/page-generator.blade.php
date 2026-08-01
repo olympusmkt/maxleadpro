@@ -652,7 +652,13 @@
     function handleGenerationAction() {
         const hasManual = activeLeads.some(l => l.type !== 'custom');
         if (hasManual) {
-            new bootstrap.Modal(document.getElementById('manualWarnModal')).show();
+            if (typeof bootstrap !== 'undefined') {
+                new bootstrap.Modal(document.getElementById('manualWarnModal')).show();
+            } else {
+                // Fallback se o bootstrap não estiver no window
+                alert("Alguns leads selecionados requerem geração manual. Redirecionando...");
+                executeGeneration();
+            }
         } else {
             executeGeneration();
         }
@@ -671,8 +677,10 @@
     function executeGeneration() {
         // Hide warning modal if open
         const warnModalEl = document.getElementById('manualWarnModal');
-        const warnModal = bootstrap.Modal.getInstance(warnModalEl);
-        if(warnModal) warnModal.hide();
+        if (typeof bootstrap !== 'undefined') {
+            const warnModal = bootstrap.Modal.getInstance(warnModalEl);
+            if(warnModal) warnModal.hide();
+        }
 
         // Show Inline Progress
         document.getElementById('emptyState').style.display = 'none';
