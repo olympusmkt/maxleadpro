@@ -55,7 +55,7 @@
                     @foreach($extractedLeads as $lead)
                         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:border-indigo-500 transition-colors">
                             <div class="p-5">
-                                <h4 class="font-bold text-lg text-gray-900 dark:text-white mb-2 truncate" title="{{ $lead->company_name }}">{{ $lead->company_name }}</h4>
+                                <h4 class="font-bold text-lg text-gray-900 dark:text-white mb-2 truncate" title="{{ $lead->name }}">{{ $lead->name }}</h4>
                                 
                                 <div class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
                                     @if($lead->phone)
@@ -64,18 +64,11 @@
                                             {{ $lead->phone }}
                                         </div>
                                     @endif
-                                    
-                                    @if($lead->address)
-                                        <div class="flex items-start gap-2">
-                                            <svg class="w-4 h-4 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                            <span class="truncate" title="{{ $lead->address }}">{{ $lead->address }}</span>
-                                        </div>
-                                    @endif
                                 </div>
                             </div>
                             
                             <div class="px-5 py-3 bg-gray-50 dark:bg-gray-900/50 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
-                                @if($lead->website_url)
+                                @if($lead->domain)
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
                                         Possui Site
                                     </span>
