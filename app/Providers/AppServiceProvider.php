@@ -11,10 +11,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(
-            \App\Domain\CRM\Repositories\LeadRepositoryInterface::class,
-            \App\Domain\CRM\Repositories\LeadRepository::class
-        );
+        //
     }
 
     /**
@@ -22,8 +19,28 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (config('app.env') !== 'local') {
+        if (config('app.env') === 'production') {
             \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('leads')) {
+                view()->composer('layouts.admin', function ($view) {
+                    $sidebarNiches = \App\Models\Lead::select('niche')
+                        ->whereNotNull('niche')
+                        ->groupBy('niche')
+                        ->pluck('niche');
+                    $sidebarDDDs = \App\Models\Lead::select('ddd')
+                        ->whereNotNull('ddd')
+                        ->groupBy('ddd')
+                        ->orderBy('ddd', 'asc')
+                        ->pluck('ddd');
+                    
+                    $view->with(compact('sidebarNiches', 'sidebarDDDs'));
+                });
+            }
+        } catch (\Exception $e) {
+            //
         }
     }
 }

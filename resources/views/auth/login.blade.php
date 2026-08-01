@@ -1,50 +1,52 @@
 <x-guest-layout>
+    <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-bottom: 0.5rem;">Bem-vindo de volta</h2>
+    <p style="color: var(--text-secondary); text-align: center; margin-bottom: 2rem; font-size: 0.95rem;">Faça login para acessar o painel administrativo.</p>
+
     <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-auth-session-status class="mb-4" :status="session('status')" style="color: var(--success); text-align: center; margin-bottom: 1rem;" />
 
-    <div class="mb-6">
-        <h2 class="text-lg font-semibold text-white">Log in to MaxLeadPro</h2>
-        <p class="text-gray-400 text-xs mt-1">Enter your details to access your workspace.</p>
-    </div>
-
-    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+    <form method="POST" action="{{ route('login') }}">
         @csrf
 
         <!-- Email Address -->
-        <div>
-            <label for="email" class="block text-xs font-medium text-gray-300">Email Address</label>
-            <input id="email" class="block mt-1 w-full rounded border-gray-700 bg-gray-900 text-white placeholder-gray-500 focus:border-white focus:ring-white text-sm px-3 py-1.5" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="you@example.com" />
-            <x-input-error :messages="$errors->get('email')" class="mt-1 text-red-400 text-xs" />
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label class="form-label" for="email">E-mail</label>
+            <input id="email" class="form-control" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" placeholder="seu@email.com">
+            <x-input-error :messages="$errors->get('email')" class="mt-2" style="color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem;" />
         </div>
 
         <!-- Password -->
-        <div>
-            <div class="flex justify-between items-center">
-                <label for="password" class="block text-xs font-medium text-gray-300">Password</label>
-                @if (Route::has('password.request'))
-                    <a class="text-xs text-gray-400 hover:text-white transition-colors" href="{{ route('password.request') }}">
-                        {{ __('Forgot password?') }}
-                    </a>
-                @endif
-            </div>
-            <input id="password" class="block mt-1 w-full rounded border-gray-700 bg-gray-900 text-white placeholder-gray-500 focus:border-white focus:ring-white text-sm px-3 py-1.5"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" placeholder="••••••••" />
-            <x-input-error :messages="$errors->get('password')" class="mt-1 text-red-400 text-xs" />
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label class="form-label" for="password">Senha</label>
+            <input id="password" class="form-control" type="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+            <x-input-error :messages="$errors->get('password')" class="mt-2" style="color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem;" />
+        </div>
+
+        <!-- Remember Me -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;">
+            <label for="remember_me" style="display: flex; align-items: center; cursor: pointer; color: var(--text-secondary); font-size: 0.9rem;">
+                <input id="remember_me" type="checkbox" name="remember" style="margin-right: 0.5rem; cursor: pointer; accent-color: var(--primary);">
+                Lembrar-me
+            </label>
+
+            @if (Route::has('password.request'))
+                <a style="color: var(--primary); font-size: 0.9rem; text-decoration: none;" href="{{ route('password.request') }}">
+                    Esqueceu a senha?
+                </a>
+            @endif
         </div>
 
         <div>
-            <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded shadow-sm text-sm font-medium text-black bg-white hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white focus:ring-offset-gray-900 transition-colors">
-                {{ __('Log in') }}
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 1rem;">
+                Entrar no Sistema
             </button>
         </div>
         
-        <div class="text-center mt-4 pt-4 border-t border-gray-800">
-            <p class="text-xs text-gray-400">
-                Don't have an account? 
-                <a href="{{ route('register') }}" class="font-medium text-white hover:underline transition-colors">Sign up</a>
-            </p>
-        </div>
+        @if (Route::has('register'))
+            <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+                Ainda não tem conta? 
+                <a href="{{ route('register') }}" style="color: var(--primary); text-decoration: none; font-weight: 600;">Registre-se</a>
+            </div>
+        @endif
     </form>
 </x-guest-layout>

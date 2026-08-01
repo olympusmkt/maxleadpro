@@ -9,17 +9,13 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Spatie\Permission\Traits\HasRoles;
-use OwenIt\Auditing\Contracts\Auditable;
-use OwenIt\Auditing\Auditable as AuditableTrait;
 
-#[Fillable(['name', 'email', 'password', 'agency_id', 'google2fa_secret'])]
-#[Hidden(['password', 'remember_token', 'google2fa_secret'])]
-class User extends Authenticatable implements Auditable
+#[Fillable(['name', 'email', 'password'])]
+#[Hidden(['password', 'remember_token'])]
+class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes, HasRoles, AuditableTrait;
+    use HasFactory, Notifiable;
 
     /**
      * Get the attributes that should be cast.
@@ -34,8 +30,8 @@ class User extends Authenticatable implements Auditable
         ];
     }
 
-    public function agency()
+    public function isAdmin(): bool
     {
-        return $this->belongsTo(Agency::class);
+        return $this->role === 'admin';
     }
 }

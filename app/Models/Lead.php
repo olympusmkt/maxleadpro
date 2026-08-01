@@ -1,18 +1,50 @@
 <?php
+
 namespace App\Models;
+
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphToMany;
-class Lead extends Model {
-    use SoftDeletes;
+
+class Lead extends Model
+{
     protected $fillable = [
-        "agency_id", "funnel_id", "name", "email", "phone", 
-        "document", "domain", "latitude", "longitude", "score", "status"
+        'search_query',
+        'place_id',
+        'name',
+        'email',
+        'phone',
+        'address',
+        'website',
+        'aqc',
+        'niche',
+        'ddd',
+        'website_type',
+        'prospecting_status',
+        'whatsapp_last_contact_at',
+        'ticket_value',
+        'contract_file',
+        'contract_status',
+        'operator_id',
+        'batch_id',
     ];
-    public function agency(): BelongsTo { return $this->belongsTo(Agency::class); }
-    public function funnel(): BelongsTo { return $this->belongsTo(Funnel::class); }
-    public function history(): HasMany { return $this->hasMany(LeadHistory::class); }
-    public function tags(): MorphToMany { return $this->morphToMany(Tag::class, "taggable"); }
+
+    protected $casts = [
+        'whatsapp_last_contact_at' => 'datetime',
+        'ticket_value' => 'decimal:2',
+    ];
+
+    /**
+     * Relationship to activity logs.
+     */
+    public function activities()
+    {
+        return $this->hasMany(LeadActivity::class)->orderBy('created_at', 'desc');
+    }
+
+    /**
+     * Relationship to generated pages.
+     */
+    public function generatedPages()
+    {
+        return $this->hasMany(GeneratedPage::class)->orderBy('created_at', 'desc');
+    }
 }
