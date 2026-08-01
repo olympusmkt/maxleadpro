@@ -226,7 +226,7 @@ class PageGeneratorController extends Controller
                 'status' => 'success',
                 'message' => "$successCount páginas geradas com sucesso usando o modelo '$templateName'!",
                 'successCount' => $successCount,
-                'redirect_url' => route('admin.generated-pages')
+                'redirect_url' => route('admin.page-generator.generated')
             ]);
         }
 
