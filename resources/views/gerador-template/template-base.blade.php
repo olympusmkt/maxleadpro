@@ -13,19 +13,19 @@
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://draandyaranunes.com.br/">
+    <meta property="og:url" content="{{ $copyData['URL_EMPRESA'] ?? '#' }}">
     <meta property="og:title" content="{{ $copyData['NOME_EMPRESA'] ?? '' }} | {{ $copyData['NICHO_EMPRESA'] ?? '' }}">
     <meta property="og:description"
         content="Descubra a sua melhor versão com a {{ $copyData['NOME_EMPRESA'] ?? '' }}. Especializada em Estética Avançada e {{ $copyData['MENU_2'] ?? '' }} Injetável.">
-    <meta property="og:image" content="https://draandyaranunes.com.br/fotos/logo-andyara-gold-png.png">
+    <meta property="og:image" content="{{ $copyData['scraped_images'][0] ?? 'fotos/logo-cliente.png' }}">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://draandyaranunes.com.br/">
+    <meta property="twitter:url" content="{{ $copyData['URL_EMPRESA'] ?? '#' }}">
     <meta property="twitter:title" content="{{ $copyData['NOME_EMPRESA'] ?? '' }} | {{ $copyData['NICHO_EMPRESA'] ?? '' }}">
     <meta property="twitter:description"
         content="Descubra a sua melhor versão com a {{ $copyData['NOME_EMPRESA'] ?? '' }}. Especializada em Estética Avançada e {{ $copyData['MENU_2'] ?? '' }} Injetável.">
-    <meta property="twitter:image" content="https://draandyaranunes.com.br/fotos/logo-andyara-gold-png.png">
+    <meta property="twitter:image" content="{{ $copyData['scraped_images'][0] ?? 'fotos/logo-cliente.png' }}">
     <link
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Montserrat:wght@400;700;900&display=swap"
         rel="stylesheet">
@@ -58,7 +58,7 @@
                     <a href="#contato">Contato</a>
                 </nav>
                 <div class="header-btns">
-                    <a href="https://wa.me/5534996793390" class="btn btn-pink"
+                    <a href="{{ $copyData['WHATSAPP_LINK'] ?? '#' }}" class="btn btn-pink"
                         style="padding: 10px 24px; font-size: 14px;">
                         <i class="fab fa-whatsapp"></i> <span class="btn-text">AGENDAR CONSULTA</span>
                     </a>
@@ -78,8 +78,7 @@
                         style="font-size: 56px; font-weight: 900; line-height: 1.1; margin-bottom: 24px; color: var(--premium-black);">
                         {{ $copyData['NOME_EMPRESA'] ?? '' }}<br>
                         <span
-                            style="color: var(--premium-primary); font-size: 40px; font-weight: 400; font-family: 'Outfit', sans-serif;">Farmacêutica
-                            Esteta & {{ $copyData['MENU_2'] ?? '' }}</span>
+                            style="color: var(--premium-primary); font-size: 40px; font-weight: 400; font-family: 'Outfit', sans-serif;">{{ $copyData['NICHO_EMPRESA'] ?? 'Especialista' }} & {{ $copyData['MENU_2'] ?? '' }}</span>
                     </h1>
 
                     <!-- Mobile Image Title -->
@@ -154,7 +153,7 @@
                 </div>
                 <div class="feature-img reveal delay-1"
                     style="border-radius: 30px; overflow: hidden;">
-                    <img src="fotos/dra-andyara-nova-jpg-webp.jpg" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}"
+                    <img src="{{ $copyData['scraped_images'][2] ?? 'fotos/sobre.jpg' }}" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}"
                         style="width: 100%; height: auto; max-height: 550px; object-fit: cover; object-position: top; border-radius: 30px;">
                 </div>
             </div>
@@ -391,7 +390,7 @@
                         gerar resultados seguros e eficazes.</p>
                 </div>
                 <div class="feature-img right-bottom reveal delay-1">
-                    <img src="fotos/dra-andyara-nova-jpg-webp.jpg" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}"
+                    <img src="{{ $copyData['scraped_images'][3] ?? 'fotos/servicos.jpg' }}" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}"
                         style="object-fit: cover; object-position: center;">
                 </div>
             </div>
@@ -531,7 +530,7 @@
                 style="padding: 40px; text-align: center; border-radius: 20px; box-shadow: 0 20px 40px var(--premium-pink-shadow); background: var(--premium-white); border: 1px solid var(--rosa-quartzo);">
                 <h3 style="font-size: 26px; color: var(--premium-black); font-style: italic; margin-bottom: 20px;">
                     {{ $copyData['CTA_INTERMEDIARIA_TEXTO'] ?? '' }}</h3>
-                <a href="https://wa.me/5534996793390" class="btn btn-pink" target="_blank" style="padding: 14px 30px;">
+                <a href="{{ $copyData['WHATSAPP_LINK'] ?? '#' }}" class="btn btn-pink" target="_blank" style="padding: 14px 30px;">
                     <i class="fab fa-whatsapp"></i> AGENDAR AVALIAÇÃO
                 </a>
             </div>
@@ -554,7 +553,7 @@
                     style="font-size: 16px; margin-bottom: 30px; opacity: 0.8; color: var(--rosa-quartzo); max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6;">
                     Agende sua consulta e venha conhecer um espaço projetado exclusivamente para a sua beleza e
                     bem-estar em Uberlândia.</p>
-                <a href="https://wa.me/5534996793390" target="_blank" class="btn btn-pink"
+                <a href="{{ $copyData['WHATSAPP_LINK'] ?? '#' }}" target="_blank" class="btn btn-pink"
                     style="padding: 16px 40px; font-size: 16px; font-weight: 700; border-radius: 100px; box-shadow: 0 12px 30px rgba(185, 168, 158, 0.4);">
                     <i class="fab fa-whatsapp" style="font-size: 20px;"></i> {{ $copyData['PREMIUM_BTN_TEXTO'] ?? '' }}
                 </a>
@@ -696,7 +695,7 @@
                 <p style="font-size: 20px; margin-bottom: 40px; opacity: 0.8;">Agende sua avaliação estética para darmos
                     o primeiro passo rumo à harmonização e aos cuidados estruturados.</p>
                 <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
-                    <a href="https://wa.me/5534996793390" class="btn btn-primary">
+                    <a href="{{ $copyData['WHATSAPP_LINK'] ?? '#' }}" class="btn btn-primary">
                         <i class="fab fa-whatsapp"></i> AGENDAR AGORA
                     </a>
                 </div>
@@ -709,7 +708,7 @@
             <div class="footer-grid">
                 <div class="footer-about">
                     <div class="footer-logo" style="margin-bottom: 30px;">
-                        <img src="fotos/logo-andyara-gold-png.png" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}"
+                        <img src="{{ $copyData['scraped_images'][0] ?? 'fotos/logo-cliente.png' }}" alt="{{ $copyData['NOME_EMPRESA'] ?? '' }}"
                             style="height: 70px; width: auto; object-fit: contain;">
                     </div>
                     <p>Especialista em Estética Avançada e {{ $copyData['MENU_2'] ?? '' }} focada em resultados reais, longevidade

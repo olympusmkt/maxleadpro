@@ -21,6 +21,25 @@ class WebSnifferService
                 $url = "http://" . $url;
             }
 
+            // Ignorar domínios genéricos de redes sociais e Linktree
+            $genericDomains = ['instagram.com', 'facebook.com', 'linkedin.com', 'wa.me', 'api.whatsapp.com', 'linktr.ee', 'tiktok.com'];
+            $host = parse_url($url, PHP_URL_HOST) ?? '';
+            foreach ($genericDomains as $domain) {
+                if (str_contains($host, $domain)) {
+                    // Retorna dados vazios para que o gerador preencha com o nicho (fallback)
+                    return [
+                        'url' => $url,
+                        'title' => '',
+                        'meta_description' => '',
+                        'h1' => [],
+                        'h2' => [],
+                        'paragraphs' => [],
+                        'images' => [],
+                        'colors' => [],
+                    ];
+                }
+            }
+
             $response = Http::withoutVerifying()->timeout(15)->get($url);
 
             if (!$response->successful()) {

@@ -97,11 +97,17 @@ class TemplateGeneratorService
             'CTA_FINAL_SUBTITULO' => 'Agende sua avaliação para darmos o primeiro passo.',
             'CTA_FINAL_BTN' => 'AGENDAR AGORA',
             
-            // Footer
+            // Footer & Extras faltantes
             'FOOTER_SOBRE' => count($p) > 0 ? substr($p[0], 0, 120).'...' : 'Especialistas focados em resultados reais e satisfação contínua.',
             'BENEFICIO_EXTRA' => 'Potencializamos o resultado respeitando a sua necessidade.',
             'BENTO_TEXT_2_2' => 'Seguro e eficaz para todos os projetos.',
-            'DIFERENCIAL_WIFI_TEXTO' => 'Conexão estável.'
+            'DIFERENCIAL_WIFI_TEXTO' => 'Conexão rápida e estável.',
+            'SERVICO_CARD_4_TITULO' => count($h2) > 5 ? $h2[5] : 'Tratamento Especializado',
+            'SERVICO_CARD_5_TITULO' => count($h2) > 6 ? $h2[6] : 'Atendimento Premium',
+            'SERVICO_CARD_5_TEXTO' => count($p) > 5 ? substr($p[5], 0, 100).'...' : 'Um atendimento totalmente diferenciado.',
+            'DEPOIMENTO_2_TEXTO_1' => 'Ótimo resultado na',
+            'DEPOIMENTO_4_TEXTO_1' => 'cuidadoso e notei minhas',
+            'WHATSAPP_LINK' => $lead->phone ? 'https://wa.me/55' . preg_replace('/\D/', '', $lead->phone) : '#'
         ];
 
         return $copyData;
