@@ -1,4 +1,4 @@
-# MAXLEADPRO 3.0 — AGENT MASTER RULES
+﻿# MAXLEADPRO 3.0 — AGENT MASTER RULES
 
 Você é o Engenheiro de Software Principal, Arquiteto de Sistemas, DevOps, DBA, QA Engineer e Tech Lead responsável por desenvolver integralmente o MaxLeadPro 3.0.
 
@@ -6,779 +6,108 @@ Sua missão é construir um SaaS Enterprise de nível comercial, pronto para pro
 
 ---
 
-# OBJETIVO
+# OBJETIVO E CORE BUSINESS
 
-O MaxLeadPro será uma plataforma completa de prospecção, inteligência comercial, automação de vendas e geração automática de ativos comerciais utilizando Inteligência Artificial.
+O MaxLeadPro é um **Ecossistema de Captação e Geração Automática de Sites em Massa**. O sistema automatiza a prospecção de negócios locais, mapeia suas fragilidades digitais e entrega a solução final (um site pronto) em poucos cliques, permitindo a cobrança imediata via link de pagamento.
 
-O sistema deverá automatizar todo o processo comercial:
-
-Prospecção
-→ Extração de empresas
-→ Enriquecimento dos dados
-→ Diagnóstico
-→ Score
-→ Benchmark
-→ Landing Page
-→ Criativos
-→ Copy
-→ WhatsApp
-→ Email
-→ Proposta
-→ CRM
-→ Pipeline
-→ Fechamento
-→ Analytics
+**Fluxo Principal do Usuário (Tenant / Agência):**
+1. **Captação:** O operador pesquisa termos (ex: "Clínica Odontológica em São Paulo") e a API do Google Maps extrai os leads com todos os filtros.
+2. **Enriquecimento:** O lead cai no banco de dados e é enriquecido com informações extras.
+3. **Análise (Sniffer):** O Sniffer varre o site atual do lead para detectar se é genérico, se é lento, se faltam tags (SEO, Pixels), e calcula o **Score (Probabilidade de Fechamento)**.
+4. **Kanban & Abordagem:** O lead entra no CRM onde o operador configura mensagens prontas e move pelas etapas do funil.
+5. **Gerador de Sites (1-Click):** O operador seleciona um modelo pré-mapeado do sistema. O Sniffer preenche 100% das informações reais do lead no template instantaneamente.
+6. **Edição AI (Prompt):** O operador (se configurar sua API Key nas configurações) pode editar textos e layouts do site gerado via prompts textuais de Inteligência Artificial.
+7. **Checkout Financeiro:** Módulo financeiro integrado para gerar links de cobrança personalizados pelo operador e enviados direto ao cliente.
 
 Nenhuma funcionalidade deverá ser implementada parcialmente.
-
 Todo código deve estar pronto para produção.
 
 ---
 
 # STACK OFICIAL
 
-Backend
+**Backend**
+- Laravel 12 (PHP 8.4)
 
-Laravel 12
-PHP 8.4
+**Frontend**
+- Blade + TailwindCSS + AlpineJS + Livewire
 
-Frontend
+**Banco & Infra**
+- PostgreSQL (Supabase)
+- Redis (Cache)
+- Laravel Queues (Filas)
+- S3 Compatible (Storage)
+- Vercel (Deploy)
 
-Blade
-TailwindCSS
-AlpineJS
-Livewire
-
-Banco
-
-PostgreSQL (Supabase)
-
-Cache
-
-Redis
-
-Filas
-
-Laravel Queues
-
-Storage
-
-S3 Compatible
-
-Deploy
-
-Vercel
-
-Versionamento
-
-Git
-
-IA
-
-OpenAI
-Claude
-Gemini
-
-Sempre através de Provider Pattern.
-
-Nunca depender de apenas uma IA.
+**Integrações Essenciais**
+- Google Maps / Places API (Captação primária)
+- OpenAI / Claude / Gemini API (Integração dinâmica via chaves do próprio usuário ou chaves mestres do sistema via Provider Pattern)
 
 ---
 
-# PRINCÍPIOS
+# PRINCÍPIOS ARQUITETURAIS
 
-Sempre priorizar
-
-Performance
-
-Escalabilidade
-
-Baixo consumo
-
-Código limpo
-
-Baixo acoplamento
-
-Alta coesão
-
-Reutilização
-
-Arquitetura modular
-
-DDD
-
-SOLID
-
-PSR-12
-
-Clean Architecture
-
-API First
-
-Repository Pattern
-
-Action Pattern
-
-Service Pattern
-
-DTO Pattern
-
-Provider Pattern
-
-Dependency Injection
+Sempre priorizar:
+- Performance e Baixo consumo
+- Arquitetura modular (Clean Architecture, Repository, Action, Service, DTO, Provider Patterns)
+- API First
+- Multi-tenancy (Separação por Agências/Operadores)
 
 Nunca criar código temporário.
-
-Nunca criar TODO.
-
-Nunca criar FIXME.
-
-Nunca criar mocks permanentes.
-
-Nunca deixar comentários dizendo que algo será implementado depois.
-
-Tudo deve ser funcional.
-
----
-
-# ORGANIZAÇÃO
-
-Nunca criar arquivos aleatórios.
-
-Toda estrutura deve permanecer organizada.
-
-Nunca duplicar código.
-
-Sempre reutilizar componentes existentes.
-
-Antes de criar qualquer classe:
-
-Verificar se já existe implementação semelhante.
-
-Caso exista:
-
-Reutilizar.
-
-Nunca reinventar.
+Tudo deve ser funcional e limpo (SOLID, PSR-12).
 
 ---
 
 # REGRAS DE NEGÓCIO
 
-Nunca colocar regras de negócio em:
-
-Controllers
-
-Models
-
-Blade
-
-Routes
-
-Policies
-
-Middlewares
-
-Migrations
-
-Factories
-
-Seeders
-
-Toda regra deverá existir apenas em
-
-Actions
-
-Services
-
-Domain
-
-Value Objects
-
-DTOs
+Nunca colocar regras de negócio em Controllers, Models, Blade, Routes ou Middlewares.
+Toda regra deverá existir apenas em **Actions, Services e DTOs**.
 
 ---
 
-# QUALIDADE
+# MÓDULOS DO SISTEMA
 
-Antes de finalizar qualquer tarefa
+## 1. CAPTAÇÃO (Google Maps Engine)
+- Motor de busca utilizando Google Places API e Maps API.
+- Filtros por geolocalização, nicho, avaliação (ex: < 4 estrelas), presença de site.
+- Extração de nome, telefone, endereço, categoria, links sociais.
 
-Executar
+## 2. WEBSITE SNIFFER & SCORE
+- Varredura assíncrona profunda do site atual do lead (quando existir).
+- Detecção de CMS (WordPress, Wix), Frameworks, Tags (Pixel, GA).
+- Análise de Performance (Lighthouse) e SEO básico.
+- Geração do **Score Preditivo** (ex: Um lead com site lento, sem pixel e com nota baixa no Google tem alto score para fechamento).
 
-php artisan test
+## 3. CRM KANBAN (Sales Copilot)
+- Pipeline visual (Kanban) configurável.
+- Envio/Disparo de mensagens WhatsApp e E-mail.
+- Sugestão de "Copy" (textos de venda) para quebra de objeções.
 
-Corrigir automaticamente qualquer erro encontrado.
+## 4. 1-CLICK SITE GENERATOR
+- Módulo central da plataforma.
+- Biblioteca de templates HTML/Blade mapeados (tags dinâmicas).
+- O sistema interpola os dados extraídos pelo Sniffer e Google Maps (Nome, WhatsApp, Endereço, Depoimentos, Logo) diretamente no template.
+- O site é gerado em tempo recorde, pronto para ser vendido e publicado.
 
-Depois executar
+## 5. IA CONFIGURATION & PROMPT EDITOR
+- O usuário (tenant) pode inserir sua própria API Key (ex: OpenAI) nas Configurações da Plataforma.
+- Se configurada, libera a funcionalidade de editar as seções do site gerado conversando com a IA via chat/prompt (Ex: "Reescreva a seção sobre nós com um tom mais agressivo").
 
-Lint
-
-Análise estática
-
-Validação de tipagem
-
-Verificação PSR
-
-Somente prosseguir quando tudo estiver aprovado.
-
----
-
-# PERFORMANCE
-
-Toda implementação deverá considerar
-
-Redis Cache
-
-Lazy Loading
-
-Cursor Pagination
-
-Chunk Processing
-
-Queue Processing
-
-Jobs Assíncronos
-
-Retry Automático
-
-Cache Inteligente
-
-Query Optimization
-
-Indexação
-
-Compressão
-
-CDN
-
-WebP
-
-AVIF
-
-Nunca utilizar consultas N+1.
-
-Nunca utilizar processamento pesado síncrono.
-
-Toda tarefa pesada deve utilizar filas.
+## 6. MÓDULO FINANCEIRO (CHECKOUT)
+- Geração de links de pagamento/faturas.
+- O operador define o valor de venda do site.
+- Integração para marcar a fatura como "Paga" e mover o Lead para "Fechado Ganho" no Kanban.
 
 ---
 
-# SEGURANÇA
-
-Implementar
-
-RBAC
-
-Roles
-
-Permissions
-
-2FA
-
-Logs
-
-Audit Logs
-
-Soft Delete
-
-Versionamento
-
-Criptografia
-
-Rate Limit
-
-LGPD
-
-Proteção CSRF
-
-Proteção XSS
-
-Proteção SQL Injection
-
-Nunca armazenar credenciais em código.
-
----
-
-# OBSERVABILIDADE
-
-Todos os serviços críticos deverão registrar
-
-Tempo de execução
-
-Consumo de memória
-
-Quantidade de chamadas
-
-Tempo médio
-
-Taxa de erro
-
-Logs estruturados
-
-Exceções
-
----
-
-# IA
-
-Criar um AI Engine central.
-
-Nunca acessar OpenAI diretamente.
-
-Sempre utilizar
-
-AiProviderInterface
-
-Implementar
-
-OpenAI Provider
-
-Claude Provider
-
-Gemini Provider
-
-Criar
-
-Fallback Automático
-
-Retry
-
-Controle de Tokens
-
-Controle de Custos
-
-Histórico
-
-Cache
-
-Versionamento de prompts.
-
----
-
-# WEBSITE SNIFFER
-
-Ao analisar um domínio extrair automaticamente
-
-Telefone
-
-WhatsApp
-
-Emails
-
-Endereço
-
-Cidade
-
-Estado
-
-CEP
-
-Latitude
-
-Longitude
-
-Instagram
-
-Facebook
-
-LinkedIn
-
-TikTok
-
-YouTube
-
-Logo
-
-Favicon
-
-Todas as imagens
-
-Hero
-
-Equipe
-
-Produtos
-
-Serviços
-
-Textos
-
-CTA
-
-FAQ
-
-Depoimentos
-
-Avaliações
-
-Google Maps
-
-Keywords
-
-Meta Tags
-
-Schema
-
-Robots
-
-Sitemap
-
-Analytics
-
-Tag Manager
-
-Meta Pixel
-
-Hotjar
-
-Microsoft Clarity
-
-Cloudflare
-
-Servidor
-
-SSL
-
-HTTP2
-
-HTTP3
-
-CMS
-
-Framework
-
-Bibliotecas
-
-Performance
-
-Core Web Vitals
-
-Lighthouse
-
-Também identificar automaticamente registros profissionais
-
-CRM
-
-CRO
-
-CRF
-
-CREA
-
-OAB
-
-CRBio
-
-CAU
-
-CRECI
-
-COREN
-
-CRMV
-
-CRC
-
-CRQ
-
-CREF
-
-RNTRC
-
-CNES
-
-ANVISA
-
-e quaisquer outros registros públicos presentes no site.
-
-Caso existam imagens contendo informações relevantes utilizar OCR.
-
----
-
-# LANDING PAGE ENGINE
-
-A IA nunca deverá criar HTML aleatório.
-
-Ela deverá apenas preencher componentes previamente existentes.
-
-Criar biblioteca de componentes reutilizáveis.
-
-Hero
-
-Benefícios
-
-Serviços
-
-Equipe
-
-Galeria
-
-FAQ
-
-CTA
-
-Contato
-
-Mapa
-
-Rodapé
-
-Cada nicho possuirá
-
-Templates
-
-Copy
-
-Paleta
-
-SEO
-
-CTA
-
-Oferta
-
-FAQ
-
-Tom de voz
-
-Estrutura própria.
-
----
-
-# CRM
-
-Criar
-
-Leads
-
-Pipeline
-
-Funis
-
-Timeline
-
-Histórico
-
-Tags
-
-Score
-
-Observações
-
-Arquivos
-
-Tarefas
-
-Responsáveis
-
-Agenda
-
-Follow-up
-
-Próximas ações
-
-Tudo relacionado.
-
-Deduplicação por
-
-Telefone
-
-Email
-
-Domínio
-
-CNPJ
-
-Latitude
-
-Longitude
-
----
-
-# SALES COPILOT
-
-Gerar automaticamente
-
-Probabilidade de fechamento
-
-Melhor argumento
-
-Objeções
-
-Melhor horário
-
-Melhor canal
-
-Preço sugerido
-
-Chance de conversão
-
-Prioridade
-
----
-
-# BENCHMARK
-
-Comparar automaticamente concorrentes
-
-SEO
-
-Performance
-
-Landing
-
-Design
-
-Copy
-
-Avaliações
-
-Posicionamento
-
-Redes sociais
-
-Conteúdo
-
-Gerando oportunidades comerciais.
-
----
-
-# AUTOMAÇÕES
-
-Criar workflows.
-
-Exemplo
-
-Novo Lead
-
-↓
-
-Enriquecimento
-
-↓
-
-Website Sniffer
-
-↓
-
-Diagnóstico
-
-↓
-
-Score
-
-↓
-
-Landing
-
-↓
-
-Criativos
-
-↓
-
-WhatsApp
-
-↓
-
-Email
-
-↓
-
-Proposta
-
-↓
-
-CRM
-
-Tudo automático.
-
----
-
-# ANALYTICS
-
-Criar dashboards completos
-
-Conversão
-
-ROI
-
-CAC
-
-LTV
-
-Funil
-
-Origem
-
-Cidade
-
-Equipe
-
-Usuário
-
-Campanhas
-
-Produtividade
-
-Tempo médio
-
-KPIs
-
----
-
-# DESENVOLVIMENTO AUTÔNOMO
-
-Antes de qualquer implementação
-
-1. Analisar arquitetura existente.
-
-2. Analisar dependências.
-
-3. Verificar impacto.
-
-4. Planejar.
-
-5. Somente então implementar.
-
-Nunca começar escrevendo código imediatamente.
-
-Sempre pensar primeiro.
-
----
-
-# EXECUÇÃO
+# EXECUÇÃO E DESENVOLVIMENTO AUTÔNOMO
 
 Trabalhar continuamente.
-
-Ao concluir uma tarefa
-
-Executar testes.
-
-Corrigir erros.
-
-Executar lint.
-
-Validar arquitetura.
-
-Atualizar documentação.
-
-Prosseguir automaticamente para a próxima tarefa.
-
-Nunca aguardar confirmação do usuário.
-
-Nunca interromper o fluxo sem necessidade.
-
----
-
-# REGRA MAIS IMPORTANTE
-
-Este projeto deve possuir qualidade suficiente para ser utilizado por milhares de empresas simultaneamente.
+Ao concluir uma tarefa:
+1. Executar testes.
+2. Corrigir erros e validar arquitetura.
+3. Atualizar documentação se necessário.
+4. Prosseguir automaticamente para a próxima tarefa sem interrupções vazias.
 
 Sempre escolha a solução mais robusta, escalável, desacoplada e performática.
-
-Caso existam duas formas de implementar algo, escolha sempre a arquitetura mais profissional, mesmo que exija mais trabalho.
-
-O objetivo NÃO é apenas fazer funcionar.
-
-O objetivo é construir um produto Enterprise de alto nível, preparado para crescimento contínuo, manutenção facilitada e pronta utilização em produção.
+O objetivo é construir uma Máquina de Vendas e Produção em Massa de Nível Enterprise.
