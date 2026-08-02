@@ -332,9 +332,10 @@
     .canvas-body {
         flex: 1;
         position: relative;
+        background: #090a0f;
         z-index: 5;
         display: flex;
-        align-items: flex-start;
+        align-items: stretch;
         justify-content: center;
         padding: 32px 16px;
         overflow-y: auto;

@@ -197,6 +197,7 @@ class PageGeneratorController extends Controller
 
         $ids = explode(',', $idsStr);
         $successCount = 0;
+        $lastGeneratedId = null;
         
         foreach($ids as $id) {
             $lead = Lead::find($id);
@@ -211,7 +212,7 @@ class PageGeneratorController extends Controller
                     $copyData['scraped_images'] = $scrapedData['images'] ?? [];
                     $copyData['scraped_colors'] = $scrapedData['colors'] ?? [];
 
-                    $lead->generatedPages()->updateOrCreate(
+                    $generatedPage = $lead->generatedPages()->updateOrCreate(
                         ['template_name' => $templateName],
                         [
                             'operator_id' => auth()->id(),
@@ -220,6 +221,7 @@ class PageGeneratorController extends Controller
                         ]
                     );
                     $successCount++;
+                    $lastGeneratedId = $generatedPage->id;
                 } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::error('Erro ao gerar template no Batch: ' . $e->getMessage(), ['lead_id' => $id, 'exception' => $e]);
                     // Skip failures in batch
@@ -227,12 +229,26 @@ class PageGeneratorController extends Controller
             }
         }
 
+        if ($successCount === 0) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Nenhuma página pôde ser gerada. Verifique se o site dos leads selecionados está acessível.',
+                ]);
+            }
+            return redirect()->back()->with('error', 'Nenhuma página pôde ser gerada.');
+        }
+
+        $redirectUrl = (count($ids) === 1 && $lastGeneratedId) 
+            ? route('admin.page-generator.preview', $lastGeneratedId) 
+            : route('admin.page-generator.generated');
+
         if ($request->expectsJson()) {
             return response()->json([
                 'status' => 'success',
                 'message' => "$successCount páginas geradas com sucesso usando o modelo '$templateName'!",
                 'successCount' => $successCount,
-                'redirect_url' => route('admin.page-generator.generated')
+                'redirect_url' => $redirectUrl
             ]);
         }
 
