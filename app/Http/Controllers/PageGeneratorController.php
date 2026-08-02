@@ -198,45 +198,54 @@ class PageGeneratorController extends Controller
         $ids = explode(',', $idsStr);
         $successCount = 0;
         $lastGeneratedId = null;
+        $errors = [];
         
         foreach($ids as $id) {
             $lead = Lead::find($id);
-            if($lead && !empty($lead->website)) {
-                try {
-                    $scrapedData = $this->snifferService->sniff($lead->website);
-                    $scrapedMarkdown = $this->snifferService->generateMarkdown($lead, $scrapedData);
-                    $lead->scraped_markdown = $scrapedMarkdown;
-                    $lead->save();
-                    
-                    $copyData = $this->templateService->generateCopyData($lead, $scrapedData, $templateName);
-                    $copyData['scraped_images'] = $scrapedData['images'] ?? [];
-                    $copyData['scraped_colors'] = $scrapedData['colors'] ?? [];
+            if (!$lead) {
+                $errors[] = "Lead #$id não encontrado.";
+                continue;
+            }
+            if (empty($lead->website)) {
+                $errors[] = "O lead '{$lead->name}' não possui um site cadastrado.";
+                continue;
+            }
+            
+            try {
+                $scrapedData = $this->snifferService->sniff($lead->website);
+                $scrapedMarkdown = $this->snifferService->generateMarkdown($lead, $scrapedData);
+                $lead->scraped_markdown = $scrapedMarkdown;
+                $lead->save();
+                
+                $copyData = $this->templateService->generateCopyData($lead, $scrapedData, $templateName);
+                $copyData['scraped_images'] = $scrapedData['images'] ?? [];
+                $copyData['scraped_colors'] = $scrapedData['colors'] ?? [];
 
-                    $generatedPage = $lead->generatedPages()->updateOrCreate(
-                        ['template_name' => $templateName],
-                        [
-                            'operator_id' => auth()->id(),
-                            'copy_data' => $copyData,
-                            'status' => 'published'
-                        ]
-                    );
-                    $successCount++;
-                    $lastGeneratedId = $generatedPage->id;
-                } catch (\Throwable $e) {
-                    \Illuminate\Support\Facades\Log::error('Erro ao gerar template no Batch: ' . $e->getMessage(), ['lead_id' => $id, 'exception' => $e]);
-                    // Skip failures in batch
-                }
+                $generatedPage = $lead->generatedPages()->updateOrCreate(
+                    ['template_name' => $templateName],
+                    [
+                        'operator_id' => auth()->id(),
+                        'copy_data' => $copyData,
+                        'status' => 'published'
+                    ]
+                );
+                $successCount++;
+                $lastGeneratedId = $generatedPage->id;
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('Erro ao gerar template no Batch: ' . $e->getMessage(), ['lead_id' => $id, 'exception' => $e]);
+                $errors[] = "Falha no site '{$lead->website}': " . $e->getMessage();
             }
         }
 
         if ($successCount === 0) {
+            $errorMsg = 'Nenhuma página pôde ser gerada. Detalhes: ' . implode(' | ', $errors);
             if ($request->expectsJson()) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Nenhuma página pôde ser gerada. Verifique se o site dos leads selecionados está acessível.',
+                    'message' => $errorMsg,
                 ]);
             }
-            return redirect()->back()->with('error', 'Nenhuma página pôde ser gerada.');
+            return redirect()->back()->with('error', $errorMsg);
         }
 
         $redirectUrl = (count($ids) === 1 && $lastGeneratedId) 
