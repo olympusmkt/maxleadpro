@@ -35,9 +35,9 @@
             @if(auth()->check() && auth()->user()->tenants->count() > 0)
             <div style="padding: 1rem; border-bottom: 1px solid var(--border-color); flex-shrink: 0;">
                 <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 0.5rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Agência Atual:</label>
-                <form action="{{ route('tenant.switch', '') }}" method="POST" id="tenant-switch-form">
+                <form action="{{ route('admin.tenant.switch', '') }}" method="POST" id="tenant-switch-form">
                     @csrf
-                    <select onchange="document.getElementById('tenant-switch-form').action = '{{ route('tenant.switch', '') }}/' + this.value; document.getElementById('tenant-switch-form').submit();" style="width: 100%; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border-color); background: rgba(255,255,255,0.03); color: var(--text-primary); font-size: 0.9rem; cursor: pointer;">
+                    <select onchange="document.getElementById('tenant-switch-form').action = '{{ route('admin.tenant.switch', '') }}/' + this.value; document.getElementById('tenant-switch-form').submit();" style="width: 100%; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border-color); background: rgba(255,255,255,0.03); color: var(--text-primary); font-size: 0.9rem; cursor: pointer;">
                         @foreach(auth()->user()->tenants as $tenant)
                             <option value="{{ $tenant->id }}" style="background: #12141c;" {{ auth()->user()->current_tenant_id == $tenant->id ? 'selected' : '' }}>
                                 {{ $tenant->name }}
