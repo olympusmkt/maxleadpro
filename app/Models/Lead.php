@@ -19,6 +19,8 @@ class Lead extends Model
         'address',
         'website',
         'aqc',
+        'rating',
+        'reviews_count',
         'niche',
         'ddd',
         'website_type',

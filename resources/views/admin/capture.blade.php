@@ -42,6 +42,17 @@
                     </div>
                 </div>
 
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label" for="search_location">Localização (Opcional - Lat,Lng)</label>
+                        <input type="text" id="search_location" class="form-control" placeholder="-23.550520,-46.633308">
+                    </div>
+                    <div>
+                        <label class="form-label" for="search_radius">Raio em Metros (Opcional)</label>
+                        <input type="number" id="search_radius" class="form-control" placeholder="5000" step="100">
+                    </div>
+                </div>
+
                 <div style="margin-bottom: 1.5rem; font-size: 0.85rem; color: var(--text-secondary); background: rgba(255,255,255,0.02); padding: 0.75rem; border: 1px dashed var(--border-color); border-radius: 6px;">
                     O robô navegará automaticamente entre as páginas do Google até atingir o limite de leads <strong>novos e válidos</strong> que você solicitou, ou até o Google não ter mais resultados.
                 </div>
@@ -189,6 +200,8 @@
         const query = document.getElementById('search_query').value.trim();
         const limit = parseInt(document.getElementById('limit_results').value);
         const delay = parseInt(document.getElementById('delay_sec').value);
+        const locationCoords = document.getElementById('search_location').value.trim();
+        const searchRadius = document.getElementById('search_radius').value.trim();
 
         if (!query || query.length < 3) {
             alert('Por favor, insira um termo de pesquisa de no mínimo 3 caracteres.');
@@ -249,7 +262,9 @@
                     },
                     body: JSON.stringify({ 
                         query: query,
-                        pagetoken: nextPageToken 
+                        pagetoken: nextPageToken,
+                        location: locationCoords ? locationCoords : null,
+                        radius: searchRadius ? searchRadius : null
                     })
                 });
 

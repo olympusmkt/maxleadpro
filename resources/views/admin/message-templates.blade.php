@@ -131,7 +131,8 @@
             </div>
             <div class="card-body">
                 <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
-                    Variáveis disponíveis: <strong>[nome]</strong>, <strong>[nicho]</strong>
+                    Variáveis disponíveis: <strong>[nome]</strong>, <strong>[nicho]</strong><br>
+                    Proteção Anti-Spam (Spintax): Use chaves e barras para rotacionar palavras. Exemplo: <code>{Olá|Oi|Bom dia}, tudo {bem|certo}?</code>
                 </p>
                 <form action="{{ route('admin.messages.store') }}" method="POST">
                     @csrf
@@ -232,6 +233,12 @@
         // Mock the variables
         text = text.replace(/\[nome\]/gi, "João Silva");
         text = text.replace(/\[nicho\]/gi, "Odontologia");
+        
+        // Mock Spintax
+        text = text.replace(/\{([^{}]*)\}/g, function(match, p1) {
+            let options = p1.split('|');
+            return options[Math.floor(Math.random() * options.length)];
+        });
         
         if(!text.trim()) {
             document.getElementById('live_preview_bubble').innerText = "Digite uma mensagem para ver o preview.";

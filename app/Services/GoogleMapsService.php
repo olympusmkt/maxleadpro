@@ -72,7 +72,7 @@ class GoogleMapsService
         return $this->getMockPlaces($query);
     }
 
-    public function fetchBasicPlaces(string $query, ?string $pageToken = null): array
+    public function fetchBasicPlaces(string $query, ?string $pageToken = null, ?string $location = null, ?int $radius = null): array
     {
         if (empty($this->apiKey) || $this->apiKey === 'your_key_here') {
             return [
@@ -88,6 +88,12 @@ class GoogleMapsService
             ];
             if ($pageToken) {
                 $params['pagetoken'] = $pageToken;
+            }
+            if ($location) {
+                $params['location'] = $location;
+            }
+            if ($radius) {
+                $params['radius'] = $radius;
             }
 
             $response = Http::withoutVerifying()->get('https://maps.googleapis.com/maps/api/place/textsearch/json', $params);
@@ -137,7 +143,7 @@ class GoogleMapsService
         try {
             $response = Http::withoutVerifying()->get('https://maps.googleapis.com/maps/api/place/details/json', [
                 'place_id' => $placeId,
-                'fields' => 'name,formatted_phone_number,formatted_address,website,place_id',
+                'fields' => 'name,formatted_phone_number,formatted_address,website,place_id,rating,user_ratings_total',
                 'key' => $this->apiKey,
             ]);
 
@@ -151,6 +157,8 @@ class GoogleMapsService
                         'address' => $result['formatted_address'] ?? null,
                         'phone' => $result['formatted_phone_number'] ?? null,
                         'website' => $result['website'] ?? null,
+                        'rating' => $result['rating'] ?? 0.0,
+                        'user_ratings_total' => $result['user_ratings_total'] ?? 0,
                     ];
                 }
             }

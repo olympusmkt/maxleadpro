@@ -406,13 +406,15 @@ class AdminController extends Controller
     {
         $query = trim($request->input('query'));
         $pageToken = $request->input('pagetoken');
+        $location = $request->input('location');
+        $radius = $request->input('radius');
         
         if (empty($query)) {
             return response()->json(['error' => 'O termo de pesquisa é obrigatório.'], 400);
         }
 
         try {
-            $result = $this->mapsService->fetchBasicPlaces($query, $pageToken);
+            $result = $this->mapsService->fetchBasicPlaces($query, $pageToken, $location, $radius);
             return response()->json([
                 'status' => 'success',
                 'places' => $result['places'] ?? [],
@@ -489,6 +491,8 @@ class AdminController extends Controller
                 'address' => $finalAddress,
                 'phone' => $phone,
                 'website' => $website,
+                'rating' => $details['rating'] ?? 0.0,
+                'user_ratings_total' => $details['user_ratings_total'] ?? 0,
             ], $searchQuery, $email);
             
             $leadData['batch_id'] = $batchId;
@@ -531,14 +535,23 @@ class AdminController extends Controller
         $phone = trim($place['phone'] ?? '');
         $address = trim($place['address'] ?? '');
         $website = trim($place['website'] ?? '');
+        $rating = (float) ($place['rating'] ?? 0.0);
+        $reviewsCount = (int) ($place['user_ratings_total'] ?? 0);
 
         // 1. Calculate AQC (completeness percentage)
         $score = 0;
-        if (!empty($name)) $score += 20;
-        if (!empty($address)) $score += 20;
-        if (!empty($phone)) $score += 20;
-        if (!empty($website)) $score += 20;
+        if (!empty($name)) $score += 15;
+        if (!empty($address)) $score += 15;
+        if (!empty($phone)) $score += 15;
+        if (!empty($website)) $score += 15;
         if (!empty($email)) $score += 20;
+        
+        // Add score based on rating and reviews
+        if ($reviewsCount < 5 || $rating < 4.0) {
+            $score += 20; // High potential for optimization services
+        } else {
+            $score += 10; // Already doing well, but could use other services
+        }
 
         // 2. Classify website type
         $websiteType = 'none';
@@ -584,6 +597,8 @@ class AdminController extends Controller
             'address' => $address ?: null,
             'website' => $website ?: null,
             'aqc' => $score,
+            'rating' => $rating,
+            'reviews_count' => $reviewsCount,
             'niche' => $niche,
             'ddd' => $ddd,
             'website_type' => $websiteType,

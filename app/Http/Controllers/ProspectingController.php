@@ -177,9 +177,10 @@ class ProspectingController extends Controller
             $message = "Olá [nome], tudo bem? Notei que o perfil da sua empresa está muito bem posicionado no Google, mas percebi algumas oportunidades de otimização digital. Podemos conversar?";
         }
 
-        // 3. Replace variables
+        // 3. Replace variables and process Spintax
         $message = str_replace('[nome]', $lead->name, $message);
         $message = str_replace('[nicho]', $lead->niche, $message);
+        $message = \App\Helpers\SpintaxHelper::process($message);
 
         // 4. Log contact
         $this->logContactInternal($lead);
