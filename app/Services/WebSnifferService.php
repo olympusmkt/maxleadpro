@@ -60,6 +60,10 @@ class WebSnifferService
                 'paragraphs' => [],
                 'images' => [],
                 'colors' => [],
+                'emails' => [],
+                'phones' => [],
+                'cnpjs' => [],
+                'registrations' => [],
             ];
 
             // Title
@@ -127,6 +131,24 @@ class WebSnifferService
             arsort($colors);
             $data['colors'] = array_slice(array_keys($colors), 0, 3);
 
+            // Extract raw text for regex mining
+            $rawText = $crawler->text();
+
+            if (preg_match_all('/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/', $rawText, $matches)) {
+                $data['emails'] = array_values(array_unique($matches[0]));
+            }
+            if (preg_match_all('/(?:\+55\s?)?(?:\(?\d{2}\)?\s?)?\d{4,5}[-\s]?\d{4}/', $rawText, $matches)) {
+                // Filter out fake phones like CNPJ parts, basic cleanup
+                $validPhones = array_filter($matches[0], function($p) { return strlen(preg_replace('/\D/', '', $p)) >= 10; });
+                $data['phones'] = array_values(array_unique($validPhones));
+            }
+            if (preg_match_all('/\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/', $rawText, $matches)) {
+                $data['cnpjs'] = array_values(array_unique($matches[0]));
+            }
+            if (preg_match_all('/(?:CRM|CRO|CFM|OAB|CRECI|CORE|CRMV)[-\s]?[A-Z]{0,2}[-\s]?\d+/i', $rawText, $matches)) {
+                $data['registrations'] = array_values(array_unique($matches[0]));
+            }
+
             return $data;
 
         } catch (\Illuminate\Http\Client\ConnectionException $e) {
@@ -177,6 +199,44 @@ class WebSnifferService
         $content .= "\n## Paleta de Cores Extraída\n";
         foreach ($data['colors'] as $color) {
             $content .= "- {$color}\n";
+        }
+
+        $content .= "\n## Dados Encontrados no Site\n";
+        
+        $content .= "### CNPJs\n";
+        if (!empty($data['cnpjs'])) {
+            foreach ($data['cnpjs'] as $cnpj) {
+                $content .= "- {$cnpj}\n";
+            }
+        } else {
+            $content .= "- *Nenhum CNPJ encontrado*\n";
+        }
+        
+        $content .= "\n### Registros Profissionais (CRM/CRO/OAB/etc)\n";
+        if (!empty($data['registrations'])) {
+            foreach ($data['registrations'] as $reg) {
+                $content .= "- {$reg}\n";
+            }
+        } else {
+            $content .= "- *Nenhum registro encontrado*\n";
+        }
+        
+        $content .= "\n### E-mails no Site\n";
+        if (!empty($data['emails'])) {
+            foreach ($data['emails'] as $em) {
+                $content .= "- {$em}\n";
+            }
+        } else {
+            $content .= "- *Nenhum e-mail encontrado*\n";
+        }
+
+        $content .= "\n### Telefones no Site\n";
+        if (!empty($data['phones'])) {
+            foreach ($data['phones'] as $ph) {
+                $content .= "- {$ph}\n";
+            }
+        } else {
+            $content .= "- *Nenhum telefone válido encontrado*\n";
         }
 
         return $content;

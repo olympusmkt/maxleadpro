@@ -100,7 +100,7 @@ body {
     color: var(--accent);
 }
 
-.nav-links {
+.nav-links, .nav-menu {
     list-style: none;
     display: flex;
     flex-direction: column;
