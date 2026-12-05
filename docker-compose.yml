@@ -1,0 +1,44 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tenant-maxleadpro
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      # Uploads e arquivos públicos persistentes
+      - ./storage/app:/var/www/html/storage/app
+      # Logs persistentes no host
+      - ./storage/logs:/var/www/html/storage/logs
+      # Banco de dados SQLite persistente
+      - ./database:/var/www/html/database
+    networks:
+      - proxy-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1024M
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy-network"
+
+      # Router HTTP (porta 80)
+      - "traefik.http.routers.maxleadpro-http.rule=${TRAEFIK_HOST_RULE:-Host(`leads.insanemarketing.com.br`)}"
+      - "traefik.http.routers.maxleadpro-http.entrypoints=web"
+
+      # Router HTTPS (porta 443 - SSL Let's Encrypt automático)
+      - "traefik.http.routers.maxleadpro-https.rule=${TRAEFIK_HOST_RULE:-Host(`leads.insanemarketing.com.br`)}"
+      - "traefik.http.routers.maxleadpro-https.entrypoints=websecure"
+      - "traefik.http.routers.maxleadpro-https.tls=true"
+      - "traefik.http.routers.maxleadpro-https.tls.certresolver=letsencrypt"
+
+      # Porta interna do container (Nginx / PHP-FPM escutando na porta 80)
+      - "traefik.http.services.maxleadpro.loadbalancer.server.port=80"
+
+networks:
+  proxy-network:
+    external: true
+

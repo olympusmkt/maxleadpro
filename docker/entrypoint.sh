@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -e
+
+PORT="${PORT:-80}"
+
+# Substitute dynamic PORT in Nginx configuration
+sed -i "s/__PORT__/$PORT/g" /etc/nginx/sites-available/default
+
+# Ensure storage and database directories exist and have proper permissions
+mkdir -p /var/www/html/storage/app/public \
+         /var/www/html/storage/framework/sessions \
+         /var/www/html/storage/framework/views \
+         /var/www/html/storage/framework/cache/data \
+         /var/www/html/storage/logs \
+         /var/www/html/bootstrap/cache \
+         /var/www/html/database
+
+# Setup SQLite if using sqlite
+if [ "${DB_CONNECTION}" = "sqlite" ] || [ -z "${DB_CONNECTION}" ]; then
+    if [ ! -f /var/www/html/database/database.sqlite ]; then
+        touch /var/www/html/database/database.sqlite
+    fi
+    chmod 666 /var/www/html/database/database.sqlite
+fi
+
+# Set ownership and full read/write permissions for web server (www-data)
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/database
+chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/database
+chmod 777 /var/www/html/database
+
+echo "==> Creating storage link..."
+php artisan storage:link --force || true
+
+echo "==> Running database migrations..."
+php artisan migrate --force
+
+if [ "${RUN_SEEDERS:-false}" = "true" ]; then
+    echo "==> Running database seeders..."
+    php artisan db:seed --force
+fi
+
+echo "==> Caching Laravel configuration, routes and views..."
+php artisan config:cache || true
+php artisan route:cache || true
+php artisan view:cache || true
+
+echo "==> Starting PHP-FPM and Nginx on port $PORT..."
+php-fpm -D
+nginx -g 'daemon off;'
+
