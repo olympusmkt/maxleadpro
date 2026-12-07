@@ -35,4 +35,21 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | MaxLead AI Studio (editor integrado por prompt)
+    |--------------------------------------------------------------------------
+    | Suporta provedores compatíveis com OpenAI (OpenAI, DeepSeek, OpenRouter,
+    | Groq, Ollama/LM Studio), Google Gemini e Anthropic. As credenciais também
+    | podem ser gravadas pela interface em storage/app/ai/settings.json.
+    */
+    'ai' => [
+        'provider' => env('AI_PROVIDER', 'deepseek'),
+        'api_key' => env('AI_API_KEY'),
+        'base_url' => env('AI_BASE_URL', 'https://api.deepseek.com/v1'),
+        'model' => env('AI_MODEL', 'deepseek-chat'),
+        'temperature' => (float) env('AI_TEMPERATURE', 0.2),
+        'max_tokens' => (int) env('AI_MAX_TOKENS', 8000),
+    ],
+
 ];

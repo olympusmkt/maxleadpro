@@ -1,235 +1,289 @@
 @extends('layouts.admin')
 
-@section('title', 'Módulo Financeiro')
-@section('header_title', 'Módulo Financeiro')
+@section('title', 'Contratos & Análise de Ganhos')
+@section('header_title', 'Contratos & Análise de Ganhos')
+@section('header_subtitle', 'Adicione contratos, gere minutas prontas para assinatura e acompanhe MRR, ARR e pipeline de vendas.')
+
+@section('header_actions')
+    <button type="button" class="btn btn-primary btn-sm" onclick="openNewContractModal()">
+        <i class="fas fa-file-signature"></i> Novo Contrato / Proposta
+    </button>
+@endsection
 
 @section('content')
-    <!-- Financial Metrics Grid -->
-    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 2.5rem;">
-        <div class="stat-card" style="border-color: rgba(16, 185, 129, 0.2);">
-            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--success);">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 24px; height: 24px;">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.751-.257a6.002 6.002 0 0 0 3.39-3.39l.257-.751M18 10.5h-1.5m-3-3H12" />
-                </svg>
-            </div>
+    <!-- Financial KPIs -->
+    <div class="grid-5" style="margin-bottom: 1.5rem;">
+        <div class="stat-card" style="border-color: rgba(16, 185, 129, 0.35);">
+            <div class="stat-icon" style="background: var(--success-soft); color: var(--success);"><i class="fas fa-sack-dollar"></i></div>
             <div>
-                <div class="stat-value" style="color: var(--success);">
-                    R$ {{ number_format($stats['mrr'], 2, ',', '.') }}
-                </div>
-                <div class="stat-label">MRR (Faturamento Ativo)</div>
+                <div class="stat-value" style="color: var(--success); font-size: 1.35rem;">R$ {{ number_format($stats['mrr'], 2, ',', '.') }}</div>
+                <div class="stat-label">MRR Ativo</div>
             </div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 24px; height: 24px;">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5h.007m-.007 3h.007m-.007 3h.007m-.007 3h.007m-.007 3h.007M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                </svg>
-            </div>
+            <div class="stat-icon" style="background: var(--primary-soft); color: var(--primary);"><i class="fas fa-chart-line"></i></div>
             <div>
-                <div class="stat-value">
-                    R$ {{ number_format($stats['avg_ticket'], 2, ',', '.') }}
-                </div>
-                <div class="stat-label">Ticket Médio de Venda</div>
+                <div class="stat-value" style="font-size: 1.35rem;">R$ {{ number_format($stats['arr'], 2, ',', '.') }}</div>
+                <div class="stat-label">Projeção Anual (ARR)</div>
             </div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon" style="background: rgba(6, 182, 212, 0.15); color: var(--accent);">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 24px; height: 24px;">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                </svg>
+            <div class="stat-icon" style="background: var(--accent-soft); color: var(--accent);"><i class="fas fa-receipt"></i></div>
+            <div>
+                <div class="stat-value" style="font-size: 1.35rem;">R$ {{ number_format($stats['avg_ticket'], 2, ',', '.') }}</div>
+                <div class="stat-label">Ticket Médio</div>
             </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background: var(--warning-soft); color: var(--warning);"><i class="fas fa-hourglass-half"></i></div>
+            <div>
+                <div class="stat-value" style="color: var(--warning); font-size: 1.35rem;">R$ {{ number_format($stats['pipeline_value'], 2, ',', '.') }}</div>
+                <div class="stat-label">Em Proposta ({{ $stats['pending_proposals'] }})</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background: var(--info-soft); color: var(--info);"><i class="fas fa-file-contract"></i></div>
             <div>
                 <div class="stat-value">{{ $stats['active_contracts'] }}</div>
                 <div class="stat-label">Contratos Ativos</div>
             </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #F59E0B;">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 24px; height: 24px;">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.03 0 1.9.693 2.166 1.638m-7.377 12.408 9-9" />
-                </svg>
-            </div>
-            <div>
-                <div class="stat-value">{{ $stats['pending_proposals'] }}</div>
-                <div class="stat-label">Propostas em Negociação</div>
-            </div>
-        </div>
     </div>
 
     @if($errors->any())
-        <div class="alert alert-danger" style="margin-bottom: 2rem; border-radius: 8px;">
-            <ul style="margin: 0; padding-left: 20px;">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
+        <div class="alert alert-danger">
+            <ul style="margin: 0; padding-left: 18px;">
+                @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
             </ul>
         </div>
     @endif
 
-    <!-- Leads List and Financial Actions -->
-    <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
-            <div>
-                <h3 style="font-size: 1.2rem; font-weight: 600;">Monitoramento de Contratos e Tickets</h3>
-                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">
-                    Monitore o faturamento, anexe arquivos de contrato e edite valores acordados com os clientes.
-                </p>
+    <!-- Revenue Chart + Contract List -->
+    <div style="display: grid; grid-template-columns: 1fr 2.1fr; gap: 1.5rem; align-items: start;" class="fin-grid">
+        <div class="card glass">
+            <div class="card-head" style="margin-bottom: 1rem;">
+                <div>
+                    <h3 class="card-title"><i class="fas fa-chart-bar" style="color: var(--success);"></i> Ganhos por Nicho</h3>
+                    <p class="card-subtitle">Soma dos tickets contratados e em proposta.</p>
+                </div>
             </div>
-
-            <!-- Filter Status -->
-            <form method="GET" action="{{ route('admin.financial') }}">
-                <select name="contract_status" class="form-control" style="width: 200px;" onchange="this.form.submit()">
-                    <option value="">Todos contratos</option>
-                    <option value="sem_contrato" {{ $statusFilter == 'sem_contrato' ? 'selected' : '' }}>Sem Contrato</option>
-                    <option value="ativo" {{ $statusFilter == 'ativo' ? 'selected' : '' }}>Ativo</option>
-                    <option value="cancelado" {{ $statusFilter == 'cancelado' ? 'selected' : '' }}>Cancelado</option>
-                    <option value="expirado" {{ $statusFilter == 'expirado' ? 'selected' : '' }}>Expirado</option>
-                </select>
-            </form>
+            @if($revenueByNiche->isEmpty())
+                <p style="color: var(--text-secondary); font-size: 0.85rem;">Adicione tickets para visualizar o gráfico de distribuição por nicho.</p>
+            @else
+                <div style="height: 240px; position: relative;">
+                    <canvas id="nicheRevenueChart"></canvas>
+                </div>
+            @endif
         </div>
 
-        @if($leads->isEmpty())
-            <div style="text-align: center; padding: 4rem 1rem; color: var(--text-secondary);">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 48px; height: 48px; margin: 0 auto 1.25rem; opacity: 0.4;">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.751-.257a6.002 6.002 0 0 0 3.39-3.39l.257-.751M18 10.5h-1.5m-3-3H12" />
-                </svg>
-                Não há leads correspondentes aos filtros em negociação ativa ou fechados.
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h3 class="card-title"><i class="fas fa-file-invoice-dollar" style="color: var(--accent);"></i> Carteira de Contratos & Propostas</h3>
+                    <p class="card-subtitle">Gerencie valores, anexe PDFs assinados ou gere minutas prontas para impressão.</p>
+                </div>
+                <form method="GET" action="{{ route('admin.financial') }}" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <input type="text" name="search" class="form-control" value="{{ $search }}" placeholder="Buscar cliente..." style="width: 170px;">
+                    <select name="contract_status" class="form-select" style="width: 165px;" onchange="this.form.submit()">
+                        <option value="">Todos Status</option>
+                        <option value="sem_contrato" {{ $statusFilter === 'sem_contrato' ? 'selected' : '' }}>Sem Contrato</option>
+                        <option value="ativo" {{ $statusFilter === 'ativo' ? 'selected' : '' }}>Ativo</option>
+                        <option value="cancelado" {{ $statusFilter === 'cancelado' ? 'selected' : '' }}>Cancelado</option>
+                        <option value="expirado" {{ $statusFilter === 'expirado' ? 'selected' : '' }}>Expirado</option>
+                    </select>
+                </form>
             </div>
-        @else
-            <div class="table-wrapper">
-                <table class="custom-table">
-                    <thead>
-                        <tr>
-                            <th>Lead</th>
-                            <th>Nicho</th>
-                            <th>Fase Atual</th>
-                            <th>Status Contrato</th>
-                            <th>Valor Ticket</th>
-                            <th>Arquivo do Contrato</th>
-                            <th style="text-align: right;">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($leads as $lead)
+
+            @if($leads->isEmpty())
+                <div style="text-align: center; padding: 3rem 1rem; color: var(--text-secondary);">
+                    Nenhum contrato ou proposta registrada. Clique em <strong>Novo Contrato / Proposta</strong> para começar.
+                </div>
+            @else
+                <div class="table-wrapper">
+                    <table class="custom-table">
+                        <thead>
                             <tr>
-                                <td style="font-weight: 600; color: var(--text-primary);">
-                                    {{ $lead->name }}
-                                </td>
-                                <td>
-                                    <span class="badge badge-info">{{ $lead->niche }}</span>
-                                </td>
-                                <td>
-                                    <span class="badge" style="background: rgba(255,255,255,0.05); color: var(--text-primary);">
-                                        {{ $lead->prospecting_status === 'fechado' ? 'Fechado' : 'Proposta Enviada' }}
-                                    </span>
-                                </td>
-                                <td>
-                                    @if($lead->contract_status === 'ativo')
-                                        <span class="badge badge-success">Ativo</span>
-                                    @elseif($lead->contract_status === 'sem_contrato')
-                                        <span class="badge" style="background: rgba(255,255,255,0.05); color: var(--text-secondary);">Sem Contrato</span>
-                                    @elseif($lead->contract_status === 'cancelado')
-                                        <span class="badge badge-danger">Cancelado</span>
-                                    @else
-                                        <span class="badge badge-generic">Expirado</span>
-                                    @endif
-                                </td>
-                                <td style="font-weight: 700; color: var(--accent);">
-                                    <span class="pulse">R$ {{ number_format($lead->ticket_value, 2, ',', '.') }}</span>
-                                </td>
-                                <td>
-                                    @if($lead->contract_file)
-                                        <a href="{{ asset('storage/' . $lead->contract_file) }}" target="_blank" style="color: var(--accent); text-decoration: underline; font-weight: 500; font-size: 0.9rem;" download>
-                                            Baixar Contrato
-                                        </a>
-                                    @else
-                                        <span style="color: var(--text-secondary); font-style: italic;">Pendente</span>
-                                    @endif
-                                </td>
-                                <td style="text-align: right; display: flex; gap: 0.5rem; justify-content: flex-end;">
-                                    <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="openFinancialModal({{ $lead }})">
-                                        Editar Financeiro
-                                    </button>
-                                    <form action="{{ route('admin.financial.clear', $lead) }}" method="POST" class="secure-delete-form">
-                                        @csrf
-                                        <button type="submit" class="btn btn-danger btn-delete-secure" style="padding: 0.4rem 0.8rem; border-radius: 6px; font-size: 0.8rem;">
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 14px; height: 14px; margin-right: 4px; display: inline-block;">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                                            </svg>
-                                            Limpar Contrato
-                                        </button>
-                                    </form>
-                                </td>
+                                <th>Cliente</th>
+                                <th>Status</th>
+                                <th>Mensalidade</th>
+                                <th>Vigência</th>
+                                <th>Documento</th>
+                                <th style="text-align: right;">Ações</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
+                        </thead>
+                        <tbody>
+                            @foreach($leads as $lead)
+                                <tr>
+                                    <td>
+                                        <div style="font-weight: 700;">{{ $lead->name }}</div>
+                                        <div style="font-size: 0.76rem; color: var(--text-secondary);">{{ $lead->niche ?: 'Geral' }}</div>
+                                    </td>
+                                    <td>
+                                        @if($lead->contract_status === 'ativo')
+                                            <span class="badge badge-success">Ativo</span>
+                                        @elseif($lead->contract_status === 'cancelado')
+                                            <span class="badge badge-danger">Cancelado</span>
+                                        @elseif($lead->contract_status === 'expirado')
+                                            <span class="badge badge-warning">Expirado</span>
+                                        @else
+                                            <span class="badge badge-neutral">Proposta</span>
+                                        @endif
+                                    </td>
+                                    <td style="font-weight: 800; color: var(--success); white-space: nowrap;">
+                                        R$ {{ number_format((float) $lead->ticket_value, 2, ',', '.') }}
+                                    </td>
+                                    <td style="font-size: 0.8rem; color: var(--text-secondary);">
+                                        {{ $lead->contract_duration_months ?: 12 }}m
+                                        @if($lead->contract_started_at)
+                                            <div style="font-size:0.72rem; color:var(--text-muted);">Início {{ $lead->contract_started_at->format('d/m/Y') }}</div>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                                            <a href="{{ route('admin.financial.contract-preview', $lead) }}" target="_blank" class="btn btn-secondary btn-sm" title="Gerar Minuta de Contrato">
+                                                <i class="fas fa-file-pdf"></i> Minuta
+                                            </a>
+                                            @if($lead->contract_file)
+                                                <a href="{{ asset('storage/' . $lead->contract_file) }}" target="_blank" class="btn btn-secondary btn-sm" download>
+                                                    <i class="fas fa-download"></i> Anexo
+                                                </a>
+                                            @endif
+                                        </div>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <div style="display:inline-flex; gap:0.35rem;">
+                                            <button type="button" class="btn btn-primary btn-sm" onclick='openEditContractModal(@json($lead))'>
+                                                <i class="fas fa-pen"></i>
+                                            </button>
+                                            <form action="{{ route('admin.financial.clear', $lead) }}" method="POST" class="secure-delete-form" style="margin:0;">
+                                                @csrf
+                                                <button type="submit" class="btn btn-danger btn-sm" title="Limpar Contrato">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
     </div>
 
-    <!-- Financial Edit Modal -->
-    <div id="financialModal" style="display: none; position: fixed; inset: 0; background: rgba(11, 15, 25, 0.85); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(8px);">
-        <div class="card" style="max-width: 500px; width: 100%; margin: 1rem; border-color: var(--primary);">
-            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--accent);">
-                Ajustar Informações Financeiras
-            </h3>
-
+    <!-- Modal: Create / Edit Contract -->
+    <div id="financialModal" class="modal-overlay" onclick="if(event.target === this) this.classList.remove('open')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title" id="finModalTitle"><i class="fas fa-file-signature" style="color:var(--primary);"></i> Contrato & Faturamento</h3>
+                <button type="button" class="modal-close" onclick="document.getElementById('financialModal').classList.remove('open')"><i class="fas fa-times"></i></button>
+            </div>
             <form action="{{ route('admin.financial.update') }}" method="POST" enctype="multipart/form-data">
                 @csrf
-                <input type="hidden" name="lead_id" id="editLeadId">
-
                 <div class="form-group">
-                    <label class="form-label" for="editLeadName">Nome da Empresa</label>
-                    <input type="text" id="editLeadName" class="form-control" readonly style="opacity: 0.6;">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="editTicketValue">Valor do Ticket Mensal (R$)</label>
-                    <input type="number" step="0.01" min="0" name="ticket_value" id="editTicketValue" class="form-control" required>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="editContractStatus">Status do Contrato</label>
-                    <select name="contract_status" id="editContractStatus" class="form-control">
-                        <option value="sem_contrato">Sem Contrato</option>
-                        <option value="ativo">Ativo</option>
-                        <option value="cancelado">Cancelado</option>
-                        <option value="expirado">Expirado</option>
+                    <label class="form-label">Cliente / Lead *</label>
+                    <select name="lead_id" id="editLeadId" class="form-select" required>
+                        @foreach($allSelectableLeads as $sl)
+                            <option value="{{ $sl->id }}">{{ $sl->name }} ({{ $sl->niche ?: 'Geral' }})</option>
+                        @endforeach
                     </select>
                 </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="editContractFile">Anexar Arquivo do Contrato (PDF, DOC)</label>
-                    <input type="file" name="contract_file" id="editContractFile" class="form-control">
+                <div class="grid-2" style="gap: 0.85rem;">
+                    <div class="form-group">
+                        <label class="form-label">Ticket Mensal (R$) *</label>
+                        <input type="text" name="ticket_value" id="editTicketValue" class="form-control" placeholder="Ex: 1500,00" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status do Contrato *</label>
+                        <select name="contract_status" id="editContractStatus" class="form-select">
+                            <option value="sem_contrato">Proposta / Sem Contrato</option>
+                            <option value="ativo">Ativo (Entra no MRR)</option>
+                            <option value="cancelado">Cancelado</option>
+                            <option value="expirado">Expirado</option>
+                        </select>
+                    </div>
                 </div>
-
-                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
-                    <button type="button" class="btn btn-secondary" style="padding: 0.6rem 1.5rem;" onclick="closeFinancialModal()">
-                        Cancelar
-                    </button>
-                    <button type="submit" class="btn btn-primary" style="padding: 0.6rem 2rem;">
-                        Salvar Alterações
-                    </button>
+                <div class="grid-2" style="gap: 0.85rem;">
+                    <div class="form-group">
+                        <label class="form-label">Data de Início</label>
+                        <input type="date" name="contract_started_at" id="editContractStart" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Vigência (Meses)</label>
+                        <input type="number" name="contract_duration_months" id="editContractDuration" class="form-control" min="1" max="60" value="12">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Escopo / Cláusulas Adicionais (aparece na Minuta)</label>
+                    <textarea name="contract_notes" id="editContractNotes" class="form-control" rows="3" placeholder="Ex: Desenvolvimento de Landing Page responsiva, hospedagem e gestão de tráfego pago mensal."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Anexar Contrato Assinado (PDF/DOC - Opcional)</label>
+                    <input type="file" name="contract_file" class="form-control" accept=".pdf,.doc,.docx">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('financialModal').classList.remove('open')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar Contrato</button>
                 </div>
             </form>
         </div>
     </div>
+
+    <style>
+        @media (max-width: 1080px) { .fin-grid { grid-template-columns: 1fr !important; } }
+    </style>
 @endsection
 
 @section('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    function openFinancialModal(lead) {
-        document.getElementById('editLeadId').value = lead.id;
-        document.getElementById('editLeadName').value = lead.name;
-        document.getElementById('editTicketValue').value = lead.ticket_value;
-        document.getElementById('editContractStatus').value = lead.contract_status;
-        
-        document.getElementById('financialModal').style.display = 'flex';
+    function openNewContractModal() {
+        document.getElementById('finModalTitle').innerHTML = '<i class="fas fa-file-signature" style="color:var(--primary);"></i> Novo Contrato / Proposta';
+        document.getElementById('editTicketValue').value = '';
+        document.getElementById('editContractStatus').value = 'ativo';
+        document.getElementById('editContractStart').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('editContractDuration').value = 12;
+        document.getElementById('editContractNotes').value = '';
+        document.getElementById('financialModal').classList.add('open');
     }
 
-    function closeFinancialModal() {
-        document.getElementById('financialModal').style.display = 'none';
+    function openEditContractModal(lead) {
+        document.getElementById('finModalTitle').innerHTML = `<i class="fas fa-pen" style="color:var(--accent);"></i> Editar · ${lead.name}`;
+        document.getElementById('editLeadId').value = lead.id;
+        document.getElementById('editTicketValue').value = lead.ticket_value || 0;
+        document.getElementById('editContractStatus').value = lead.contract_status || 'sem_contrato';
+        document.getElementById('editContractStart').value = lead.contract_started_at ? String(lead.contract_started_at).slice(0, 10) : '';
+        document.getElementById('editContractDuration').value = lead.contract_duration_months || 12;
+        document.getElementById('editContractNotes').value = lead.contract_notes || '';
+        document.getElementById('financialModal').classList.add('open');
     }
+
+    @if($revenueByNiche->isNotEmpty())
+    document.addEventListener('DOMContentLoaded', function() {
+        new Chart(document.getElementById('nicheRevenueChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: @json($revenueByNiche->pluck('niche')->map(fn($n) => $n ?: 'Geral')),
+                datasets: [{
+                    label: 'Receita (R$)',
+                    data: @json($revenueByNiche->pluck('total')->map(fn($v) => (float) $v)),
+                    backgroundColor: '#10B981',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+                    y: { ticks: { color: '#F8FAFC' }, grid: { display: false } }
+                }
+            }
+        });
+    });
+    @endif
 </script>
 @endsection

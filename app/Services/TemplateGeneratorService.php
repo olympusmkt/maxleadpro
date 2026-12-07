@@ -3,212 +3,647 @@
 namespace App\Services;
 
 use App\Models\Lead;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 class TemplateGeneratorService
 {
     /**
-     * Generate the copy data based on the sniffed data.
+     * Registry of all available Landing Page templates.
+     */
+    public static function getAvailableTemplates(): array
+    {
+        return [
+            'template-base' => [
+                'slug' => 'template-base',
+                'name' => 'Editorial Premium',
+                'category' => 'Autoridade & Serviços',
+                'badge' => 'Mais Versátil',
+                'description' => 'Layout editorial claro de alto contraste, ideal para clínicas, consultórios, advocacia e negócios locais.',
+                'accent' => '#0F766E',
+                'surface' => '#F8FAFC',
+                'icon' => 'fa-gem',
+            ],
+            'template-corporate' => [
+                'slug' => 'template-corporate',
+                'name' => 'Corporativo Executive',
+                'category' => 'B2B & Tecnologia',
+                'badge' => 'Dark Alto Contraste',
+                'description' => 'Visual executivo escuro com grids bento, prova de autoridade e foco em credibilidade corporativa.',
+                'accent' => '#7C5CFF',
+                'surface' => '#0B0F1A',
+                'icon' => 'fa-building',
+            ],
+            'template-conversion' => [
+                'slug' => 'template-conversion',
+                'name' => 'Landing Express Pro',
+                'category' => 'Alta Conversão',
+                'badge' => 'Foco WhatsApp',
+                'description' => 'Estrutura enxuta orientada a ação imediata com hero split, oferta clara, benefícios e CTA recorrente.',
+                'accent' => '#EA580C',
+                'surface' => '#111827',
+                'icon' => 'fa-bolt',
+            ],
+            'phantom-x9' => [
+                'slug' => 'phantom-x9',
+                'name' => 'Gamer 3D Showcase',
+                'category' => 'Produto & E-commerce 3D',
+                'badge' => 'Criada do 0',
+                'description' => 'Landing page flagship de produto (KRONOS PHANTOM X9 PRO) com palco 3D multi-ângulo, vista explodida interativa dos drivers e paleta branco/preto/roxo.',
+                'accent' => '#7C3AED',
+                'surface' => '#09090E',
+                'icon' => 'fa-headphones',
+            ],
+            'lf-resolve' => [
+                'slug' => 'lf-resolve',
+                'name' => 'Consultoria 3D Flagship (LF Resolve)',
+                'category' => 'Consultoria Financeira & Crédito',
+                'badge' => 'Base Phantom X9',
+                'description' => 'Modelo Phantom X9 adaptado para Lopes Ferreira Consultoria Financeira (LF Resolve) com paleta Azul Marinho + Dourado, palco 3D, console interativo em 4 etapas e simulador de Rating.',
+                'accent' => '#0B2A6B',
+                'surface' => '#060B18',
+                'icon' => 'fa-shield-halved',
+            ],
+        ];
+    }
+
+    /**
+     * Groups of editable variables exposed to the operator UI.
+     */
+    public static function getEditableSchema(): array
+    {
+        return [
+            'Identidade & Cores' => [
+                'NOME_EMPRESA' => ['label' => 'Nome da Empresa', 'type' => 'text'],
+                'NICHO_EMPRESA' => ['label' => 'Nicho / Segmento', 'type' => 'text'],
+                'PRIMARY_COLOR' => ['label' => 'Cor Primária (Hex)', 'type' => 'color'],
+                'SECONDARY_COLOR' => ['label' => 'Cor Secundária (Hex)', 'type' => 'color'],
+                'LOGO_URL' => ['label' => 'URL da Logo', 'type' => 'url'],
+                'HERO_IMAGE' => ['label' => 'Imagem Principal (Hero)', 'type' => 'url'],
+                'ABOUT_IMAGE' => ['label' => 'Imagem Sobre Nós', 'type' => 'url'],
+                'SERVICES_IMAGE' => ['label' => 'Imagem de Serviços', 'type' => 'url'],
+            ],
+            'Hero & Proposta de Valor' => [
+                'HERO_TAG' => ['label' => 'Tag Superior', 'type' => 'text'],
+                'HERO_TITULO' => ['label' => 'Título Principal (H1)', 'type' => 'text'],
+                'HERO_SUBTITULO' => ['label' => 'Subtítulo de Destaque', 'type' => 'text'],
+                'HERO_PARAGRAFO' => ['label' => 'Descrição do Hero', 'type' => 'textarea'],
+                'HERO_BTN_1' => ['label' => 'Botão Principal', 'type' => 'text'],
+                'HERO_BTN_2' => ['label' => 'Botão Secundário', 'type' => 'text'],
+            ],
+            'Sobre & Serviços' => [
+                'SOBRE_TITULO' => ['label' => 'Título Sobre', 'type' => 'text'],
+                'SOBRE_PARAGRAFO' => ['label' => 'Texto Sobre Nós', 'type' => 'textarea'],
+                'SERVICO_CARD_1_TITULO' => ['label' => 'Serviço 1 · Título', 'type' => 'text'],
+                'SERVICO_CARD_1_TEXTO' => ['label' => 'Serviço 1 · Descrição', 'type' => 'textarea'],
+                'SERVICO_CARD_2_TITULO' => ['label' => 'Serviço 2 · Título', 'type' => 'text'],
+                'SERVICO_CARD_2_TEXTO' => ['label' => 'Serviço 2 · Descrição', 'type' => 'textarea'],
+                'SERVICO_CARD_3_TITULO' => ['label' => 'Serviço 3 · Título', 'type' => 'text'],
+                'SERVICO_CARD_3_TEXTO' => ['label' => 'Serviço 3 · Descrição', 'type' => 'textarea'],
+            ],
+            'Contato & CTA Final' => [
+                'TELEFONE' => ['label' => 'Telefone / WhatsApp', 'type' => 'text'],
+                'EMAIL' => ['label' => 'E-mail de Contato', 'type' => 'text'],
+                'ENDERECO' => ['label' => 'Endereço Completo', 'type' => 'text'],
+                'CTA_FINAL_TITULO' => ['label' => 'CTA Final · Título', 'type' => 'text'],
+                'CTA_FINAL_SUBTITULO' => ['label' => 'CTA Final · Subtítulo', 'type' => 'textarea'],
+                'CTA_FINAL_BTN' => ['label' => 'CTA Final · Texto do Botão', 'type' => 'text'],
+            ],
+        ];
+    }
+
+    /**
+     * Generate 100% dynamic, niche-agnostic copy & visual variables from Lead + Sniffed website data.
      */
     public function generateCopyData(Lead $lead, array $scrapedData, string $templateName = 'template-base'): array
     {
         $h1 = $scrapedData['h1'] ?? [];
         $h2 = $scrapedData['h2'] ?? [];
+        $h3 = $scrapedData['h3'] ?? [];
         $p = $scrapedData['paragraphs'] ?? [];
+        $services = $scrapedData['services'] ?? [];
+        $social = $scrapedData['social_links'] ?? [];
 
-        // Generate default copy based on scraped data
-        $copyData = [
-            'NOME_EMPRESA' => $scrapedData['title'] ?? $lead->name,
-            'NICHO_EMPRESA' => $lead->niche,
-            'META_DESCRIPTION' => $scrapedData['meta_description'] ?? 'Especialista em ' . $lead->niche,
-            'META_KEYWORDS' => $lead->niche,
-            'MENU_1' => 'Serviços',
-            'MENU_2' => 'Diferenciais',
-            
-            // Hero Section - Usando o primeiro H1 encontrado, caso contrário default
-            'HERO_TAG' => 'Especialistas em ' . $lead->niche,
-            'CARGO_ESPECIALIDADE' => 'Soluções de alta qualidade',
-            'HERO_TITULO' => !empty($h1) ? $h1[0] : 'Transformando sua experiência em ' . $lead->niche,
-            'HERO_PARAGRAFO' => !empty($p) ? $p[0] : 'Oferecemos os melhores serviços com excelência e qualidade garantida.',
-            'HERO_BTN_1' => 'NOSSOS SERVIÇOS',
-            'HERO_BTN_2' => 'FALE CONOSCO',
-            'HERO_BADGE_TITULO' => 'Qualidade Garantida',
-            'HERO_BADGE_SUBTITULO' => 'Resultados reais',
-            
+        $brandName = trim((string) ($lead->name ?: ($scrapedData['brand_name'] ?? 'Sua Empresa')));
+        $niche = trim((string) ($lead->niche ?: 'Serviços Especializados'));
+
+        // Perfil do setor: define imagens, serviços e textos de apoio coerentes
+        // com o segmento real do cliente (advocacia, odontologia, etc.).
+        $sector = SectorLibraryService::resolve($niche);
+        $sectorImages = SectorLibraryService::imagesFor($niche);
+        $phone = trim((string) ($lead->phone ?: ($scrapedData['phones'][0] ?? '')));
+        $email = trim((string) ($lead->email ?: ($scrapedData['emails'][0] ?? '')));
+        $address = trim((string) ($lead->address ?: ($scrapedData['address'] ?? 'Atendimento presencial e online')));
+        $website = trim((string) ($lead->website ?: ($scrapedData['url'] ?? '#')));
+
+        $cleanPhoneDigits = preg_replace('/\D/', '', $phone);
+        if (strlen($cleanPhoneDigits) === 10 || strlen($cleanPhoneDigits) === 11) {
+            $cleanPhoneDigits = '55'.$cleanPhoneDigits;
+        }
+        $whatsappLink = ! empty($social['whatsapp'])
+            ? $social['whatsapp']
+            : ($cleanPhoneDigits ? "https://wa.me/{$cleanPhoneDigits}?text=".urlencode("Olá! Vim pelo site da {$brandName} e gostaria de solicitar um atendimento.") : '#contato');
+
+        // Colors with high-contrast defaults per template
+        $templates = self::getAvailableTemplates();
+        $defaultPrimary = $templates[$templateName]['accent'] ?? '#0F766E';
+        $primaryColor = $scrapedData['colors'][0] ?? ($scrapedData['primary_color'] ?? $defaultPrimary);
+        $secondaryColor = $scrapedData['colors'][1] ?? '#1E293B';
+        $primaryContrast = app(WebSnifferService::class)->getContrastColor($primaryColor);
+
+        // Images (smart assignment: Logo vs Hero vs About vs Services)
+        // Prioriza fotos reais do site do cliente; quando não existem (ou são
+        // genéricas/ícones), usa o acervo do setor em public/images/setores.
+        $allImages = array_values(array_filter($scrapedData['images'] ?? []));
+        $logoUrl = $scrapedData['logo_url'] ?? null;
+        $nonLogoImages = array_values(array_filter($allImages, fn ($img) => $img !== $logoUrl));
+        $usableImages = array_values(array_filter($nonLogoImages, fn ($img) => $this->isUsableImage($img)));
+
+        $heroCandidate = $this->isUsableImage($scrapedData['hero_image'] ?? null)
+            ? $scrapedData['hero_image']
+            : ($usableImages[0] ?? null);
+
+        $contentImages = array_values(array_unique(array_filter(array_merge(
+            [$heroCandidate],
+            $usableImages
+        ))));
+
+        $heroImage = $contentImages[0] ?? $sectorImages['hero'];
+        $aboutImage = $contentImages[1] ?? ($sectorImages['sobre'] ?: $heroImage);
+        $servicesImage = $contentImages[2] ?? ($sectorImages['servicos'] ?: $heroImage);
+        $galleryImages = ! empty($contentImages)
+            ? array_slice($contentImages, 0, 6)
+            : array_values(array_filter([
+                $sectorImages['hero'],
+                $sectorImages['sobre'],
+                $sectorImages['servicos'],
+            ]));
+
+        // Registration & CNPJ
+        $registration = ! empty($scrapedData['registrations'])
+            ? $scrapedData['registrations'][0]
+            : (! empty($scrapedData['cnpjs']) ? 'CNPJ '.$scrapedData['cnpjs'][0] : 'Atendimento Certificado');
+
+        // Build 6 service cards cleanly from scraped services or the sector playbook
+        $defaultServices = [];
+        foreach (array_slice($sector['services'], 0, 6) as $sectorService) {
+            $title = is_array($sectorService)
+                ? (string) ($sectorService['title'] ?? $sectorService[0] ?? '')
+                : (string) $sectorService;
+            $description = is_array($sectorService)
+                ? (string) ($sectorService['description'] ?? $sectorService[1] ?? '')
+                : '';
+
+            $defaultServices[] = [
+                'title' => $title ?: 'Atendimento Especializado',
+                'description' => $description ?: "Soluções completas em {$niche} para o seu momento.",
+            ];
+        }
+        while (count($defaultServices) < 6) {
+            $defaultServices[] = ['title' => 'Atendimento Especializado', 'description' => "Soluções sob medida em {$niche}."];
+        }
+
+        $resolvedServices = [];
+        for ($i = 0; $i < 6; $i++) {
+            $scrapedSvc = $services[$i] ?? null;
+            $fallbackTitle = $h2[$i] ?? ($h3[$i] ?? $defaultServices[$i]['title']);
+            $fallbackDesc = isset($p[$i + 1]) ? Str::limit($p[$i + 1], 150) : $defaultServices[$i]['description'];
+
+            $resolvedServices[$i] = [
+                'title' => ! empty($scrapedSvc['title']) ? Str::limit($scrapedSvc['title'], 60) : Str::limit($fallbackTitle, 60),
+                'description' => ! empty($scrapedSvc['description']) ? Str::limit($scrapedSvc['description'], 165) : $fallbackDesc,
+            ];
+        }
+
+        // Dynamic Hero Title / Paragraph
+        $heroTitle = ! empty($h1[0]) && mb_strlen($h1[0]) <= 110
+            ? $h1[0]
+            : $sector['headline'];
+
+        $heroParagraph = ! empty($p[0])
+            ? Str::limit($p[0], 240)
+            : (! empty($scrapedData['meta_description'])
+                ? Str::limit($scrapedData['meta_description'], 240)
+                : "A {$brandName} combina experiência prática, atendimento consultivo e soluções sob medida em {$niche} para entregar resultados consistentes.");
+
+        $aboutTitle = ! empty($h2[0]) && mb_strlen($h2[0]) <= 90
+            ? $h2[0]
+            : $sector['about_title'];
+
+        $aboutParagraph = ! empty($p[1])
+            ? Str::limit($p[1], 320)
+            : $sector['about_text'];
+
+        $aboutParagraph2 = ! empty($p[2])
+            ? Str::limit($p[2], 260)
+            : 'Cada atendimento é planejado individualmente para garantir agilidade, segurança e o melhor custo-benefício para o seu momento.';
+
+        $ratingVal = $lead->rating > 0 ? number_format((float) $lead->rating, 1, ',', '').' ★' : '4,9 ★';
+        $reviewsLbl = $lead->reviews_count > 0 ? "{$lead->reviews_count}+ Avaliações no Google" : 'Clientes Satisfeitos';
+
+        return [
+            'TEMPLATE_NAME' => $templateName,
+            'NOME_EMPRESA' => $brandName,
+            'NICHO_EMPRESA' => $niche,
+            'SECTOR_SLUG' => $sector['slug'],
+            'SECTOR_LABEL' => $sector['label'],
+            'SECTOR_ACCENT' => $sector['accent'],
+            'URL_EMPRESA' => $website,
+            'META_DESCRIPTION' => ! empty($scrapedData['meta_description']) ? $scrapedData['meta_description'] : "Conheça a {$brandName} — referência em {$niche}.",
+            'META_KEYWORDS' => ! empty($scrapedData['meta_keywords']) ? $scrapedData['meta_keywords'] : "{$brandName}, {$niche}",
+
+            // Contacts & Links
+            'TELEFONE' => $phone ?: 'Solicitar via WhatsApp',
+            'EMAIL' => $email ?: 'Atendimento Digital',
+            'ENDERECO' => $address,
+            'CNPJ' => $scrapedData['cnpjs'][0] ?? '',
+            'REGISTRO_PROFISSIONAL' => $registration,
+            'WHATSAPP_LINK' => $whatsappLink,
+            'INSTAGRAM_LINK' => $social['instagram'] ?? '#',
+            'FACEBOOK_LINK' => $social['facebook'] ?? '#',
+            'LINKEDIN_LINK' => $social['linkedin'] ?? '#',
+            'MAPS_LINK' => $address ? 'https://www.google.com/maps/search/?api=1&query='.urlencode($address) : '#',
+
+            // Colors & Images
+            'PRIMARY_COLOR' => $primaryColor,
+            'SECONDARY_COLOR' => $secondaryColor,
+            'PRIMARY_CONTRAST' => $primaryContrast,
+            'LOGO_URL' => $logoUrl,
+            'HERO_IMAGE' => $heroImage,
+            'ABOUT_IMAGE' => $aboutImage,
+            'SERVICES_IMAGE' => $servicesImage,
+            'GALLERY_IMAGES' => $galleryImages,
+            'sector_images' => $sectorImages,
+            'scraped_images' => $allImages,
+            'scraped_colors' => ! empty($scrapedData['colors']) ? $scrapedData['colors'] : [$primaryColor, $secondaryColor],
+
+            // Navigation
+            'MENU_1' => 'Sobre',
+            'MENU_2' => 'Soluções',
+            'MENU_3' => 'Diferenciais',
+            'MENU_4' => 'Dúvidas',
+
+            // Hero
+            'HERO_TAG' => $sector['hero_tag'],
+            'HERO_TITULO' => $heroTitle,
+            'HERO_SUBTITULO' => "{$brandName} · {$niche}",
+            'HERO_PARAGRAFO' => $heroParagraph,
+            'HERO_BTN_1' => 'Solicitar Atendimento',
+            'HERO_BTN_2' => 'Conhecer Soluções',
+            'HERO_BADGE_TITULO' => $ratingVal,
+            'HERO_BADGE_SUBTITULO' => $reviewsLbl,
+
             // Marquee
-            'MARQUEE_1' => strtoupper($lead->niche),
-            'MARQUEE_2' => 'ATENDIMENTO PREMIUM',
-            'MARQUEE_3' => 'QUALIDADE',
-            'MARQUEE_4' => 'EXCELÊNCIA',
+            'MARQUEE_1' => mb_strtoupper($niche, 'UTF-8'),
+            'MARQUEE_2' => 'ATENDIMENTO CONSULTIVO',
+            'MARQUEE_3' => 'ALTA PERFORMANCE',
+            'MARQUEE_4' => 'QUALIDADE COMPROVADA',
             'MARQUEE_5' => 'RESULTADOS REAIS',
-            'MARQUEE_6' => 'COMPROMISSO',
-            'MARQUEE_7' => 'INOVAÇÃO',
-            
-            // Sobre Nós - Tentando usar H2 e parágrafos extras
-            'SOBRE_TAG' => 'Sobre Nós',
-            'SOBRE_TITULO' => count($h2) > 0 ? $h2[0] : 'Conheça a nossa empresa',
-            'SOBRE_PARAGRAFO' => count($p) > 1 ? $p[1] : 'Somos especialistas no que fazemos. Nossa missão é entregar sempre o melhor resultado.',
-            'REGISTRO_PROFISSIONAL' => 'Profissionais Qualificados',
-            
-            // Serviços
-            'SERVICOS_TITULO' => 'Nossos <span>Serviços</span>',
-            'SERVICOS_SUBTITULO' => count($h2) > 1 ? $h2[1] : 'Confira o que podemos fazer por você:',
-            'BENEFICIO_1' => 'Atendimento personalizado',
-            'BENEFICIO_2' => 'Alta performance',
-            'BENEFICIO_3' => 'Execução no prazo',
-            'BENEFICIO_4' => 'Garantia de qualidade',
-            'BENEFICIO_5' => 'Profissionais experientes',
-            
-            // Serviços Cards
-            'SERVICO_CARD_1_TITULO' => count($h2) > 2 ? $h2[2] : 'Consultoria',
-            'SERVICO_CARD_1_TEXTO' => count($p) > 2 ? substr($p[2], 0, 100).'...' : 'Avaliamos sua necessidade e propomos a melhor solução.',
-            'SERVICO_CARD_2_TITULO' => count($h2) > 3 ? $h2[3] : 'Planejamento',
-            'SERVICO_CARD_2_TEXTO' => count($p) > 3 ? substr($p[3], 0, 100).'...' : 'Desenvolvemos um projeto exclusivo para você.',
-            'SERVICO_CARD_3_TITULO' => count($h2) > 4 ? $h2[4] : 'Execução',
-            'SERVICO_CARD_3_TEXTO' => count($p) > 4 ? substr($p[4], 0, 100).'...' : 'Realizamos o serviço com perfeição e qualidade.',
-            'SERVICO_CARD_3_TEXTO_RESTO' => '',
-            
-            'CTA_INTERMEDIARIA_TEXTO' => 'Qualidade e compromisso em equilíbrio.',
-            
-            // Premium/Atendimento
-            'PREMIUM_TAG' => 'Nosso Atendimento',
-            'PREMIUM_TITULO' => count($h1) > 1 ? $h1[1] : 'Vivencie uma experiência de alta performance',
-            'PREMIUM_PARAGRAFO_1' => count($p) > 5 ? $p[5] : 'Oferecemos um espaço acolhedor e seguro, projetado para o seu conforto.',
-            'PREMIUM_PARAGRAFO_2' => count($p) > 6 ? $p[6] : 'Agende sua consulta e venha conhecer nossa estrutura.',
-            'PREMIUM_BTN_TEXTO' => 'CONVERSAR COM O ESPECIALISTA',
-            
-            // Depoimentos
-            'DEPOIMENTOS_TAG' => 'Relatos',
-            'DEPOIMENTOS_TITULO' => 'O que dizem nossos clientes',
-            'DEPOIMENTO_1_TEXTO' => '"Excelente profissional! O resultado superou as expectativas."',
-            'DEPOIMENTO_1_NOME' => 'A. S.',
-            'DEPOIMENTO_1_TIPO' => 'Cliente',
-            'DEPOIMENTO_1_TEXTO_1' => '"Ótimo atendimento!"',
-            
-            // FAQ
-            'FAQ_TITULO' => 'Dúvidas Frequentes',
-            'FAQ_SUBTITULO' => 'Listamos as perguntas mais comuns para que você venha com 100% de confiança.',
-            'FAQ_1_PERGUNTA' => 'Qual o prazo de entrega?',
-            'FAQ_1_RESPOSTA' => 'Depende do escopo do projeto, mas sempre cumprimos os acordos.',
-            
-            // CTA Final
-            'CTA_FINAL_TITULO' => 'Seu projeto merece uma atenção qualificada',
-            'CTA_FINAL_SUBTITULO' => 'Agende sua avaliação para darmos o primeiro passo.',
-            'CTA_FINAL_BTN' => 'AGENDAR AGORA',
-            
-            // Footer & Extras faltantes
-            'FOOTER_SOBRE' => count($p) > 0 ? substr($p[0], 0, 120).'...' : 'Especialistas focados em resultados reais e satisfação contínua.',
-            'BENEFICIO_EXTRA' => 'Potencializamos o resultado respeitando a sua necessidade.',
-            'BENTO_TEXT_2_2' => 'Seguro e eficaz para todos os projetos.',
-            'DIFERENCIAL_WIFI_TEXTO' => 'Conexão rápida e estável.',
-            'SERVICO_CARD_4_TITULO' => count($h2) > 5 ? $h2[5] : 'Tratamento Especializado',
-            'SERVICO_CARD_5_TITULO' => count($h2) > 6 ? $h2[6] : 'Atendimento Premium',
-            'SERVICO_CARD_5_TEXTO' => count($p) > 5 ? substr($p[5], 0, 100).'...' : 'Um atendimento totalmente diferenciado.',
-            'DEPOIMENTO_2_TEXTO_1' => 'Ótimo resultado na',
-            'DEPOIMENTO_4_TEXTO_1' => 'cuidadoso e notei minhas',
-            'WHATSAPP_LINK' => $lead->phone ? 'https://wa.me/55' . preg_replace('/\D/', '', $lead->phone) : '#'
-        ];
+            'MARQUEE_6' => mb_strtoupper($brandName, 'UTF-8'),
 
-        return $copyData;
+            // About
+            'SOBRE_TAG' => 'Sobre Nós',
+            'SOBRE_TITULO' => $aboutTitle,
+            'CARGO_ESPECIALIDADE' => "Referência em {$niche}",
+            'SOBRE_PARAGRAFO' => $aboutParagraph,
+            'SOBRE_PARAGRAFO_2' => $aboutParagraph2,
+
+            // Key Metrics
+            'METRIC_1_VAL' => $ratingVal,
+            'METRIC_1_LBL' => $reviewsLbl,
+            'METRIC_2_VAL' => '100%',
+            'METRIC_2_LBL' => 'Atendimento Dedicado',
+            'METRIC_3_VAL' => 'Ágil',
+            'METRIC_3_LBL' => 'Resposta via WhatsApp',
+            'METRIC_4_VAL' => 'Sob Medida',
+            'METRIC_4_LBL' => "Projetos em {$niche}",
+
+            // Benefits
+            'BENEFICIO_1' => $sector['benefits'][0] ?? 'Diagnóstico transparente antes de qualquer contratação',
+            'BENEFICIO_2' => $sector['benefits'][1] ?? "Equipe especializada e atualizada em {$niche}",
+            'BENEFICIO_3' => $sector['benefits'][2] ?? 'Atendimento ágil com acompanhamento do início ao fim',
+            'BENEFICIO_4' => $sector['benefits'][3] ?? 'Soluções pensadas para gerar resultado concreto',
+            'BENEFICIO_EXTRA' => "Na {$brandName}, cada projeto é conduzido com método, transparência e foco total na sua satisfação.",
+
+            // Services (6 dynamic cards)
+            'SERVICOS_TAG' => 'Nossas Soluções',
+            'SERVICOS_TITULO' => "Soluções completas em {$niche}",
+            'SERVICOS_SUBTITULO' => "Confira como a {$brandName} pode ajudar você ou sua empresa hoje mesmo.",
+            'SERVICO_CARD_1_TITULO' => $resolvedServices[0]['title'],
+            'SERVICO_CARD_1_TEXTO' => $resolvedServices[0]['description'],
+            'SERVICO_CARD_2_TITULO' => $resolvedServices[1]['title'],
+            'SERVICO_CARD_2_TEXTO' => $resolvedServices[1]['description'],
+            'SERVICO_CARD_3_TITULO' => $resolvedServices[2]['title'],
+            'SERVICO_CARD_3_TEXTO' => $resolvedServices[2]['description'],
+            'SERVICO_CARD_4_TITULO' => $resolvedServices[3]['title'],
+            'SERVICO_CARD_4_TEXTO' => $resolvedServices[3]['description'],
+            'SERVICO_CARD_5_TITULO' => $resolvedServices[4]['title'],
+            'SERVICO_CARD_5_TEXTO' => $resolvedServices[4]['description'],
+            'SERVICO_CARD_6_TITULO' => $resolvedServices[5]['title'],
+            'SERVICO_CARD_6_TEXTO' => $resolvedServices[5]['description'],
+
+            // Differentials (Bento section)
+            'DIFERENCIAIS_TAG' => 'Diferenciais',
+            'DIFERENCIAIS_TITULO' => 'Uma abordagem orientada a resultado',
+            'DIFERENCIAIS_SUBTITULO' => 'Estrutura moderna, processo organizado e transparência em cada etapa.',
+            'DIFERENCIAL_1_TITULO' => 'Planejamento Personalizado',
+            'DIFERENCIAL_1_TEXTO' => "Entendemos sua necessidade específica em {$niche} para entregar a solução exata, sem fórmulas genéricas.",
+            'DIFERENCIAL_2_TITULO' => 'Transparência & Confiança',
+            'DIFERENCIAL_2_TEXTO' => 'Comunicação clara sobre prazos, etapas e entregáveis desde o primeiro contato.',
+            'DIFERENCIAL_3_TITULO' => 'Agilidade no Suporte',
+            'DIFERENCIAL_3_TEXTO' => 'Canal direto pelo WhatsApp para tirar dúvidas e agilizar agendamentos ou orçamentos.',
+            'DIFERENCIAL_4_TITULO' => 'Qualidade Comprovada',
+            'DIFERENCIAL_4_TEXTO' => "Compromisso contínuo com excelência técnica e satisfação dos clientes da {$brandName}.",
+
+            // Mid CTA / Experience
+            'CTA_INTERMEDIARIA_TITULO' => "Pronto para dar o próximo passo em {$niche}?",
+            'CTA_INTERMEDIARIA_TEXTO' => "Converse diretamente com a equipe da {$brandName} e receba um direcionamento personalizado.",
+            'PREMIUM_TAG' => 'Atendimento Exclusivo',
+            'PREMIUM_TITULO' => "Experiência completa com a {$brandName}",
+            'PREMIUM_PARAGRAFO_1' => ! empty($p[3]) ? Str::limit($p[3], 200) : "Estrutura preparada para atender você com agilidade, conforto e total profissionalismo em {$niche}.",
+            'PREMIUM_PARAGRAFO_2' => ! empty($p[4]) ? Str::limit($p[4], 180) : 'Clique abaixo para iniciar seu atendimento agora pelo WhatsApp.',
+            'PREMIUM_BTN_TEXTO' => 'FALAR COM ESPECIALISTA',
+
+            // Testimonials
+            'DEPOIMENTOS_TAG' => 'Prova Social',
+            'DEPOIMENTOS_TITULO' => 'Quem contrata, recomenda',
+            'DEPOIMENTO_1_TEXTO' => "\"Atendimento impecável da {$brandName}! Profissionalismo do início ao fim e resultado acima do esperado.\"",
+            'DEPOIMENTO_1_NOME' => 'Mariana R.',
+            'DEPOIMENTO_1_TIPO' => "Cliente · {$niche}",
+            'DEPOIMENTO_2_TEXTO' => '"Equipe muito atenciosa, transparente e rápida para resolver. Recomendo de olhos fechados."',
+            'DEPOIMENTO_2_NOME' => 'Carlos E.',
+            'DEPOIMENTO_2_TIPO' => 'Cliente Verificado',
+            'DEPOIMENTO_3_TEXTO' => "\"Excelente estrutura e domínio técnico em {$niche}. Fez toda a diferença no nosso resultado.\"",
+            'DEPOIMENTO_3_NOME' => 'Fernanda L.',
+            'DEPOIMENTO_3_TIPO' => 'Cliente Recorrente',
+
+            // FAQ
+            'FAQ_TITULO' => 'Perguntas Frequentes',
+            'FAQ_SUBTITULO' => "Tire suas principais dúvidas antes de falar com a {$brandName}.",
+            'FAQ_1_PERGUNTA' => "Como funciona o primeiro atendimento na {$brandName}?",
+            'FAQ_1_RESPOSTA' => "Basta clicar no botão de WhatsApp desta página. Nossa equipe faz uma triagem rápida para entender sua necessidade em {$niche} e apresentar a melhor opção.",
+            'FAQ_2_PERGUNTA' => 'Os atendimentos são personalizados?',
+            'FAQ_2_RESPOSTA' => 'Sim! Cada cliente recebe uma proposta e condução sob medida, respeitando objetivos, prazo e orçamento.',
+            'FAQ_3_PERGUNTA' => 'Como solicitar um orçamento ou agendamento?',
+            'FAQ_3_RESPOSTA' => 'Você pode solicitar diretamente pelo botão de WhatsApp ou pelos canais de contato disponíveis no rodapé desta página.',
+            'FAQ_4_PERGUNTA' => 'Qual é o horário e formato de atendimento?',
+            'FAQ_4_RESPOSTA' => "Atendemos com agendamento flexível. Entre em contato para confirmar os horários disponíveis na {$brandName}.",
+
+            // Final CTA & Footer
+            'CTA_FINAL_TITULO' => "Fale agora com a {$brandName}",
+            'CTA_FINAL_SUBTITULO' => "Solicite seu atendimento ou orçamento personalizado em {$niche} sem compromisso.",
+            'CTA_FINAL_BTN' => 'INICIAR ATENDIMENTO NO WHATSAPP',
+            'FOOTER_SOBRE' => Str::limit($heroParagraph, 180),
+        ];
     }
 
     /**
-     * Adapt the template-base.html with the sniffed data.
+     * Verifica se uma URL de imagem é realmente utilizável como foto de
+     * conteúdo (ignora logos, ícones, sprites, pixels de tracking etc.).
      */
-    public function generate(Lead $lead, array $scrapedData): string
+    public function isUsableImage(?string $url): bool
     {
-        // 1. Get the base template
-        $templatePath = resource_path('views/gerador-template/template-base.blade.php');
-        if (!File::exists($templatePath)) {
-            throw new \Exception("O arquivo template-base.blade.php não foi encontrado.");
+        if (! is_string($url)) {
+            return false;
         }
 
-        // Handle copy.json
-        $folderName = Str::slug($lead->name) . '-' . $lead->id;
-        $publicPath = public_path("geradas/{$folderName}");
-
-        if (!File::isDirectory($publicPath)) {
-            File::makeDirectory($publicPath, 0755, true);
+        $url = trim($url);
+        if ($url === '' || str_starts_with(strtolower($url), 'data:')) {
+            return false;
         }
 
-        $copyJsonPath = $publicPath . '/copy.json';
-        if (File::exists($copyJsonPath)) {
-            $copyData = json_decode(File::get($copyJsonPath), true) ?? [];
-        } else {
-            $copyData = $this->generateCopyData($lead, $scrapedData);
-            File::put($copyJsonPath, json_encode($copyData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        }
-
-        // Render HTML using Blade
-        $html = view('gerador-template.template-base', ['copyData' => $copyData, 'lead' => $lead, 'scrapedData' => $scrapedData])->render();
-
-        // Replace Phone/WhatsApp links (heuristic: replace generic links)
-        $cleanPhone = preg_replace('/\D/', '', $lead->phone);
-        if ($cleanPhone) {
-            $html = preg_replace('/https:\/\/api\.whatsapp\.com\/send\?phone=[0-9]+/i', "https://api.whatsapp.com/send?phone=55{$cleanPhone}", $html);
-        }
-
-
-
-        // Copy base CSS
-        File::copy(resource_path('views/gerador-template/template-base.css'), $publicPath . '/template-base.css');
-
-        // Create fotos directory
-        $fotosPath = $publicPath . '/fotos';
-        if (!File::isDirectory($fotosPath)) {
-            File::makeDirectory($fotosPath, 0755, true);
-        }
-
-        // Download scraped images to fotos/
-        $downloadedImages = [];
-        foreach ($scrapedData['images'] ?? [] as $index => $imgUrl) {
-            try {
-                $imageContents = \Illuminate\Support\Facades\Http::withoutVerifying()->timeout(10)->get($imgUrl)->body();
-                $ext = pathinfo(parse_url($imgUrl, PHP_URL_PATH), PATHINFO_EXTENSION);
-                if (!$ext || !in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'webp', 'svg'])) {
-                    $ext = 'jpg';
-                }
-                $imgName = "cliente-img-{$index}.{$ext}";
-                File::put($fotosPath . '/' . $imgName, $imageContents);
-                $downloadedImages[] = "fotos/{$imgName}";
-            } catch (\Exception $e) {
-                // Ignore download errors
+        $lower = strtolower($url);
+        foreach (['sprite', 'favicon', 'logo', 'icon-', 'icon.', 'pixel', 'tracking', 'spacer', 'placeholder', 'avatar', 'whatsapp', 'facebook', 'instagram', 'linkedin', 'youtube', 'loading'] as $needle) {
+            if (str_contains($lower, $needle)) {
+                return false;
             }
         }
 
-        // Replace template images with downloaded images
-        if (count($downloadedImages) > 0) {
-            $imgIndex = 0;
-            $html = preg_replace_callback('/src="fotos\/[^"]+"/', function($matches) use ($downloadedImages, &$imgIndex) {
-                $replacement = 'src="' . $downloadedImages[$imgIndex % count($downloadedImages)] . '"';
-                $imgIndex++;
-                return $replacement;
-            }, $html);
-        } else {
-            // Use Placehold.co placeholders if no images were scraped
-            $html = preg_replace_callback('/src="fotos\/[^"]+"/', function($matches) {
-                return 'src="https://placehold.co/600x600/f3f4f6/6b7280?text=Sua+Imagem"';
-            }, $html);
+        if (preg_match('/\.svg(\?|$)/', $lower)) {
+            return false;
         }
 
-        // Dynamic CSS Block
-        if (!empty($scrapedData['colors']) && count($scrapedData['colors']) > 0) {
-            $primary = $scrapedData['colors'][0];
-            $secondary = $scrapedData['colors'][1] ?? $primary;
-            $dynamicCss = "<style>
-        :root {
-            --premium-primary: {$primary} !important;
-            --premium-accent: {$secondary} !important;
-            --premium-gold-mid: {$secondary} !important;
-        }
-    </style>";
-            $html = str_replace('</head>', $dynamicCss . "\n</head>", $html);
+        // Imagens minúsculas (ícones) costumam vir com w/width pequenos.
+        if (preg_match('/(?:[?&](?:w|width)=)([1-9][0-9]?)(?:&|$)/', $lower, $m)) {
+            if ((int) $m[1] <= 160) {
+                return false;
+            }
         }
 
-        $indexPath = $publicPath . '/index.html';
-        File::put($indexPath, $html);
+        return true;
+    }
 
-        return "geradas/{$folderName}/index.html";
+    /**
+     * Reaplica o acervo do setor em páginas já geradas.
+     * Só substitui imagens ausentes, genéricas (Unsplash/placeholder) ou
+     * ícones — preservando fotos reais extraídas do site do cliente.
+     */
+    public function applySectorImagesToCopy(array $copy, ?string $niche, bool $force = false): array
+    {
+        $images = SectorLibraryService::imagesFor($niche);
+        $sector = SectorLibraryService::resolve($niche);
+
+        $isGeneric = function ($url) use ($force): bool {
+            if ($force) {
+                return true;
+            }
+            if (! is_string($url) || trim($url) === '') {
+                return true;
+            }
+            $lower = strtolower($url);
+
+            return str_contains($lower, 'images.unsplash.com')
+                || str_contains($lower, 'placehold')
+                || str_contains($lower, 'via.placeholder')
+                || ! $this->isUsableImage($url);
+        };
+
+        foreach (['HERO_IMAGE' => 'hero', 'ABOUT_IMAGE' => 'sobre', 'SERVICES_IMAGE' => 'servicos'] as $key => $variant) {
+            if (! empty($images[$variant]) && $isGeneric($copy[$key] ?? null)) {
+                $copy[$key] = $images[$variant];
+            }
+        }
+
+        $gallery = $copy['GALLERY_IMAGES'] ?? [];
+        $galleryIsGeneric = empty($gallery) || ! is_array($gallery);
+        if (! $galleryIsGeneric && ! $force) {
+            $genericCount = 0;
+            foreach ($gallery as $item) {
+                if ($isGeneric($item)) {
+                    $genericCount++;
+                }
+            }
+            $galleryIsGeneric = $genericCount === count($gallery);
+        }
+
+        if ($galleryIsGeneric) {
+            $copy['GALLERY_IMAGES'] = array_values(array_filter([
+                $images['hero'],
+                $images['sobre'],
+                $images['servicos'],
+                $images['cta'],
+            ]));
+        }
+
+        $copy['SECTOR_SLUG'] = $sector['slug'];
+        $copy['SECTOR_LABEL'] = $sector['label'];
+        $copy['SECTOR_ACCENT'] = $sector['accent'];
+        $copy['sector_images'] = $images;
+
+        return $copy;
+    }
+
+    /**
+     * Rich realistic mockup data for live template previews before choosing a lead.
+     */
+    public function getMockupData(string $templateName = 'template-base'): array
+    {
+        if ($templateName === 'phantom-x9') {
+            return self::getPhantomX9CopyData();
+        }
+        if ($templateName === 'lf-resolve') {
+            return self::getLfResolveCopyData();
+        }
+
+        $fakeLead = new Lead([
+            'name' => 'Vértice Soluções & Consultoria',
+            'niche' => 'Consultoria Empresarial',
+            'phone' => '(11) 99999-0000',
+            'email' => 'contato@verticesolucoes.com.br',
+            'address' => 'Av. Paulista, 1500 — Bela Vista, São Paulo/SP',
+            'website' => 'https://verticesolucoes.com.br',
+            'rating' => 4.9,
+            'reviews_count' => 128,
+        ]);
+
+        $templates = self::getAvailableTemplates();
+        $accent = $templates[$templateName]['accent'] ?? '#0F766E';
+
+        $scraped = [
+            'url' => 'https://verticesolucoes.com.br',
+            'title' => 'Vértice Soluções & Consultoria',
+            'brand_name' => 'Vértice Soluções',
+            'meta_description' => 'Consultoria estratégica para empresas que buscam crescimento previsível e presença digital de alto impacto.',
+            'h1' => ['Transformamos estratégia em crescimento previsível'],
+            'h2' => ['Metodologia orientada a dados', 'Diagnóstico Executivo', 'Estruturação Comercial', 'Aceleração Digital'],
+            'paragraphs' => [
+                'Ajudamos empresas e especialistas a modernizarem sua presença digital, posicionamento e captação de clientes com processos claros e mensuráveis.',
+                'Com mais de 10 anos de experiência prática, unimos design de alta conversão, tecnologia e estratégia comercial para gerar resultados consistentes.',
+                'Cada projeto começa com um mapeamento profundo do seu mercado e termina com estrutura pronta para escalar.',
+            ],
+            'colors' => [$accent, '#0F172A'],
+        ];
+
+        return $this->generateCopyData($fakeLead, $scraped, $templateName);
+    }
+
+    /**
+     * Complete copy, palette, and asset metadata for the imported KRONOS PHANTOM X9 PRO showcase page.
+     */
+    public static function getPhantomX9CopyData(): array
+    {
+        $images = [
+            '/images/phantom-x9/angle-hero.jpg',
+            '/images/phantom-x9/angle-side.jpg',
+            '/images/phantom-x9/angle-rear.jpg',
+            '/images/phantom-x9/drivers-exploded.jpg',
+            '/images/phantom-x9/setup-gamer.jpg',
+        ];
+
+        return [
+            'TEMPLATE_NAME' => 'phantom-x9',
+            'NOME_EMPRESA' => 'KRONOS PHANTOM X9 PRO',
+            'NICHO_EMPRESA' => 'Periféricos Gamer & Áudio Esports',
+            'URL_EMPRESA' => '/phantom-x9',
+            'META_DESCRIPTION' => 'KRONOS PHANTOM X9 PRO: Drivers planares de grafeno 50mm, latência wireless de 0.8ms, áudio espacial 360° e 90h de bateria. Ouça cada passo antes do clutch.',
+            'META_KEYWORDS' => 'KRONOS PHANTOM X9 PRO, headset gamer wireless, 7.1 planar, grafeno 50mm, esports',
+            'TELEFONE' => '(11) 99999-9999',
+            'EMAIL' => 'contato@kronosaudio.com.br',
+            'ENDERECO' => 'Lote 01 · Envio Expresso Nacional',
+            'PRIMARY_COLOR' => '#7C3AED',
+            'SECONDARY_COLOR' => '#09090E',
+            'PRIMARY_CONTRAST' => '#FFFFFF',
+            'LOGO_URL' => '/images/insane-logo/insane-logo-favicon.png',
+            'HERO_IMAGE' => '/images/phantom-x9/angle-hero.jpg',
+            'ABOUT_IMAGE' => '/images/phantom-x9/setup-gamer.jpg',
+            'SERVICES_IMAGE' => '/images/phantom-x9/drivers-exploded.jpg',
+            'GALLERY_IMAGES' => $images,
+            'scraped_images' => $images,
+            'scraped_colors' => ['#7C3AED', '#09090E', '#FFFFFF'],
+            'HERO_TAG' => 'ESPORTS FLAGSHIP 2026 • WIRELESS 7.1 PLANAR',
+            'HERO_TITULO' => 'Ouça o Inimigo Antes de Ele Aparecer na Tela',
+            'HERO_SUBTITULO' => 'KRONOS PHANTOM X9 PRO · Wireless 7.1 Planar',
+            'HERO_PARAGRAFO' => 'O KRONOS PHANTOM X9 PRO une drivers planares de grafeno 50mm, latência wireless de 0.8ms e áudio posicional 360° para transformar cada passo em informação letal no clutch.',
+            'HERO_BTN_1' => 'Garantir Meu Phantom X9',
+            'HERO_BTN_2' => 'Explorar Drivers 3D',
+            'SOBRE_TITULO' => 'Engenharia Acústica de Precisão Cirúrgica',
+            'SOBRE_PARAGRAFO' => 'Vista explodida interativa em 4 camadas internas: malha acústica hidrofóbica, membrana planar de grafeno 50mm, conjunto magnético de neodímio N52 e câmara ressonante dual-chamber.',
+            'SERVICO_CARD_1_TITULO' => 'Phantom X9 Standard — R$ 597',
+            'SERVICO_CARD_1_TEXTO' => 'Drivers planares 50mm, conexão USB-C Low Latency e almofadas Cooling Gel.',
+            'SERVICO_CARD_2_TITULO' => 'Phantom X9 PRO Wireless — R$ 897',
+            'SERVICO_CARD_2_TEXTO' => 'Dongle HyperLink 2.4GHz (0.8ms), Bluetooth 5.4 simultâneo, 90h de bateria e EQ Pro.',
+            'SERVICO_CARD_3_TITULO' => 'X9 PRO + Kit Streamer — R$ 1.197',
+            'SERVICO_CARD_3_TEXTO' => 'Edição PRO completa + base carregadora magnética RGB roxo e microfone boom broadcast.',
+            'CTA_FINAL_TITULO' => 'Reserve Seu PHANTOM X9 PRO',
+            'CTA_FINAL_SUBTITULO' => 'Frete expresso grátis + 5% de desconto no PIX ou 12x sem juros no cartão.',
+            'CTA_FINAL_BTN' => 'GARANTIR O MEU AGORA',
+            'STATIC_EXPORT_URL' => '/geradas/kronos-phantom-x9-pro/index.html',
+            'SOURCE_WORKSPACE' => 'd:/Aplicacoes/insanemarketing.com.br',
+        ];
+    }
+
+    /**
+     * Complete copy, palette, and asset metadata for LF Resolve (Lopes Ferreira Consultoria Financeira).
+     */
+    public static function getLfResolveCopyData(): array
+    {
+        $images = [
+            '/images/lf-resolve/hero-credito.png',
+            '/images/lf-resolve/logo-lf-resolve.png',
+            '/images/lf-resolve/logo-serasa.png',
+            '/images/lf-resolve/logo-spc.jpg',
+        ];
+
+        return [
+            'TEMPLATE_NAME' => 'lf-resolve',
+            'NOME_EMPRESA' => 'LF Resolve — Lopes Ferreira Consultoria Financeira',
+            'NICHO_EMPRESA' => 'Consultoria Financeira & Recuperação de Crédito',
+            'URL_EMPRESA' => 'https://lfresolve.com.br/',
+            'META_DESCRIPTION' => 'Descubra como recuperar sua vida financeira, limpar seu nome e voltar a ter acesso a financiamentos, cartões e empréstimos com a Lopes Ferreira Consultoria Financeira.',
+            'META_KEYWORDS' => 'LF Resolve, Lopes Ferreira Consultoria Financeira, Limpa Nome, Serasa, SPC, Rating Comercial, Aumento de Score',
+            'TELEFONE' => '(62) 98203-7925',
+            'EMAIL' => 'Atendimento via WhatsApp',
+            'ENDERECO' => 'Atendimento Nacional 100% Confidencial (LGPD)',
+            'WHATSAPP_LINK' => 'https://wa.me/5562982037925',
+            'INSTAGRAM_LINK' => 'https://www.instagram.com/lopeseferreiraconsultoria/',
+            'PRIMARY_COLOR' => '#0B2A6B',
+            'SECONDARY_COLOR' => '#D4AF37',
+            'PRIMARY_CONTRAST' => '#FFFFFF',
+            'LOGO_URL' => '/images/lf-resolve/logo-lf-resolve.png',
+            'HERO_IMAGE' => '/images/lf-resolve/hero-credito.png',
+            'ABOUT_IMAGE' => '/images/lf-resolve/logo-lf-resolve.png',
+            'SERVICES_IMAGE' => '/images/lf-resolve/logo-serasa.png',
+            'GALLERY_IMAGES' => $images,
+            'scraped_images' => $images,
+            'scraped_colors' => ['#0B2A6B', '#D4AF37', '#060B18'],
+            'HERO_TAG' => 'Solicite seu diagnóstico financeiro • Atendimento 100% Confidencial',
+            'HERO_TITULO' => 'Seu nome está negativado e você já cansou de ouvir “não” para crédito?',
+            'HERO_SUBTITULO' => 'Lopes Ferreira Consultoria Financeira · Regularize seu CPF (Serasa & SPC)',
+            'HERO_PARAGRAFO' => 'Descubra como recuperar sua vida financeira, limpar seu nome e voltar a ter acesso a financiamentos, cartões e empréstimos.',
+            'HERO_BTN_1' => 'Quero voltar a ter Crédito!',
+            'HERO_BTN_2' => 'Conheça nossos serviços',
+            'SOBRE_TITULO' => 'Ter o nome negativado muda tudo…',
+            'SOBRE_PARAGRAFO' => 'Impede financiamentos, cartões de crédito, empréstimos e diversas oportunidades financeiras. Muitas pessoas convivem diariamente com essa angústia sem saber que existem soluções reais para regularizar sua situação.',
+            'SERVICO_CARD_1_TITULO' => 'Limpa Nome (Limpa nome Pro 1)',
+            'SERVICO_CARD_1_TEXTO' => 'Blindagem jurídica para exclusão das restrições dos sistemas de consulta e retorno rápido ao mercado de crédito.',
+            'SERVICO_CARD_2_TITULO' => 'Score & Rating Bancário',
+            'SERVICO_CARD_2_TEXTO' => 'Estratégias para elevar seu Score e sua classificação interna de Rating junto aos bancos.',
+            'SERVICO_CARD_3_TITULO' => 'Diagnóstico, MOVE & Veículos Financiados',
+            'SERVICO_CARD_3_TEXTO' => 'Consulta de rating/on-line, programa MOVE, redução de juros abusivos e aquisição de veículos com dívidas.',
+            'CTA_FINAL_TITULO' => 'Pronto para voltar a ter crédito?',
+            'CTA_FINAL_SUBTITULO' => 'Clique no botão abaixo e solicite sua análise gratuita agora mesmo.',
+            'CTA_FINAL_BTN' => 'Falar no WhatsApp · (62) 98203-7925',
+            'STATIC_EXPORT_URL' => '/geradas/lfresolve.com.br/index.html',
+            'SOURCE_SITE' => 'https://lfresolve.com.br/',
+        ];
     }
 }

@@ -1,0 +1,76 @@
+<?php
+
+namespace Tests\Unit;
+
+use App\Services\Ai\FileEditApplier;
+use Illuminate\Support\Facades\File;
+use Tests\TestCase;
+
+class FileEditApplierTest extends TestCase
+{
+    public function test_blocks_sensitive_paths(): void
+    {
+        $applier = app(FileEditApplier::class);
+
+        $this->assertFalse($applier->isAllowed('.env'));
+        $this->assertFalse($applier->isAllowed('composer.json'));
+        $this->assertFalse($applier->isAllowed('vendor/autoload.php'));
+        $this->assertFalse($applier->isAllowed('storage/logs/laravel.log'));
+        $this->assertFalse($applier->isAllowed('../fora.txt'));
+        $this->assertFalse($applier->isAllowed('public/geradas/index.html'));
+    }
+
+    public function test_allows_project_source_files(): void
+    {
+        $applier = app(FileEditApplier::class);
+
+        $this->assertTrue($applier->isAllowed('app/Services/TemplateGeneratorService.php'));
+        $this->assertTrue($applier->isAllowed('resources/views/gerador-template/template-base.blade.php'));
+        $this->assertTrue($applier->isAllowed('routes/web.php'));
+        $this->assertTrue($applier->isAllowed('public/css/custom-admin.css'));
+    }
+
+    public function test_preview_rejects_search_that_is_not_found(): void
+    {
+        $applier = app(FileEditApplier::class);
+        $path = 'public/css/__ai_test.css';
+        $absolute = base_path($path);
+        File::put($absolute, "body { color: red; }\n");
+
+        try {
+            $preview = $applier->preview([[
+                'path' => $path,
+                'action' => 'replace',
+                'search' => 'trecho que não existe',
+                'replace' => 'outra coisa',
+            ]]);
+
+            $this->assertFalse($preview[0]['ok']);
+            $this->assertStringContainsString('não encontrado', (string) $preview[0]['error']);
+        } finally {
+            File::delete($absolute);
+        }
+    }
+
+    public function test_preview_generates_diff_for_valid_replace(): void
+    {
+        $applier = app(FileEditApplier::class);
+        $path = 'public/css/__ai_test.css';
+        $absolute = base_path($path);
+        File::put($absolute, "body { color: red; }\n");
+
+        try {
+            $preview = $applier->preview([[
+                'path' => $path,
+                'action' => 'replace',
+                'search' => 'color: red;',
+                'replace' => 'color: blue;',
+            ]]);
+
+            $this->assertTrue($preview[0]['ok']);
+            $this->assertStringContainsString('color: blue;', $preview[0]['diff']);
+        } finally {
+            File::delete($absolute);
+        }
+    }
+}

@@ -2,167 +2,284 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Lead;
 use App\Models\GeneratedPage;
-use App\Services\WebSnifferService;
+use App\Models\Lead;
+use App\Services\LeadIntelligenceService;
+use App\Services\SectorLibraryService;
 use App\Services\TemplateGeneratorService;
+use App\Services\WebSnifferService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class PageGeneratorController extends Controller
 {
     protected WebSnifferService $snifferService;
+
     protected TemplateGeneratorService $templateService;
 
-    public function __construct(WebSnifferService $snifferService, TemplateGeneratorService $templateService)
-    {
+    protected LeadIntelligenceService $intelligence;
+
+    public function __construct(
+        WebSnifferService $snifferService,
+        TemplateGeneratorService $templateService,
+        LeadIntelligenceService $intelligence
+    ) {
         $this->snifferService = $snifferService;
         $this->templateService = $templateService;
+        $this->intelligence = $intelligence;
     }
 
     /**
-     * Display the page generator index (Queue).
+     * Display the Page Generator Studio (Builder).
      */
     public function index(Request $request)
     {
-        // Load ONLY leads that don't have generated pages yet
-        $leads = Lead::whereDoesntHave('generatedPages')->orderBy('name', 'asc')->get();
+        $leads = Lead::withCount('generatedPages')
+            ->orderByDesc('profile_score')
+            ->orderBy('name', 'asc')
+            ->get();
 
-        return view('admin.page-generator', compact('leads'));
+        $templates = TemplateGeneratorService::getAvailableTemplates();
+
+        return view('admin.page-generator', compact('leads', 'templates'));
     }
-    
+
     /**
-     * Display the generated pages dashboard.
+     * Display the Generated Pages library with filters and responsive preview studio.
      */
     public function generatedPages(Request $request)
     {
-        // Get all leads that have generated pages
-        $leadsWithPages = Lead::whereHas('generatedPages')->with('generatedPages')->orderBy('name', 'asc')->get();
+        $search = trim((string) $request->input('search'));
+        $templateFilter = $request->input('template_name');
+        $nicheFilter = $request->input('niche');
 
-        return view('admin.generated-pages', compact('leadsWithPages'));
+        $pagesQuery = GeneratedPage::with('lead')->orderByDesc('updated_at');
+
+        if ($templateFilter) {
+            $pagesQuery->where('template_name', $templateFilter);
+        }
+
+        if ($search !== '' || $nicheFilter) {
+            $pagesQuery->whereHas('lead', function ($q) use ($search, $nicheFilter) {
+                if ($search !== '') {
+                    $q->where(function ($sub) use ($search) {
+                        $sub->where('name', 'like', "%{$search}%")
+                            ->orWhere('website', 'like', "%{$search}%")
+                            ->orWhere('niche', 'like', "%{$search}%");
+                    });
+                }
+                if ($nicheFilter) {
+                    $q->where('niche', $nicheFilter);
+                }
+            });
+        }
+
+        $pages = $pagesQuery->get();
+        $templates = TemplateGeneratorService::getAvailableTemplates();
+        $editableSchema = TemplateGeneratorService::getEditableSchema();
+        $niches = Lead::whereHas('generatedPages')->whereNotNull('niche')->distinct()->pluck('niche');
+        $allLeads = Lead::orderByDesc('profile_score')->orderBy('name')->get(['id', 'name', 'niche', 'website']);
+        $sectorCatalog = SectorLibraryService::catalog();
+        $sectorVariants = SectorLibraryService::availableVariants();
+
+        return view('admin.generated-pages', compact(
+            'pages',
+            'templates',
+            'editableSchema',
+            'niches',
+            'allLeads',
+            'search',
+            'templateFilter',
+            'nicheFilter',
+            'sectorCatalog',
+            'sectorVariants'
+        ));
     }
 
     /**
-     * Run the sniffer on a specific lead and generate a new page model.
+     * Run the sniffer (when website exists) and generate a new page model for a lead.
      */
     public function sniffAndGenerate(Request $request, Lead $lead)
     {
-        $templateName = $request->input('template_name', 'template-base');
-
-        if (empty($lead->website)) {
-            return redirect()->back()->with('error', 'Este lead não possui um website cadastrado.');
-        }
+        $templateName = $this->resolveValidTemplate($request->input('template_name', 'template-base'));
 
         try {
-            // 1. Sniff the website
-            $scrapedData = $this->snifferService->sniff($lead->website);
+            $generatedPage = $this->generatePageForLead($lead, $templateName);
+            $previewUrl = route('admin.page-generator.preview', $generatedPage->id);
 
-            // 2. Generate the markdown for the lead (updates website context)
-            $scrapedMarkdown = $this->snifferService->generateMarkdown($lead, $scrapedData);
-            $lead->scraped_markdown = $scrapedMarkdown;
-            $lead->save();
-            
-            // 3. Generate Copy Data specifically for the selected template
-            $copyData = $this->templateService->generateCopyData($lead, $scrapedData, $templateName);
-            
-            // Override images with scraped data instead of downloading
-            $copyData['scraped_images'] = $scrapedData['images'] ?? [];
-            $copyData['scraped_colors'] = $scrapedData['colors'] ?? [];
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => "Modelo '{$templateName}' gerado com sucesso para {$lead->name}!",
+                    'preview_url' => $previewUrl,
+                    'page_id' => $generatedPage->id,
+                    'copy_data' => $generatedPage->copy_data,
+                ]);
+            }
 
-            // 4. Create or Update GeneratedPage record to avoid duplicates
-            $generatedPage = $lead->generatedPages()->updateOrCreate(
-                ['template_name' => $templateName],
-                [
-                    'operator_id' => auth()->id(),
-                    'copy_data' => $copyData,
-                    'status' => 'published'
-                ]
-            );
+            return redirect()->back()
+                ->with('success', "Novo modelo '{$templateName}' gerado com sucesso para {$lead->name}!")
+                ->with('generated_url', $previewUrl);
+        } catch (\Throwable $e) {
+            Log::error('Erro ao gerar página: '.$e->getMessage(), ['lead_id' => $lead->id]);
+            if ($request->expectsJson()) {
+                return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
+            }
 
-            return redirect()->back()->with('success', "Novo modelo '$templateName' gerado com sucesso para {$lead->name}!")
-                                     ->with('generated_url', route('admin.page-generator.preview', $generatedPage->id));
-
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Erro ao gerar página: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Erro ao gerar página: '.$e->getMessage());
         }
     }
-    
+
     /**
-     * Preview dynamically generated page
+     * Preview dynamically generated page.
      */
     public function preview(GeneratedPage $page)
     {
-        $copyData = $page->copy_data;
+        $copyData = $page->copy_data ?? [];
         $lead = $page->lead;
-        
-        // Dynamically select the blade view based on the template_name
-        $viewPath = 'gerador-template.' . $page->template_name;
-        
-        if (!view()->exists($viewPath)) {
-            $viewPath = 'gerador-template.template-base'; // Fallback
-        }
+
+        $templateName = $this->resolveValidTemplate($page->template_name);
+        $viewPath = 'gerador-template.'.$templateName;
 
         return view($viewPath, [
             'copyData' => $copyData,
             'lead' => $lead,
-            'copy' => $copyData, // Backwards compatibility for the template
+            'copy' => $copyData,
         ]);
     }
 
     /**
-     * Renders a blank mockup of a given template for iframe preview
+     * Renders a rich realistic mockup of a given template for iframe preview.
      */
     public function mockup(string $templateName)
     {
-        $viewPath = 'gerador-template.' . $templateName;
-        
-        if (!view()->exists($viewPath)) {
-            $viewPath = 'gerador-template.template-base'; // Fallback
-        }
+        $validTemplate = $this->resolveValidTemplate($templateName);
+        $copyData = $this->templateService->getMockupData($validTemplate);
 
-        // Generic mockup data so the template can render without errors
-        $copyData = [
-            'NOME_EMPRESA' => 'Demonstração LTDA',
-            'NICHO_EMPRESA' => 'Nicho Genérico',
-            'META_DESCRIPTION' => 'Página de demonstração.',
-            'META_KEYWORDS' => 'demo, preview',
-            'MENU_1' => 'Serviços',
-            'MENU_2' => 'Diferenciais',
-            'HERO_TAG' => 'Preview do Modelo',
-            'HERO_TITULO' => 'Título de Exemplo do Hero',
-            'HERO_PARAGRAFO' => 'Este é um texto de exemplo para demonstrar como o parágrafo ficará disposto no layout final do template escolhido.',
-            'HERO_BTN_1' => 'BOTÃO 1',
-            'HERO_BTN_2' => 'BOTÃO 2',
-            'HERO_BADGE_TITULO' => 'Destaque',
-            'HERO_BADGE_SUBTITULO' => 'Informação Extra',
-            'MARQUEE_1' => 'ATRIBUTO 1',
-            'MARQUEE_2' => 'ATRIBUTO 2',
-            'MARQUEE_3' => 'ATRIBUTO 3',
-            'MARQUEE_4' => 'ATRIBUTO 4',
-            'MARQUEE_5' => 'ATRIBUTO 5',
-            'BENEFICIO_1' => 'Benefício 1',
-            'BENEFICIO_2' => 'Benefício 2',
-            'BENEFICIO_3' => 'Benefício 3',
-            'BENEFICIO_4' => 'Benefício 4',
-            'BENEFICIO_EXTRA' => 'Descrição extra do benefício.',
-            'SERVICOS_SUBTITULO' => 'Subtítulo da seção de serviços',
-            'SERVICO_CARD_1_TITULO' => 'Serviço Exemplo 1',
-            'SERVICO_CARD_1_TEXTO' => 'Descrição breve do serviço.',
-            'SERVICO_CARD_2_TITULO' => 'Serviço Exemplo 2',
-            'SERVICO_CARD_2_TEXTO' => 'Descrição breve do serviço.',
-            'SERVICO_CARD_3_TITULO' => 'Serviço Exemplo 3',
-            'SERVICO_CARD_3_TEXTO' => 'Descrição breve do serviço.',
-            'CTA_FINAL_TITULO' => 'Título da CTA Final',
-            'CTA_FINAL_SUBTITULO' => 'Subtítulo da CTA Final.',
-            'CTA_FINAL_BTN' => 'AÇÃO FINAL',
-            'scraped_images' => [], // Sem imagens reais
-            'scraped_colors' => ['#567D6B', '#B9A89E'] // Cores originais do template
-        ];
-
-        return view($viewPath, [
+        return view('gerador-template.'.$validTemplate, [
             'copyData' => $copyData,
             'copy' => $copyData,
-            'lead' => null, // No real lead for mockup
+            'lead' => null,
         ]);
+    }
+
+    /**
+     * Update extracted variables (copy/colors/images) of an existing generated page.
+     */
+    public function updateCopy(Request $request, GeneratedPage $page)
+    {
+        $incoming = $request->input('copy', []);
+        if (! is_array($incoming)) {
+            return redirect()->back()->with('error', 'Dados de variáveis inválidos.');
+        }
+
+        $current = $page->copy_data ?? [];
+        foreach ($incoming as $key => $val) {
+            $cleanKey = preg_replace('/[^A-Z0-9_]/', '', (string) $key);
+            if ($cleanKey !== '') {
+                $current[$cleanKey] = is_string($val) ? trim($val) : $val;
+            }
+        }
+
+        // Recalculate contrast color if primary changed
+        if (! empty($current['PRIMARY_COLOR'])) {
+            $current['PRIMARY_CONTRAST'] = $this->snifferService->getContrastColor($current['PRIMARY_COLOR']);
+            $current['scraped_colors'] = array_values(array_filter([
+                $current['PRIMARY_COLOR'],
+                $current['SECONDARY_COLOR'] ?? null,
+            ]));
+        }
+
+        $page->copy_data = $current;
+        $page->save();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Variáveis do modelo atualizadas com sucesso!',
+                'preview_url' => route('admin.page-generator.preview', $page->id),
+            ]);
+        }
+
+        return redirect()->back()
+            ->with('success', 'Variáveis da página atualizadas com sucesso!')
+            ->with('generated_url', route('admin.page-generator.preview', $page->id));
+    }
+
+    /**
+     * Reaplica o acervo de imagens do setor em páginas já geradas.
+     * Útil para páginas antigas que ficaram com as imagens genéricas.
+     */
+    public function refreshSectorImages(Request $request)
+    {
+        $force = $request->boolean('force');
+        $updated = 0;
+        $skipped = 0;
+
+        GeneratedPage::with('lead')->orderBy('id')->chunk(50, function ($pages) use (&$updated, &$skipped, $force) {
+            foreach ($pages as $page) {
+                $copy = $page->copy_data ?? [];
+                if (empty($copy)) {
+                    $skipped++;
+
+                    continue;
+                }
+
+                $before = [
+                    $copy['HERO_IMAGE'] ?? null,
+                    $copy['ABOUT_IMAGE'] ?? null,
+                    $copy['SERVICES_IMAGE'] ?? null,
+                    $copy['GALLERY_IMAGES'] ?? null,
+                ];
+
+                $copy = $this->templateService->applySectorImagesToCopy(
+                    $copy,
+                    $page->lead?->niche,
+                    $force
+                );
+
+                $after = [
+                    $copy['HERO_IMAGE'] ?? null,
+                    $copy['ABOUT_IMAGE'] ?? null,
+                    $copy['SERVICES_IMAGE'] ?? null,
+                    $copy['GALLERY_IMAGES'] ?? null,
+                ];
+
+                if ($before !== $after) {
+                    $page->copy_data = $copy;
+                    $page->save();
+                    $updated++;
+                } else {
+                    $skipped++;
+                }
+            }
+        });
+
+        $message = "Imagens por setor reaplicadas em {$updated} página(s).";
+        if ($skipped > 0) {
+            $message .= " {$skipped} já estavam atualizadas (fotos reais do cliente são preservadas).";
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => $message,
+                'updated' => $updated,
+                'skipped' => $skipped,
+            ]);
+        }
+
+        return redirect()->back()->with('success', $message);
+    }
+
+    /**
+     * Delete a generated page.
+     */
+    public function destroy(GeneratedPage $page)
+    {
+        $page->delete();
+
+        return redirect()->back()->with('success', 'Página gerada removida com sucesso.');
     }
 
     /**
@@ -170,98 +287,78 @@ class PageGeneratorController extends Controller
      */
     public function markForManual(Lead $lead)
     {
-        try {
-            $lead->manual_page_required = true;
-            $lead->save();
+        $lead->manual_page_required = true;
+        $lead->save();
 
-            return redirect()->back()->with('success', "Lead '{$lead->name}' cadastrado com sucesso para Geração Manual. Por favor, acesse o chat com a IA para continuar.");
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Erro ao marcar lead para geração manual: ' . $e->getMessage());
-        }
+        return redirect()->back()->with('success', "Lead '{$lead->name}' marcado para Geração Manual.");
     }
 
     /**
-     * Run sniffer on MULTIPLE leads.
+     * Run sniffer/generator on MULTIPLE leads cleanly.
      */
     public function batchSniff(Request $request)
     {
-        $idsStr = $request->input('lead_id');
-        $templateName = $request->input('template_name', 'template-base');
+        $idsStr = (string) $request->input('lead_id');
+        $templateName = $this->resolveValidTemplate($request->input('template_name', 'template-base'));
 
-        if (empty($idsStr)) {
+        if (trim($idsStr) === '') {
             if ($request->expectsJson()) {
                 return response()->json(['status' => 'error', 'message' => 'Nenhum lead selecionado.']);
             }
+
             return redirect()->back()->with('error', 'Nenhum lead selecionado.');
         }
 
-        $ids = explode(',', $idsStr);
+        $ids = array_filter(array_map('trim', explode(',', $idsStr)));
         $successCount = 0;
-        $lastGeneratedId = null;
+        $lastPage = null;
         $errors = [];
-        
-        foreach($ids as $id) {
-            $lead = Lead::find($id);
-            if (!$lead) {
-                $errors[] = "Lead #$id não encontrado.";
-                continue;
-            }
-            if (empty($lead->website)) {
-                $errors[] = "O lead '{$lead->name}' não possui um site cadastrado.";
-                continue;
-            }
-            
-            try {
-                $scrapedData = $this->snifferService->sniff($lead->website);
-                $scrapedMarkdown = $this->snifferService->generateMarkdown($lead, $scrapedData);
-                $lead->scraped_markdown = $scrapedMarkdown;
-                $lead->save();
-                
-                $copyData = $this->templateService->generateCopyData($lead, $scrapedData, $templateName);
-                $copyData['scraped_images'] = $scrapedData['images'] ?? [];
-                $copyData['scraped_colors'] = $scrapedData['colors'] ?? [];
 
-                $generatedPage = $lead->generatedPages()->updateOrCreate(
-                    ['template_name' => $templateName],
-                    [
-                        'operator_id' => auth()->id(),
-                        'copy_data' => $copyData,
-                        'status' => 'published'
-                    ]
-                );
+        foreach ($ids as $id) {
+            $lead = Lead::find($id);
+            if (! $lead) {
+                $errors[] = "Lead #{$id} não encontrado.";
+
+                continue;
+            }
+
+            try {
+                $lastPage = $this->generatePageForLead($lead, $templateName);
                 $successCount++;
-                $lastGeneratedId = $generatedPage->id;
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::error('Erro ao gerar template no Batch: ' . $e->getMessage(), ['lead_id' => $id, 'exception' => $e]);
-                $errors[] = "Falha no site '{$lead->website}': " . $e->getMessage();
+                Log::error('Erro ao gerar template no Batch: '.$e->getMessage(), ['lead_id' => $id]);
+                $errors[] = "Falha em '{$lead->name}': ".$e->getMessage();
             }
         }
 
         if ($successCount === 0) {
-            $errorMsg = 'Nenhuma página pôde ser gerada. Detalhes: ' . implode(' | ', $errors);
+            $errorMsg = 'Nenhuma página pôde ser gerada. Detalhes: '.implode(' | ', $errors);
             if ($request->expectsJson()) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => $errorMsg,
-                ]);
+                return response()->json(['status' => 'error', 'message' => $errorMsg], 422);
             }
+
             return redirect()->back()->with('error', $errorMsg);
         }
 
-        $redirectUrl = (count($ids) === 1 && $lastGeneratedId) 
-            ? route('admin.page-generator.preview', $lastGeneratedId) 
-            : route('admin.page-generator.generated');
+        $previewUrl = $lastPage ? route('admin.page-generator.preview', $lastPage->id) : route('admin.page-generator.generated');
+        $copyData = $lastPage?->copy_data ?? [];
 
         if ($request->expectsJson()) {
             return response()->json([
                 'status' => 'success',
-                'message' => "$successCount páginas geradas com sucesso usando o modelo '$templateName'!",
+                'message' => "{$successCount} página(s) gerada(s) com o modelo '{$templateName}'!",
                 'successCount' => $successCount,
-                'redirect_url' => $redirectUrl
+                'preview_url' => $previewUrl,
+                'redirect_url' => count($ids) === 1 ? $previewUrl : route('admin.page-generator.generated'),
+                'colors' => $copyData['scraped_colors'] ?? [],
+                'images_count' => count($copyData['scraped_images'] ?? []),
+                'lead_name' => $lastPage?->lead?->name,
             ]);
         }
 
-        return redirect()->back()->with('success', "$successCount páginas geradas com sucesso usando o modelo '$templateName'!");
+        return redirect()->back()
+            ->with('success', "{$successCount} página(s) gerada(s) com sucesso!")
+            ->with('generated_url', $previewUrl);
     }
 
     /**
@@ -269,14 +366,198 @@ class PageGeneratorController extends Controller
      */
     public function batchManual(Request $request)
     {
-        $idsStr = $request->input('lead_id');
-        if (empty($idsStr)) {
+        $idsStr = (string) $request->input('lead_id');
+        if (trim($idsStr) === '') {
             return redirect()->back()->with('error', 'Nenhum lead selecionado.');
         }
 
-        $ids = explode(',', $idsStr);
+        $ids = array_filter(explode(',', $idsStr));
         Lead::whereIn('id', $ids)->update(['manual_page_required' => true]);
 
-        return redirect()->back()->with('success', count($ids) . " leads cadastrados com sucesso para Geração Manual.");
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => count($ids).' lead(s) enviados para a fila de revisão manual.',
+            ]);
+        }
+
+        return redirect()->back()->with('success', count($ids).' leads marcados para Geração Manual.');
+    }
+
+    /**
+     * Sniff and clone a manually provided URL directly from the Studio (deduplicated + scored).
+     */
+    public function sniffManualUrl(Request $request)
+    {
+        $validated = $request->validate([
+            'manual_url' => 'required|string|max:500',
+            'manual_name' => 'nullable|string|max:255',
+            'manual_niche' => 'nullable|string|max:255',
+            'manual_phone' => 'nullable|string|max:60',
+            'template_name' => 'nullable|string|max:120',
+        ]);
+
+        $rawUrl = trim($validated['manual_url']);
+        if (! preg_match('~^https?://~i', $rawUrl)) {
+            $rawUrl = 'https://'.$rawUrl;
+        }
+
+        if (! filter_var($rawUrl, FILTER_VALIDATE_URL)) {
+            $msg = 'Informe uma URL válida (ex: https://site-do-cliente.com.br).';
+
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => $msg], 422)
+                : redirect()->back()->with('error', $msg);
+        }
+
+        $templateName = $this->resolveValidTemplate($validated['template_name'] ?: 'template-base');
+
+        try {
+            $scrapedData = $this->snifferService->sniff($rawUrl);
+
+            $host = parse_url($rawUrl, PHP_URL_HOST) ?: $rawUrl;
+            $cleanHost = preg_replace('/^www\./i', '', $host);
+
+            $detectedName = trim((string) ($validated['manual_name'] ?? ''));
+            if ($detectedName === '') {
+                $detectedName = trim((string) ($scrapedData['brand_name'] ?? ''));
+            }
+            if ($detectedName === '') {
+                $detectedName = trim((string) ($scrapedData['h1'][0] ?? $cleanHost));
+            }
+            $detectedName = mb_substr($detectedName ?: $cleanHost, 0, 120);
+
+            $niche = trim((string) ($validated['manual_niche'] ?? '')) ?: 'Serviços Especializados';
+            $phone = trim((string) ($validated['manual_phone'] ?? '')) ?: ($scrapedData['phones'][0] ?? null);
+            $email = $scrapedData['emails'][0] ?? null;
+            $address = $scrapedData['address'] ?? null;
+
+            // Reuse existing lead if duplicate domain/url already exists (prevents duplicates!)
+            $dup = $this->intelligence->findDuplicate([
+                'place_id' => 'manual_'.md5(strtolower(rtrim($rawUrl, '/'))),
+                'website' => $rawUrl,
+                'phone' => $phone,
+                'email' => $email,
+            ]);
+
+            if ($dup) {
+                $lead = $dup['lead'];
+                $lead->fill([
+                    'name' => $lead->name ?: $detectedName,
+                    'niche' => $validated['manual_niche'] ? $niche : ($lead->niche ?: $niche),
+                    'website' => $rawUrl,
+                    'phone' => $lead->phone ?: $phone,
+                    'email' => $lead->email ?: $email,
+                    'address' => $lead->address ?: $address,
+                ]);
+            } else {
+                $lead = new Lead([
+                    'place_id' => 'manual_'.md5(strtolower(rtrim($rawUrl, '/'))),
+                    'search_query' => 'sniffer_manual',
+                    'name' => $detectedName,
+                    'niche' => $niche,
+                    'website' => $rawUrl,
+                    'phone' => $phone,
+                    'email' => $email,
+                    'address' => $address,
+                    'operator_id' => auth()->id(),
+                    'prospecting_status' => 'sem_contato',
+                    'contract_status' => 'sem_contrato',
+                ]);
+            }
+
+            $lead->scraped_markdown = $this->snifferService->generateMarkdown($lead, $scrapedData);
+            $lead->save();
+
+            $copyData = $this->templateService->generateCopyData($lead, $scrapedData, $templateName);
+            $copyData['NOME_EMPRESA'] = $detectedName;
+
+            $generatedPage = $lead->generatedPages()->updateOrCreate(
+                ['template_name' => $templateName],
+                [
+                    'operator_id' => auth()->id(),
+                    'copy_data' => $copyData,
+                    'status' => 'published',
+                ]
+            );
+
+            // Recompute intelligence score & awareness level
+            $eval = $this->intelligence->evaluate($lead->toArray(), $lead->generatedPages()->count());
+            $lead->fill($eval)->save();
+
+            $previewUrl = route('admin.page-generator.preview', $generatedPage->id);
+            $colorsCount = count($copyData['scraped_colors'] ?? []);
+            $imagesCount = count($copyData['scraped_images'] ?? []);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => "Site clonado para '{$detectedName}' ({$colorsCount} cores e {$imagesCount} imagens extraídas)!",
+                    'preview_url' => $previewUrl,
+                    'redirect_url' => $previewUrl,
+                    'generated_list_url' => route('admin.page-generator.generated'),
+                    'lead_name' => $detectedName,
+                    'colors' => $copyData['scraped_colors'] ?? [],
+                    'colors_count' => $colorsCount,
+                    'images_count' => $imagesCount,
+                ]);
+            }
+
+            return redirect()->back()
+                ->with('success', "URL clonada com sucesso para '{$detectedName}'!")
+                ->with('generated_url', $previewUrl);
+        } catch (\Throwable $e) {
+            Log::error('Erro ao clonar URL manual via Sniffer: '.$e->getMessage(), ['url' => $rawUrl]);
+            $msg = 'Falha ao clonar URL: '.$e->getMessage();
+
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => $msg], 500)
+                : redirect()->back()->with('error', $msg);
+        }
+    }
+
+    private function generatePageForLead(Lead $lead, string $templateName): GeneratedPage
+    {
+        $scrapedData = ! empty($lead->website)
+            ? $this->snifferService->sniff($lead->website)
+            : ['url' => '', 'title' => $lead->name, 'brand_name' => $lead->name, 'meta_description' => '', 'h1' => [], 'h2' => [], 'h3' => [], 'paragraphs' => [], 'services' => [], 'images' => [], 'colors' => [], 'emails' => [], 'phones' => [], 'cnpjs' => [], 'registrations' => []];
+
+        // Enrich missing contact details on lead from sniffer
+        if (empty($lead->email) && ! empty($scrapedData['emails'][0])) {
+            $lead->email = $scrapedData['emails'][0];
+        }
+        if (empty($lead->phone) && ! empty($scrapedData['phones'][0])) {
+            $lead->phone = $scrapedData['phones'][0];
+        }
+
+        $lead->scraped_markdown = $this->snifferService->generateMarkdown($lead, $scrapedData);
+        $lead->save();
+
+        $copyData = $this->templateService->generateCopyData($lead, $scrapedData, $templateName);
+
+        $generatedPage = $lead->generatedPages()->updateOrCreate(
+            ['template_name' => $templateName],
+            [
+                'operator_id' => auth()->id(),
+                'copy_data' => $copyData,
+                'status' => 'published',
+            ]
+        );
+
+        // Refresh lead score & awareness (now has generated page -> Consciente do Produto)
+        $eval = $this->intelligence->evaluate($lead->toArray(), $lead->generatedPages()->count());
+        $lead->fill($eval)->save();
+
+        return $generatedPage;
+    }
+
+    private function resolveValidTemplate(string $templateName): string
+    {
+        $available = TemplateGeneratorService::getAvailableTemplates();
+        if (isset($available[$templateName]) && view()->exists('gerador-template.'.$templateName)) {
+            return $templateName;
+        }
+
+        return 'template-base';
     }
 }

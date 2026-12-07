@@ -2,49 +2,63 @@
 
 @section('title', 'Captação de Leads')
 @section('header_title', 'Captação de Leads')
+@section('header_subtitle', 'Etapa 1 da Jornada · Busque empresas reais, elimine duplicatas automaticamente e calcule Score + Nível de Consciência.')
+
+@section('header_actions')
+    <a href="{{ route('admin.leads') }}" class="btn btn-secondary btn-sm">
+        <i class="fas fa-ranking-star"></i> Ir para Ranking & Base
+    </a>
+@endsection
 
 @section('content')
-    <!-- Live Scrape & Query Management -->
-    <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; align-items: start;">
-        
-        <!-- Left: AJAX Search & Trigger Extraction -->
-        <div class="card glass" id="extractionCard">
-            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary);">Extrair Leads em Tempo Real</h3>
-            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">
-                Configure a busca. A API do Google Places e o crawler de e-mails rodarão sequencialmente no backend.
-            </p>
-            
+    @if(!$mapsConfigured)
+        <div class="alert alert-warning">
+            <i class="fas fa-triangle-exclamation"></i>
+            <div><strong>Modo Demonstração (Mock):</strong> Nenhuma `GOOGLE_MAPS_API_KEY` configurada no `.env`. O sistema usará leads de exemplo para testes.</div>
+        </div>
+    @endif
+
+    <div style="display: grid; grid-template-columns: 1.45fr 1fr; gap: 1.5rem; align-items: start;" class="capture-grid">
+        <!-- Left: Real-time Extractor -->
+        <div class="card glass">
+            <div class="card-head">
+                <div>
+                    <h3 class="card-title"><i class="fas fa-satellite-dish" style="color: var(--primary);"></i> Varredura em Tempo Real</h3>
+                    <p class="card-subtitle">Compatível com Google Places API (New) e Legacy · Deduplicação multi-chave ativa.</p>
+                </div>
+                <span class="badge badge-primary">Etapa 1 de 5</span>
+            </div>
+
             <div id="setupContainer">
                 <div class="form-group">
-                    <label class="form-label" for="search_query">Termo da Pesquisa (Search Query)</label>
-                    <input type="text" id="search_query" class="form-control" placeholder="Ex: dentistas em Pinheiros, São Paulo" required>
+                    <label class="form-label" for="search_query">Termo de Pesquisa (Nicho + Cidade/Bairro) *</label>
+                    <input type="text" id="search_query" class="form-control" placeholder="Ex: clínicas odontológicas em Campinas, SP" required>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="grid-2" style="gap: 0.85rem; margin-bottom: 1rem;">
                     <div>
-                        <label class="form-label" for="limit_results">Limite de Resultados</label>
-                        <select id="limit_results" class="form-control">
-                            <option value="5">5 resultados</option>
-                            <option value="10">10 resultados</option>
-                            <option value="20" selected>20 resultados</option>
-                            <option value="50">50 resultados</option>
-                            <option value="100">100 resultados</option>
+                        <label class="form-label" for="limit_results">Meta de Novos Leads</label>
+                        <select id="limit_results" class="form-select">
+                            <option value="5">5 novos leads</option>
+                            <option value="10">10 novos leads</option>
+                            <option value="20" selected>20 novos leads</option>
+                            <option value="50">50 novos leads</option>
+                            <option value="100">100 novos leads</option>
                         </select>
                     </div>
                     <div>
-                        <label class="form-label" for="delay_sec">Delay entre Chamadas</label>
-                        <select id="delay_sec" class="form-control">
-                            <option value="500">0.5 segundo</option>
-                            <option value="1000" selected>1.0 segundo (Recomendado)</option>
-                            <option value="2000">2.0 segundos</option>
-                            <option value="3000">3.0 segundos</option>
+                        <label class="form-label" for="delay_sec">Intervalo entre Processamentos</label>
+                        <select id="delay_sec" class="form-select">
+                            <option value="500">0.5s (Rápido)</option>
+                            <option value="1000" selected>1.0s (Recomendado)</option>
+                            <option value="2000">2.0s (Seguro)</option>
                         </select>
                     </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="grid-2" style="gap: 0.85rem; margin-bottom: 1.15rem;">
                     <div>
-                        <label class="form-label" for="search_location">Localização (Opcional - Lat,Lng)</label>
+                        <label class="form-label" for="search_location">Coordenadas (Opcional · Lat,Lng)</label>
                         <input type="text" id="search_location" class="form-control" placeholder="-23.550520,-46.633308">
                     </div>
                     <div>
@@ -53,85 +67,79 @@
                     </div>
                 </div>
 
-                <div style="margin-bottom: 1.5rem; font-size: 0.85rem; color: var(--text-secondary); background: rgba(255,255,255,0.02); padding: 0.75rem; border: 1px dashed var(--border-color); border-radius: 6px;">
-                    O robô navegará automaticamente entre as páginas do Google até atingir o limite de leads <strong>novos e válidos</strong> que você solicitou, ou até o Google não ter mais resultados.
+                <div class="alert alert-info" style="font-size: 0.82rem; margin-bottom: 1.15rem;">
+                    <i class="fas fa-shield-halved"></i>
+                    <span>Cada empresa encontrada passa por verificação de duplicata (Place ID, telefone, domínio e nome+DDD), extração de e-mail e cálculo automático de <strong>Score</strong> e <strong>Nível de Consciência</strong>.</span>
                 </div>
 
-                <button type="button" id="startExtractionBtn" class="btn btn-primary" style="width: 100%;" onclick="startExtraction()">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="width: 18px; height: 18px;">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75l-2.489-2.489m0 0a3.375 3.375 0 10-4.773-4.773 3.375 3.375 0 004.773 4.773z" />
-                    </svg>
-                    Iniciar Varredura em Tempo Real
+                <button type="button" id="startExtractionBtn" class="btn btn-primary" style="width: 100%; padding: 0.85rem;" onclick="startExtraction()">
+                    <i class="fas fa-play"></i> Iniciar Captação Guiada
                 </button>
             </div>
 
-            <div id="progressContainer" style="display: none; margin-top: 0.5rem; text-align: center;">
-                <div id="radarAnimation" class="radar" style="margin-bottom: 1.5rem; transition: all 0.3s; margin-left: auto; margin-right: auto;"></div>
-                
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                    <span id="extractionStatusText" style="font-size: 0.9rem; font-weight: 600; color: var(--accent);">Inicializando...</span>
-                    <span id="extractionPercent" style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary);">0%</span>
-                </div>
-                
-                <!-- Progress Bar -->
-                <div style="width: 100%; height: 10px; background: rgba(255,255,255,0.05); border-radius: 5px; overflow: hidden; margin-bottom: 1rem; border: 1px solid var(--border-color);">
-                    <div id="extractionProgressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.3s ease;"></div>
+            <div id="progressContainer" style="display: none;">
+                <div id="radarAnimation" class="radar" style="margin-bottom: 1.25rem;"></div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+                    <span id="extractionStatusText" style="font-size: 0.88rem; font-weight: 700; color: var(--accent);">Inicializando...</span>
+                    <span id="extractionPercent" style="font-size: 0.92rem; font-weight: 800;">0%</span>
                 </div>
 
-                <!-- Live stats during run -->
-                <div style="display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-secondary); justify-content: center;">
-                    <div style="background: rgba(16,185,129,0.1); padding: 0.25rem 0.75rem; border-radius: 8px;">Sucesso: <span id="liveSaved" style="color: var(--success); font-weight: 600;">0</span></div>
-                    <div style="background: rgba(255,255,255,0.05); padding: 0.25rem 0.75rem; border-radius: 8px;">Duplicatas: <span id="liveDuplicates" style="color: var(--text-secondary); font-weight: 600;">0</span></div>
-                    <div style="background: rgba(239,68,68,0.1); padding: 0.25rem 0.75rem; border-radius: 8px;">Falhas: <span id="liveErrors" style="color: var(--danger); font-weight: 600;">0</span></div>
+                <div class="aqc-meter" style="height: 10px; margin-bottom: 1rem;">
+                    <div id="extractionProgressBar" class="aqc-fill" style="width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent));"></div>
                 </div>
 
-                <!-- Logs console screen -->
-                <div style="text-align: left; margin-bottom: 0.5rem;"><span class="badge badge-info">Terminal Ativo</span></div>
-                <div id="logConsole" class="console-ui" style="text-align: left; height: 180px; overflow-y: auto; padding: 1rem; border-radius: 8px; font-size: 0.82rem; line-height: 1.5; white-space: pre-wrap;"></div>
+                <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem;">
+                    <span class="badge badge-success">Salvos: <strong id="liveSaved">0</strong></span>
+                    <span class="badge badge-warning">Duplicatas: <strong id="liveDuplicates">0</strong></span>
+                    <span class="badge badge-danger">Falhas: <strong id="liveErrors">0</strong></span>
+                </div>
 
-                <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
-                    <button type="button" id="closeConsoleBtn" class="btn btn-secondary" style="display: none; flex: 1; padding: 0.6rem;" onclick="resetExtractionUI()">
-                        Nova Varredura
+                <div id="logConsole" class="console-ui" style="height: 210px; overflow-y: auto; padding: 0.85rem; margin-bottom: 1rem;"></div>
+
+                <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                    <button type="button" id="stopScanBtn" class="btn btn-danger btn-sm" style="flex:1;" onclick="stopExtraction()">
+                        <i class="fas fa-stop"></i> Interromper Varredura
                     </button>
-                    <a href="{{ route('admin.leads') }}" id="viewLeadsBtn" class="btn btn-primary" style="display: none; flex: 1; padding: 0.6rem; text-decoration: none;">
-                        Visualizar Leads
+                    <button type="button" id="closeConsoleBtn" class="btn btn-secondary" style="display:none; flex:1;" onclick="resetExtractionUI()">
+                        <i class="fas fa-rotate"></i> Nova Busca
+                    </button>
+                    <a href="{{ route('admin.leads') }}" id="viewLeadsBtn" class="btn btn-primary" style="display:none; flex:1;">
+                        <i class="fas fa-arrow-right"></i> Avançar para Etapa 2 (Ranking)
                     </a>
                 </div>
             </div>
         </div>
 
-        <!-- Right: Search query list -->
-        <div class="card glass">
-            <h3 style="font-size: 1.2rem; font-weight: 600; margin-bottom: 1.25rem;">Histórico de Buscas</h3>
-            
+        <!-- Right: Past Search Queries -->
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h3 class="card-title"><i class="fas fa-history" style="color: var(--accent);"></i> Pesquisas Recentes</h3>
+                    <p class="card-subtitle">Clique para filtrar ou continuar captando do mesmo nicho.</p>
+                </div>
+            </div>
+
             @if($queries->isEmpty())
-                <p style="color: var(--text-secondary); font-size: 0.9rem;">Nenhuma pesquisa realizada ainda.</p>
+                <p style="color: var(--text-secondary); font-size: 0.88rem;">Nenhuma pesquisa realizada ainda.</p>
             @else
-                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                     @foreach($queries as $q)
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(255,255,255,0.01);">
-                            <div>
-                                <a href="{{ route('admin.leads', ['query_filter' => $q->search_query]) }}" style="color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: 0.95rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.75rem 0.9rem; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-color);">
+                            <div style="min-width: 0;">
+                                <a href="{{ route('admin.leads', ['query_filter' => $q->search_query]) }}" style="font-weight: 700; font-size: 0.9rem; color: var(--text-primary); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                                     {{ $q->search_query }}
                                 </a>
-                                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;">
-                                    {{ $q->count }} leads ({{ $q->email_count }} e-mails, {{ $q->phone_count }} fones)
+                                <div style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px;">
+                                    {{ $q->count }} leads · {{ $q->phone_count }} fones · {{ $q->email_count }} e-mails
                                 </div>
                             </div>
-                            
-                            <div style="display: flex; gap: 0.5rem;">
-                                <button type="button" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="repeatSearch('{{ addslashes($q->search_query) }}')">
-                                    Mais
-                                </button>
-                                
-                                <form action="{{ route('admin.leads.destroy-query') }}" method="POST" class="secure-delete-form">
+                            <div style="display: flex; gap: 0.35rem; flex-shrink: 0;">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="repeatSearch('{{ addslashes($q->search_query) }}')">Repetir</button>
+                                <form action="{{ route('admin.leads.destroy-query') }}" method="POST" class="secure-delete-form" style="margin:0;">
                                     @csrf
                                     <input type="hidden" name="query" value="{{ $q->search_query }}">
-                                    <button type="submit" class="btn-delete-secure" style="background: none; border: none; color: var(--danger); cursor: pointer; padding: 0.25rem;">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 18px; height: 18px;">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                                        </svg>
-                                    </button>
+                                    <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
                                 </form>
                             </div>
                         </div>
@@ -140,6 +148,10 @@
             @endif
         </div>
     </div>
+
+    <style>
+        @media (max-width: 1024px) { .capture-grid { grid-template-columns: 1fr !important; } }
+    </style>
 @endsection
 
 @section('scripts')
@@ -150,18 +162,17 @@
     const logConsole = document.getElementById('logConsole');
 
     function addLog(text, type = 'info') {
-        const span = document.createElement('span');
-        span.style.display = 'block';
-        span.style.marginBottom = '4px';
-        
-        if (type === 'success') span.style.color = '#34D399';
-        else if (type === 'error') span.style.color = '#EF4444';
-        else if (type === 'warning') span.style.color = '#F59E0B';
-        else span.style.color = '#94A3B8';
-        
-        span.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
-        logConsole.appendChild(span);
+        const line = document.createElement('div');
+        line.style.marginBottom = '4px';
+        line.style.color = type === 'success' ? '#34D399' : type === 'error' ? '#F87171' : type === 'warning' ? '#FBBF24' : '#94A3B8';
+        line.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+        logConsole.appendChild(line);
         logConsole.scrollTop = logConsole.scrollHeight;
+    }
+
+    function stopExtraction() {
+        extractionActive = false;
+        addLog('Interrupção solicitada pelo operador...', 'warning');
     }
 
     function resetExtractionUI() {
@@ -169,26 +180,18 @@
         document.getElementById('progressContainer').style.display = 'none';
         document.getElementById('closeConsoleBtn').style.display = 'none';
         document.getElementById('viewLeadsBtn').style.display = 'none';
-        
+        document.getElementById('stopScanBtn').style.display = 'inline-flex';
         document.getElementById('liveSaved').innerText = '0';
         document.getElementById('liveDuplicates').innerText = '0';
         document.getElementById('liveErrors').innerText = '0';
         document.getElementById('extractionProgressBar').style.width = '0%';
         document.getElementById('extractionPercent').innerText = '0%';
         logConsole.innerHTML = '';
-        
         const radar = document.getElementById('radarAnimation');
-        if (radar) {
-            radar.className = 'radar';
-            radar.style.background = 'transparent';
-            radar.style.border = '';
-            radar.style.color = '';
-            radar.style.display = 'block';
-            radar.style.alignItems = '';
-            radar.style.justifyContent = '';
-            radar.style.fontSize = '';
-            radar.innerHTML = '';
-        }
+        radar.className = 'radar';
+        radar.innerHTML = '';
+        radar.removeAttribute('style');
+        radar.style.marginBottom = '1.25rem';
     }
 
     function repeatSearch(query) {
@@ -204,198 +207,128 @@
         const searchRadius = document.getElementById('search_radius').value.trim();
 
         if (!query || query.length < 3) {
-            alert('Por favor, insira um termo de pesquisa de no mínimo 3 caracteres.');
+            showToast('Informe um termo de pesquisa com pelo menos 3 caracteres.', 'warning');
             return;
         }
 
         extractionActive = true;
-        
-        // Generate unique batch ID for this extraction session
         window.currentBatchId = 'batch_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
-        
-        if (lastQuery !== query) {
-            nextPageToken = null;
-            lastQuery = query;
-        }
+        if (lastQuery !== query) { nextPageToken = null; lastQuery = query; }
 
         document.getElementById('setupContainer').style.display = 'none';
         document.getElementById('progressContainer').style.display = 'block';
-        
+        document.getElementById('stopScanBtn').style.display = 'inline-flex';
+
         try {
             await fetch("{{ route('admin.leads.start-session') }}", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json",
-                    "X-CSRF-TOKEN": "{{ csrf_token() }}"
-                },
-                body: JSON.stringify({ 
-                    batch_id: window.currentBatchId,
-                    query: query 
-                })
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                body: JSON.stringify({ batch_id: window.currentBatchId, query: query, location: locationCoords || null })
             });
-            addLog('Sessão de busca registrada no banco de dados.');
-        } catch (e) {
-            console.error('Erro ao registrar sessão:', e);
-        }
-        
-        let savedCount = 0;
-        let duplicateCount = 0;
-        let errorCount = 0;
-        let pageNumber = 1;
+            addLog('Sessão de busca registrada.');
+        } catch (e) {}
+
+        let savedCount = 0, duplicateCount = 0, errorCount = 0, pageNumber = 1;
 
         try {
             while (extractionActive && savedCount < limit) {
                 document.getElementById('extractionStatusText').innerText = `Buscando página ${pageNumber}...`;
-                addLog(`Iniciando busca por: "${query}" (Página ${pageNumber})...`);
-                
-                if (nextPageToken) {
-                    addLog(`Usando token de paginação para carregar mais resultados...`);
-                }
+                addLog(`Consultando Google Places: "${query}" (Página ${pageNumber})...`);
 
-                // 1. Puxar próxima página de lugares
-                const searchResponse = await fetch("{{ route('admin.leads.ajax-search') }}", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-CSRF-TOKEN": "{{ csrf_token() }}"
-                    },
-                    body: JSON.stringify({ 
-                        query: query,
-                        pagetoken: nextPageToken,
-                        location: locationCoords ? locationCoords : null,
-                        radius: searchRadius ? searchRadius : null
-                    })
+                const searchRes = await fetch("{{ route('admin.leads.ajax-search') }}", {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    body: JSON.stringify({ query, pagetoken: nextPageToken, location: locationCoords || null, radius: searchRadius || null })
                 });
+                const searchData = await searchRes.json();
 
-                const searchData = await searchResponse.json();
-
-                if (!searchResponse.ok || searchData.status === 'error') {
-                    const errMsg = searchData.message || 'Erro ao conectar à API do Google Places.';
-                    addLog(`FALHA NA API: ${errMsg}`, 'error');
-                    throw new Error(errMsg);
+                if (!searchRes.ok || searchData.status === 'error') {
+                    throw new Error(searchData.message || 'Erro ao consultar Google Places API.');
                 }
 
                 const rawPlaces = searchData.places || [];
                 nextPageToken = searchData.next_page_token || null;
-                
-                addLog(`Google Maps retornou ${rawPlaces.length} estabelecimentos nesta página.`, 'success');
+                addLog(`${rawPlaces.length} estabelecimento(s) encontrados na página ${pageNumber}.`, 'success');
+                if (rawPlaces.length === 0) break;
 
-                if (rawPlaces.length === 0) {
-                    addLog('Nenhum resultado retornado nesta página. Fim das buscas.', 'warning');
-                    break;
-                }
-
-                // 2. Processar lugares da página atual
                 for (let i = 0; i < rawPlaces.length; i++) {
                     if (!extractionActive || savedCount >= limit) break;
-
                     const place = rawPlaces[i];
-                    document.getElementById('extractionStatusText').innerText = `Verificando: ${place.name.substring(0, 20)}...`;
-                    
+                    document.getElementById('extractionStatusText').innerText = `Processando: ${place.name.substring(0, 26)}...`;
+
                     try {
-                        const processResponse = await fetch("{{ route('admin.leads.ajax-process') }}", {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                                "X-CSRF-TOKEN": "{{ csrf_token() }}"
-                            },
+                        const procRes = await fetch("{{ route('admin.leads.ajax-process') }}", {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
                             body: JSON.stringify({
                                 place_id: place.place_id,
                                 name: place.name,
                                 address: place.address,
+                                phone: place.phone ?? null,
+                                website: place.website ?? null,
+                                rating: place.rating ?? null,
+                                user_ratings_total: place.user_ratings_total ?? null,
                                 search_query: query,
                                 batch_id: window.currentBatchId
                             })
                         });
+                        const procData = await procRes.json();
 
-                        const processData = await processResponse.json();
-
-                        if (!processResponse.ok) {
-                            throw new Error(processData.message || 'Falha ao processar detalhes.');
-                        }
-
-                        if (processData.status === 'duplicate') {
+                        if (procData.status === 'duplicate') {
                             duplicateCount++;
                             document.getElementById('liveDuplicates').innerText = duplicateCount;
-                        } else if (processData.status === 'success') {
+                            addLog(`• Duplicata ignorada: ${place.name} (${procData.reason || 'já existe'})`, 'warning');
+                        } else if (procData.status === 'success') {
                             savedCount++;
                             document.getElementById('liveSaved').innerText = savedCount;
-                            addLog(`-> Salvo: ${place.name} | E-mail: ${processData.lead.email || 'N/A'}`, 'success');
-                            
-                            // Atualiza % com base nos salvos reais
-                            const percent = Math.min(100, Math.round((savedCount / limit) * 100));
-                            document.getElementById('extractionProgressBar').style.width = `${percent}%`;
-                            document.getElementById('extractionPercent').innerText = `${percent}%`;
+                            const l = procData.lead;
+                            addLog(`✓ ${l.name} | Tier ${l.priority_tier} (Score ${l.profile_score}) | E-mail: ${l.email || 'N/A'}`, 'success');
+                            const pct = Math.min(100, Math.round((savedCount / limit) * 100));
+                            document.getElementById('extractionProgressBar').style.width = `${pct}%`;
+                            document.getElementById('extractionPercent').innerText = `${pct}%`;
                         } else {
                             errorCount++;
                             document.getElementById('liveErrors').innerText = errorCount;
+                            addLog(`✕ ${procData.message || 'Falha ao salvar.'}`, 'error');
                         }
-
                     } catch (err) {
                         errorCount++;
                         document.getElementById('liveErrors').innerText = errorCount;
-                        addLog(`-> Erro ao processar local: ${err.message}`, 'error');
+                        addLog(`✕ Erro em ${place.name}: ${err.message}`, 'error');
                     }
 
                     if (savedCount < limit && extractionActive) {
-                        await new Promise(resolve => setTimeout(resolve, delay));
+                        await new Promise(r => setTimeout(r, delay));
                     }
                 }
 
-                // Verifica se precisa continuar para a próxima página
-                if (savedCount >= limit) {
-                    addLog(`Meta de ${limit} novos leads atingida!`, 'success');
-                    break;
-                }
-
-                if (!nextPageToken) {
-                    addLog(`Não há mais páginas no Google. Encerrando com ${savedCount} leads.`, 'warning');
-                    break;
-                }
-
-                // Delay OBRIGATÓRIO de 2 segundos exigido pelo Google para o nextPageToken virar válido
-                document.getElementById('extractionStatusText').innerText = 'Aguardando Google liberar próxima página...';
-                addLog('O Google exige 2 segundos antes de liberar a próxima página. Aguardando...', 'info');
-                await new Promise(resolve => setTimeout(resolve, 2000));
+                if (savedCount >= limit || !nextPageToken || !extractionActive) break;
+                addLog('Aguardando 2s para próxima página...', 'info');
+                await new Promise(r => setTimeout(r, 2000));
                 pageNumber++;
             }
-
             finishExtraction(savedCount, duplicateCount, errorCount);
-
         } catch (error) {
-            addLog(`Varredura interrompida: ${error.message}`, 'error');
-            document.getElementById('extractionStatusText').innerText = 'Falha na Varredura';
-            document.getElementById('closeConsoleBtn').style.display = 'block';
+            addLog(`FALHA NA API: ${error.message}`, 'error');
+            document.getElementById('extractionStatusText').innerText = 'Varredura Interrompida';
+            document.getElementById('stopScanBtn').style.display = 'none';
+            document.getElementById('closeConsoleBtn').style.display = 'inline-flex';
         }
     }
 
     function finishExtraction(saved, duplicates, errors) {
         extractionActive = false;
         document.getElementById('extractionStatusText').innerText = 'Varredura Concluída!';
-        document.getElementById('extractionStatusText').style.color = 'var(--success)';
-        
+        document.getElementById('stopScanBtn').style.display = 'none';
         const radar = document.getElementById('radarAnimation');
-        if (radar) {
-            radar.className = '';
-            radar.style.background = 'var(--success)';
-            radar.style.border = 'none';
-            radar.style.color = 'white';
-            radar.style.display = 'flex';
-            radar.style.alignItems = 'center';
-            radar.style.justifyContent = 'center';
-            radar.style.fontSize = '2.5rem';
-            radar.innerHTML = '<i class="fas fa-check"></i>';
-        }
-
-        addLog(`=== PROCESSO FINALIZADO ===`, 'success');
-        addLog(`Leads Salvos: ${saved} | Duplicatas: ${duplicates} | Falhas: ${errors}`);
-        
-        document.getElementById('closeConsoleBtn').style.display = 'block';
-        
+        radar.className = '';
+        radar.style.cssText = 'width:84px; height:84px; border-radius:50%; background:var(--success); color:#052E16; display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 1.25rem;';
+        radar.innerHTML = '<i class="fas fa-check"></i>';
+        addLog(`=== CONCLUÍDO: ${saved} novos | ${duplicates} duplicatas | ${errors} falhas ===`, 'success');
+        document.getElementById('closeConsoleBtn').style.display = 'inline-flex';
         const viewBtn = document.getElementById('viewLeadsBtn');
         viewBtn.href = "{{ route('admin.leads') }}?batch_id=" + window.currentBatchId;
-        viewBtn.style.display = 'block';
+        viewBtn.style.display = 'inline-flex';
     }
 </script>
 @endsection

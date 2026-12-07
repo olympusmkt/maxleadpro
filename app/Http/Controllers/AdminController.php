@@ -2,10 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GeneratedPage;
 use App\Models\Lead;
+use App\Models\LeadAudit;
+use App\Models\MessageTemplate;
 use App\Models\SearchSession;
-use App\Services\GoogleMapsService;
 use App\Services\EmailScraperService;
+use App\Services\GoogleMapsService;
+use App\Services\LeadIntelligenceService;
+use App\Services\TemplateGeneratorService;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 
@@ -13,15 +20,21 @@ class AdminController extends Controller
 {
     protected GoogleMapsService $mapsService;
     protected EmailScraperService $scraperService;
+    protected LeadIntelligenceService $intelligence;
 
-    public function __construct(GoogleMapsService $mapsService, EmailScraperService $scraperService)
-    {
+    public function __construct(
+        GoogleMapsService $mapsService,
+        EmailScraperService $scraperService,
+        LeadIntelligenceService $intelligence
+    ) {
         $this->mapsService = $mapsService;
         $this->scraperService = $scraperService;
+        $this->intelligence = $intelligence;
     }
 
     /**
-     * Display the admin dashboard.
+     * Executive Dashboard covering the 5 pillars:
+     * Clientes | Páginas | Modelos | Contatos | Templates
      */
     public function dashboard(Request $request)
     {
@@ -33,33 +46,89 @@ class AdminController extends Controller
             ->orderBy('count', 'desc')
             ->get();
 
-        // Centralized Financial Stats
-        $mrr = Lead::where('contract_status', 'ativo')->sum('ticket_value');
-        $avgTicket = Lead::where('ticket_value', '>', 0)->avg('ticket_value') ?: 0;
+        // Financial Stats
+        $mrr = (float) Lead::where('contract_status', 'ativo')->sum('ticket_value');
+        $pipelineValue = (float) Lead::where('prospecting_status', 'proposta_enviada')->sum('ticket_value');
+        $avgTicket = (float) (Lead::where('ticket_value', '>', 0)->avg('ticket_value') ?: 0);
         $activeContracts = Lead::where('contract_status', 'ativo')->count();
+        $closedClients = Lead::where('prospecting_status', 'fechado')->orWhere('contract_status', 'ativo')->count();
 
-        // Prospecting Status counts
+        // Prospecting Funnel counts
         $prospectingStats = Lead::select('prospecting_status')
             ->selectRaw('count(*) as count')
             ->groupBy('prospecting_status')
             ->pluck('count', 'prospecting_status')
             ->toArray();
 
+        // Awareness Level counts
+        $awarenessStats = Lead::select('awareness_level')
+            ->selectRaw('count(*) as count')
+            ->groupBy('awareness_level')
+            ->pluck('count', 'awareness_level')
+            ->toArray();
+
+        // Tier counts
+        $tierStats = Lead::select('priority_tier')
+            ->selectRaw('count(*) as count')
+            ->groupBy('priority_tier')
+            ->pluck('count', 'priority_tier')
+            ->toArray();
+
+        // 5 Pillars data
+        $availableModels = TemplateGeneratorService::getAvailableTemplates();
+        $totalPages = GeneratedPage::count();
+        $leadsWithPages = Lead::whereHas('generatedPages')->count();
+        $activeMessageTemplates = MessageTemplate::where('is_active', true)->count();
+        $totalMessageTemplates = MessageTemplate::count();
+        $totalTemplateUses = (int) MessageTemplate::sum('usage_count');
+        $duplicateGroupsCount = count($this->intelligence->findAllDuplicateGroups());
+
         $stats = [
             'total_leads' => Lead::count(),
-            'total_searches' => $queries->count(),
-            'with_email' => Lead::whereNotNull('email')->count(),
-            'with_phone' => Lead::whereNotNull('phone')->count(),
-            'mrr' => $mrr,
-            'avg_ticket' => $avgTicket,
+            'leads_today' => Lead::whereDate('created_at', Carbon::today())->count(),
+            'closed_clients' => $closedClients,
             'active_contracts' => $activeContracts,
+            'mrr' => $mrr,
+            'pipeline_value' => $pipelineValue,
+            'avg_ticket' => $avgTicket,
+            'total_searches' => $queries->count(),
+            'with_email' => Lead::whereNotNull('email')->where('email', '!=', '')->count(),
+            'with_phone' => Lead::whereNotNull('phone')->where('phone', '!=', '')->count(),
+            'contacted' => Lead::where('prospecting_status', '!=', 'sem_contato')->count(),
+            'total_pages' => $totalPages,
+            'leads_with_pages' => $leadsWithPages,
+            'models_count' => count($availableModels),
+            'active_templates' => $activeMessageTemplates,
+            'total_templates' => $totalMessageTemplates,
+            'template_uses' => $totalTemplateUses,
+            'avg_score' => (int) round(Lead::avg('profile_score') ?: 0),
+            'duplicates_groups' => $duplicateGroupsCount,
             'prospecting' => $prospectingStats,
-            'leads_today' => Lead::whereDate('created_at', \Carbon\Carbon::today())->count(),
+            'awareness' => $awarenessStats,
+            'tiers' => $tierStats,
         ];
 
-        $recentLeads = Lead::orderBy('created_at', 'desc')->limit(5)->get();
+        $topRankedLeads = Lead::withCount('generatedPages')
+            ->orderByDesc('profile_score')
+            ->orderByDesc('aqc')
+            ->limit(8)
+            ->get();
 
-        return view('admin.dashboard', compact('stats', 'queries', 'recentLeads'));
+        $recentPages = GeneratedPage::with('lead')
+            ->orderByDesc('updated_at')
+            ->limit(5)
+            ->get();
+
+        $awarenessMeta = LeadIntelligenceService::AWARENESS_META;
+
+        return view('admin.dashboard', compact(
+            'stats',
+            'queries',
+            'topRankedLeads',
+            'recentPages',
+            'availableModels',
+            'awarenessMeta'
+        ));
     }
 
     /**
@@ -76,98 +145,216 @@ class AdminController extends Controller
             ->orderBy('last_search_at', 'desc')
             ->get();
 
-        return view('admin.capture', compact('queries'));
+        $mapsConfigured = !empty(env('GOOGLE_MAPS_API_KEY')) && env('GOOGLE_MAPS_API_KEY') !== 'your_key_here';
+
+        return view('admin.capture', compact('queries', 'mapsConfigured'));
     }
 
     /**
-     * Display lead management lists with filters.
+     * Shared dynamic filter query builder for leads() and export().
      */
-    public function leads(Request $request)
+    private function buildFilteredLeadsQuery(Request $request): Builder
     {
-        $searchQuery = $request->input('search');
-        $queryFilter = $request->input('query_filter');
-        $batchIdFilter = $request->input('batch_id');
-        $nicheFilter = $request->input('niche');
-        $dddFilter = $request->input('ddd');
-        $websiteTypeFilter = $request->input('website_type');
-        $aqcMinFilter = $request->input('aqc_min');
-        $aqcMaxFilter = $request->input('aqc_max');
-        $sortFilter = $request->input('sort', 'name_asc');
+        $leadsQuery = Lead::query()->withCount('generatedPages');
 
-        $leadsQuery = Lead::query();
-
-        if (!empty($batchIdFilter)) {
-            $leadsQuery->where('batch_id', $batchIdFilter);
+        if ($v = $request->input('batch_id')) {
+            $leadsQuery->where('batch_id', $v);
         }
-
-        if (!empty($queryFilter)) {
-            $leadsQuery->where('search_query', $queryFilter);
+        if ($v = $request->input('query_filter')) {
+            $leadsQuery->where('search_query', $v);
         }
-
-        if (!empty($nicheFilter)) {
-            $leadsQuery->where('niche', $nicheFilter);
+        if ($v = $request->input('niche')) {
+            $leadsQuery->where('niche', $v);
         }
-
-        if (!empty($dddFilter)) {
-            $leadsQuery->where('ddd', $dddFilter);
+        if ($v = $request->input('ddd')) {
+            $leadsQuery->where('ddd', $v);
         }
-
-        if (!empty($websiteTypeFilter)) {
-            if ($websiteTypeFilter === 'no_or_generic') {
+        if ($v = $request->input('website_type')) {
+            if ($v === 'no_or_generic') {
                 $leadsQuery->whereIn('website_type', ['none', 'generic']);
             } else {
-                $leadsQuery->where('website_type', $websiteTypeFilter);
+                $leadsQuery->where('website_type', $v);
             }
         }
-
-        if (!is_null($aqcMinFilter) && $aqcMinFilter !== '') {
-            $leadsQuery->where('aqc', '>=', (int)$aqcMinFilter);
+        if ($v = $request->input('awareness_level')) {
+            $leadsQuery->where('awareness_level', $v);
         }
-
-        if (!is_null($aqcMaxFilter) && $aqcMaxFilter !== '') {
-            $leadsQuery->where('aqc', '<=', (int)$aqcMaxFilter);
+        if ($v = $request->input('priority_tier')) {
+            $leadsQuery->where('priority_tier', $v);
         }
-
-        if (!empty($searchQuery)) {
-            $leadsQuery->where(function ($q) use ($searchQuery) {
-                $q->where('name', 'like', "%{$searchQuery}%")
-                  ->orWhere('email', 'like', "%{$searchQuery}%")
-                  ->orWhere('phone', 'like', "%{$searchQuery}%")
-                  ->orWhere('address', 'like', "%{$searchQuery}%")
-                  ->orWhere('website', 'like', "%{$searchQuery}%");
+        if ($v = $request->input('prospecting_status')) {
+            $leadsQuery->where('prospecting_status', $v);
+        }
+        if ($v = $request->input('has_page')) {
+            if ($v === 'yes') {
+                $leadsQuery->whereHas('generatedPages');
+            } elseif ($v === 'no') {
+                $leadsQuery->whereDoesntHave('generatedPages');
+            }
+        }
+        if ($v = $request->input('contact_filter')) {
+            if ($v === 'has_phone') {
+                $leadsQuery->whereNotNull('phone')->where('phone', '!=', '');
+            } elseif ($v === 'has_email') {
+                $leadsQuery->whereNotNull('email')->where('email', '!=', '');
+            } elseif ($v === 'both') {
+                $leadsQuery->whereNotNull('phone')->where('phone', '!=', '')
+                    ->whereNotNull('email')->where('email', '!=', '');
+            }
+        }
+        if ($request->filled('aqc_min')) {
+            $leadsQuery->where('profile_score', '>=', (int) $request->input('aqc_min'));
+        }
+        if ($request->filled('aqc_max')) {
+            $leadsQuery->where('profile_score', '<=', (int) $request->input('aqc_max'));
+        }
+        if ($search = trim((string) $request->input('search'))) {
+            $leadsQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('address', 'like', "%{$search}%")
+                    ->orWhere('website', 'like', "%{$search}%")
+                    ->orWhere('niche', 'like', "%{$search}%");
             });
         }
 
-        // Sorting options
-        switch ($sortFilter) {
-            case 'aqc_asc':
-                $leadsQuery->orderBy('aqc', 'asc');
+        switch ($request->input('sort', 'score_desc')) {
+            case 'score_asc':
+                $leadsQuery->orderBy('profile_score', 'asc');
                 break;
             case 'aqc_desc':
                 $leadsQuery->orderBy('aqc', 'desc');
+                break;
+            case 'aqc_asc':
+                $leadsQuery->orderBy('aqc', 'asc');
+                break;
+            case 'rating_desc':
+                $leadsQuery->orderByDesc('rating')->orderByDesc('reviews_count');
                 break;
             case 'date_desc':
                 $leadsQuery->orderBy('created_at', 'desc');
                 break;
             case 'name_asc':
-            default:
                 $leadsQuery->orderBy('name', 'asc');
+                break;
+            case 'score_desc':
+            default:
+                $leadsQuery->orderByDesc('profile_score')->orderByDesc('aqc')->orderBy('name', 'asc');
                 break;
         }
 
-        $leads = $leadsQuery->paginate(20)->withQueryString();
-        
-        // Grab unique values for sidebar/dropdown filters
-        $queries = Lead::select('search_query')->distinct()->pluck('search_query');
-        $niches = Lead::whereNotNull('niche')->select('niche')->distinct()->pluck('niche');
-        $ddds = Lead::whereNotNull('ddd')->select('ddd')->distinct()->pluck('ddd');
+        return $leadsQuery;
+    }
 
-        return view('admin.leads', compact(
-            'leads', 'searchQuery', 'queryFilter', 'batchIdFilter',
-            'nicheFilter', 'dddFilter', 'websiteTypeFilter', 
-            'aqcMinFilter', 'aqcMaxFilter', 'sortFilter',
-            'queries', 'niches', 'ddds'
-        ));
+    /**
+     * Display lead management, ranking, awareness filters & duplicate inspector.
+     */
+    public function leads(Request $request)
+    {
+        $leads = $this->buildFilteredLeadsQuery($request)->paginate(20)->withQueryString();
+
+        $queries = Lead::select('search_query')->whereNotNull('search_query')->distinct()->pluck('search_query');
+        $niches = Lead::whereNotNull('niche')->where('niche', '!=', '')->select('niche')->distinct()->orderBy('niche')->pluck('niche');
+        $ddds = Lead::whereNotNull('ddd')->where('ddd', '!=', '')->select('ddd')->distinct()->orderBy('ddd')->pluck('ddd');
+        $duplicateGroups = $this->intelligence->findAllDuplicateGroups();
+        $awarenessMeta = LeadIntelligenceService::AWARENESS_META;
+        $tierMeta = LeadIntelligenceService::TIER_META;
+
+        $summary = [
+            'total' => Lead::count(),
+            'tier_s_a' => Lead::whereIn('priority_tier', ['S', 'A'])->count(),
+            'avg_score' => (int) round(Lead::avg('profile_score') ?: 0),
+            'duplicates' => count($duplicateGroups),
+        ];
+
+        return view('admin.leads', [
+            'leads' => $leads,
+            'searchQuery' => $request->input('search'),
+            'queryFilter' => $request->input('query_filter'),
+            'batchIdFilter' => $request->input('batch_id'),
+            'nicheFilter' => $request->input('niche'),
+            'dddFilter' => $request->input('ddd'),
+            'websiteTypeFilter' => $request->input('website_type'),
+            'awarenessFilter' => $request->input('awareness_level'),
+            'tierFilter' => $request->input('priority_tier'),
+            'statusFilter' => $request->input('prospecting_status'),
+            'hasPageFilter' => $request->input('has_page'),
+            'contactFilter' => $request->input('contact_filter'),
+            'aqcMinFilter' => $request->input('aqc_min'),
+            'aqcMaxFilter' => $request->input('aqc_max'),
+            'sortFilter' => $request->input('sort', 'score_desc'),
+            'queries' => $queries,
+            'niches' => $niches,
+            'ddds' => $ddds,
+            'duplicateGroups' => $duplicateGroups,
+            'awarenessMeta' => $awarenessMeta,
+            'tierMeta' => $tierMeta,
+            'summary' => $summary,
+        ]);
+    }
+
+    /**
+     * Manually create a lead with automatic deduplication & intelligence scoring.
+     */
+    public function storeManual(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'niche' => 'nullable|string|max:120',
+            'phone' => 'nullable|string|max:60',
+            'email' => 'nullable|string|max:190',
+            'website' => 'nullable|string|max:500',
+            'address' => 'nullable|string|max:350',
+        ]);
+
+        if (!empty($validated['website']) && !preg_match('~^https?://~i', $validated['website'])) {
+            $validated['website'] = 'https://' . trim($validated['website']);
+        }
+
+        $dup = $this->intelligence->findDuplicate($validated);
+        if ($dup) {
+            return redirect()->back()->with('error', "Duplicata detectada ({$dup['reason']}): o lead '{$dup['lead']->name}' já existe na base.");
+        }
+
+        $eval = $this->intelligence->evaluate($validated);
+        $lead = Lead::create(array_merge($validated, $eval, [
+            'search_query' => 'cadastro_manual',
+            'place_id' => 'manual_' . uniqid('', true),
+            'niche' => $this->intelligence->extractNiche('cadastro_manual', $validated['niche'] ?? null),
+            'operator_id' => auth()->id(),
+            'prospecting_status' => 'sem_contato',
+            'contract_status' => 'sem_contrato',
+        ]));
+
+        return redirect()->back()->with('success', "Lead '{$lead->name}' cadastrado com Score {$lead->profile_score}/100 (Tier {$lead->priority_tier}).");
+    }
+
+    /**
+     * Recalculate scores, awareness levels, normalized fields and clean emails for all leads.
+     */
+    public function recalculateIntelligence()
+    {
+        $count = $this->intelligence->recalculateAll();
+        return redirect()->back()->with('success', "Inteligência, ranking e níveis de consciência recalculados para {$count} leads.");
+    }
+
+    /**
+     * Merge a duplicate lead into a primary lead cleanly.
+     */
+    public function mergeDuplicates(Request $request)
+    {
+        $request->validate([
+            'primary_id' => 'required|exists:leads,id',
+            'duplicate_id' => 'required|exists:leads,id|different:primary_id',
+        ]);
+
+        $primary = Lead::findOrFail($request->input('primary_id'));
+        $duplicate = Lead::findOrFail($request->input('duplicate_id'));
+
+        $this->intelligence->mergeLeads($primary, $duplicate);
+
+        return redirect()->back()->with('success', "Duplicata mesclada com sucesso em '{$primary->name}'!");
     }
 
     /**
@@ -177,7 +364,7 @@ class AdminController extends Controller
     {
         $request->validate([
             'batch_id' => 'required|string',
-            'query' => 'required|string'
+            'query' => 'required|string',
         ]);
 
         $session = SearchSession::firstOrCreate(
@@ -200,12 +387,13 @@ class AdminController extends Controller
     public function leadDetails(Lead $lead)
     {
         $lead->load(['activities', 'generatedPages']);
-        
+
         return response()->json([
             'status' => 'success',
             'lead' => $lead,
             'generated_pages_count' => $lead->generatedPages->count(),
-            'activities_count' => $lead->activities->count()
+            'activities_count' => $lead->activities->count(),
+            'available_templates' => array_values(TemplateGeneratorService::getAvailableTemplates()),
         ]);
     }
 
@@ -218,7 +406,7 @@ class AdminController extends Controller
             ->withCount('leads')
             ->orderBy('created_at', 'desc')
             ->paginate(15);
-            
+
         return view('admin.search-history', compact('sessions'));
     }
 
@@ -227,42 +415,33 @@ class AdminController extends Controller
      */
     public function extract(Request $request)
     {
-        $request->validate([
-            'query' => 'required|string|min:3',
-        ]);
-
+        $request->validate(['query' => 'required|string|min:3']);
         $query = trim($request->input('query'));
 
         try {
-            // Retrieve places from Google Maps API
             $places = $this->mapsService->searchPlaces($query);
-
             $savedCount = 0;
             $duplicateCount = 0;
 
             foreach ($places as $place) {
-                // Keep it clean: Ensure place has a name and place_id
                 if (empty($place['name']) || empty($place['place_id'])) {
                     continue;
                 }
 
-                // Check if place_id already exists in our database
-                $exists = Lead::where('place_id', $place['place_id'])->exists();
-                if ($exists) {
+                $dup = $this->intelligence->findDuplicate($place);
+                if ($dup) {
                     $duplicateCount++;
                     continue;
                 }
 
-                // Extract email address in the backend
                 $email = null;
                 if (!empty($place['website'])) {
                     $email = $this->scraperService->scrapeEmail($place['website'], $place['name']);
                 }
 
-                // Save treated lead record
                 $leadData = $this->prepareLeadData($place, $query, $email);
+                $leadData['operator_id'] = auth()->id();
                 Lead::create($leadData);
-
                 $savedCount++;
             }
 
@@ -274,87 +453,51 @@ class AdminController extends Controller
     }
 
     /**
-     * Export leads to CSV file.
+     * Export filtered leads to CSV (shares exact filter logic with leads()).
      */
     public function export(Request $request)
     {
-        $searchQuery = $request->input('search');
-        $queryFilter = $request->input('query_filter');
-        $nicheFilter = $request->input('niche');
-        $dddFilter = $request->input('ddd');
-        $websiteTypeFilter = $request->input('website_type');
-        $aqcMinFilter = $request->input('aqc_min');
-        $aqcMaxFilter = $request->input('aqc_max');
-
-        $leadsQuery = Lead::query();
-
-        if (!empty($queryFilter)) {
-            $leadsQuery->where('search_query', $queryFilter);
-        }
-
-        if (!empty($nicheFilter)) {
-            $leadsQuery->where('niche', $nicheFilter);
-        }
-
-        if (!empty($dddFilter)) {
-            $leadsQuery->where('ddd', $dddFilter);
-        }
-
-        if (!empty($websiteTypeFilter)) {
-            if ($websiteTypeFilter === 'no_or_generic') {
-                $leadsQuery->whereIn('website_type', ['none', 'generic']);
-            } else {
-                $leadsQuery->where('website_type', $websiteTypeFilter);
-            }
-        }
-
-        if (!is_null($aqcMinFilter) && $aqcMinFilter !== '') {
-            $leadsQuery->where('aqc', '>=', (int)$aqcMinFilter);
-        }
-
-        if (!is_null($aqcMaxFilter) && $aqcMaxFilter !== '') {
-            $leadsQuery->where('aqc', '<=', (int)$aqcMaxFilter);
-        }
-
-        if (!empty($searchQuery)) {
-            $leadsQuery->where(function ($q) use ($searchQuery) {
-                $q->where('name', 'like', "%{$searchQuery}%")
-                  ->orWhere('email', 'like', "%{$searchQuery}%")
-                  ->orWhere('phone', 'like', "%{$searchQuery}%")
-                  ->orWhere('address', 'like', "%{$searchQuery}%")
-                  ->orWhere('website', 'like', "%{$searchQuery}%");
-            });
-        }
-
-        $leads = $leadsQuery->orderBy('name', 'asc')->get();
+        $leads = $this->buildFilteredLeadsQuery($request)->get();
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="leads_' . date('Ymd_His') . '.csv"',
+            'Content-Disposition' => 'attachment; filename="maxleadpro_leads_' . date('Ymd_His') . '.csv"',
             'Pragma' => 'no-cache',
             'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0'
+            'Expires' => '0',
         ];
 
-        $callback = function() use ($leads) {
+        $callback = function () use ($leads) {
             $file = fopen('php://output', 'w');
-            
-            // Add UTF-8 BOM for proper Excel encoding
-            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
-            
-            // CSV Headers
-            fputcsv($file, ['ID', 'Termo de Pesquisa', 'Nome', 'E-mail', 'Telefone', 'Endereço', 'Website', 'Criado em']);
+            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
+
+            fputcsv($file, [
+                'ID', 'Ranking', 'Score', 'AQC (%)', 'Nível de Consciência', 'Empresa', 'Nicho',
+                'DDD', 'Telefone', 'E-mail', 'Website', 'Tipo Site', 'Avaliação', 'Reviews',
+                'Status Funil', 'Contrato', 'Ticket (R$)', 'Endereço', 'Capturado em',
+            ]);
 
             foreach ($leads as $lead) {
                 fputcsv($file, [
                     $lead->id,
-                    $lead->search_query,
+                    'Tier ' . ($lead->priority_tier ?: 'C'),
+                    $lead->profile_score,
+                    $lead->aqc,
+                    $lead->awareness_meta['label'] ?? $lead->awareness_level,
                     $lead->name,
-                    $lead->email ?: 'N/A',
+                    $lead->niche ?: 'N/A',
+                    $lead->ddd ?: '-',
                     $lead->phone ?: 'N/A',
-                    $lead->address ?: 'N/A',
+                    $lead->email ?: 'N/A',
                     $lead->website ?: 'N/A',
-                    $lead->created_at->format('d/m/Y H:i')
+                    $lead->website_type,
+                    $lead->rating,
+                    $lead->reviews_count,
+                    $lead->prospecting_status,
+                    $lead->contract_status,
+                    number_format((float) $lead->ticket_value, 2, ',', '.'),
+                    $lead->address ?: 'N/A',
+                    $lead->created_at->format('d/m/Y H:i'),
                 ]);
             }
 
@@ -364,18 +507,12 @@ class AdminController extends Controller
         return Response::stream($callback, 200, $headers);
     }
 
-    /**
-     * Delete a single lead.
-     */
     public function destroy(Lead $lead)
     {
         $lead->delete();
         return redirect()->back()->with('success', 'Lead removido com sucesso.');
     }
 
-    /**
-     * Delete multiple leads.
-     */
     public function bulkDestroy(Request $request)
     {
         $ids = $request->input('ids');
@@ -386,9 +523,6 @@ class AdminController extends Controller
         return response()->json(['status' => 'error'], 400);
     }
 
-    /**
-     * Delete all leads matching a search query.
-     */
     public function destroyQuery(Request $request)
     {
         $query = $request->input('query');
@@ -400,16 +534,16 @@ class AdminController extends Controller
     }
 
     /**
-     * AJAX Search for basic places.
+     * AJAX Search for places.
      */
     public function ajaxSearch(Request $request)
     {
-        $query = trim($request->input('query'));
+        $query = trim((string) $request->input('query'));
         $pageToken = $request->input('pagetoken');
         $location = $request->input('location');
-        $radius = $request->input('radius');
-        
-        if (empty($query)) {
+        $radius = $request->input('radius') ? (int) $request->input('radius') : null;
+
+        if ($query === '') {
             return response()->json(['error' => 'O termo de pesquisa é obrigatório.'], 400);
         }
 
@@ -429,25 +563,31 @@ class AdminController extends Controller
     }
 
     /**
-     * AJAX Process specific place detail.
+     * AJAX Process specific place detail with multi-key duplicate checking & full intelligence scoring.
      */
     public function ajaxProcessPlace(Request $request)
     {
         $placeId = $request->input('place_id');
-        $name = trim($request->input('name'));
-        $address = trim($request->input('address'));
-        $searchQuery = trim($request->input('search_query'));
+        $name = trim((string) $request->input('name'));
+        $address = trim((string) $request->input('address'));
+        $searchQuery = trim((string) $request->input('search_query'));
         $batchId = $request->input('batch_id') ?? 'unknown';
 
         if (empty($placeId) || empty($name)) {
             return response()->json(['error' => 'Dados incompletos do local.'], 400);
         }
 
-        // Check if duplicate
-        $exists = Lead::where('place_id', $placeId)->exists();
-        if ($exists) {
-            // Log as duplicate in lead_audits
-            \App\Models\LeadAudit::create([
+        // Pre-fetch check (place_id / phone / website from Places API New if already provided)
+        $preAttrs = [
+            'place_id' => $placeId,
+            'name' => $name,
+            'phone' => $request->input('phone'),
+            'website' => $request->input('website'),
+        ];
+
+        $dup = $this->intelligence->findDuplicate($preAttrs);
+        if ($dup) {
+            LeadAudit::create([
                 'operator_id' => auth()->id(),
                 'batch_id' => $batchId,
                 'place_id' => $placeId,
@@ -455,53 +595,80 @@ class AdminController extends Controller
                 'search_query' => $searchQuery,
                 'status' => 'ignored_duplicate',
             ]);
-
-            // Increment ignored count in session
             SearchSession::where('batch_id', $batchId)->increment('leads_ignored');
 
             return response()->json([
                 'status' => 'duplicate',
-                'message' => "Empresa '{$name}' já existe no banco de dados (duplicata ignorada).",
+                'reason' => $dup['reason'],
+                'message' => "'{$name}' ignorado ({$dup['reason']}).",
             ]);
         }
 
         try {
-            // Fetch place details
-            $details = $this->mapsService->getPlaceDetails($placeId);
-            
-            $phone = $details['phone'] ?? null;
-            $website = $details['website'] ?? null;
-            $finalAddress = $details['address'] ?? $address;
+            // If Places API New already returned phone/website/rating, skip extra Details call to save quota!
+            $phone = $request->input('phone');
+            $website = $request->input('website');
+            $rating = $request->input('rating');
+            $reviewsTotal = $request->input('user_ratings_total');
+            $finalAddress = $address;
 
-            // If no details obtained but search did provide values
-            if (empty($details)) {
-                $finalAddress = $address;
+            if ($phone === null && $website === null) {
+                $details = $this->mapsService->getPlaceDetails($placeId);
+                if (!empty($details)) {
+                    $phone = $details['phone'] ?? null;
+                    $website = $details['website'] ?? null;
+                    $finalAddress = $details['address'] ?? $address;
+                    $rating = $details['rating'] ?? 0.0;
+                    $reviewsTotal = $details['user_ratings_total'] ?? 0;
+                }
             }
 
-            // Extract email dynamically
+            // Second-pass duplicate check after obtaining full phone & website
+            $dup2 = $this->intelligence->findDuplicate([
+                'place_id' => $placeId,
+                'name' => $name,
+                'phone' => $phone,
+                'website' => $website,
+            ]);
+            if ($dup2) {
+                LeadAudit::create([
+                    'operator_id' => auth()->id(),
+                    'batch_id' => $batchId,
+                    'place_id' => $placeId,
+                    'name' => $name,
+                    'search_query' => $searchQuery,
+                    'status' => 'ignored_duplicate',
+                ]);
+                SearchSession::where('batch_id', $batchId)->increment('leads_ignored');
+
+                return response()->json([
+                    'status' => 'duplicate',
+                    'reason' => $dup2['reason'],
+                    'message' => "'{$name}' ignorado ({$dup2['reason']}).",
+                ]);
+            }
+
             $email = null;
             if (!empty($website)) {
                 $email = $this->scraperService->scrapeEmail($website, $name);
             }
 
-            // Save the lead
             $leadData = $this->prepareLeadData([
                 'place_id' => $placeId,
                 'name' => $name,
                 'address' => $finalAddress,
                 'phone' => $phone,
                 'website' => $website,
-                'rating' => $details['rating'] ?? 0.0,
-                'user_ratings_total' => $details['user_ratings_total'] ?? 0,
+                'rating' => $rating ?? 0.0,
+                'user_ratings_total' => $reviewsTotal ?? 0,
             ], $searchQuery, $email);
-            
+
             $leadData['batch_id'] = $batchId;
             $leadData['operator_id'] = auth()->id();
 
             $lead = Lead::create($leadData);
 
-            // Log successful creation in lead_audits
-            \App\Models\LeadAudit::create([
+            LeadAudit::create([
                 'operator_id' => auth()->id(),
                 'batch_id' => $batchId,
                 'place_id' => $placeId,
@@ -509,14 +676,12 @@ class AdminController extends Controller
                 'search_query' => $searchQuery,
                 'status' => 'new',
             ]);
-
-            // Increment found count in session
             SearchSession::where('batch_id', $batchId)->increment('leads_found');
 
             return response()->json([
                 'status' => 'success',
                 'lead' => $lead,
-                'message' => "Empresa '{$name}' processada com sucesso.",
+                'message' => "'{$name}' salvo · Score {$lead->profile_score} (Tier {$lead->priority_tier}).",
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -527,81 +692,27 @@ class AdminController extends Controller
     }
 
     /**
-     * Prepare treated Lead dataset, calculating niche, DDD, website types, and AQC completeness score.
+     * Prepare enriched lead dataset using LeadIntelligenceService.
      */
     private function prepareLeadData(array $place, string $searchQuery, ?string $email): array
     {
-        $name = trim($place['name'] ?? '');
-        $phone = trim($place['phone'] ?? '');
-        $address = trim($place['address'] ?? '');
-        $website = trim($place['website'] ?? '');
-        $rating = (float) ($place['rating'] ?? 0.0);
-        $reviewsCount = (int) ($place['user_ratings_total'] ?? 0);
-
-        // 1. Calculate AQC (completeness percentage)
-        $score = 0;
-        if (!empty($name)) $score += 15;
-        if (!empty($address)) $score += 15;
-        if (!empty($phone)) $score += 15;
-        if (!empty($website)) $score += 15;
-        if (!empty($email)) $score += 20;
-        
-        // Add score based on rating and reviews
-        if ($reviewsCount < 5 || $rating < 4.0) {
-            $score += 20; // High potential for optimization services
-        } else {
-            $score += 10; // Already doing well, but could use other services
-        }
-
-        // 2. Classify website type
-        $websiteType = 'none';
-        if (!empty($website)) {
-            $genericDomains = [
-                'wixsite.com', 'wordpress.com', 'sites.google.com', 'linktr.ee', 
-                'fb.com', 'facebook.com', 'instagram.com', 'blogspot.com', 'github.io'
-            ];
-            $websiteLower = strtolower($website);
-            $isGeneric = false;
-            foreach ($genericDomains as $domain) {
-                if (str_contains($websiteLower, $domain)) {
-                    $isGeneric = true;
-                    break;
-                }
-            }
-            $websiteType = $isGeneric ? 'generic' : 'custom';
-        }
-
-        // 3. Extract DDD
-        $ddd = null;
-        if (!empty($phone)) {
-            if (preg_match('/(?:\+55\s?)?\(?([1-9]{2})\)?/', $phone, $matches)) {
-                $ddd = $matches[1];
-            }
-        }
-
-        // 4. Extract Niche dynamically from search query
-        $niche = 'Outros';
-        if (!empty($searchQuery)) {
-            $nicheCandidate = trim(explode(' em ', $searchQuery)[0]);
-            $nicheCandidate = trim(explode(' no ', $nicheCandidate)[0]);
-            $nicheCandidate = trim(explode(' na ', $nicheCandidate)[0]);
-            $niche = ucfirst($nicheCandidate);
-        }
-
-        return [
+        $raw = [
             'search_query' => $searchQuery,
             'place_id' => $place['place_id'],
-            'name' => $name,
-            'email' => $email ?: null,
-            'phone' => $phone ?: null,
-            'address' => $address ?: null,
-            'website' => $website ?: null,
-            'aqc' => $score,
-            'rating' => $rating,
-            'reviews_count' => $reviewsCount,
-            'niche' => $niche,
-            'ddd' => $ddd,
-            'website_type' => $websiteType,
+            'name' => trim((string) ($place['name'] ?? '')),
+            'email' => $email,
+            'phone' => trim((string) ($place['phone'] ?? '')) ?: null,
+            'address' => trim((string) ($place['address'] ?? '')) ?: null,
+            'website' => trim((string) ($place['website'] ?? '')) ?: null,
+            'rating' => (float) ($place['rating'] ?? 0.0),
+            'reviews_count' => (int) ($place['user_ratings_total'] ?? 0),
+            'niche' => $this->intelligence->extractNiche($searchQuery),
+            'prospecting_status' => 'sem_contato',
+            'contract_status' => 'sem_contrato',
         ];
+
+        $eval = $this->intelligence->evaluate($raw);
+
+        return array_merge($raw, $eval);
     }
 }

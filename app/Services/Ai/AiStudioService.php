@@ -1,0 +1,625 @@
+<?php
+
+namespace App\Services\Ai;
+
+use App\Models\AiConversation;
+use App\Models\AiEditLog;
+use App\Models\AiEditProposal;
+use App\Models\AiMessage;
+use App\Models\GeneratedPage;
+use App\Services\SectorLibraryService;
+use App\Services\TemplateGeneratorService;
+use App\Services\WebSnifferService;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+/**
+ * Orquestra o MaxLead AI Studio: monta contexto do projeto/página, conversa
+ * com o provedor de IA e transforma a resposta em propostas aplicáveis.
+ */
+class AiStudioService
+{
+    public function __construct(
+        protected AiClient $client,
+        protected FileEditApplier $files,
+        protected TemplateGeneratorService $templates,
+        protected WebSnifferService $sniffer,
+    ) {}
+
+    public function systemPrompt(): string
+    {
+        return <<<'PROMPT'
+Você é o engenheiro sênior, designer e copywriter do MaxLeadPro — um SaaS Laravel que capta leads locais e gera landing pages de alta conversão por nicho.
+
+Sua tarefa é executar pedidos do operador com precisão, em português do Brasil, preservando o padrão visual e a arquitetura existente do sistema.
+
+FORMATO DE RESPOSTA (obrigatório):
+Responda SOMENTE com um único objeto JSON válido, sem markdown, sem comentários.
+
+No MODO PÁGINA (conteúdo de uma landing page gerada):
+{
+  "reply": "explicação curta do que foi feito",
+  "copy_patch": { "CHAVE_DO_COPY": "novo valor" }
+}
+
+No MODO APLICAÇÃO (código-fonte):
+{
+  "reply": "explicação curta",
+  "file_ops": [
+    {
+      "path": "resources/views/gerador-template/template-base.blade.php",
+      "action": "replace",
+      "search": "trecho EXATO e ÚNICO que existe no arquivo",
+      "replace": "novo trecho",
+      "reason": "por que esta alteração é necessária"
+    }
+  ]
+}
+Se precisar ler mais arquivos antes de editar, responda:
+{ "reply": "vou verificar os arquivos", "needs_files": ["caminho/relativo.php"] }
+
+REGRAS CRÍTICAS:
+- Em "replace", o campo "search" deve ser copiado literalmente do arquivo fornecido e aparecer UMA única vez. Inclua contexto suficiente.
+- Nunca invente caminhos. Só edite arquivos listados no mapa do projeto ou fornecidos no contexto.
+- Nunca altere .env, vendor, storage, composer.lock, node_modules, public/geradas ou arquivos de build.
+- Preserve acentuação, indentação, classes CSS e o estilo de código existente.
+- Para imagens por setor use SEMPRE /images/setores/{slug}-hero.jpg, -sobre.jpg, -servicos.jpg ou -cta.jpg.
+- Não use placeholders genéricos do Unsplash quando houver imagem do setor disponível.
+- Se o pedido for ambíguo, faça a interpretação mais útil e explique em "reply".
+- Em copy_patch use apenas chaves existentes no schema (ex.: HERO_TITULO, SOBRE_PARAGRAFO, SERVICO_CARD_1_TITULO, PRIMARY_COLOR...).
+- Mantenha textos públicos naturais, específicos do setor e sem promessas falsas.
+
+CONTEXTO DO PRODUTO:
+- Templates Blade em resources/views/gerador-template (template-base, template-corporate, template-conversion, phantom-x9, lf-resolve).
+- Geração de copy/imagens em app/Services/TemplateGeneratorService.php.
+- Setores e acervo de imagens em app/Services/SectorLibraryService.php + public/images/setores.
+- Editor de variáveis em resources/views/admin/generated-pages.blade.php.
+PROMPT;
+    }
+
+    /**
+     * Mapa enxuto de arquivos editáveis.
+     *
+     * @return array<string, array<int, string>>
+     */
+    public function projectMap(): array
+    {
+        $map = [];
+        $extensions = ['php', 'css', 'js', 'json', 'md'];
+
+        foreach (FileEditApplier::ALLOWED_PREFIXES as $prefix) {
+            $prefix = rtrim($prefix, '/');
+            $absolute = base_path($prefix);
+            if (! is_dir($absolute)) {
+                continue;
+            }
+
+            $files = [];
+            $iterator = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($absolute, \FilesystemIterator::SKIP_DOTS)
+            );
+
+            foreach ($iterator as $file) {
+                if (! $file->isFile()) {
+                    continue;
+                }
+                $relative = str_replace('\\', '/', substr($file->getPathname(), strlen(base_path()) + 1));
+                if (! $this->files->isAllowed($relative)) {
+                    continue;
+                }
+                $extension = strtolower($file->getExtension());
+                if (! in_array($extension, $extensions, true)) {
+                    continue;
+                }
+                $files[] = $relative;
+            }
+
+            sort($files);
+            $map[$prefix] = array_slice($files, 0, 300);
+        }
+
+        return $map;
+    }
+
+    public function defaultContextFiles(): array
+    {
+        return array_values(array_filter([
+            'app/Services/TemplateGeneratorService.php',
+            'app/Services/SectorLibraryService.php',
+            'resources/views/gerador-template/template-base.blade.php',
+            'resources/views/admin/generated-pages.blade.php',
+        ], fn ($path) => File::exists(base_path($path))));
+    }
+
+    /**
+     * @param  array<int, string>  $filePaths
+     */
+    public function chat(AiConversation $conversation, string $prompt, array $filePaths = []): array
+    {
+        $prompt = trim($prompt);
+        if ($prompt === '') {
+            throw new RuntimeException('Escreva o que você quer alterar.');
+        }
+
+        $userMessage = AiMessage::create([
+            'conversation_id' => $conversation->id,
+            'role' => 'user',
+            'content' => $prompt,
+        ]);
+
+        $messages = [['role' => 'system', 'content' => $this->systemPrompt()]];
+
+        // Histórico curto para dar continuidade ao raciocínio.
+        $history = $conversation->messages()
+            ->whereIn('role', ['user', 'assistant'])
+            ->orderByDesc('id')
+            ->limit(8)
+            ->get()
+            ->reverse();
+
+        foreach ($history as $message) {
+            if ($message->id === $userMessage->id) {
+                continue;
+            }
+            $messages[] = [
+                'role' => $message->role,
+                'content' => Str::limit($message->content, 4000, '…'),
+            ];
+        }
+
+        $contextBlock = $this->buildContext($conversation, $filePaths);
+        $messages[] = [
+            'role' => 'user',
+            'content' => "PEDIDO DO OPERADOR:\n{$prompt}\n\nCONTEXTO ATUAL:\n{$contextBlock}",
+        ];
+
+        $raw = $this->client->complete($messages);
+        $data = $this->client->decodeJson($raw);
+
+        if (! is_array($data)) {
+            $data = ['reply' => trim($raw)];
+        }
+
+        // Segunda rodada quando o modelo pede arquivos adicionais.
+        $needed = $data['needs_files'] ?? [];
+        if ($conversation->mode === 'app' && is_array($needed) && ! empty($needed)) {
+            $extra = $this->readContextFiles(array_slice($needed, 0, 8), 120_000);
+            if (! empty($extra)) {
+                $messages[] = [
+                    'role' => 'assistant',
+                    'content' => json_encode($data, JSON_UNESCAPED_UNICODE),
+                ];
+                $messages[] = [
+                    'role' => 'user',
+                    'content' => "CONTEÚDO DOS ARQUIVOS SOLICITADOS:\n\n{$extra}\n\nAgora responda com o JSON final contendo file_ops (ou copy_patch se for o caso).",
+                ];
+                $raw = $this->client->complete($messages);
+                $decoded = $this->client->decodeJson($raw);
+                $data = is_array($decoded) ? $decoded : ['reply' => trim($raw)];
+            }
+        }
+
+        $reply = trim((string) ($data['reply'] ?? ''));
+        if ($reply === '') {
+            $reply = 'Pedido processado.';
+        }
+
+        $proposal = null;
+        $applied = false;
+        $changes = [];
+        $pageUrl = null;
+
+        $copyPatch = $data['copy_patch'] ?? null;
+        $fileOps = $data['file_ops'] ?? null;
+
+        if ($conversation->mode === 'page') {
+            if (! is_array($copyPatch) || empty($copyPatch)) {
+                // Alguns modelos devolvem file_ops mesmo em modo página; aceitamos.
+                $copyPatch = [];
+            }
+
+            if (! empty($copyPatch)) {
+                $result = $this->createCopyProposal($conversation, $userMessage, $copyPatch);
+                $proposal = $result['proposal'];
+                $applied = $result['applied'];
+                $changes = $result['changes'];
+                $pageUrl = $result['page_url'];
+            }
+        }
+
+        if ($conversation->mode === 'app' && is_array($fileOps) && ! empty($fileOps)) {
+            $proposal = $this->createFileProposal($conversation, $userMessage, $fileOps, $reply);
+        }
+
+        $assistant = AiMessage::create([
+            'conversation_id' => $conversation->id,
+            'role' => 'assistant',
+            'content' => $reply,
+            'meta' => [
+                'proposal_id' => $proposal?->id,
+                'applied' => $applied,
+            ],
+        ]);
+
+        if ($conversation->title === null || $conversation->title === '') {
+            $conversation->title = Str::limit($prompt, 60);
+        }
+        $conversation->save();
+
+        return [
+            'reply' => $reply,
+            'proposal' => $proposal ? $this->serializeProposal($proposal) : null,
+            'applied' => $applied,
+            'changes' => $changes,
+            'page_url' => $pageUrl,
+            'message' => $this->serializeMessage($assistant),
+        ];
+    }
+
+    protected function buildContext(AiConversation $conversation, array $filePaths): string
+    {
+        $blocks = [];
+
+        if ($conversation->mode === 'page') {
+            $page = $conversation->page;
+            if (! $page) {
+                throw new RuntimeException('Selecione a página que deseja editar.');
+            }
+
+            $copy = $page->copy_data ?? [];
+            $sector = SectorLibraryService::resolve($page->lead?->niche);
+            $images = SectorLibraryService::imagesFor($page->lead?->niche);
+            $schema = TemplateGeneratorService::getEditableSchema();
+
+            $blocks[] = "MODO: PÁGINA\nPágina ID: {$page->id}\nTemplate: {$page->template_name}\nLead: ".($page->lead->name ?? '-')."\nNicho: ".($page->lead->niche ?? '-')."\nSetor detectado: {$sector['slug']} ({$sector['label']})\nImagens do setor: ".json_encode($images, JSON_UNESCAPED_UNICODE);
+            $blocks[] = "SCHEMA DE VARIÁVEIS EDITÁVEIS:\n".json_encode($schema, JSON_UNESCAPED_UNICODE);
+            $blocks[] = "COPY_DATA ATUAL (JSON):\n".json_encode($copy, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        } else {
+            $blocks[] = "MODO: APLICAÇÃO (código-fonte)\nRevise os arquivos fornecidos e proponha file_ops precisos.";
+            $map = $this->projectMap();
+            $compact = [];
+            foreach ($map as $group => $paths) {
+                $compact[$group] = array_slice($paths, 0, 200);
+            }
+            $blocks[] = "MAPA DO PROJETO (arquivos editáveis):\n".json_encode($compact, JSON_UNESCAPED_UNICODE);
+
+            $page = $conversation->page;
+            if ($page) {
+                $blocks[] = "PÁGINA EM CONTEXTO: #{$page->id} ({$page->template_name}) do lead ".($page->lead->name ?? '-').' | nicho '.($page->lead->niche ?? '-');
+            }
+
+            $contents = $this->readContextFiles($filePaths, 220_000);
+            if ($contents !== '') {
+                $blocks[] = "ARQUIVOS SELECIONADOS:\n\n{$contents}";
+            }
+        }
+
+        return implode("\n\n---\n\n", $blocks);
+    }
+
+    /**
+     * @param  array<int, string>  $paths
+     */
+    protected function readContextFiles(array $paths, int $maxTotalBytes = 200_000): string
+    {
+        $blocks = [];
+        $used = 0;
+
+        foreach (array_unique($paths) as $path) {
+            if (! is_string($path)) {
+                continue;
+            }
+            $content = $this->files->read($path, 80_000);
+            if ($content === null) {
+                continue;
+            }
+            $size = strlen($content);
+            if ($used + $size > $maxTotalBytes) {
+                break;
+            }
+            $used += $size;
+            $relative = $this->files->normalizePath($path);
+            $blocks[] = "### {$relative}\n```\n{$content}\n```";
+        }
+
+        return implode("\n\n", $blocks);
+    }
+
+    /**
+     * Cria (e já aplica) uma proposta de conteúdo para a página.
+     */
+    protected function createCopyProposal(AiConversation $conversation, AiMessage $userMessage, array $patch): array
+    {
+        $page = $conversation->page;
+        if (! $page) {
+            throw new RuntimeException('Página não encontrada para aplicar as alterações.');
+        }
+
+        $current = $page->copy_data ?? [];
+        $clean = [];
+        $changes = [];
+
+        // Chaves permitidas: as já existentes na página + o schema editável +
+        // chaves de imagem/setor que podem não existir em páginas antigas.
+        $allowedKeys = array_fill_keys(array_keys($current), true);
+        foreach (TemplateGeneratorService::getEditableSchema() as $group) {
+            foreach (array_keys($group) as $schemaKey) {
+                $allowedKeys[$schemaKey] = true;
+            }
+        }
+        foreach ([
+            'GALLERY_IMAGES', 'SERVICES_IMAGE', 'sector_images',
+            'SECTOR_SLUG', 'SECTOR_LABEL', 'SECTOR_ACCENT',
+            'META_DESCRIPTION', 'META_KEYWORDS',
+        ] as $extraKey) {
+            $allowedKeys[$extraKey] = true;
+        }
+
+        foreach ($patch as $key => $value) {
+            $cleanKey = preg_replace('/[^A-Z0-9_]/', '', strtoupper((string) $key));
+            if ($cleanKey === '' || ! isset($allowedKeys[$cleanKey])) {
+                continue;
+            }
+
+            if (is_array($value)) {
+                $value = array_values(array_map(
+                    fn ($item) => is_scalar($item) ? trim((string) $item) : '',
+                    $value
+                ));
+                $value = array_values(array_filter($value, fn ($item) => $item !== ''));
+            } elseif (is_string($value)) {
+                $value = trim($value);
+            } elseif (! is_scalar($value) && $value !== null) {
+                continue;
+            }
+
+            if (($current[$cleanKey] ?? null) === $value) {
+                continue;
+            }
+
+            $changes[] = [
+                'key' => $cleanKey,
+                'before' => $current[$cleanKey] ?? null,
+                'after' => $value,
+            ];
+            $clean[$cleanKey] = $value;
+        }
+
+        if (empty($clean)) {
+            return [
+                'proposal' => null,
+                'applied' => false,
+                'changes' => [],
+                'page_url' => route('admin.page-generator.preview', $page->id),
+            ];
+        }
+
+        $before = [];
+        foreach (array_keys($clean) as $key) {
+            $before[$key] = $current[$key] ?? null;
+        }
+
+        if (! empty($clean['PRIMARY_COLOR'])) {
+            $contrast = $this->sniffer->getContrastColor($clean['PRIMARY_COLOR']);
+            if (($current['PRIMARY_CONTRAST'] ?? null) !== $contrast) {
+                $changes[] = [
+                    'key' => 'PRIMARY_CONTRAST',
+                    'before' => $current['PRIMARY_CONTRAST'] ?? null,
+                    'after' => $contrast,
+                ];
+                $before['PRIMARY_CONTRAST'] = $current['PRIMARY_CONTRAST'] ?? null;
+            }
+            $clean['PRIMARY_CONTRAST'] = $contrast;
+        }
+
+        $diffLines = [];
+        foreach ($changes as $change) {
+            $old = $this->stringifyValue($change['before']);
+            $new = $this->stringifyValue($change['after']);
+            $diffLines[] = "• {$change['key']}\n- {$old}\n+ {$new}";
+        }
+
+        $proposal = AiEditProposal::create([
+            'conversation_id' => $conversation->id,
+            'message_id' => $userMessage->id,
+            'kind' => 'copy',
+            'status' => 'pending',
+            'summary' => count($clean).' variável(is) da página atualizada(s) pela IA.',
+            'payload' => [
+                'page_id' => $page->id,
+                'patch' => $clean,
+                'before' => $before,
+                'changes' => $changes,
+            ],
+            'diff' => implode("\n\n", $diffLines),
+        ]);
+
+        try {
+            $page->copy_data = array_merge($current, $clean);
+            $page->save();
+
+            $proposal->update([
+                'status' => 'applied',
+                'applied_by' => auth()->id(),
+                'applied_at' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            $proposal->update(['status' => 'failed', 'error' => $e->getMessage()]);
+            throw new RuntimeException('Não foi possível salvar as alterações na página: '.$e->getMessage());
+        }
+
+        return [
+            'proposal' => $proposal->fresh(),
+            'applied' => true,
+            'changes' => $changes,
+            'page_url' => route('admin.page-generator.preview', $page->id),
+        ];
+    }
+
+    protected function createFileProposal(AiConversation $conversation, AiMessage $userMessage, array $ops, string $reply): AiEditProposal
+    {
+        $normalized = [];
+        foreach (array_slice($ops, 0, 12) as $op) {
+            if (! is_array($op) || empty($op['path'])) {
+                continue;
+            }
+            $normalized[] = [
+                'path' => (string) $op['path'],
+                'action' => (($op['action'] ?? 'replace') === 'write') ? 'write' : 'replace',
+                'search' => (string) ($op['search'] ?? ''),
+                'replace' => (string) ($op['replace'] ?? ''),
+                'content' => (string) ($op['content'] ?? ''),
+                'reason' => (string) ($op['reason'] ?? ''),
+            ];
+        }
+
+        if (empty($normalized)) {
+            throw new RuntimeException('A IA não retornou nenhuma edição de arquivo válida.');
+        }
+
+        $preview = $this->files->preview($normalized);
+        $diff = '';
+        foreach ($preview as $item) {
+            $diff .= "### {$item['path']} ({$item['action']})\n";
+            if ($item['error']) {
+                $diff .= "ERRO: {$item['error']}\n\n";
+
+                continue;
+            }
+            $diff .= $item['diff']."\n\n";
+        }
+
+        return AiEditProposal::create([
+            'conversation_id' => $conversation->id,
+            'message_id' => $userMessage->id,
+            'kind' => 'files',
+            'status' => 'pending',
+            'summary' => Str::limit($reply ?: 'Edição de código proposta pela IA', 240),
+            'payload' => [
+                'ops' => $normalized,
+                'preview' => $preview,
+            ],
+            'diff' => trim($diff),
+        ]);
+    }
+
+    public function applyFileProposal(AiEditProposal $proposal): array
+    {
+        if ($proposal->kind !== 'files') {
+            throw new RuntimeException('Esta proposta não é uma edição de arquivos.');
+        }
+        if ($proposal->status === 'applied') {
+            return ['files' => $proposal->payload['applied_files'] ?? []];
+        }
+        if ($proposal->status === 'rejected') {
+            throw new RuntimeException('Esta proposta foi descartada.');
+        }
+
+        $result = $this->files->apply($proposal->payload['ops'] ?? [], $proposal->id);
+
+        foreach ($result['files'] as $file) {
+            AiEditLog::create([
+                'proposal_id' => $proposal->id,
+                'file_path' => $file['path'],
+                'backup_path' => $file['backup'] ? $result['backup_dir'] : null,
+                'action' => $file['action'],
+                'created_at' => now(),
+            ]);
+        }
+
+        $payload = $proposal->payload;
+        $payload['applied_files'] = $result['files'];
+        $payload['backup_dir'] = $result['backup_dir'];
+
+        $proposal->update([
+            'status' => 'applied',
+            'payload' => $payload,
+            'applied_by' => auth()->id(),
+            'applied_at' => now(),
+            'error' => null,
+        ]);
+
+        return $result;
+    }
+
+    public function rejectProposal(AiEditProposal $proposal): void
+    {
+        $proposal->update(['status' => 'rejected']);
+    }
+
+    /**
+     * Desfaz uma proposta aplicada (copy ou files).
+     */
+    public function undoProposal(AiEditProposal $proposal): void
+    {
+        if ($proposal->status !== 'applied') {
+            throw new RuntimeException('Somente propostas aplicadas podem ser desfeitas.');
+        }
+
+        if ($proposal->kind === 'copy') {
+            $page = GeneratedPage::find($proposal->payload['page_id'] ?? 0);
+            if (! $page) {
+                throw new RuntimeException('A página original não existe mais.');
+            }
+
+            $copy = $page->copy_data ?? [];
+            foreach (($proposal->payload['before'] ?? []) as $key => $value) {
+                $copy[$key] = $value;
+            }
+            $page->copy_data = $copy;
+            $page->save();
+        } else {
+            $payload = $proposal->payload ?? [];
+            $backupDir = $payload['backup_dir'] ?? null;
+            if (! $backupDir) {
+                throw new RuntimeException('Backup da edição não encontrado.');
+            }
+            $this->files->rollback($payload['applied_files'] ?? [], $backupDir);
+        }
+
+        $proposal->update(['status' => 'reverted', 'applied_at' => null]);
+    }
+
+    public function serializeProposal(AiEditProposal $proposal): array
+    {
+        $payload = $proposal->payload ?? [];
+
+        return [
+            'id' => $proposal->id,
+            'kind' => $proposal->kind,
+            'status' => $proposal->status,
+            'summary' => $proposal->summary,
+            'diff' => $proposal->diff,
+            'error' => $proposal->error,
+            'applied_at' => $proposal->applied_at?->toIso8601String(),
+            'page_id' => $payload['page_id'] ?? null,
+            'changes' => $payload['changes'] ?? [],
+            'preview' => $payload['preview'] ?? [],
+            'applied_files' => $payload['applied_files'] ?? [],
+        ];
+    }
+
+    public function serializeMessage(AiMessage $message): array
+    {
+        return [
+            'id' => $message->id,
+            'role' => $message->role,
+            'content' => $message->content,
+            'meta' => $message->meta ?? [],
+            'created_at' => $message->created_at?->toIso8601String(),
+        ];
+    }
+
+    protected function stringifyValue(mixed $value): string
+    {
+        if (is_array($value)) {
+            return '['.implode(', ', array_map(fn ($v) => is_scalar($v) ? (string) $v : '', $value)).']';
+        }
+        if ($value === null) {
+            return '(vazio)';
+        }
+
+        return Str::limit((string) $value, 140, '…');
+    }
+}

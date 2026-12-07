@@ -1,0 +1,174 @@
+@php
+    $c = $copyData ?? $copy ?? [];
+    $primary = $c['PRIMARY_COLOR'] ?? ($c['scraped_colors'][0] ?? '#EA580C');
+    $contrast = $c['PRIMARY_CONTRAST'] ?? '#FFFFFF';
+    $brandName = $c['NOME_EMPRESA'] ?? ($lead->name ?? 'Sua Empresa');
+    $niche = $c['NICHO_EMPRESA'] ?? ($lead->niche ?? 'Serviços Especializados');
+    $logoUrl = $c['LOGO_URL'] ?? null;
+    $heroImg = $c['HERO_IMAGE'] ?? ($c['scraped_images'][1] ?? ($c['scraped_images'][0] ?? '/images/setores/generico-hero.jpg'));
+    $whatsapp = $c['WHATSAPP_LINK'] ?? '#contato';
+@endphp
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $brandName }} | {{ $niche }}</title>
+    <meta name="description" content="{{ $c['META_DESCRIPTION'] ?? '' }}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --brand: {{ $primary }};
+            --brand-contrast: {{ $contrast }};
+            --dark: #0F172A;
+            --muted: #475569;
+            --light: #F8FAFC;
+            --border: #E2E8F0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; color: var(--dark); background: #FFFFFF; line-height: 1.6; }
+        h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.025em; }
+        a { text-decoration: none; color: inherit; }
+        .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+        .topbar { background: var(--dark); color: #FFFFFF; font-size: 0.82rem; text-align: center; padding: 10px 16px; font-weight: 600; }
+        .topbar strong { color: var(--brand); }
+
+        .hero-wrap { padding: 56px 0 72px; background: linear-gradient(180deg, #FFFFFF 0%, var(--light) 100%); border-bottom: 1px solid var(--border); }
+        .brand-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 44px; gap: 16px; }
+        .brand-id { display: flex; align-items: center; gap: 10px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.15rem; }
+        .brand-id img { max-height: 40px; max-width: 160px; object-fit: contain; }
+
+        .hero-split { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 44px; align-items: center; }
+        .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: color-mix(in srgb, var(--brand) 14%, white); color: var(--brand); font-weight: 700; font-size: 0.8rem; margin-bottom: 16px; }
+        .hero-split h1 { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.1; margin-bottom: 18px; }
+        .hero-split p { font-size: 1.06rem; color: var(--muted); margin-bottom: 24px; }
+
+        .cta-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            background: var(--brand); color: var(--brand-contrast); padding: 16px 32px;
+            border-radius: 14px; font-weight: 800; font-size: 1rem; font-family: 'Plus Jakarta Sans', sans-serif;
+            box-shadow: 0 14px 30px -10px color-mix(in srgb, var(--brand) 65%, transparent); transition: .2s;
+        }
+        .cta-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+
+        .hero-photo { width: 100%; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; border: 4px solid #FFFFFF; box-shadow: 0 24px 50px -16px rgba(15, 23, 42, 0.25); }
+        .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+
+        .benefit-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 24px 0 30px; }
+        .benefit-item { display: flex; align-items: flex-start; gap: 8px; font-size: 0.9rem; font-weight: 600; }
+        .benefit-item i { color: var(--brand); margin-top: 4px; }
+
+        section { padding: 72px 0; }
+        .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 36px; }
+        .card { background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px; padding: 26px; }
+        .card h3 { font-size: 1.08rem; margin-bottom: 8px; }
+        .card p { font-size: 0.92rem; color: var(--muted); }
+
+        .final-box { background: var(--dark); color: #FFFFFF; border-radius: 24px; padding: 52px 32px; text-align: center; }
+        .final-box p { color: #CBD5E1; max-width: 560px; margin: 12px auto 28px; }
+
+        .wpp-float { position: fixed; right: 20px; bottom: 20px; width: 56px; height: 56px; border-radius: 50%; background: #25D366; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.65rem; box-shadow: 0 12px 26px rgba(37, 211, 102, 0.45); }
+
+        @media (max-width: 900px) {
+            .hero-split, .cards, .benefit-strip { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        Atendimento rápido em <strong>{{ $niche }}</strong> · {{ $c['TELEFONE'] ?? 'Fale pelo WhatsApp' }}
+    </div>
+
+    <div class="hero-wrap">
+        <div class="container">
+            <div class="brand-row">
+                <div class="brand-id">
+                    @if(!empty($logoUrl))
+                        <img src="{{ $logoUrl }}" alt="{{ $brandName }}" onerror="this.style.display='none';">
+                    @endif
+                    <span>{{ $brandName }}</span>
+                </div>
+                <a href="{{ $whatsapp }}" target="_blank" class="cta-btn" style="padding: 10px 20px; font-size: 0.85rem;">
+                    <i class="fab fa-whatsapp"></i> WhatsApp Direto
+                </a>
+            </div>
+
+            <div class="hero-split">
+                <div>
+                    <span class="pill"><i class="fas fa-bolt"></i> {{ $c['HERO_TAG'] ?? $niche }}</span>
+                    <h1>{{ $c['HERO_TITULO'] ?? $brandName }}</h1>
+                    <p>{{ $c['HERO_PARAGRAFO'] ?? '' }}</p>
+
+                    <div class="benefit-strip">
+                        @for($i = 1; $i <= 4; $i++)
+                            @if(!empty($c["BENEFICIO_{$i}"]))
+                                <div class="benefit-item"><i class="fas fa-check-circle"></i> <span>{{ $c["BENEFICIO_{$i}"] }}</span></div>
+                            @endif
+                        @endfor
+                    </div>
+
+                    <a href="{{ $whatsapp }}" target="_blank" class="cta-btn">
+                        <i class="fab fa-whatsapp"></i> {{ $c['CTA_FINAL_BTN'] ?? 'SOLICITAR ATENDIMENTO AGORA' }}
+                    </a>
+                </div>
+
+                <div class="hero-photo">
+                    <img src="{{ $heroImg }}" alt="{{ $brandName }}" onerror="this.src='/images/setores/generico-hero.jpg';">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section>
+        <div class="container">
+            <h2 style="text-align:center; font-size:clamp(1.7rem,3vw,2.3rem);">{{ $c['SERVICOS_TITULO'] ?? "Como a {$brandName} resolve sua necessidade" }}</h2>
+            <p style="text-align:center; color:var(--muted); max-width:640px; margin:10px auto 0;">{{ $c['SERVICOS_SUBTITULO'] ?? '' }}</p>
+
+            <div class="cards">
+                @for($i = 1; $i <= 3; $i++)
+                    <div class="card">
+                        <span style="display:inline-flex; width:36px; height:36px; border-radius:10px; background:var(--brand); color:var(--brand-contrast); align-items:center; justify-content:center; font-weight:800; margin-bottom:14px;">0{{ $i }}</span>
+                        <h3>{{ $c["SERVICO_CARD_{$i}_TITULO"] ?? "Serviço {$i}" }}</h3>
+                        <p>{{ $c["SERVICO_CARD_{$i}_TEXTO"] ?? '' }}</p>
+                    </div>
+                @endfor
+            </div>
+        </div>
+    </section>
+
+    <section style="background: var(--light);">
+        <div class="container">
+            <h2 style="text-align:center; font-size:clamp(1.6rem,2.8vw,2.2rem);">{{ $c['DEPOIMENTOS_TITULO'] ?? 'Avaliações de Clientes' }}</h2>
+            <div class="cards">
+                @for($i = 1; $i <= 3; $i++)
+                    <div class="card">
+                        <div style="color:#F59E0B; margin-bottom:10px;"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p style="font-style:italic; margin-bottom:14px;">{{ $c["DEPOIMENTO_{$i}_TEXTO"] ?? '' }}</p>
+                        <strong>{{ $c["DEPOIMENTO_{$i}_NOME"] ?? 'Cliente' }}</strong>
+                        <div style="font-size:0.8rem; color:var(--muted);">{{ $c["DEPOIMENTO_{$i}_TIPO"] ?? $niche }}</div>
+                    </div>
+                @endfor
+            </div>
+        </div>
+    </section>
+
+    <section id="contato">
+        <div class="container">
+            <div class="final-box">
+                <h2 style="font-size:clamp(1.7rem,3vw,2.4rem);">{{ $c['CTA_FINAL_TITULO'] ?? "Fale com a {$brandName}" }}</h2>
+                <p>{{ $c['CTA_FINAL_SUBTITULO'] ?? '' }}</p>
+                <a href="{{ $whatsapp }}" target="_blank" class="cta-btn">
+                    <i class="fab fa-whatsapp"></i> {{ $c['CTA_FINAL_BTN'] ?? 'CHAMAR NO WHATSAPP' }}
+                </a>
+                <div style="margin-top:24px; font-size:0.85rem; color:#94A3B8;">
+                    {{ $c['ENDERECO'] ?? '' }} @if(!empty($c['EMAIL'])) · {{ $c['EMAIL'] }} @endif
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <a href="{{ $whatsapp }}" target="_blank" class="wpp-float" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+</body>
+</html>

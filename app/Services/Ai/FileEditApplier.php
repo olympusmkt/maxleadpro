@@ -1,0 +1,389 @@
+<?php
+
+namespace App\Services\Ai;
+
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
+use RuntimeException;
+use Symfony\Component\Process\Process;
+
+/**
+ * Aplica edições de arquivo propostas pela IA com validação rígida de
+ * caminhos, backup automático, lint de PHP e rollback.
+ */
+class FileEditApplier
+{
+    /** Somente estas pastas podem ser editadas pela IA. */
+    public const ALLOWED_PREFIXES = [
+        'app/',
+        'resources/views/',
+        'resources/css/',
+        'resources/js/',
+        'routes/',
+        'config/',
+        'database/migrations/',
+        'public/css/',
+        'public/js/',
+    ];
+
+    /** Nunca acessíveis, mesmo que estejam sob um prefixo permitido. */
+    public const DENIED_PATTERNS = [
+        '..',
+        "\0",
+        '.env',
+        '.git/',
+        'vendor/',
+        'node_modules/',
+        'storage/',
+        'bootstrap/cache/',
+        'public/build/',
+        'public/geradas/',
+        'composer.json',
+        'composer.lock',
+        'package.json',
+        'package-lock.json',
+    ];
+
+    public const MAX_FILE_BYTES = 500_000;
+
+    /**
+     * Normaliza e valida o caminho relativo ao projeto.
+     */
+    public function normalizePath(string $path): string
+    {
+        $path = trim(str_replace('\\', '/', $path));
+        $path = preg_replace('#^\./#', '', $path) ?? $path;
+        $path = ltrim($path, '/');
+
+        if ($path === '' || str_starts_with($path, '/') || preg_match('#^[A-Za-z]:#', $path)) {
+            throw new RuntimeException("Caminho inválido: {$path}");
+        }
+
+        $segments = [];
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+            if ($segment === '..') {
+                throw new RuntimeException("Caminho com '..' não é permitido: {$path}");
+            }
+            $segments[] = $segment;
+        }
+
+        $normalized = implode('/', $segments);
+        if ($normalized === '') {
+            throw new RuntimeException('Caminho vazio.');
+        }
+
+        return $normalized;
+    }
+
+    public function isAllowed(string $path): bool
+    {
+        try {
+            $path = $this->normalizePath($path);
+        } catch (\Throwable $e) {
+            return false;
+        }
+
+        $lower = strtolower($path);
+        foreach (self::DENIED_PATTERNS as $denied) {
+            if ($denied === '..' || $denied === "\0") {
+                if (str_contains($path, $denied)) {
+                    return false;
+                }
+
+                continue;
+            }
+            if (str_contains($lower, strtolower($denied))) {
+                return false;
+            }
+        }
+
+        foreach (self::ALLOWED_PREFIXES as $prefix) {
+            if (str_starts_with($lower, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function absolutePath(string $relative): string
+    {
+        return base_path($this->normalizePath($relative));
+    }
+
+    public function read(string $relative, int $maxBytes = 90_000): ?string
+    {
+        $relative = $this->normalizePath($relative);
+        if (! $this->isAllowed($relative)) {
+            return null;
+        }
+
+        $absolute = $this->absolutePath($relative);
+        if (! File::exists($absolute) || ! File::isFile($absolute)) {
+            return null;
+        }
+
+        if (File::size($absolute) > self::MAX_FILE_BYTES) {
+            return null;
+        }
+
+        $content = File::get($absolute);
+        if (strlen($content) > $maxBytes) {
+            return substr($content, 0, $maxBytes)."\n\n[... arquivo truncado ...]";
+        }
+
+        return $content;
+    }
+
+    /**
+     * Simula as operações e devolve um preview com diff.
+     *
+     * @param  array<int, array<string, mixed>>  $ops
+     * @return array<int, array{path:string,action:string,ok:bool,error:?string,diff:string}>
+     */
+    public function preview(array $ops): array
+    {
+        $results = [];
+
+        foreach ($ops as $op) {
+            $path = is_string($op['path'] ?? null) ? $op['path'] : '';
+            $action = in_array($op['action'] ?? 'replace', ['replace', 'write'], true) ? $op['action'] : 'replace';
+            $entry = ['path' => $path, 'action' => $action, 'ok' => false, 'error' => null, 'diff' => ''];
+
+            try {
+                $relative = $this->normalizePath($path);
+                if (! $this->isAllowed($relative)) {
+                    throw new RuntimeException('Arquivo fora das pastas permitidas para edição automática.');
+                }
+
+                $absolute = $this->absolutePath($relative);
+                $current = File::exists($absolute) ? File::get($absolute) : '';
+
+                if ($action === 'replace') {
+                    $search = (string) ($op['search'] ?? '');
+                    $replace = (string) ($op['replace'] ?? '');
+
+                    if ($search === '') {
+                        throw new RuntimeException('Bloco "search" vazio.');
+                    }
+
+                    $occurrences = substr_count($current, $search);
+                    if ($occurrences === 0) {
+                        throw new RuntimeException('Trecho "search" não encontrado no arquivo (pode ter sido alterado).');
+                    }
+                    if ($occurrences > 1) {
+                        throw new RuntimeException('Trecho "search" aparece mais de uma vez; inclua mais contexto para torná-lo único.');
+                    }
+
+                    $new = str_replace($search, $replace, $current);
+                } else {
+                    $new = (string) ($op['content'] ?? '');
+                    if ($new === '') {
+                        throw new RuntimeException('Conteúdo vazio para escrita do arquivo.');
+                    }
+                }
+
+                if (strlen($new) > self::MAX_FILE_BYTES) {
+                    throw new RuntimeException('Arquivo resultante excede o limite de 500 KB.');
+                }
+
+                $entry['ok'] = true;
+                $entry['diff'] = $this->lineDiff($current, $new);
+            } catch (\Throwable $e) {
+                $entry['error'] = $e->getMessage();
+            }
+
+            $results[] = $entry;
+        }
+
+        return $results;
+    }
+
+    /**
+     * Aplica todas as operações. Ou tudo passa, ou nada é alterado.
+     *
+     * @param  array<int, array<string, mixed>>  $ops
+     * @return array{files: array<int, array{path:string,action:string,backup:?string}>, backup_dir: string}
+     */
+    public function apply(array $ops, int $proposalId): array
+    {
+        if (empty($ops)) {
+            throw new RuntimeException('Nenhuma operação de arquivo para aplicar.');
+        }
+        if (count($ops) > 12) {
+            throw new RuntimeException('Muitas operações em uma única proposta (máximo 12).');
+        }
+
+        $preview = $this->preview($ops);
+        foreach ($preview as $item) {
+            if (! $item['ok']) {
+                throw new RuntimeException("Operação inválida em {$item['path']}: {$item['error']}");
+            }
+        }
+
+        $backupDir = storage_path('app/ai/backups/'.date('Ymd-His')."-p{$proposalId}");
+        File::ensureDirectoryExists($backupDir);
+
+        $changed = [];
+        $applied = [];
+
+        try {
+            foreach ($ops as $op) {
+                $relative = $this->normalizePath($op['path']);
+                $absolute = $this->absolutePath($relative);
+                $action = ($op['action'] ?? 'replace') === 'write' ? 'write' : 'replace';
+                $current = File::exists($absolute) ? File::get($absolute) : null;
+
+                $backupRelative = null;
+                if ($current !== null) {
+                    $backupRelative = $relative;
+                    File::ensureDirectoryExists(dirname($backupDir.'/'.$backupRelative));
+                    File::put($backupDir.'/'.$backupRelative, $current);
+                }
+
+                if ($action === 'replace') {
+                    $new = str_replace((string) $op['search'], (string) $op['replace'], (string) $current);
+                } else {
+                    $new = (string) $op['content'];
+                }
+
+                File::ensureDirectoryExists(dirname($absolute));
+                File::put($absolute, $new);
+
+                $changed[] = $absolute;
+                $applied[] = ['path' => $relative, 'action' => $action, 'backup' => $backupRelative];
+            }
+
+            $this->lintPhpFiles($changed);
+        } catch (\Throwable $e) {
+            // Restaura tudo que já foi aplicado e apaga arquivos novos.
+            foreach (array_reverse($applied) as $item) {
+                $absolute = $this->absolutePath($item['path']);
+                if ($item['backup'] !== null && File::exists($backupDir.'/'.$item['backup'])) {
+                    File::put($absolute, File::get($backupDir.'/'.$item['backup']));
+                } elseif ($item['backup'] === null && File::exists($absolute)) {
+                    File::delete($absolute);
+                }
+            }
+
+            throw new RuntimeException('Edição revertida automaticamente: '.$e->getMessage());
+        }
+
+        try {
+            Artisan::call('view:clear');
+        } catch (\Throwable $e) {
+            // Cache de views indisponível não deve invalidar a edição.
+        }
+
+        return ['files' => $applied, 'backup_dir' => $backupDir];
+    }
+
+    /**
+     * Restaura os backups de uma aplicação anterior.
+     *
+     * @param  array<int, array{path:string,backup:?string}>  $files
+     */
+    public function rollback(array $files, string $backupDir): void
+    {
+        foreach (array_reverse($files) as $item) {
+            $relative = $this->normalizePath($item['path']);
+            if (! $this->isAllowed($relative)) {
+                continue;
+            }
+
+            $absolute = $this->absolutePath($relative);
+            $backup = $item['backup'] ? $backupDir.'/'.$item['backup'] : null;
+
+            if ($backup && File::exists($backup)) {
+                File::ensureDirectoryExists(dirname($absolute));
+                File::put($absolute, File::get($backup));
+            } elseif (! $backup && File::exists($absolute)) {
+                File::delete($absolute);
+            }
+        }
+
+        try {
+            Artisan::call('view:clear');
+        } catch (\Throwable $e) {
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $absoluteFiles
+     */
+    protected function lintPhpFiles(array $absoluteFiles): void
+    {
+        foreach ($absoluteFiles as $file) {
+            if (strtolower(pathinfo($file, PATHINFO_EXTENSION)) !== 'php') {
+                continue;
+            }
+
+            $process = new Process([PHP_BINARY, '-l', $file], base_path(), null, null, 30);
+            $process->run();
+
+            if (! $process->isSuccessful()) {
+                $message = trim($process->getErrorOutput() ?: $process->getOutput());
+                throw new RuntimeException('Erro de sintaxe em '.basename($file).': '.$message);
+            }
+        }
+    }
+
+    /**
+     * Diff de linhas simples (LCS) para revisão humana.
+     */
+    public function lineDiff(string $old, string $new, int $maxLines = 400): string
+    {
+        $oldLines = preg_split("/\r\n|\n|\r/", $old) ?: [];
+        $newLines = preg_split("/\r\n|\n|\r/", $new) ?: [];
+
+        if (count($oldLines) > $maxLines || count($newLines) > $maxLines) {
+            return "- (arquivo grande)\n+ ".count($newLines).' linhas no resultado.';
+        }
+
+        $n = count($oldLines);
+        $m = count($newLines);
+        $lcs = array_fill(0, $n + 1, array_fill(0, $m + 1, 0));
+
+        for ($i = $n - 1; $i >= 0; $i--) {
+            for ($j = $m - 1; $j >= 0; $j--) {
+                $lcs[$i][$j] = $oldLines[$i] === $newLines[$j]
+                    ? $lcs[$i + 1][$j + 1] + 1
+                    : max($lcs[$i + 1][$j], $lcs[$i][$j + 1]);
+            }
+        }
+
+        $out = [];
+        $i = 0;
+        $j = 0;
+        $context = 2;
+        $lastShown = -10;
+
+        while ($i < $n || $j < $m) {
+            if ($i < $n && $j < $m && $oldLines[$i] === $newLines[$j]) {
+                if ($i - $lastShown <= $context) {
+                    $out[] = '  '.$oldLines[$i];
+                    $lastShown = $i;
+                }
+                $i++;
+                $j++;
+
+                continue;
+            }
+
+            if ($j < $m && ($i >= $n || $lcs[$i][$j + 1] >= $lcs[$i + 1][$j])) {
+                $out[] = '+ '.$newLines[$j];
+                $lastShown = $i;
+                $j++;
+            } else {
+                $out[] = '- '.($oldLines[$i] ?? '');
+                $lastShown = $i;
+                $i++;
+            }
+        }
+
+        return implode("\n", $out) ?: '(sem diferenças)';
+    }
+}

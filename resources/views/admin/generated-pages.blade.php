@@ -1,296 +1,389 @@
 @extends('layouts.admin')
 
 @section('title', 'Páginas Geradas')
+@section('header_title', 'Galeria de Páginas Geradas')
+@section('header_subtitle', 'Inspecione em múltiplos dispositivos, edite variáveis extraídas e compartilhe links de apresentação com os clientes.')
 
-@section('content')
+@section('header_actions')
+    <form method="POST" action="{{ route('admin.page-generator.refresh-sector-images') }}" style="margin:0;" onsubmit="return confirm('Reaplicar o acervo de imagens do setor nas páginas geradas? Fotos reais extraídas dos sites dos clientes serão preservadas.');">
+        @csrf
+        <button type="submit" class="btn btn-secondary btn-sm" title="Atualiza páginas antigas com as imagens do setor do lead">
+            <i class="fas fa-images"></i> Imagens por Setor
+        </button>
+    </form>
+    <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('newModelModal').classList.add('open')">
+        <i class="fas fa-plus"></i> Gerar Novo Modelo
+    </button>
+    <a href="{{ route('admin.page-generator') }}" class="btn btn-secondary btn-sm">
+        <i class="fas fa-wand-magic-sparkles"></i> Ir ao Estúdio
+    </a>
+@endsection
+
+@section('styles')
 <style>
-    .preview-panel {
-        background: #111;
-        border-radius: 16px;
+    .pages-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 1.75rem;
+    }
+    .page-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius);
         overflow: hidden;
-        border: 1px solid #333;
+        display: flex;
+        flex-direction: column;
+        transition: var(--transition);
+    }
+    .page-card:hover {
+        border-color: rgba(124, 92, 255, 0.45);
+        transform: translateY(-2px);
+    }
+    .page-card-cover {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        background: #0B0F18;
+        overflow: hidden;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .page-card-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+    .page-card-body {
+        padding: 1.15rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        flex: 1;
+    }
+    .preview-dock {
         display: none;
         flex-direction: column;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        height: 800px;
-        margin-top: 24px;
-    }
-    .mockup-header {
-        background: #222;
-        padding: 10px 16px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        border-bottom: 1px solid #333;
-    }
-    .mockup-dot {
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: #444;
-    }
-    .mockup-dot.red { background: #ff5f56; }
-    .mockup-dot.yellow { background: #ffbd2e; }
-    .mockup-dot.green { background: #27c93f; }
-    .mockup-url {
-        flex: 1;
-        background: #111;
-        border: 1px solid #333;
-        color: #888;
-        font-size: 12px;
-        padding: 4px 12px;
-        border-radius: 12px;
-        text-align: center;
-        margin-left: 10px;
-    }
-    .iframe-container {
-        flex: 1;
-        background: #e9ecef;
-        position: relative;
-        overflow-x: auto;
-        overflow-y: auto;
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
-        padding: 20px;
-    }
-    .iframe-wrapper {
-        width: 100%;
-        height: 100%;
-        margin: 0 auto;
-        transition: width 0.3s ease;
-        background: #fff;
-        border-radius: 8px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        background: #06080D;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius);
         overflow: hidden;
+        height: 820px;
+        margin-bottom: 1.75rem;
     }
-    .iframe-wrapper iframe {
-        width: 100%;
-        height: 100%;
-        border: none;
-    }
-    .iframe-overlay {
-        position: absolute;
-        top:0; left:0; right:0; bottom:0;
-        background: rgba(0,0,0,0.8);
+    .preview-dock.open { display: flex; }
+    .dock-bar {
+        background: var(--bg-surface);
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border-color);
         display: flex;
         align-items: center;
-        justify-content: center;
-        color: white;
-        font-weight: bold;
-        z-index: 10;
-        transition: opacity 0.3s;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
     }
-    .mockup-controls {
+    .dock-canvas {
+        flex: 1;
+        padding: 1.25rem;
         display: flex;
-        gap: 10px;
-        margin-left: 15px;
+        justify-content: center;
+        overflow: auto;
+        background-image: radial-gradient(rgba(148,163,184,0.14) 1px, transparent 1px);
+        background-size: 22px 22px;
     }
-    .mockup-controls button {
-        background: #333;
-        color: #aaa;
-        border: none;
-        padding: 4px 10px;
-        border-radius: 4px;
-        font-size: 12px;
-        cursor: pointer;
-        transition: all 0.2s;
+    .dock-frame {
+        width: 100%;
+        height: 100%;
+        background: #FFF;
+        border-radius: 10px;
+        overflow: hidden;
+        transition: width 0.3s ease;
+        box-shadow: 0 25px 60px rgba(0,0,0,0.65);
     }
-    .mockup-controls button:hover, .mockup-controls button.active {
-        background: var(--bs-primary);
-        color: white;
-    }
-    .badge-preview-btn {
-        cursor: pointer;
-        text-decoration: none;
-        display: inline-block;
-        padding: 0.35em 0.65em;
-        font-size: 0.75em;
-        font-weight: 700;
-        line-height: 1;
-        text-align: center;
-        white-space: nowrap;
-        vertical-align: baseline;
-        border-radius: 0.25rem;
-        background-color: var(--bs-secondary);
-        color: #fff;
-        transition: all 0.2s;
-        border: none;
-    }
-    .badge-preview-btn:hover {
-        background-color: var(--bs-primary);
-        color: #fff;
-    }
+    .dock-frame iframe { width: 100%; height: 100%; border: none; }
 </style>
+@endsection
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2><i class="fas fa-file-code text-primary"></i> Páginas Geradas</h2>
-</div>
-
-@if(session('success'))
-    <div class="alert alert-success">{{ session('success') }}</div>
-@endif
-
-@if(session('error'))
-    <div class="alert alert-danger">{{ session('error') }}</div>
-@endif
-
-<div class="card shadow-sm">
-    <div class="card-body">
-        <p class="text-muted">Abaixo estão os Leads que já possuem páginas geradas. Um lead pode ter várias versões (modelos) de páginas geradas.</p>
-
-        @if($leadsWithPages->isEmpty())
-            <div class="alert alert-info">Nenhuma página gerada ainda. Vá para a <a href="{{ route('admin.page-generator') }}">Fila de Geração</a> para começar.</div>
-        @else
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Lead</th>
-                            <th>Nicho</th>
-                            <th>Modelos Gerados</th>
-                            <th>Ações Rápidas</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($leadsWithPages as $lead)
-                            <tr>
-                                <td>
-                                    <strong>{{ $lead->name }}</strong><br>
-                                    <small class="text-muted">{{ $lead->website }}</small>
-                                </td>
-                                <td>{{ $lead->niche }}</td>
-                                <td>
-                                    @foreach($lead->generatedPages as $page)
-                                        <button type="button" class="badge-preview-btn mb-1" onclick="showPreview('{{ route('admin.page-generator.preview', $page->id) }}', '{{ $page->template_name }}')">
-                                            {{ $page->template_name }} 
-                                            <i class="fas fa-eye ms-1"></i>
-                                        </button><br>
-                                    @endforeach
-                                </td>
-                                <td>
-                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#generateNewModelModal" data-lead-id="{{ $lead->id }}" data-lead-name="{{ $lead->name }}">
-                                        <i class="fas fa-plus"></i> Novo Modelo
-                                    </button>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+@section('content')
+    <!-- Filter Bar -->
+    <div class="card" style="padding: 1rem 1.25rem;">
+        <form method="GET" action="{{ route('admin.page-generator.generated') }}" style="display:flex; gap:0.85rem; flex-wrap:wrap; align-items:end;">
+            <div style="flex:2; min-width:220px;">
+                <label class="form-label">Buscar Cliente ou Domínio</label>
+                <input type="text" name="search" class="form-control" value="{{ $search }}" placeholder="Nome do lead, site ou nicho...">
             </div>
-        @endif
-    </div>
-</div>
-
-<!-- Preview Panel (Below Table) -->
-<div class="preview-panel" id="previewPanel">
-    <div class="mockup-header">
-        <div class="mockup-dot red" onclick="document.getElementById('previewPanel').style.display='none'" style="cursor:pointer;" title="Fechar Preview"></div>
-        <div class="mockup-dot yellow"></div>
-        <div class="mockup-dot green"></div>
-        <div class="mockup-controls">
-            <button type="button" class="btn-resp" data-width="375px" onclick="changeIframeSize(this, '375px')"><i class="fas fa-mobile-alt"></i> Mobile</button>
-            <button type="button" class="btn-resp" data-width="768px" onclick="changeIframeSize(this, '768px')"><i class="fas fa-tablet-alt"></i> Tablet</button>
-            <button type="button" class="btn-resp" data-width="1366px" onclick="changeIframeSize(this, '1366px')"><i class="fas fa-laptop"></i> Notebook</button>
-            <button type="button" class="btn-resp active" data-width="100%" onclick="changeIframeSize(this, '100%')"><i class="fas fa-desktop"></i> Full</button>
-            <button type="button" onclick="openPreviewNewWindow()"><i class="fas fa-external-link-alt"></i> Nova Aba</button>
-        </div>
-        <div class="mockup-url"><i class="fas fa-lock"></i> <span id="previewUrlText">preview.local</span></div>
-    </div>
-    <div class="iframe-container">
-        <div class="iframe-overlay" id="iframeOverlay">
-            Carregando Preview...
-        </div>
-        <div class="iframe-wrapper" id="iframeWrapper">
-            <iframe id="mockupIframe" src="about:blank"></iframe>
-        </div>
-    </div>
-</div>
-
-<!-- Modal to generate new model -->
-<div class="modal fade" id="generateNewModelModal" tabindex="-1" aria-labelledby="generateNewModelModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="generateNewModelModalLabel">Gerar Novo Modelo</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <form action="#" method="POST" id="newModelForm">
-          @csrf
-          <div class="modal-body">
-            <p>Escolha um novo modelo para gerar para o lead <strong id="modalLeadName"></strong>.</p>
-            <div class="mb-3">
-                <label for="template_name_modal" class="form-label">Modelo (Template)</label>
-                <select name="template_name" id="template_name_modal" class="form-select">
-                    <option value="template-base">Template Base (Clássico)</option>
-                    <!-- <option value="template-premium">Template Premium (Exemplo)</option> -->
+            <div style="flex:1; min-width:180px;">
+                <label class="form-label">Modelo</label>
+                <select name="template_name" class="form-select">
+                    <option value="">Todos os Modelos</option>
+                    @foreach($templates as $tpl)
+                        <option value="{{ $tpl['slug'] }}" {{ $templateFilter === $tpl['slug'] ? 'selected' : '' }}>{{ $tpl['name'] }}</option>
+                    @endforeach
                 </select>
             </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-            <button type="submit" class="btn btn-primary"><i class="fas fa-magic"></i> Gerar Página</button>
-          </div>
-      </form>
+            <div style="flex:1; min-width:170px;">
+                <label class="form-label">Nicho</label>
+                <select name="niche" class="form-select">
+                    <option value="">Todos os Nichos</option>
+                    @foreach($niches as $n)
+                        <option value="{{ $n }}" {{ $nicheFilter === $n ? 'selected' : '' }}>{{ $n }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-filter"></i> Filtrar</button>
+                @if($search || $templateFilter || $nicheFilter)
+                    <a href="{{ route('admin.page-generator.generated') }}" class="btn btn-secondary btn-sm">Limpar</a>
+                @endif
+            </div>
+        </form>
     </div>
-  </div>
-</div>
 
+    <!-- Acervo de Imagens por Setor -->
+    <details class="card" style="padding: 0; margin-bottom: 1.25rem;" {{ collect($sectorCatalog)->where('image_count', 0)->count() > 0 ? 'open' : '' }}>
+        <summary style="list-style:none; cursor:pointer; padding: 1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+            <div>
+                <div style="font-weight:800; font-size:0.95rem; color:var(--text-primary);">
+                    <i class="fas fa-images" style="color:var(--accent); margin-right:6px;"></i>
+                    Acervo de Imagens por Setor
+                </div>
+                <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:3px;">
+                    Nomeie os arquivos como <code>advogado-hero.jpg</code>, <code>advogado-sobre.jpg</code>, <code>advogado-servicos.jpg</code> em <code>public/images/setores/</code>. O gerador escolhe pelo nicho do lead.
+                </div>
+            </div>
+            <span class="badge badge-primary">{{ collect($sectorCatalog)->sum('image_count') }} imagens</span>
+        </summary>
+        <div style="padding: 0 1.25rem 1.25rem;">
+            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap:0.75rem;">
+                @foreach($sectorCatalog as $sectorItem)
+                    <div style="border:1px solid var(--border-color); border-radius:10px; padding:0.6rem; background: {{ $sectorItem['image_count'] > 0 ? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.01)' }};">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem; margin-bottom:0.45rem;">
+                            <div style="font-size:0.76rem; font-weight:700; color:var(--text-primary); display:flex; align-items:center; gap:0.35rem;">
+                                <i class="fas {{ $sectorItem['icon'] }}" style="color:{{ $sectorItem['accent'] }};"></i>
+                                {{ $sectorItem['label'] }}
+                            </div>
+                            <span class="badge {{ $sectorItem['image_count'] > 0 ? 'badge-success' : 'badge-neutral' }}" style="font-size:0.64rem;">{{ $sectorItem['image_count'] }}/4</span>
+                        </div>
+                        <div class="mono" style="font-size:0.66rem; color:var(--text-muted); margin-bottom:0.4rem;">{{ $sectorItem['slug'] }}</div>
+                        <div style="display:flex; gap:4px;">
+                            @php $previewFiles = $sectorVariants[$sectorItem['slug']] ?? []; @endphp
+                            @forelse($previewFiles as $variantKey => $variantUrl)
+                                <img src="{{ $variantUrl }}" alt="{{ $sectorItem['slug'] }}-{{ $variantKey }}" title="{{ $variantKey }}" style="width:100%; flex:1; height:34px; object-fit:cover; border-radius:5px; border:1px solid rgba(255,255,255,0.08);">
+                            @empty
+                                <div style="width:100%; height:34px; border-radius:5px; border:1px dashed var(--border-color); display:flex; align-items:center; justify-content:center; color:var(--text-muted);">
+                                    <i class="fas fa-image" style="font-size:0.8rem;"></i>
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </details>
+
+
+    <div class="preview-dock" id="previewDock">
+        <div class="dock-bar">
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+                <strong id="dockTitle" style="font-size:0.9rem;">Preview Responsivo</strong>
+                <span id="dockUrlBadge" class="badge badge-neutral mono" style="font-size:0.72rem;"></span>
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm dock-vp" onclick="setDockWidth('375px', this)"><i class="fas fa-mobile-screen"></i> Mobile</button>
+                <button type="button" class="btn btn-secondary btn-sm dock-vp" onclick="setDockWidth('768px', this)"><i class="fas fa-tablet-screen-button"></i> Tablet</button>
+                <button type="button" class="btn btn-secondary btn-sm dock-vp" onclick="setDockWidth('1280px', this)"><i class="fas fa-laptop"></i> Note</button>
+                <button type="button" class="btn btn-primary btn-sm dock-vp" onclick="setDockWidth('100%', this)"><i class="fas fa-desktop"></i> Full</button>
+                <a id="dockExtLink" href="#" target="_blank" class="btn btn-secondary btn-sm"><i class="fas fa-up-right-from-square"></i> Nova Aba</a>
+                <button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('previewDock').classList.remove('open')"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        <div class="dock-canvas">
+            <div class="dock-frame" id="dockFrame">
+                <iframe id="dockIframe" src="about:blank"></iframe>
+            </div>
+        </div>
+    </div>
+
+    @if($pages->isEmpty())
+        <div class="card" style="text-align:center; padding:3.5rem 1.5rem;">
+            <i class="fas fa-globe" style="font-size:2.8rem; color:var(--primary); opacity:0.45; margin-bottom:1rem; display:block;"></i>
+            <h3 style="margin-bottom:0.5rem;">Nenhuma página gerada ainda</h3>
+            <p style="color:var(--text-secondary); margin-bottom:1.25rem;">Acesse o Estúdio de Páginas para clonar o site de um lead ou colar uma URL direta.</p>
+            <a href="{{ route('admin.page-generator') }}" class="btn btn-primary"><i class="fas fa-wand-magic-sparkles"></i> Abrir Estúdio de Páginas</a>
+        </div>
+    @else
+        <div class="pages-grid">
+            @foreach($pages as $page)
+                @php
+                    $copy = $page->copy_data ?? [];
+                    $coverImg = $copy['HERO_IMAGE'] ?? ($copy['scraped_images'][1] ?? ($copy['scraped_images'][0] ?? null));
+                    $colors = $copy['scraped_colors'] ?? [$copy['PRIMARY_COLOR'] ?? '#7C5CFF'];
+                    $tplInfo = $templates[$page->template_name] ?? ['name' => $page->template_name, 'accent' => '#7C5CFF'];
+                    $previewUrl = route('admin.page-generator.preview', $page->id);
+                @endphp
+                <div class="page-card">
+                    <div class="page-card-cover">
+                        @if($coverImg)
+                            <img src="{{ $coverImg }}" alt="{{ $page->lead->name ?? 'Preview' }}" onerror="this.style.display='none';">
+                        @else
+                            <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background: linear-gradient(135deg, {{ $colors[0] ?? '#7C5CFF' }}33, #0F131D);">
+                                <i class="fas fa-globe" style="font-size:2.5rem; color:var(--text-muted);"></i>
+                            </div>
+                        @endif
+                        <div style="position:absolute; top:10px; left:10px; display:flex; gap:6px;">
+                            <span class="badge badge-primary" style="background:rgba(9,11,16,0.85);">{{ $tplInfo['name'] }}</span>
+                        </div>
+                        <div style="position:absolute; bottom:10px; right:10px; display:flex; gap:4px; background:rgba(9,11,16,0.8); padding:4px 6px; border-radius:8px;">
+                            @foreach(array_slice($colors, 0, 3) as $hex)
+                                <span title="{{ $hex }}" style="width:14px; height:14px; border-radius:4px; background:{{ $hex }}; border:1px solid rgba(255,255,255,0.35);"></span>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="page-card-body">
+                        <div>
+                            <div style="font-weight:700; font-size:1rem; color:var(--text-primary);">{{ $page->lead->name ?? 'Lead #' . $page->lead_id }}</div>
+                            <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:2px;">
+                                {{ $page->lead->niche ?? 'Geral' }} · Atualizado {{ $page->updated_at->diffForHumans() }}
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:auto;">
+                            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openDockPreview('{{ $previewUrl }}', '{{ addslashes($page->lead->name ?? 'Preview') }} — {{ $tplInfo['name'] }}')">
+                                <i class="fas fa-eye"></i> Preview
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick='openEditVarsModal({{ $page->id }}, @json($page->lead->name ?? "Página"), @json($copy))' title="Editar Variáveis Extraídas">
+                                <i class="fas fa-sliders"></i> Variáveis
+                            </button>
+                            <a href="{{ route('admin.ai-studio', ['page' => $page->id]) }}" class="btn btn-secondary btn-sm" title="Editar esta página com IA">
+                                <i class="fas fa-wand-magic-sparkles"></i>
+                            </a>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('{{ $previewUrl }}').then(()=>showToast('Link copiado!','info'))" title="Copiar Link">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <form action="{{ route('admin.page-generator.destroy', $page) }}" method="POST" class="secure-delete-form" style="margin:0;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger btn-sm" title="Remover Página"><i class="fas fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
+    <!-- Modal: Generate New Model -->
+    <div id="newModelModal" class="modal-overlay" onclick="if(event.target === this) this.classList.remove('open')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-magic" style="color:var(--primary);"></i> Gerar Novo Modelo</h3>
+                <button type="button" class="modal-close" onclick="document.getElementById('newModelModal').classList.remove('open')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="newModelForm" method="POST" action="#" onsubmit="return submitNewModel(event)">
+                @csrf
+                <div class="form-group">
+                    <label class="form-label">Selecionar Lead</label>
+                    <select id="newModelLeadId" class="form-select" required>
+                        @foreach($allLeads as $l)
+                            <option value="{{ $l->id }}">{{ $l->name }} ({{ $l->niche ?: 'Geral' }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Modelo de Template</label>
+                    <select name="template_name" class="form-select" required>
+                        @foreach($templates as $tpl)
+                            <option value="{{ $tpl['slug'] }}">{{ $tpl['name'] }} — {{ $tpl['category'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('newModelModal').classList.remove('open')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-bolt"></i> Gerar Página</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Extracted Variables -->
+    <div id="editVarsModal" class="modal-overlay" onclick="if(event.target === this) this.classList.remove('open')">
+        <div class="modal-box" style="max-width: 720px;">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-sliders" style="color:var(--accent);"></i> Editar Variáveis · <span id="editVarsTitle"></span></h3>
+                <button type="button" class="modal-close" onclick="document.getElementById('editVarsModal').classList.remove('open')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="editVarsForm" method="POST" action="#">
+                @csrf
+                @foreach($editableSchema as $groupName => $fields)
+                    <div style="margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+                        <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent); margin-bottom:0.75rem;">{{ $groupName }}</div>
+                        <div class="grid-2" style="gap: 0.75rem;">
+                            @foreach($fields as $varKey => $meta)
+                                <div style="{{ $meta['type'] === 'textarea' ? 'grid-column: 1 / -1;' : '' }}">
+                                    <label class="form-label">{{ $meta['label'] }}</label>
+                                    @if($meta['type'] === 'textarea')
+                                        <textarea name="copy[{{ $varKey }}]" data-var="{{ $varKey }}" class="form-control" rows="2"></textarea>
+                                    @elseif($meta['type'] === 'color')
+                                        <input type="color" name="copy[{{ $varKey }}]" data-var="{{ $varKey }}" class="form-control" style="height:40px; padding:4px;">
+                                    @else
+                                        <input type="text" name="copy[{{ $varKey }}]" data-var="{{ $varKey }}" class="form-control">
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('editVarsModal').classList.remove('open')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar & Atualizar Preview</button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
 
 @section('scripts')
 <script>
-    var generateNewModelModal = document.getElementById('generateNewModelModal')
-    generateNewModelModal.addEventListener('show.bs.modal', function (event) {
-        var button = event.relatedTarget
-        var leadId = button.getAttribute('data-lead-id')
-        var leadName = button.getAttribute('data-lead-name')
-        
-        var modalTitleName = document.getElementById('modalLeadName')
-        var form = document.getElementById('newModelForm')
-        
-        modalTitleName.textContent = leadName
-        form.action = `/admin/page-generator/${leadId}/sniff`
-    });
-
-    let currentPreviewUrl = null;
-
-    function showPreview(url, templateName) {
-        currentPreviewUrl = url;
-        
-        // Show the preview panel
-        document.getElementById('previewPanel').style.display = 'flex';
-        document.getElementById('previewUrlText').innerText = `preview/${templateName}`;
-        
-        // Load iframe mockup
-        document.getElementById('iframeOverlay').style.opacity = '1';
-        document.getElementById('iframeOverlay').style.display = 'flex';
-        document.getElementById('iframeOverlay').innerText = 'Carregando Preview...';
-        
-        document.getElementById('mockupIframe').src = url;
-        
-        document.getElementById('mockupIframe').onload = function() {
-            document.getElementById('iframeOverlay').style.opacity = '0';
-            setTimeout(() => {
-                document.getElementById('iframeOverlay').style.display = 'none';
-            }, 300);
-            
-            // Scroll to preview smoothly
-            document.getElementById('previewPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        };
+    function openDockPreview(url, title) {
+        const dock = document.getElementById('previewDock');
+        dock.classList.add('open');
+        document.getElementById('dockTitle').innerText = title;
+        document.getElementById('dockUrlBadge').innerText = url;
+        document.getElementById('dockExtLink').href = url;
+        document.getElementById('dockIframe').src = url;
+        dock.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // Iframe Responsiveness Functions
-    function changeIframeSize(button, width) {
-        document.querySelectorAll('.btn-resp').forEach(btn => btn.classList.remove('active'));
-        button.classList.add('active');
-        document.getElementById('iframeWrapper').style.width = width;
+    function setDockWidth(width, btn) {
+        document.querySelectorAll('.dock-vp').forEach(b => {
+            b.classList.remove('btn-primary');
+            b.classList.add('btn-secondary');
+        });
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-primary');
+        document.getElementById('dockFrame').style.width = width;
     }
-    
-    function openPreviewNewWindow() {
-        if (currentPreviewUrl) {
-            window.open(currentPreviewUrl, '_blank');
-        }
+
+    function submitNewModel(e) {
+        const leadId = document.getElementById('newModelLeadId').value;
+        e.target.action = `/admin/page-generator/${leadId}/sniff`;
+        showLoader();
+        return true;
+    }
+
+    function openEditVarsModal(pageId, leadName, copyObj) {
+        document.getElementById('editVarsTitle').innerText = leadName;
+        const form = document.getElementById('editVarsForm');
+        form.action = `/admin/page-generator/${pageId}/update-copy`;
+        form.querySelectorAll('[data-var]').forEach(input => {
+            const k = input.dataset.var;
+            let val = copyObj[k] ?? '';
+            if (input.type === 'color' && !/^#[0-9a-fA-F]{6}$/.test(val)) {
+                val = '#7C5CFF';
+            }
+            input.value = val;
+        });
+        document.getElementById('editVarsModal').classList.add('open');
     }
 </script>
 @endsection

@@ -1,27 +1,52 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\TenantController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AiStudioController;
+use App\Http\Controllers\Api\LeadWebhookController;
 use App\Http\Controllers\FinancialController;
 use App\Http\Controllers\MessageTemplateController;
-use App\Http\Controllers\PageGeneratorController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PageGeneratorController;
 use App\Http\Controllers\ProspectingController;
+use App\Http\Controllers\TrainingController;
+use Illuminate\Support\Facades\Route;
 
 // Public Routes
 Route::get('/', [PageController::class, 'index'])->name('home');
+Route::get('/phantom-x9', function () {
+    $copyData = \App\Services\TemplateGeneratorService::getPhantomX9CopyData();
+    return view('gerador-template.phantom-x9', [
+        'copyData' => $copyData,
+        'copy' => $copyData,
+        'lead' => null,
+    ]);
+})->name('phantom-x9');
+
+Route::get('/lf-resolve', function () {
+    $copyData = \App\Services\TemplateGeneratorService::getLfResolveCopyData();
+    return view('gerador-template.lf-resolve', [
+        'copyData' => $copyData,
+        'copy' => $copyData,
+        'lead' => null,
+    ]);
+})->name('lf-resolve');
 
 // Auth Routes (provided by Breeze)
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
 
 // Authenticated Admin Routes
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
-    // Dashboard
+    // Executive Dashboard & Capture
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/capture', [AdminController::class, 'capture'])->name('capture');
-    
-    // Leads / Extraction
+
+    // Leads / Extraction / Ranking / Deduplication
     Route::get('/leads', [AdminController::class, 'leads'])->name('leads');
+    Route::post('/leads/manual', [AdminController::class, 'storeManual'])->name('leads.store-manual');
+    Route::post('/leads/recalculate', [AdminController::class, 'recalculateIntelligence'])->name('leads.recalculate');
+    Route::post('/leads/merge-duplicates', [AdminController::class, 'mergeDuplicates'])->name('leads.merge-duplicates');
     Route::post('/leads/extract', [AdminController::class, 'extract'])->name('extract');
     Route::post('/leads/ajax-search', [AdminController::class, 'ajaxSearch'])->name('leads.ajax-search');
     Route::post('/leads/ajax-process', [AdminController::class, 'ajaxProcessPlace'])->name('leads.ajax-process');
@@ -29,45 +54,71 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::post('/leads/bulk-destroy', [AdminController::class, 'bulkDestroy'])->name('leads.bulk-destroy');
     Route::post('/leads/destroy-query', [AdminController::class, 'destroyQuery'])->name('leads.destroy-query');
     Route::get('/leads/export', [AdminController::class, 'export'])->name('leads.export');
+    Route::post('/leads/start-session', [AdminController::class, 'startSession'])->name('leads.start-session');
+    Route::get('/leads/{lead}/details', [AdminController::class, 'leadDetails'])->name('leads.details');
 
-    // Prospecting
+    // Prospecting & Follow-up
     Route::get('/prospecting', [ProspectingController::class, 'index'])->name('prospecting');
     Route::get('/prospecting/history', [ProspectingController::class, 'history'])->name('prospecting.history');
     Route::post('/prospecting/update-status', [ProspectingController::class, 'updateStatus'])->name('prospecting.update-status');
     Route::post('/prospecting/get-whatsapp-link/{lead}', [ProspectingController::class, 'getWhatsAppLink'])->name('prospecting.get-whatsapp-link');
     Route::post('/prospecting/log-contact', [ProspectingController::class, 'logContact'])->name('prospecting.log-contact');
 
-    // Search Sessions & History
+    // Search Sessions History
     Route::get('/search-history', [AdminController::class, 'searchHistory'])->name('search-history');
-    Route::post('/leads/start-session', [AdminController::class, 'startSession'])->name('leads.start-session');
-    Route::get('/leads/{lead}/details', [AdminController::class, 'leadDetails'])->name('leads.details');
 
-    // Messages
+    // WhatsApp Message Templates
     Route::get('/messages', [MessageTemplateController::class, 'index'])->name('messages');
     Route::post('/messages', [MessageTemplateController::class, 'store'])->name('messages.store');
     Route::put('/messages/{template}', [MessageTemplateController::class, 'update'])->name('messages.update');
     Route::delete('/messages/{template}', [MessageTemplateController::class, 'destroy'])->name('messages.destroy');
 
-    // Financial
+    // Financial & Contracts
     Route::get('/financial', [FinancialController::class, 'index'])->name('financial');
     Route::post('/financial/update', [FinancialController::class, 'updateFinancial'])->name('financial.update');
     Route::post('/financial/{lead}/clear', [FinancialController::class, 'clearFinancial'])->name('financial.clear');
+    Route::get('/financial/{lead}/contract-preview', [FinancialController::class, 'contractPreview'])->name('financial.contract-preview');
 
-    // Page Generator Tool (The heavy UI)
+    // Page Generator Studio & Generated Pages
     Route::get('/page-generator', [PageGeneratorController::class, 'index'])->name('page-generator');
     Route::get('/page-generator/generated', [PageGeneratorController::class, 'generatedPages'])->name('page-generator.generated');
     Route::get('/page-generator/mockup/{template_name}', [PageGeneratorController::class, 'mockup'])->name('page-generator.mockup');
     Route::get('/page-generator/preview/{page}', [PageGeneratorController::class, 'preview'])->name('page-generator.preview');
     Route::post('/page-generator/batch-sniff', [PageGeneratorController::class, 'batchSniff'])->name('page-generator.batchSniff');
     Route::post('/page-generator/batch-manual', [PageGeneratorController::class, 'batchManual'])->name('page-generator.batchManual');
+    Route::post('/page-generator/sniff-url', [PageGeneratorController::class, 'sniffManualUrl'])->name('page-generator.sniffUrl');
+    Route::post('/page-generator/refresh-sector-images', [PageGeneratorController::class, 'refreshSectorImages'])->name('page-generator.refresh-sector-images');
     Route::post('/page-generator/{lead}/sniff', [PageGeneratorController::class, 'sniffAndGenerate'])->name('page-generator.sniff');
     Route::post('/page-generator/{lead}/manual', [PageGeneratorController::class, 'markForManual'])->name('page-generator.manual');
+    Route::post('/page-generator/{page}/update-copy', [PageGeneratorController::class, 'updateCopy'])->name('page-generator.update-copy');
+    Route::delete('/page-generator/{page}', [PageGeneratorController::class, 'destroy'])->name('page-generator.destroy');
+
+    // MaxLead AI Studio — edição por prompt (conteúdo e código)
+    Route::get('/ai-studio', [AiStudioController::class, 'index'])->name('ai-studio');
+    Route::post('/ai-studio/chat', [AiStudioController::class, 'chat'])->middleware('throttle:30,1')->name('ai-studio.chat');
+    Route::get('/ai-studio/conversation/{conversation}', [AiStudioController::class, 'conversation'])->name('ai-studio.conversation');
+    Route::delete('/ai-studio/conversation/{conversation}', [AiStudioController::class, 'destroyConversation'])->name('ai-studio.conversation.destroy');
+    Route::post('/ai-studio/proposals/{proposal}/apply', [AiStudioController::class, 'applyProposal'])->name('ai-studio.proposals.apply');
+    Route::post('/ai-studio/proposals/{proposal}/reject', [AiStudioController::class, 'rejectProposal'])->name('ai-studio.proposals.reject');
+    Route::post('/ai-studio/proposals/{proposal}/undo', [AiStudioController::class, 'undoProposal'])->name('ai-studio.proposals.undo');
+    Route::post('/ai-studio/settings', [AiStudioController::class, 'saveSettings'])->name('ai-studio.settings');
+    Route::post('/ai-studio/test', [AiStudioController::class, 'testConnection'])->name('ai-studio.test');
+    Route::get('/ai-studio/assets', [AiStudioController::class, 'assets'])->name('ai-studio.assets');
+
+    // Treinamento Insano + MaxLeadPro 1.0 (LMS Gamificado)
+    Route::get('/training', [TrainingController::class, 'index'])->name('training');
+    Route::post('/training/step/event', [TrainingController::class, 'recordEvent'])->name('training.event');
+    Route::post('/training/questions', [TrainingController::class, 'storeQuestion'])->name('training.questions.store');
+    Route::post('/training/questions/{question}/answer', [TrainingController::class, 'answerQuestion'])->name('training.questions.answer');
 
     // Users & Settings (Operator Management)
-    Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('users');
-    Route::post('/users', [\App\Http\Controllers\Admin\UserController::class, 'store'])->name('users.store');
-    Route::delete('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('users.destroy');
+    Route::get('/users', [UserController::class, 'index'])->name('users');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
     // Tenant Switch
-    Route::post('/tenant/switch/{tenant}', [\App\Http\Controllers\Admin\TenantController::class, 'switch'])->name('tenant.switch');
+    Route::post('/tenant/switch/{tenant}', [TenantController::class, 'switch'])->name('tenant.switch');
 });
+
+// Inbound Lead Webhook from Landing Page (insanemarketing.online)
+Route::post('/api/leads/webhook', [LeadWebhookController::class, 'ingest'])->name('api.leads.webhook');

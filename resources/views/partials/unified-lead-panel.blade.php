@@ -1,256 +1,225 @@
-<!-- Unified Lead Side-Panel -->
+<!-- Unified Lead Side-Panel (Pure CSS, High Contrast) -->
 <style>
     .unified-panel-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.6);
-        backdrop-filter: blur(4px);
+        background: rgba(5, 7, 12, 0.72);
+        backdrop-filter: blur(5px);
         z-index: 1040;
         display: none;
         opacity: 0;
-        transition: opacity 0.3s ease;
+        transition: opacity 0.25s ease;
     }
     .unified-panel {
         position: fixed;
         top: 0;
-        right: -600px;
+        right: -620px;
         width: 100%;
         max-width: 600px;
         height: 100vh;
-        background: var(--bg-card);
+        background: var(--bg-surface, #0F131D);
         z-index: 1050;
         display: flex;
         flex-direction: column;
-        transition: right 0.3s ease;
-        box-shadow: -5px 0 30px rgba(0,0,0,0.5);
-        border-left: 1px solid var(--border-color);
+        transition: right 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: -10px 0 40px rgba(0, 0, 0, 0.65);
+        border-left: 1px solid var(--border-strong);
     }
-    .unified-panel.open {
-        right: 0;
-    }
-    .unified-panel-overlay.open {
-        display: block;
-        opacity: 1;
-    }
-    .panel-header {
-        padding: 1.5rem;
+    .unified-panel.open { right: 0; }
+    .unified-panel-overlay.open { display: block; opacity: 1; }
+    .up-header {
+        padding: 1.35rem 1.5rem;
         border-bottom: 1px solid var(--border-color);
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        background: rgba(0,0,0,0.2);
+        gap: 1rem;
+        background: rgba(9, 11, 16, 0.6);
     }
-    .panel-title {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--text-primary);
-        margin-bottom: 0.25rem;
-    }
-    .panel-subtitle {
-        font-size: 0.85rem;
-        color: var(--text-secondary);
-    }
-    .close-panel-btn {
-        background: none;
-        border: none;
-        color: var(--text-secondary);
-        cursor: pointer;
-        padding: 0.5rem;
-        border-radius: 50%;
-        transition: all 0.2s;
-    }
-    .close-panel-btn:hover {
-        background: rgba(255,255,255,0.1);
-        color: white;
-    }
-    .panel-tabs {
+    .up-tabs {
         display: flex;
         border-bottom: 1px solid var(--border-color);
-        background: rgba(0,0,0,0.1);
+        background: rgba(9, 11, 16, 0.35);
     }
-    .panel-tab {
+    .up-tab {
         flex: 1;
-        padding: 1rem 0;
+        padding: 0.85rem 0.5rem;
         text-align: center;
         background: none;
         border: none;
         color: var(--text-secondary);
         font-weight: 600;
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         cursor: pointer;
         border-bottom: 2px solid transparent;
         transition: all 0.2s;
     }
-    .panel-tab:hover {
-        color: var(--text-primary);
-        background: rgba(255,255,255,0.03);
+    .up-tab:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.03); }
+    .up-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: rgba(124, 92, 255, 0.08); }
+    .up-body { flex: 1; overflow-y: auto; padding: 1.35rem 1.5rem; }
+    .up-tab-pane { display: none; }
+    .up-tab-pane.active { display: block; }
+    .up-box {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.15rem;
+        margin-bottom: 1rem;
     }
-    .panel-tab.active {
-        color: var(--primary);
-        border-bottom-color: var(--primary);
-        background: rgba(139, 92, 246, 0.05);
-    }
-    .panel-content-area {
-        flex: 1;
-        overflow-y: auto;
-        padding: 1.5rem;
-        position: relative;
-    }
-    .panel-tab-content {
-        display: none;
-    }
-    .panel-tab-content.active {
-        display: block;
-        animation: fadeIn 0.3s ease;
-    }
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(5px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    /* Skeleton Loader */
-    .skeleton {
-        background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 75%);
+    .up-skeleton {
+        background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.04) 75%);
         background-size: 200% 100%;
-        animation: loading 1.5s infinite;
-        border-radius: 4px;
+        animation: upLoad 1.4s infinite;
+        border-radius: 8px;
     }
-    @keyframes loading {
-        0% { background-position: 200% 0; }
-        100% { background-position: -200% 0; }
-    }
+    @keyframes upLoad { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 </style>
 
 <div class="unified-panel-overlay" id="unifiedPanelOverlay" onclick="closeUnifiedPanel()"></div>
 <div class="unified-panel" id="unifiedPanel">
-    <div class="panel-header">
-        <div>
-            <div class="panel-title" id="up-lead-name"><div class="skeleton" style="width: 200px; height: 24px;"></div></div>
-            <div class="panel-subtitle" id="up-lead-niche"><div class="skeleton" style="width: 100px; height: 16px; margin-top: 4px;"></div></div>
+    <div class="up-header">
+        <div style="min-width: 0;">
+            <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+                <span id="up-lead-tier" class="tier-badge" style="background: var(--primary-soft); color: var(--primary);">-</span>
+                <h3 id="up-lead-name" style="font-size: 1.15rem; font-weight: 800; color: #FFFFFF; margin: 0;">Carregando...</h3>
+            </div>
+            <div id="up-lead-meta" style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.35rem;">--</div>
         </div>
-        <button type="button" class="close-panel-btn" onclick="closeUnifiedPanel()">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 24px; height: 24px;">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+        <button type="button" class="modal-close" onclick="closeUnifiedPanel()" aria-label="Fechar Painel">
+            <i class="fas fa-times"></i>
         </button>
     </div>
-    
-    <div class="panel-tabs">
-        <button class="panel-tab active" onclick="switchUnifiedTab('geral')" id="tab-btn-geral">Geral</button>
-        <button class="panel-tab" onclick="switchUnifiedTab('financeiro')" id="tab-btn-financeiro">Financeiro</button>
-        <button class="panel-tab" onclick="switchUnifiedTab('gerador')" id="tab-btn-gerador">Gerador</button>
-        <button class="panel-tab" onclick="switchUnifiedTab('historico')" id="tab-btn-historico">Histórico</button>
+
+    <div class="up-tabs">
+        <button type="button" class="up-tab active" onclick="switchUnifiedTab('geral')" id="tab-btn-geral"><i class="fas fa-id-card"></i> Perfil</button>
+        <button type="button" class="up-tab" onclick="switchUnifiedTab('gerador')" id="tab-btn-gerador"><i class="fas fa-globe"></i> Páginas</button>
+        <button type="button" class="up-tab" onclick="switchUnifiedTab('financeiro')" id="tab-btn-financeiro"><i class="fas fa-file-contract"></i> Contrato</button>
+        <button type="button" class="up-tab" onclick="switchUnifiedTab('historico')" id="tab-btn-historico"><i class="fas fa-clock-rotate-left"></i> Histórico</button>
     </div>
 
-    <div class="panel-content-area">
-        <!-- Loader during Ajax -->
-        <div id="up-loader" style="display: flex; flex-direction: column; gap: 1rem;">
-            <div class="skeleton" style="width: 100%; height: 60px;"></div>
-            <div class="skeleton" style="width: 100%; height: 120px;"></div>
-            <div class="skeleton" style="width: 100%; height: 60px;"></div>
+    <div class="up-body">
+        <div id="up-loader" style="display: flex; flex-direction: column; gap: 0.85rem;">
+            <div class="up-skeleton" style="height: 76px;"></div>
+            <div class="up-skeleton" style="height: 140px;"></div>
+            <div class="up-skeleton" style="height: 80px;"></div>
         </div>
 
-        <!-- Tab: Geral -->
-        <div class="panel-tab-content" id="tab-content-geral">
-            <div class="card mb-3" style="background: rgba(0,0,0,0.2);">
-                <div style="margin-bottom: 1rem;">
-                    <strong style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase;">Contato</strong>
-                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
-                        <i class="fas fa-phone text-muted"></i> <span id="up-lead-phone">--</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
-                        <i class="fas fa-envelope text-muted"></i> <span id="up-lead-email">--</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
-                        <i class="fas fa-globe text-muted"></i> <span id="up-lead-website">--</span>
-                    </div>
+        <!-- Tab: Geral & Inteligência -->
+        <div class="up-tab-pane" id="tab-content-geral">
+            <div class="up-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                    <span style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.06em;">Inteligência & Consciência</span>
+                    <span id="up-lead-awareness" class="badge badge-primary">--</span>
                 </div>
-                <div style="margin-bottom: 1rem;">
-                    <strong style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase;">Endereço</strong>
-                    <p id="up-lead-address" style="margin-top: 0.5rem; margin-bottom: 0;">--</p>
+                <div id="up-awareness-desc" style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:0.85rem;">--</div>
+                <div style="font-size:0.78rem; color:var(--accent); font-weight:600; margin-bottom:0.85rem;">
+                    <i class="fas fa-lightbulb"></i> Próxima Ação: <span id="up-awareness-action">--</span>
                 </div>
-                <div style="margin-bottom: 1rem; padding-top: 0.5rem; border-top: 1px dashed rgba(255,255,255,0.1);">
-                    <strong style="color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase;">Timestamps de Sistema</strong>
-                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.85rem;">
-                        <i class="fas fa-search text-muted" style="width: 14px; text-align: center;"></i> Capturado em: <span id="up-lead-created" style="color: var(--accent); font-weight: 600;">--</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.85rem;">
-                        <i class="fas fa-clock text-muted" style="width: 14px; text-align: center;"></i> Última atualização: <span id="up-lead-updated" style="color: var(--text-primary); font-weight: 600;">--</span>
-                    </div>
+
+                <!-- Score Breakdown Bars -->
+                <div id="up-score-breakdown" style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem; padding-top:0.75rem; border-top:1px solid var(--border-color);"></div>
+            </div>
+
+            <div class="up-box">
+                <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.06em; margin-bottom:0.75rem;">Dados de Contato</div>
+                <div style="display:grid; gap:0.55rem; font-size:0.88rem;">
+                    <div><i class="fas fa-phone" style="color:var(--accent); width:20px;"></i> <span id="up-lead-phone">--</span></div>
+                    <div><i class="fas fa-envelope" style="color:var(--success); width:20px;"></i> <span id="up-lead-email">--</span></div>
+                    <div><i class="fas fa-globe" style="color:var(--primary); width:20px;"></i> <span id="up-lead-website">--</span></div>
+                    <div><i class="fas fa-map-marker-alt" style="color:var(--warning); width:20px;"></i> <span id="up-lead-address">--</span></div>
                 </div>
-                <div>
-                    <button class="btn btn-primary" id="up-wa-btn" style="width: 100%;" onclick="openPanelWhatsApp()"><i class="fab fa-whatsapp"></i> Iniciar Conversa no WhatsApp</button>
+                <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px dashed var(--border-color); font-size:0.78rem; color:var(--text-secondary); display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+                    <span>Capturado: <strong id="up-lead-created" style="color:var(--text-primary);">--</strong></span>
+                    <span>Atualizado: <strong id="up-lead-updated" style="color:var(--text-primary);">--</strong></span>
                 </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+                <button type="button" class="btn btn-success" id="up-wa-btn" onclick="openPanelWhatsApp()">
+                    <i class="fab fa-whatsapp"></i> Chamar WhatsApp
+                </button>
+                <button type="button" class="btn btn-primary" onclick="switchUnifiedTab('gerador')">
+                    <i class="fas fa-wand-magic-sparkles"></i> Gerar / Ver Página
+                </button>
             </div>
         </div>
 
-        <!-- Tab: Financeiro -->
-        <div class="panel-tab-content" id="tab-content-financeiro">
-            <div class="alert alert-info" style="font-size: 0.85rem;">
-                Atualize o status do contrato e o valor do ticket para calcular o MRR.
-            </div>
-            <form id="up-financial-form" onsubmit="submitUnifiedFinancial(event)">
-                <input type="hidden" id="up-fin-lead-id">
-                <div class="mb-3">
-                    <label class="form-label">Valor do Ticket (Mensalidade)</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-dark border-secondary text-white">R$</span>
-                        <input type="text" id="up-fin-ticket" class="form-control" placeholder="Ex: 1500,00" required>
-                    </div>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Status do Contrato</label>
-                    <select id="up-fin-status" class="form-select">
-                        <option value="sem_contrato">Sem Contrato</option>
-                        <option value="ativo">Ativo</option>
-                        <option value="cancelado">Cancelado</option>
-                        <option value="expirado">Expirado</option>
+        <!-- Tab: Gerador de Páginas -->
+        <div class="up-tab-pane" id="tab-content-gerador">
+            <div class="up-box">
+                <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.65rem;">Gerar Nova Landing Page</div>
+                <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+                    <select id="up-template-select" class="form-select" style="flex:1; min-width:180px;">
+                        <option value="template-base">Editorial Premium</option>
+                        <option value="template-corporate">Corporativo Executive</option>
+                        <option value="template-conversion">Landing Express Pro</option>
                     </select>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="generatePageFromPanel()">
+                        <i class="fas fa-bolt"></i> Gerar Agora
+                    </button>
                 </div>
-                <button type="submit" class="btn btn-success w-100" id="up-fin-submit-btn"><i class="fas fa-save"></i> Salvar Financeiro</button>
-                <div id="up-fin-msg" class="mt-2 text-center" style="display: none; font-size: 0.85rem;"></div>
+            </div>
+
+            <div id="up-generator-empty" class="alert alert-warning" style="display:none;">
+                <i class="fas fa-circle-info"></i> Nenhuma página gerada para este lead ainda.
+            </div>
+
+            <div id="up-generator-list" style="display:none;">
+                <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.6rem;">Páginas Geradas</div>
+                <div id="up-pages-container" style="display:flex; flex-direction:column; gap:0.6rem;"></div>
+            </div>
+
+            <div id="up-preview-container" style="display:none; margin-top:1rem; border:1px solid var(--border-strong); border-radius:12px; overflow:hidden; height:420px; background:#FFF;">
+                <div style="background:#111520; padding:0.45rem 0.75rem; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color);">
+                    <span style="font-size:0.76rem; color:var(--text-secondary);"><i class="fas fa-eye"></i> Preview Ao Vivo</span>
+                    <div style="display:flex; gap:0.5rem;">
+                        <a id="up-preview-ext" href="#" target="_blank" class="btn btn-secondary btn-sm" style="padding:0.2rem 0.55rem; font-size:0.72rem;"><i class="fas fa-up-right-from-square"></i></a>
+                        <button type="button" onclick="document.getElementById('up-preview-container').style.display='none'" class="btn btn-danger btn-sm" style="padding:0.2rem 0.55rem; font-size:0.72rem;"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+                <iframe id="up-preview-iframe" style="width:100%; height:calc(100% - 36px); border:none;"></iframe>
+            </div>
+        </div>
+
+        <!-- Tab: Financeiro & Contrato -->
+        <div class="up-tab-pane" id="tab-content-financeiro">
+            <form id="up-financial-form" onsubmit="submitUnifiedFinancial(event)" class="up-box">
+                <input type="hidden" id="up-fin-lead-id">
+                <div class="form-group">
+                    <label class="form-label">Valor Mensal / Ticket (R$)</label>
+                    <input type="text" id="up-fin-ticket" class="form-control" placeholder="Ex: 1500,00" required>
+                </div>
+                <div class="grid-2" style="gap:0.75rem;">
+                    <div class="form-group">
+                        <label class="form-label">Status do Contrato</label>
+                        <select id="up-fin-status" class="form-select">
+                            <option value="sem_contrato">Sem Contrato</option>
+                            <option value="ativo">Ativo</option>
+                            <option value="cancelado">Cancelado</option>
+                            <option value="expirado">Expirado</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Duração (Meses)</label>
+                        <input type="number" id="up-fin-duration" class="form-control" min="1" max="60" value="12">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Observações / Escopo</label>
+                    <textarea id="up-fin-notes" class="form-control" rows="2" placeholder="Ex: Criação de LP + Gestão de Tráfego..."></textarea>
+                </div>
+                <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+                    <button type="submit" class="btn btn-success" style="flex:1;" id="up-fin-submit-btn"><i class="fas fa-save"></i> Salvar Contrato</button>
+                    <a id="up-contract-doc-btn" href="#" target="_blank" class="btn btn-secondary"><i class="fas fa-file-pdf"></i> Gerar Minuta</a>
+                </div>
+                <div id="up-fin-msg" style="display:none; margin-top:0.75rem; font-size:0.84rem; text-align:center;"></div>
             </form>
         </div>
 
-        <!-- Tab: Gerador -->
-        <div class="panel-tab-content" id="tab-content-gerador">
-            <div id="up-generator-empty" style="display: none;">
-                <div class="alert alert-warning text-center">
-                    Nenhuma página gerada para este lead ainda.
-                </div>
-                <div class="card p-3 text-center" style="background: rgba(0,0,0,0.2);">
-                    <h5><i class="fas fa-magic text-primary"></i> Gerar Primeira Página</h5>
-                    <p class="text-muted" style="font-size: 0.85rem;">Extraia dados do site original e gere uma landing page de alta conversão.</p>
-                    <button class="btn btn-primary" onclick="generatePageFromPanel()"><i class="fas fa-bolt"></i> Gerar Agora (Template Base)</button>
-                </div>
-            </div>
-            <div id="up-generator-list" style="display: none;">
-                <h6 class="mb-3">Páginas Geradas</h6>
-                <div id="up-pages-container" style="display: flex; flex-direction: column; gap: 0.5rem;">
-                    <!-- Injected via JS -->
-                </div>
-                
-                <div class="mt-4 pt-3" style="border-top: 1px solid rgba(255,255,255,0.1);">
-                    <button class="btn btn-outline-primary btn-sm w-100" onclick="generatePageFromPanel()"><i class="fas fa-plus"></i> Gerar Outro Modelo</button>
-                </div>
-            </div>
-            
-            <!-- Inline iframe preview within panel -->
-            <div id="up-preview-container" style="display: none; margin-top: 1.5rem; border: 1px solid #333; border-radius: 8px; overflow: hidden; height: 400px; background: #fff; position: relative;">
-                <div style="background: #222; padding: 4px 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333;">
-                    <span style="font-size: 0.75rem; color: #aaa;">Preview Ao Vivo</span>
-                    <button type="button" onclick="document.getElementById('up-preview-container').style.display='none'" style="background:none;border:none;color:#ff5f56;cursor:pointer;"><i class="fas fa-times-circle"></i></button>
-                </div>
-                <iframe id="up-preview-iframe" style="width: 100%; height: calc(100% - 30px); border: none;"></iframe>
-            </div>
-        </div>
-
         <!-- Tab: Histórico -->
-        <div class="panel-tab-content" id="tab-content-historico">
-            <div id="up-history-timeline" style="border-left: 2px solid var(--border-color); margin-left: 10px; padding-left: 15px;">
-                <!-- Injected via JS -->
-            </div>
+        <div class="up-tab-pane" id="tab-content-historico">
+            <div id="up-history-timeline" style="border-left: 2px solid var(--border-strong); margin-left: 8px; padding-left: 16px;"></div>
         </div>
-
     </div>
 </div>
 
@@ -258,38 +227,30 @@
     let currentUnifiedLead = null;
 
     function switchUnifiedTab(tabName) {
-        document.querySelectorAll('.panel-tab').forEach(el => el.classList.remove('active'));
-        document.querySelectorAll('.panel-tab-content').forEach(el => el.classList.remove('active'));
-        
-        document.getElementById('tab-btn-' + tabName).classList.add('active');
-        document.getElementById('tab-content-' + tabName).classList.add('active');
+        document.querySelectorAll('.up-tab').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.up-tab-pane').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-btn-' + tabName)?.classList.add('active');
+        document.getElementById('tab-content-' + tabName)?.classList.add('active');
     }
 
     function openUnifiedPanel(leadId, defaultTab = 'geral') {
-        // Show panel
         document.getElementById('unifiedPanelOverlay').classList.add('open');
         document.getElementById('unifiedPanel').classList.add('open');
-        
-        // Show loader, hide contents
         document.getElementById('up-loader').style.display = 'flex';
-        document.querySelectorAll('.panel-tab-content').forEach(el => el.classList.remove('active'));
-        
-        // Hide preview if it was open
+        document.querySelectorAll('.up-tab-pane').forEach(el => el.classList.remove('active'));
         document.getElementById('up-preview-container').style.display = 'none';
 
-        // Fetch Lead Details via AJAX
-        fetch(`/admin/leads/${leadId}/details`)
+        fetch(`/admin/leads/${leadId}/details`, { headers: { 'Accept': 'application/json' } })
             .then(res => res.json())
             .then(data => {
-                if(data.status === 'success') {
+                if (data.status === 'success') {
                     populateUnifiedPanel(data.lead);
                     document.getElementById('up-loader').style.display = 'none';
                     switchUnifiedTab(defaultTab);
                 }
             })
-            .catch(err => {
-                console.error("Erro ao carregar detalhes do lead", err);
-                document.getElementById('up-loader').innerHTML = '<div class="alert alert-danger">Erro ao carregar dados.</div>';
+            .catch(() => {
+                document.getElementById('up-loader').innerHTML = '<div class="alert alert-danger">Erro ao carregar detalhes do lead.</div>';
             });
     }
 
@@ -300,91 +261,132 @@
 
     function populateUnifiedPanel(lead) {
         currentUnifiedLead = lead;
-        
-        // Header
+
+        const tierMeta = lead.tier_meta || { color: '#94A3B8', bg: 'rgba(148,163,184,0.16)' };
+        const awMeta = lead.awareness_meta || { label: 'Inconsciente', color: '#EF4444', bg: 'rgba(239,68,68,0.16)', desc: '', action: '' };
+
+        const tierEl = document.getElementById('up-lead-tier');
+        tierEl.innerText = lead.priority_tier || 'C';
+        tierEl.style.background = tierMeta.bg;
+        tierEl.style.color = tierMeta.color;
+
         document.getElementById('up-lead-name').innerText = lead.name;
-        document.getElementById('up-lead-niche').innerText = lead.niche || 'Sem Nicho';
-        
-        // Geral
+        document.getElementById('up-lead-meta').innerText = `${lead.niche || 'Geral'} · Score ${lead.profile_score ?? 0}/100 · AQC ${lead.aqc ?? 0}%`;
+
+        const awBadge = document.getElementById('up-lead-awareness');
+        awBadge.innerText = awMeta.label;
+        awBadge.style.background = awMeta.bg;
+        awBadge.style.color = awMeta.color;
+        document.getElementById('up-awareness-desc').innerText = awMeta.desc || '';
+        document.getElementById('up-awareness-action').innerText = awMeta.action || '';
+
+        const bd = lead.score_breakdown || {};
+        const metrics = [
+            { label: 'Completude', val: bd.completeness ?? 0, max: bd.completeness_max ?? 45, color: '#38BDF8' },
+            { label: 'Oportunidade Digital', val: bd.digital_opportunity ?? 0, max: bd.digital_opportunity_max ?? 30, color: '#7C5CFF' },
+            { label: 'Reputação', val: bd.reputation ?? 0, max: bd.reputation_max ?? 15, color: '#F59E0B' },
+            { label: 'Engajamento', val: bd.engagement ?? 0, max: bd.engagement_max ?? 10, color: '#10B981' },
+        ];
+        document.getElementById('up-score-breakdown').innerHTML = metrics.map(m => {
+            const pct = m.max > 0 ? Math.round((m.val / m.max) * 100) : 0;
+            return `<div>
+                <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-secondary);">
+                    <span>${m.label}</span><strong>${m.val}/${m.max}</strong>
+                </div>
+                <div class="aqc-meter"><div class="aqc-fill" style="width:${pct}%; background:${m.color};"></div></div>
+            </div>`;
+        }).join('');
+
         document.getElementById('up-lead-phone').innerText = lead.phone || 'Sem Telefone';
-        document.getElementById('up-lead-email').innerText = lead.email || 'Sem Email';
-        document.getElementById('up-lead-website').innerText = lead.website || 'Sem Site';
+        document.getElementById('up-lead-email').innerText = lead.email || 'Sem E-mail';
+        document.getElementById('up-lead-website').innerHTML = lead.website
+            ? `<a href="${lead.website}" target="_blank" style="color:var(--accent); text-decoration:underline;">${lead.website}</a>`
+            : 'Sem Site';
         document.getElementById('up-lead-address').innerText = lead.address || 'Sem Endereço';
-        
-        // Timestamps
         document.getElementById('up-lead-created').innerText = new Date(lead.created_at).toLocaleString('pt-BR');
         document.getElementById('up-lead-updated').innerText = new Date(lead.updated_at).toLocaleString('pt-BR');
-        
+
         // Financeiro
         document.getElementById('up-fin-lead-id').value = lead.id;
         document.getElementById('up-fin-ticket').value = lead.ticket_value || '';
         document.getElementById('up-fin-status').value = lead.contract_status || 'sem_contrato';
+        document.getElementById('up-fin-duration').value = lead.contract_duration_months || 12;
+        document.getElementById('up-fin-notes').value = lead.contract_notes || '';
+        document.getElementById('up-contract-doc-btn').href = `/admin/financial/${lead.id}/contract-preview`;
         document.getElementById('up-fin-msg').style.display = 'none';
 
-        // Gerador
+        // Páginas Geradas (fixed route URL!)
         const pagesContainer = document.getElementById('up-pages-container');
         pagesContainer.innerHTML = '';
         if (lead.generated_pages && lead.generated_pages.length > 0) {
             document.getElementById('up-generator-empty').style.display = 'none';
             document.getElementById('up-generator-list').style.display = 'block';
-            
             lead.generated_pages.forEach(page => {
-                const url = `/admin/generated-pages/${page.id}/preview`;
+                const url = `/admin/page-generator/preview/${page.id}`;
                 const div = document.createElement('div');
-                div.style.background = 'rgba(0,0,0,0.2)';
-                div.style.padding = '0.75rem';
-                div.style.borderRadius = '8px';
-                div.style.display = 'flex';
-                div.style.justifyContent = 'space-between';
-                div.style.alignItems = 'center';
-                
+                div.style.cssText = 'background:var(--bg-card); border:1px solid var(--border-color); padding:0.75rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:0.5rem;';
                 div.innerHTML = `
                     <div>
-                        <strong style="display: block;">${page.template_name}</strong>
-                        <small class="text-muted">${new Date(page.created_at).toLocaleDateString('pt-BR')}</small>
+                        <strong style="display:block; font-size:0.88rem;">${page.template_name}</strong>
+                        <small style="color:var(--text-muted);">${new Date(page.updated_at).toLocaleString('pt-BR')}</small>
                     </div>
-                    <button class="btn btn-sm btn-secondary" onclick="showPanelPreview('${url}')"><i class="fas fa-eye"></i> Ver</button>
-                `;
+                    <div style="display:flex; gap:0.4rem;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="showPanelPreview('${url}')"><i class="fas fa-eye"></i> Preview</button>
+                        <a href="${url}" target="_blank" class="btn btn-primary btn-sm"><i class="fas fa-up-right-from-square"></i></a>
+                    </div>`;
                 pagesContainer.appendChild(div);
             });
         } else {
-            document.getElementById('up-generator-empty').style.display = 'block';
+            document.getElementById('up-generator-empty').style.display = 'flex';
             document.getElementById('up-generator-list').style.display = 'none';
         }
 
-        // Historico
+        // Histórico
         const timeline = document.getElementById('up-history-timeline');
         timeline.innerHTML = '';
         if (lead.activities && lead.activities.length > 0) {
             lead.activities.forEach(act => {
                 const div = document.createElement('div');
-                div.style.position = 'relative';
-                div.style.marginBottom = '1.5rem';
-                
+                div.style.cssText = 'position:relative; margin-bottom:1.15rem;';
                 div.innerHTML = `
-                    <div style="position: absolute; left: -21px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--primary);"></div>
-                    <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.25rem;">${new Date(act.created_at).toLocaleString('pt-BR')}</div>
-                    <div style="font-size: 0.9rem; color: var(--text-primary);">${act.description}</div>
-                `;
+                    <div style="position:absolute; left:-22px; top:3px; width:10px; height:10px; border-radius:50%; background:var(--primary);"></div>
+                    <div style="font-size:0.74rem; color:var(--text-muted);">${new Date(act.created_at).toLocaleString('pt-BR')}</div>
+                    <div style="font-size:0.86rem; color:var(--text-primary); margin-top:2px;">${act.description}</div>`;
                 timeline.appendChild(div);
             });
         } else {
-            timeline.innerHTML = '<p class="text-muted text-center" style="font-size: 0.85rem;">Nenhuma atividade registrada.</p>';
+            timeline.innerHTML = '<p style="color:var(--text-secondary); font-size:0.84rem;">Nenhuma atividade registrada ainda.</p>';
         }
     }
 
     function showPanelPreview(url) {
         document.getElementById('up-preview-container').style.display = 'block';
+        document.getElementById('up-preview-ext').href = url;
         document.getElementById('up-preview-iframe').src = url;
     }
 
-    function openPanelWhatsApp() {
-        if(currentUnifiedLead) {
-            if(typeof openDynamicWhatsApp === 'function') {
-                openDynamicWhatsApp(currentUnifiedLead.id);
-            } else {
-                window.open(`https://api.whatsapp.com/send?phone=${currentUnifiedLead.phone.replace(/\D/g, '')}`, '_blank');
+    async function openPanelWhatsApp() {
+        if (!currentUnifiedLead) return;
+        if (!currentUnifiedLead.phone) {
+            if (typeof showToast === 'function') showToast('Este lead não possui telefone cadastrado.', 'warning');
+            return;
+        }
+        if (typeof openDynamicWhatsApp === 'function') {
+            openDynamicWhatsApp(currentUnifiedLead.id);
+            return;
+        }
+        try {
+            const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const res = await fetch(`/admin/prospecting/get-whatsapp-link/${currentUnifiedLead.id}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token }
+            });
+            const data = await res.json();
+            if (res.ok && data.url) {
+                window.open(data.url, '_blank');
             }
+        } catch (e) {
+            window.open(`https://wa.me/${currentUnifiedLead.phone.replace(/\D/g, '')}`, '_blank');
         }
     }
 
@@ -393,67 +395,54 @@
         const btn = document.getElementById('up-fin-submit-btn');
         const msg = document.getElementById('up-fin-msg');
         btn.disabled = true;
-        btn.innerHTML = 'Salvando...';
-        
-        const leadId = document.getElementById('up-fin-lead-id').value;
-        const ticket = document.getElementById('up-fin-ticket').value;
-        const status = document.getElementById('up-fin-status').value;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...';
 
         try {
             const formData = new FormData();
-            formData.append('lead_id', leadId);
-            formData.append('ticket_value', ticket);
-            formData.append('contract_status', status);
-            // Need CSRF token, it might not be bound if partial is decoupled, so we fetch it from a meta tag
-            const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
-            formData.append('_token', token);
+            formData.append('lead_id', document.getElementById('up-fin-lead-id').value);
+            formData.append('ticket_value', document.getElementById('up-fin-ticket').value);
+            formData.append('contract_status', document.getElementById('up-fin-status').value);
+            formData.append('contract_duration_months', document.getElementById('up-fin-duration').value);
+            formData.append('contract_notes', document.getElementById('up-fin-notes').value);
+            formData.append('_token', document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'));
 
-            const res = await fetch("/admin/financial/update", {
-                method: "POST",
-                body: formData
-            });
-
-            if (res.ok) {
-                msg.style.display = 'block';
-                msg.className = 'mt-2 text-center text-success';
-                msg.innerText = 'Salvo com sucesso!';
-            } else {
-                msg.style.display = 'block';
-                msg.className = 'mt-2 text-center text-danger';
-                msg.innerText = 'Erro ao salvar.';
-            }
-        } catch (error) {
+            const res = await fetch('/admin/financial/update', { method: 'POST', body: formData });
             msg.style.display = 'block';
-            msg.className = 'mt-2 text-center text-danger';
-            msg.innerText = 'Erro de rede.';
+            if (res.ok) {
+                msg.style.color = 'var(--success)';
+                msg.innerText = 'Contrato e dados financeiros salvos com sucesso!';
+            } else {
+                msg.style.color = 'var(--danger)';
+                msg.innerText = 'Erro ao salvar dados financeiros.';
+            }
+        } catch (err) {
+            msg.style.display = 'block';
+            msg.style.color = 'var(--danger)';
+            msg.innerText = 'Erro de conexão.';
         }
-        
+
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-save"></i> Salvar Financeiro';
+        btn.innerHTML = '<i class="fas fa-save"></i> Salvar Contrato';
     }
 
     function generatePageFromPanel() {
-        if(!currentUnifiedLead) return;
-        
-        // Redirect to generation logic or make Ajax call to generate
-        // The most direct way in the current flow is to make a form POST to sniff
+        if (!currentUnifiedLead) return;
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = `/admin/page-generator/${currentUnifiedLead.id}/sniff`;
-        
-        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+
         const csrf = document.createElement('input');
         csrf.type = 'hidden';
         csrf.name = '_token';
-        csrf.value = token;
-        
-        const template = document.createElement('input');
-        template.type = 'hidden';
-        template.name = 'template_name';
-        template.value = 'template-base';
-        
+        csrf.value = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+        const tpl = document.createElement('input');
+        tpl.type = 'hidden';
+        tpl.name = 'template_name';
+        tpl.value = document.getElementById('up-template-select').value;
+
         form.appendChild(csrf);
-        form.appendChild(template);
+        form.appendChild(tpl);
         document.body.appendChild(form);
         form.submit();
     }
