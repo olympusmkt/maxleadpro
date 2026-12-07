@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules
+vendor
+maxleadpro.zip
+database/postgres_data
+public/build
+public/hot
+storage/app
+storage/logs
+storage/framework
+tests
+docs
+*.log
