@@ -46,8 +46,36 @@ class PageGeneratorController extends Controller
             ->get();
 
         $templates = TemplateGeneratorService::getAvailableTemplates();
+        $customTemplates = $this->library->customTemplates();
+        $sectorCatalog = SectorLibraryService::catalog();
+        $recentPages = GeneratedPage::with('lead')->orderByDesc('updated_at')->limit(6)->get();
 
-        return view('admin.page-generator', compact('leads', 'templates'));
+        $stats = [
+            'leads' => $leads->count(),
+            'ready' => $leads->where('website_type', 'custom')->count(),
+            'manual' => $leads->whereIn('website_type', ['generic', 'none'])->count(),
+            'queued' => $leads->where('manual_page_required', true)->count(),
+            'pending_ready' => $leads->where('website_type', 'custom')->where('generated_pages_count', 0)->count(),
+            'pages' => GeneratedPage::count(),
+            'templates' => count($templates),
+            'custom_templates' => $customTemplates->count(),
+            'sectors' => count($sectorCatalog),
+            'sector_images' => collect($sectorCatalog)->sum('image_count'),
+        ];
+
+        $niches = $leads->pluck('niche')->filter()->unique()->sort()->values();
+        $manualLeads = $leads->where('manual_page_required', true)->take(6)->values();
+
+        return view('admin.page-generator', compact(
+            'leads',
+            'templates',
+            'customTemplates',
+            'sectorCatalog',
+            'recentPages',
+            'stats',
+            'niches',
+            'manualLeads'
+        ));
     }
 
     /**
