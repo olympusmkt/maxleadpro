@@ -346,6 +346,7 @@
             conversation: @json(route('admin.ai-studio.conversation', 'CONV')),
             destroy: @json(route('admin.ai-studio.conversation.destroy', 'CONV')),
             apply: @json(route('admin.ai-studio.proposals.apply', 'PROP')),
+            correct: @json(route('admin.ai-studio.proposals.correct', 'PROP')),
             reject: @json(route('admin.ai-studio.proposals.reject', 'PROP')),
             undo: @json(route('admin.ai-studio.proposals.undo', 'PROP')),
             settings: @json(route('admin.ai-studio.settings')),
@@ -612,23 +613,18 @@
         });
     }
 
-    function retryProposalWithAi(id) {
-        const proposal = AI.proposals.find(p => p.id === id);
-        if (!proposal) return;
-
-        const errors = (proposal.preview || [])
-            .filter(item => item.ok === false)
-            .map(item => `${item.path}: ${item.error}`);
-        const errorText = errors.length ? errors.join(' | ') : (proposal.error || 'trecho não encontrado');
-
-        setMode('app');
-        const input = document.getElementById('aiPrompt');
-        input.value = `A proposta anterior falhou ao editar o arquivo. Erro: ${errorText}. `
-            + `Corrija usando action=replace com um trecho copiado literalmente do arquivo, ou action=insert_before/insert_after usando uma âncora <!-- AI-SECTION:nome:start --> existente. `
-            + `Mantenha o mesmo objetivo que eu pedi e devolva o file_ops completo.`;
-        input.focus();
-        toast('Pedindo correção à IA com o conteúdo real do arquivo...', 'info');
-        sendPrompt();
+    async function retryProposalWithAi(id) {
+        setBusy(true);
+        try {
+            const response = await apiFetch(AI.routes.correct.replace('PROP', id), { method: 'POST' });
+            const data = await response.json();
+            if (data.proposal) upsertProposal(data.proposal);
+            toast(data.message || data.status, data.status === 'success' ? 'success' : 'error');
+        } catch (error) {
+            toast('Erro ao corrigir: ' + error.message, 'error');
+        } finally {
+            setBusy(false);
+        }
     }
 
     async function sendPrompt() {

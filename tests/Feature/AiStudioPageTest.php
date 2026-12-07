@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\AiConversation;
+use App\Models\AiEditProposal;
+use App\Models\AiMessage;
 use App\Models\GeneratedPage;
 use App\Models\Lead;
 use App\Models\Tenant;
@@ -421,5 +424,88 @@ class AiStudioPageTest extends TestCase
         $response->assertJsonPath('proposals.0.status', 'pending');
         $this->assertStringContainsString('Correção automática', $response->json('proposals.0.summary'));
         $this->assertStringContainsString('acompanhamento', $response->json('proposals.0.diff'));
+    }
+
+    public function test_failed_proposal_can_be_corrected_in_place(): void
+    {
+        $user = $this->adminUser();
+        $this->actingAs($user);
+
+        $lead = Lead::create([
+            'name' => 'Restaurante Correção',
+            'niche' => 'Restaurante',
+            'search_query' => 'restaurante',
+            'place_id' => 'teste-10',
+        ]);
+
+        $page = GeneratedPage::create([
+            'lead_id' => $lead->id,
+            'template_name' => 'template-base',
+            'copy_data' => ['HERO_TITULO' => 'Teste'],
+            'status' => 'published',
+        ]);
+
+        $conversation = AiConversation::create([
+            'user_id' => $user->id,
+            'generated_page_id' => $page->id,
+            'mode' => 'app',
+            'title' => 'Correção',
+        ]);
+
+        $message = AiMessage::create([
+            'conversation_id' => $conversation->id,
+            'role' => 'user',
+            'content' => 'Adicione a seção de acompanhamento do pedido antes dos diferenciais.',
+        ]);
+
+        $template = 'resources/views/gerador-template/template-base.blade.php';
+        $invalidOps = [[
+            'path' => $template,
+            'action' => 'replace',
+            'search' => 'TRECHO INEXISTENTE',
+            'replace' => '<section>Nova seção</section>',
+        ]];
+
+        $proposal = AiEditProposal::create([
+            'conversation_id' => $conversation->id,
+            'message_id' => $message->id,
+            'kind' => 'files',
+            'status' => 'failed',
+            'summary' => 'Edição falhou',
+            'payload' => ['ops' => $invalidOps, 'preview' => []],
+            'diff' => 'ERRO',
+        ]);
+
+        $fake = new class extends AiClient
+        {
+            public function __construct() {}
+
+            public function complete(array $messages, bool $json = true): string
+            {
+                return json_encode([
+                    'reply' => 'Corrigido',
+                    'file_ops' => [[
+                        'path' => 'resources/views/gerador-template/template-base.blade.php',
+                        'action' => 'insert_before',
+                        'search' => '<!-- AI-SECTION:diferenciais:start -->',
+                        'replace' => "<section id=\"acompanhamento\">Acompanhe seu pedido</section>\n",
+                    ]],
+                ], JSON_UNESCAPED_UNICODE);
+            }
+        };
+
+        $this->app->instance(AiClient::class, $fake);
+
+        $response = $this->postJson('/admin/ai-studio/proposals/'.$proposal->id.'/correct');
+
+        $response->assertOk();
+        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('proposal.status', 'pending');
+
+        $proposal->refresh();
+        $this->assertSame('pending', $proposal->status);
+        $this->assertSame('insert_before', $proposal->payload['ops'][0]['action']);
+        $this->assertTrue($proposal->payload['auto_corrected']);
+        $this->assertStringContainsString('acompanhamento', $proposal->diff);
     }
 }

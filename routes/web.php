@@ -101,6 +101,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('/ai-studio/conversation/{conversation}', [AiStudioController::class, 'conversation'])->name('ai-studio.conversation');
     Route::delete('/ai-studio/conversation/{conversation}', [AiStudioController::class, 'destroyConversation'])->name('ai-studio.conversation.destroy');
     Route::post('/ai-studio/proposals/{proposal}/apply', [AiStudioController::class, 'applyProposal'])->name('ai-studio.proposals.apply');
+    Route::post('/ai-studio/proposals/{proposal}/correct', [AiStudioController::class, 'correctProposal'])->name('ai-studio.proposals.correct');
     Route::post('/ai-studio/proposals/{proposal}/reject', [AiStudioController::class, 'rejectProposal'])->name('ai-studio.proposals.reject');
     Route::post('/ai-studio/proposals/{proposal}/undo', [AiStudioController::class, 'undoProposal'])->name('ai-studio.proposals.undo');
     Route::post('/ai-studio/settings', [AiStudioController::class, 'saveSettings'])->name('ai-studio.settings');

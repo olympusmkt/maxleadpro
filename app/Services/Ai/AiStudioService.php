@@ -728,6 +728,63 @@ PROMPT;
     }
 
     /**
+     * Corrige uma proposta de arquivo inválida usando o conteúdo real do
+     * arquivo e o erro da tentativa anterior.
+     */
+    public function correctFileProposal(AiEditProposal $proposal): AiEditProposal
+    {
+        if ($proposal->kind !== 'files') {
+            throw new RuntimeException('Somente propostas de arquivo podem ser corrigidas.');
+        }
+        if ($proposal->status === 'applied') {
+            throw new RuntimeException('Esta proposta já foi aplicada.');
+        }
+
+        $ops = $proposal->payload['ops'] ?? [];
+        $preview = $this->files->preview($ops);
+
+        if (! $this->previewHasErrors($preview)) {
+            $proposal->update(['status' => 'pending', 'error' => null]);
+
+            return $proposal->fresh();
+        }
+
+        $message = $proposal->message_id ? AiMessage::find($proposal->message_id) : null;
+        $prompt = (string) ($message?->content ?: 'Corrija a edição de template pendente.');
+
+        $corrected = $this->attemptCorrection($prompt, $ops, $preview);
+        if (empty($corrected)) {
+            throw new RuntimeException('A IA não conseguiu corrigir automaticamente. Reenvie o pedido com mais detalhes ou selecione o trecho manualmente.');
+        }
+
+        $newPreview = $this->files->preview($corrected);
+        $hasErrors = $this->previewHasErrors($newPreview);
+
+        $diff = '';
+        foreach ($newPreview as $item) {
+            $diff .= "### {$item['path']} ({$item['action']})\n";
+            $diff .= $item['error'] ? "ERRO: {$item['error']}\n\n" : $item['diff']."\n\n";
+        }
+
+        $payload = $proposal->payload;
+        $payload['ops'] = $corrected;
+        $payload['preview'] = $newPreview;
+        $payload['auto_corrected'] = true;
+
+        $summary = preg_replace('/^\[(Correção automática|Precisa de correção)\]\s*/u', '', (string) $proposal->summary) ?: 'Edição de código corrigida pela IA.';
+
+        $proposal->update([
+            'status' => $hasErrors ? 'invalid' : 'pending',
+            'payload' => $payload,
+            'diff' => trim($diff),
+            'summary' => ($hasErrors ? '[Precisa de correção] ' : '[Correção automática] ').Str::limit($summary, 200),
+            'error' => null,
+        ]);
+
+        return $proposal->fresh();
+    }
+
+    /**
      * Desfaz uma proposta aplicada (copy ou files).
      */
     public function undoProposal(AiEditProposal $proposal): void

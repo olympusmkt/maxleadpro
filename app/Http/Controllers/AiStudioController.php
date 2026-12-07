@@ -234,6 +234,29 @@ class AiStudioController extends Controller
         ]);
     }
 
+    public function correctProposal(Request $request, AiEditProposal $proposal)
+    {
+        $this->ensureAdmin($request);
+
+        try {
+            $updated = $this->studio->correctFileProposal($proposal);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => $updated->status === 'pending'
+                    ? 'Proposta corrigida. Revise o diff e aplique.'
+                    : 'A IA tentou corrigir, mas ainda há trechos sem correspondência.',
+                'proposal' => $this->studio->serializeProposal($updated),
+            ]);
+        } catch (Throwable $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+                'proposal' => $this->studio->serializeProposal($proposal->fresh()),
+            ], 422);
+        }
+    }
+
     public function undoProposal(Request $request, AiEditProposal $proposal)
     {
         if ($proposal->kind === 'files') {
