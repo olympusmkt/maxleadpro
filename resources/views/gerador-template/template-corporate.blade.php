@@ -139,6 +139,7 @@
         </div>
     </header>
 
+    <!-- AI-SECTION:hero:start -->
     <section class="hero" id="inicio">
         <div class="container">
             <div class="hero-grid">
@@ -167,6 +168,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:solucoes:start -->
     <section class="sec-alt" id="solucoes">
         <div class="container">
             <div class="sec-head">
@@ -187,6 +189,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:sobre:start -->
     <section id="sobre">
         <div class="container grid-2">
             <div>
@@ -209,6 +212,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:diferenciais:start -->
     <section class="sec-alt" id="diferenciais">
         <div class="container">
             <div class="sec-head">
@@ -226,6 +230,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:faq:start -->
     <section id="faq">
         <div class="container" style="max-width: 820px;">
             <div class="sec-head" style="text-align:center; margin: 0 auto 40px;">
@@ -244,6 +249,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:contato:start -->
     <section id="contato" style="padding-top: 20px;">
         <div class="container">
             <div class="cta-box">
@@ -256,6 +262,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:footer:start -->
     <footer>
         <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:24px;">
             <div>

@@ -51,9 +51,9 @@ No MODO APLICAÇÃO (código-fonte):
   "file_ops": [
     {
       "path": "resources/views/gerador-template/template-base.blade.php",
-      "action": "replace",
-      "search": "trecho EXATO e ÚNICO que existe no arquivo",
-      "replace": "novo trecho",
+      "action": "replace | insert_before | insert_after | write",
+      "search": "trecho EXATO e ÚNICO (ou âncora <!-- AI-SECTION:nome:start -->)",
+      "replace": "novo trecho / conteúdo a inserir",
       "reason": "por que esta alteração é necessária"
     }
   ]
@@ -63,6 +63,8 @@ Se precisar ler mais arquivos antes de editar, responda:
 
 REGRAS CRÍTICAS:
 - Em "replace", o campo "search" deve ser copiado literalmente do arquivo fornecido e aparecer UMA única vez. Inclua contexto suficiente.
+- Para ADICIONAR uma nova seção, use action=insert_before ou insert_after com "search" igual a uma âncora existente, por exemplo <!-- AI-SECTION:diferenciais:start -->. NÃO tente adivinhar o trecho final da seção anterior.
+- Para substituir um bloco grande, prefira "replace" com início e fim exatos do bloco atual, copiados do arquivo fornecido.
 - Nunca invente caminhos. Só edite arquivos listados no mapa do projeto ou fornecidos no contexto.
 - Nunca altere .env, vendor, storage (exceto storage/app/templates), composer.lock, node_modules, public/geradas ou arquivos de build.
 - Preserve acentuação, indentação, classes CSS e o estilo de código existente.
@@ -282,6 +284,21 @@ PROMPT;
             $blocks[] = "TEMPLATE DA PÁGINA: resources/views/gerador-template/{$page->template_name}.blade.php (editável no MODO CÓDIGO; se precisar alterá-lo, peça o arquivo via needs_files e devolva file_ops). Use file_ops também no modo Página quando o pedido for estrutural (layout, seções, CSS). Depois o operador pode salvar a página como um novo template.";
             $blocks[] = "SCHEMA DE VARIÁVEIS EDITÁVEIS:\n".json_encode($schema, JSON_UNESCAPED_UNICODE);
             $blocks[] = "COPY_DATA ATUAL (JSON):\n".json_encode($copy, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+
+            // Inclui o Blade do template para a IA conseguir montar um
+            // "search" exato ou usar as âncoras de seção com segurança.
+            $templateRelative = $this->templateRelativePath($page->template_name);
+            $templateContent = $templateRelative ? $this->files->read($templateRelative, 90_000) : null;
+            if ($templateContent) {
+                $markers = [];
+                if (preg_match_all('/<!--\s*AI-SECTION:([a-zA-Z0-9\-_]+):start\s*-->/', $templateContent, $matches)) {
+                    $markers = array_values(array_unique($matches[1]));
+                }
+                $blocks[] = "ÂNCORAS DE SEÇÃO DISPONÍVEIS NO TEMPLATE (use com insert_before/insert_after):\n"
+                    .($markers ? implode(', ', array_map(fn ($marker) => "<!-- AI-SECTION:{$marker}:start -->", $markers)) : '(nenhuma)')
+                    ."\nPara adicionar uma seção entre Serviços e Diferenciais, por exemplo, use insert_before com search = <!-- AI-SECTION:diferenciais:start -->.";
+                $blocks[] = "TEMPLATE BLADE ATUAL ({$templateRelative}):\n```blade\n{$templateContent}\n```";
+            }
         } else {
             $blocks[] = "MODO: APLICAÇÃO (código-fonte)\nRevise os arquivos fornecidos e proponha file_ops precisos.";
             $map = $this->projectMap();
@@ -293,12 +310,22 @@ PROMPT;
 
             $page = $conversation->page;
             if ($page) {
-                $isCustom = app(TemplateLibraryService::class)->isCustom($page->template_name);
-                $templatePath = $isCustom
-                    ? 'storage/app/templates/'.$page->template_name.'.blade.php'
-                    : 'resources/views/gerador-template/'.$page->template_name.'.blade.php';
+                $templatePath = $this->templateRelativePath($page->template_name);
                 $blocks[] = "PÁGINA EM CONTEXTO: #{$page->id} ({$page->template_name}) do lead ".($page->lead->name ?? '-').' | nicho '.($page->lead->niche ?? '-');
-                $blocks[] = "TEMPLATE DA PÁGINA (editável): {$templatePath}. Prefira editar este arquivo quando o pedido for de layout/estrutura.";
+                $blocks[] = 'TEMPLATE DA PÁGINA (editável): '.($templatePath ?: '(não localizado)').'. Prefira editar este arquivo quando o pedido for de layout/estrutura.';
+
+                if ($templatePath) {
+                    if (! in_array($templatePath, $filePaths, true)) {
+                        $filePaths[] = $templatePath;
+                    }
+
+                    $templateContent = $this->files->read($templatePath, 90_000);
+                    if ($templateContent && preg_match_all('/<!--\s*AI-SECTION:([a-zA-Z0-9\-_]+):start\s*-->/', $templateContent, $matches)) {
+                        $markers = array_values(array_unique($matches[1]));
+                        $blocks[] = "ÂNCORAS DE SEÇÃO (use insert_before/insert_after):\n"
+                            .implode(', ', array_map(fn ($marker) => "<!-- AI-SECTION:{$marker}:start -->", $markers));
+                    }
+                }
             }
 
             $contents = $this->readContextFiles($filePaths, 220_000);
@@ -308,6 +335,26 @@ PROMPT;
         }
 
         return implode("\n\n---\n\n", $blocks);
+    }
+
+    /**
+     * Caminho relativo do Blade que renderiza a página (nativo ou salvo).
+     */
+    protected function templateRelativePath(string $templateName): ?string
+    {
+        try {
+            $relative = app(TemplateLibraryService::class)->isCustom($templateName)
+                ? 'storage/app/templates/'.$templateName.'.blade.php'
+                : 'resources/views/gerador-template/'.$templateName.'.blade.php';
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        if (! $this->files->isAllowed($relative) || ! file_exists(base_path($relative))) {
+            return null;
+        }
+
+        return $relative;
     }
 
     /**
@@ -471,26 +518,27 @@ PROMPT;
 
     protected function createFileProposal(AiConversation $conversation, AiMessage $userMessage, array $ops, string $reply): AiEditProposal
     {
-        $normalized = [];
-        foreach (array_slice($ops, 0, 12) as $op) {
-            if (! is_array($op) || empty($op['path'])) {
-                continue;
-            }
-            $normalized[] = [
-                'path' => (string) $op['path'],
-                'action' => (($op['action'] ?? 'replace') === 'write') ? 'write' : 'replace',
-                'search' => (string) ($op['search'] ?? ''),
-                'replace' => (string) ($op['replace'] ?? ''),
-                'content' => (string) ($op['content'] ?? ''),
-                'reason' => (string) ($op['reason'] ?? ''),
-            ];
-        }
+        $normalized = $this->normalizeFileOps($ops);
 
         if (empty($normalized)) {
             throw new RuntimeException('A IA não retornou nenhuma edição de arquivo válida.');
         }
 
         $preview = $this->files->preview($normalized);
+        $autoCorrected = false;
+
+        // Se a primeira tentativa não casou os trechos, tenta uma correção
+        // automática com o conteúdo real dos arquivos e os erros retornados.
+        if ($this->previewHasErrors($preview)) {
+            $corrected = $this->attemptCorrection((string) $userMessage->content, $normalized, $preview);
+            if (! empty($corrected)) {
+                $normalized = $corrected;
+                $preview = $this->files->preview($normalized);
+                $autoCorrected = true;
+            }
+        }
+
+        $hasErrors = $this->previewHasErrors($preview);
         $diff = '';
         foreach ($preview as $item) {
             $diff .= "### {$item['path']} ({$item['action']})\n";
@@ -502,18 +550,134 @@ PROMPT;
             $diff .= $item['diff']."\n\n";
         }
 
+        $summary = Str::limit($reply ?: 'Edição de código proposta pela IA', 240);
+        if ($autoCorrected) {
+            $summary = '[Correção automática] '.$summary;
+        } elseif ($hasErrors) {
+            $summary = '[Precisa de correção] '.$summary;
+        }
+
         return AiEditProposal::create([
             'conversation_id' => $conversation->id,
             'message_id' => $userMessage->id,
             'kind' => 'files',
-            'status' => 'pending',
-            'summary' => Str::limit($reply ?: 'Edição de código proposta pela IA', 240),
+            'status' => $hasErrors ? 'invalid' : 'pending',
+            'summary' => $summary,
             'payload' => [
                 'ops' => $normalized,
                 'preview' => $preview,
+                'auto_corrected' => $autoCorrected,
             ],
             'diff' => trim($diff),
         ]);
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $ops
+     * @return array<int, array<string, mixed>>
+     */
+    protected function normalizeFileOps(array $ops): array
+    {
+        $normalized = [];
+
+        foreach (array_slice($ops, 0, 12) as $op) {
+            if (! is_array($op) || empty($op['path'])) {
+                continue;
+            }
+
+            $action = in_array($op['action'] ?? 'replace', ['replace', 'write', 'insert_before', 'insert_after'], true)
+                ? $op['action']
+                : 'replace';
+
+            $normalized[] = [
+                'path' => (string) $op['path'],
+                'action' => $action,
+                'search' => (string) ($op['search'] ?? ''),
+                'replace' => (string) ($op['replace'] ?? ''),
+                'content' => (string) ($op['content'] ?? ''),
+                'reason' => (string) ($op['reason'] ?? ''),
+            ];
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * @param  array<int, array{path:string,action:string,ok:bool,error:?string,diff:string}>  $preview
+     */
+    protected function previewHasErrors(array $preview): bool
+    {
+        foreach ($preview as $item) {
+            if (! $item['ok']) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Pede à IA uma segunda versão das operações, agora com o conteúdo real
+     * dos arquivos e os erros da primeira tentativa.
+     *
+     * @param  array<int, array<string, mixed>>  $ops
+     * @param  array<int, array{path:string,action:string,ok:bool,error:?string,diff:string}>  $preview
+     * @return array<int, array<string, mixed>>|null
+     */
+    protected function attemptCorrection(string $prompt, array $ops, array $preview): ?array
+    {
+        $failedPaths = [];
+        $errors = [];
+        foreach ($preview as $item) {
+            if (! $item['ok']) {
+                $failedPaths[] = $item['path'];
+                $errors[] = "- {$item['path']}: {$item['error']}";
+            }
+        }
+
+        $failedPaths = array_values(array_unique($failedPaths));
+        $fileBlocks = [];
+        $used = 0;
+        foreach ($failedPaths as $path) {
+            $content = $this->files->read($path, 60_000);
+            if ($content === null) {
+                continue;
+            }
+            $size = strlen($content);
+            if ($used + $size > 140_000) {
+                break;
+            }
+            $used += $size;
+            $fileBlocks[] = "### {$path}\n```\n{$content}\n```";
+        }
+
+        if (empty($fileBlocks)) {
+            return null;
+        }
+
+        $message = "O operador pediu:\n{$prompt}\n\n"
+            ."Sua proposta anterior falhou ao aplicar. Erros:\n".implode("\n", $errors)."\n\n"
+            ."OPS QUE FALHARAM:\n".json_encode(array_values(array_filter(
+                $ops,
+                fn ($op) => in_array($op['path'] ?? '', $failedPaths, true)
+            )), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)."\n\n"
+            ."CONTEÚDO ATUAL DOS ARQUIVOS:\n\n".implode("\n\n", $fileBlocks)."\n\n"
+            ."Corrija e devolva SOMENTE JSON com file_ops completos.\n"
+            .'Use action=replace com search copiado LITERALMENTE do conteúdo acima, ou action=insert_before/insert_after usando uma âncora <!-- AI-SECTION:nome:start --> existente.';
+
+        try {
+            $raw = $this->client->complete([
+                ['role' => 'system', 'content' => $this->systemPrompt()],
+                ['role' => 'user', 'content' => $message],
+            ]);
+            $data = $this->client->decodeJson($raw);
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        $corrected = $data['file_ops'] ?? null;
+
+        return is_array($corrected) ? $this->normalizeFileOps($corrected) : null;
     }
 
     public function applyFileProposal(AiEditProposal $proposal): array
@@ -526,6 +690,9 @@ PROMPT;
         }
         if ($proposal->status === 'rejected') {
             throw new RuntimeException('Esta proposta foi descartada.');
+        }
+        if ($proposal->status === 'invalid') {
+            throw new RuntimeException('Esta proposta precisa de correção antes de ser aplicada.');
         }
 
         $result = $this->files->apply($proposal->payload['ops'] ?? [], $proposal->id);

@@ -563,7 +563,12 @@
                 rejected: '<span class="badge badge-neutral">Descartado</span>',
                 reverted: '<span class="badge badge-neutral">Desfeito</span>',
                 failed: '<span class="badge badge-danger">Falhou</span>',
+                invalid: '<span class="badge badge-danger">Precisa de correção</span>',
             })[proposal.status] || `<span class="badge badge-neutral">${escapeHtml(proposal.status)}</span>`;
+
+            const hasPreviewErrors = (proposal.preview || []).some(item => item.ok === false);
+            const needsCorrection = proposal.status === 'invalid' || proposal.status === 'failed'
+                || (proposal.status === 'pending' && hasPreviewErrors);
 
             const card = document.createElement('div');
             card.className = 'ai-proposal';
@@ -582,20 +587,44 @@
             `;
 
             const actions = card.querySelector('.ai-proposal-actions');
-            if (proposal.status === 'pending') {
+            if (needsCorrection) {
+                actions.innerHTML = `
+                    <button type="button" class="btn btn-primary btn-sm" onclick="retryProposalWithAi(${proposal.id})"><i class="fas fa-wand-magic-sparkles"></i> Corrigir com IA</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="rejectProposal(${proposal.id})"><i class="fas fa-xmark"></i> Descartar</button>
+                `;
+            } else if (proposal.status === 'pending') {
                 actions.innerHTML = `
                     <button type="button" class="btn btn-primary btn-sm" onclick="applyProposal(${proposal.id})"><i class="fas fa-check"></i> Aplicar alterações</button>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="rejectProposal(${proposal.id})"><i class="fas fa-xmark"></i> Descartar</button>
                 `;
             } else if (proposal.status === 'applied') {
                 actions.innerHTML = `
-                    ${proposal.kind === 'copy' && proposal.page_id ? `<a href="/admin/page-generator/preview/${proposal.page_id}" target="_blank" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i> Ver página</a>` : ''}
+                    ${proposal.kind === 'copy' && proposal.page_id ? `<a href="/admin/page-generator/preview/${proposal.page_id}?v=${Date.now()}" target="_blank" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i> Ver página</a>` : ''}
                     <button type="button" class="btn btn-secondary btn-sm" onclick="undoProposal(${proposal.id})"><i class="fas fa-rotate-left"></i> Desfazer</button>
                 `;
             }
 
             wrap.appendChild(card);
         });
+    }
+
+    function retryProposalWithAi(id) {
+        const proposal = AI.proposals.find(p => p.id === id);
+        if (!proposal) return;
+
+        const errors = (proposal.preview || [])
+            .filter(item => item.ok === false)
+            .map(item => `${item.path}: ${item.error}`);
+        const errorText = errors.length ? errors.join(' | ') : (proposal.error || 'trecho não encontrado');
+
+        setMode('app');
+        const input = document.getElementById('aiPrompt');
+        input.value = `A proposta anterior falhou ao editar o arquivo. Erro: ${errorText}. `
+            + `Corrija usando action=replace com um trecho copiado literalmente do arquivo, ou action=insert_before/insert_after usando uma âncora <!-- AI-SECTION:nome:start --> existente. `
+            + `Mantenha o mesmo objetivo que eu pedi e devolva o file_ops completo.`;
+        input.focus();
+        toast('Pedindo correção à IA com o conteúdo real do arquivo...', 'info');
+        sendPrompt();
     }
 
     async function sendPrompt() {

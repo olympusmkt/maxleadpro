@@ -158,7 +158,7 @@ class FileEditApplier
 
         foreach ($ops as $op) {
             $path = is_string($op['path'] ?? null) ? $op['path'] : '';
-            $action = in_array($op['action'] ?? 'replace', ['replace', 'write'], true) ? $op['action'] : 'replace';
+            $action = $this->normalizeAction($op['action'] ?? 'replace');
             $entry = ['path' => $path, 'action' => $action, 'ok' => false, 'error' => null, 'diff' => ''];
 
             try {
@@ -169,30 +169,7 @@ class FileEditApplier
 
                 $absolute = $this->absolutePath($relative);
                 $current = File::exists($absolute) ? File::get($absolute) : '';
-
-                if ($action === 'replace') {
-                    $search = (string) ($op['search'] ?? '');
-                    $replace = (string) ($op['replace'] ?? '');
-
-                    if ($search === '') {
-                        throw new RuntimeException('Bloco "search" vazio.');
-                    }
-
-                    $occurrences = substr_count($current, $search);
-                    if ($occurrences === 0) {
-                        throw new RuntimeException('Trecho "search" não encontrado no arquivo (pode ter sido alterado).');
-                    }
-                    if ($occurrences > 1) {
-                        throw new RuntimeException('Trecho "search" aparece mais de uma vez; inclua mais contexto para torná-lo único.');
-                    }
-
-                    $new = str_replace($search, $replace, $current);
-                } else {
-                    $new = (string) ($op['content'] ?? '');
-                    if ($new === '') {
-                        throw new RuntimeException('Conteúdo vazio para escrita do arquivo.');
-                    }
-                }
+                $new = $this->applyOperation($current, $op);
 
                 if (strlen($new) > self::MAX_FILE_BYTES) {
                     throw new RuntimeException('Arquivo resultante excede o limite de 500 KB.');
@@ -208,6 +185,110 @@ class FileEditApplier
         }
 
         return $results;
+    }
+
+    /**
+     * Executa uma operação sobre o conteúdo e devolve o novo conteúdo.
+     *
+     * Ações suportadas:
+     *  - replace:       troca o bloco "search" por "replace"
+     *  - write:         substitui o arquivo inteiro por "content"
+     *  - insert_before: insere o conteúdo antes da âncora "search"
+     *  - insert_after:  insere o conteúdo depois da âncora "search"
+     */
+    public function applyOperation(string $current, array $op): string
+    {
+        $action = $this->normalizeAction($op['action'] ?? 'replace');
+
+        if ($action === 'write') {
+            $new = (string) ($op['content'] ?? '');
+            if ($new === '') {
+                throw new RuntimeException('Conteúdo vazio para escrita do arquivo.');
+            }
+
+            return $new;
+        }
+
+        $search = (string) ($op['search'] ?? '');
+        if (trim($search) === '') {
+            throw new RuntimeException('Bloco "search" (âncora) vazio.');
+        }
+
+        [$start, $length] = $this->locateBlock($current, $search);
+
+        if ($action === 'replace') {
+            return substr_replace($current, (string) ($op['replace'] ?? ''), $start, $length);
+        }
+
+        $insert = (string) ($op['replace'] ?? $op['content'] ?? '');
+        if ($insert === '') {
+            throw new RuntimeException('Conteúdo vazio para inserção.');
+        }
+
+        // Garante quebra de linha no bloco inserido para não colar na âncora.
+        if (! str_ends_with($insert, "\n")) {
+            $insert .= "\n";
+        }
+
+        if ($action === 'insert_before') {
+            return substr_replace($current, $insert, $start, 0);
+        }
+
+        // insert_after
+        if (! str_starts_with($insert, "\n")) {
+            $insert = "\n".$insert;
+        }
+
+        return substr_replace($current, $insert, $start + $length, 0);
+    }
+
+    /**
+     * Localiza um bloco de forma exata e, se necessário, tolerante a
+     * indentação/espaços em branco e diferenças de CRLF/LF.
+     *
+     * @return array{0:int,1:int} [offset, length]
+     */
+    public function locateBlock(string $content, string $search): array
+    {
+        $occurrences = substr_count($content, $search);
+        if ($occurrences === 1) {
+            return [strpos($content, $search), strlen($search)];
+        }
+        if ($occurrences > 1) {
+            throw new RuntimeException('Trecho "search" aparece mais de uma vez; inclua mais contexto para torná-lo único.');
+        }
+
+        $searchLines = array_values(array_filter(
+            array_map(fn ($line) => trim($line), preg_split('/\R/', $search) ?: []),
+            fn ($line) => $line !== ''
+        ));
+
+        if (empty($searchLines)) {
+            throw new RuntimeException('Trecho "search" não encontrado no arquivo (pode ter sido alterado).');
+        }
+
+        $pattern = '/^[ \t]*'.implode('[ \t]*\R[ \t]*', array_map(
+            fn ($line) => preg_quote($line, '/'),
+            $searchLines
+        )).'[ \t]*/m';
+
+        if (preg_match_all($pattern, $content, $matches, PREG_OFFSET_CAPTURE)) {
+            $found = $matches[0];
+            if (count($found) === 1) {
+                return [$found[0][1], strlen($found[0][0])];
+            }
+
+            throw new RuntimeException('Trecho "search" aparece mais de uma vez (mesmo ignorando espaços); inclua mais contexto para torná-lo único.');
+        }
+
+        throw new RuntimeException('Trecho "search" não encontrado no arquivo. Use um trecho exato do arquivo ou uma âncora <!-- AI-SECTION:...:start --> com insert_before/insert_after.');
+    }
+
+    protected function normalizeAction(mixed $action): string
+    {
+        return in_array($action, ['replace', 'write', 'insert_before', 'insert_after'], true)
+            ? $action
+            : 'replace';
     }
 
     /**
@@ -242,7 +323,7 @@ class FileEditApplier
             foreach ($ops as $op) {
                 $relative = $this->normalizePath($op['path']);
                 $absolute = $this->absolutePath($relative);
-                $action = ($op['action'] ?? 'replace') === 'write' ? 'write' : 'replace';
+                $action = $this->normalizeAction($op['action'] ?? 'replace');
                 $current = File::exists($absolute) ? File::get($absolute) : null;
 
                 $backupRelative = null;
@@ -252,11 +333,7 @@ class FileEditApplier
                     File::put($backupDir.'/'.$backupRelative, $current);
                 }
 
-                if ($action === 'replace') {
-                    $new = str_replace((string) $op['search'], (string) $op['replace'], (string) $current);
-                } else {
-                    $new = (string) $op['content'];
-                }
+                $new = $this->applyOperation((string) $current, $op);
 
                 File::ensureDirectoryExists(dirname($absolute));
                 File::put($absolute, $new);
@@ -348,7 +425,7 @@ class FileEditApplier
         $newLines = preg_split("/\r\n|\n|\r/", $new) ?: [];
 
         if (count($oldLines) > $maxLines || count($newLines) > $maxLines) {
-            return "- (arquivo grande)\n+ ".count($newLines).' linhas no resultado.';
+            return $this->simpleHunkDiff($oldLines, $newLines);
         }
 
         $n = count($oldLines);
@@ -393,5 +470,53 @@ class FileEditApplier
         }
 
         return implode("\n", $out) ?: '(sem diferenças)';
+    }
+
+    /**
+     * Diff simplificado para arquivos grandes: mostra apenas o trecho que
+     * mudou entre o prefixo e o sufixo comuns.
+     *
+     * @param  array<int, string>  $oldLines
+     * @param  array<int, string>  $newLines
+     */
+    protected function simpleHunkDiff(array $oldLines, array $newLines): string
+    {
+        $n = count($oldLines);
+        $m = count($newLines);
+
+        $prefix = 0;
+        while ($prefix < $n && $prefix < $m && $oldLines[$prefix] === $newLines[$prefix]) {
+            $prefix++;
+        }
+
+        $suffix = 0;
+        while (
+            $suffix < $n - $prefix
+            && $suffix < $m - $prefix
+            && $oldLines[$n - 1 - $suffix] === $newLines[$m - 1 - $suffix]
+        ) {
+            $suffix++;
+        }
+
+        $oldMiddle = array_slice($oldLines, $prefix, $n - $prefix - $suffix);
+        $newMiddle = array_slice($newLines, $prefix, $m - $prefix - $suffix);
+
+        $out = ['@@ linhas '.($prefix + 1).'–'.($prefix + count($oldMiddle)).' @@'];
+
+        foreach (array_slice($oldMiddle, 0, 60) as $line) {
+            $out[] = '- '.$line;
+        }
+        if (count($oldMiddle) > 60) {
+            $out[] = '- ... ('.(count($oldMiddle) - 60).' linhas removidas)';
+        }
+
+        foreach (array_slice($newMiddle, 0, 80) as $line) {
+            $out[] = '+ '.$line;
+        }
+        if (count($newMiddle) > 80) {
+            $out[] = '+ ... ('.(count($newMiddle) - 80).' linhas adicionadas)';
+        }
+
+        return implode("\n", $out);
     }
 }

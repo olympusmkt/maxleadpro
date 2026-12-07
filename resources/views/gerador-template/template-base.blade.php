@@ -263,6 +263,7 @@
         </div>
     </header>
 
+    <!-- AI-SECTION:hero:start -->
     <section class="hero" id="inicio">
         <div class="container hero-grid">
             <div>
@@ -309,6 +310,7 @@
         </div>
     </div>
 
+    <!-- AI-SECTION:metricas:start -->
     <section class="bg-soft" style="padding: 56px 0;">
         <div class="container metrics-grid">
             @for($i = 1; $i <= 4; $i++)
@@ -320,6 +322,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:sobre:start -->
     <section id="sobre">
         <div class="container split-grid">
             <div class="cover-frame ratio-4-3">
@@ -344,6 +347,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:servicos:start -->
     <section class="bg-soft" id="servicos">
         <div class="container">
             <div class="section-head">
@@ -365,6 +369,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:diferenciais:start -->
     <section class="bg-dark" id="diferenciais">
         <div class="container">
             <div class="section-head">
@@ -385,6 +390,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:depoimentos:start -->
     <section class="bg-soft">
         <div class="container">
             <div class="section-head">
@@ -406,6 +412,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:faq:start -->
     <section id="faq">
         <div class="container">
             <div class="section-head">
@@ -427,6 +434,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:contato:start -->
     <section id="contato" style="padding-top: 24px;">
         <div class="container">
             <div class="cta-banner">
@@ -439,6 +447,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:footer:start -->
     <footer>
         <div class="container">
             <div class="footer-grid">

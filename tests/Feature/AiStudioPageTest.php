@@ -353,4 +353,73 @@ class AiStudioPageTest extends TestCase
 
         $this->assertSame('Novo título', $page->fresh()->copy_data['HERO_TITULO']);
     }
+
+    public function test_invalid_file_op_is_auto_corrected_with_section_anchor(): void
+    {
+        $user = $this->adminUser();
+        $this->actingAs($user);
+
+        $lead = Lead::create([
+            'name' => 'Restaurante Teste',
+            'niche' => 'Restaurante',
+            'search_query' => 'restaurante',
+            'place_id' => 'teste-9',
+        ]);
+
+        $page = GeneratedPage::create([
+            'lead_id' => $lead->id,
+            'template_name' => 'template-base',
+            'copy_data' => ['HERO_TITULO' => 'Bom apetite'],
+            'status' => 'published',
+        ]);
+
+        $fake = new class extends AiClient
+        {
+            public array $responses = [];
+
+            public function __construct() {}
+
+            public function complete(array $messages, bool $json = true): string
+            {
+                return json_encode(array_shift($this->responses), JSON_UNESCAPED_UNICODE);
+            }
+        };
+
+        $template = 'resources/views/gerador-template/template-base.blade.php';
+
+        $fake->responses = [
+            [
+                'reply' => 'Proposta inicial',
+                'file_ops' => [[
+                    'path' => $template,
+                    'action' => 'replace',
+                    'search' => 'TRECHO QUE NÃO EXISTE NO ARQUIVO',
+                    'replace' => '<section>Nova seção</section>',
+                ]],
+            ],
+            [
+                'reply' => 'Corrigido',
+                'file_ops' => [[
+                    'path' => $template,
+                    'action' => 'insert_before',
+                    'search' => '<!-- AI-SECTION:diferenciais:start -->',
+                    'replace' => "<section id=\"acompanhamento\">Acompanhe seu pedido</section>\n",
+                ]],
+            ],
+        ];
+
+        $this->app->instance(AiClient::class, $fake);
+
+        $response = $this->postJson('/admin/ai-studio/chat', [
+            'mode' => 'app',
+            'page_id' => $page->id,
+            'prompt' => 'Adicione a seção de acompanhamento entre serviços e diferenciais',
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('status', 'success');
+        $response->assertJsonPath('proposals.0.status', 'pending');
+        $this->assertStringContainsString('Correção automática', $response->json('proposals.0.summary'));
+        $this->assertStringContainsString('acompanhamento', $response->json('proposals.0.diff'));
+    }
 }

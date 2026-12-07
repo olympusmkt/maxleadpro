@@ -121,6 +121,7 @@
         </div>
     </div>
 
+    <!-- AI-SECTION:servicos:start -->
     <section>
         <div class="container">
             <h2 style="text-align:center; font-size:clamp(1.7rem,3vw,2.3rem);">{{ $c['SERVICOS_TITULO'] ?? "Como a {$brandName} resolve sua necessidade" }}</h2>
@@ -138,6 +139,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:depoimentos:start -->
     <section style="background: var(--light);">
         <div class="container">
             <h2 style="text-align:center; font-size:clamp(1.6rem,2.8vw,2.2rem);">{{ $c['DEPOIMENTOS_TITULO'] ?? 'Avaliações de Clientes' }}</h2>
@@ -154,6 +156,7 @@
         </div>
     </section>
 
+    <!-- AI-SECTION:contato:start -->
     <section id="contato">
         <div class="container">
             <div class="final-box">

@@ -76,4 +76,47 @@ class FileEditApplierTest extends TestCase
             File::delete($absolute);
         }
     }
+
+    public function test_insert_before_and_after_use_section_markers(): void
+    {
+        $applier = app(FileEditApplier::class);
+
+        $current = <<<'BLADE'
+<div>Hero</div>
+<!-- AI-SECTION:diferenciais:start -->
+<section id="diferenciais">...</section>
+BLADE;
+
+        $before = $applier->applyOperation($current, [
+            'action' => 'insert_before',
+            'search' => '<!-- AI-SECTION:diferenciais:start -->',
+            'replace' => '<section id="pedido">Acompanhe seu pedido</section>',
+        ]);
+
+        $this->assertStringContainsString('<section id="pedido">Acompanhe seu pedido</section>'."\n".'<!-- AI-SECTION:diferenciais:start -->', $before);
+
+        $after = $applier->applyOperation($current, [
+            'action' => 'insert_after',
+            'search' => '<!-- AI-SECTION:diferenciais:start -->',
+            'replace' => '<p>Inserido depois do marcador</p>',
+        ]);
+
+        $this->assertStringContainsString('<!-- AI-SECTION:diferenciais:start -->'."\n".'<p>Inserido depois do marcador</p>', $after);
+    }
+
+    public function test_replace_tolerates_indentation_differences(): void
+    {
+        $applier = app(FileEditApplier::class);
+
+        $current = "    <section id=\"servicos\">\n        <h2>Serviços</h2>\n    </section>\n";
+
+        $new = $applier->applyOperation($current, [
+            'action' => 'replace',
+            'search' => "<section id=\"servicos\">\n<h2>Serviços</h2>\n</section>",
+            'replace' => "<section id=\"servicos\">\n<h2>Serviços atualizados</h2>\n</section>",
+        ]);
+
+        $this->assertStringContainsString('Serviços atualizados', $new);
+        $this->assertStringNotContainsString('<h2>Serviços</h2>', $new);
+    }
 }
