@@ -406,7 +406,7 @@
         const page = AI.pages.find(p => p.id === AI.pageId);
         const link = document.getElementById('pagePreviewLink');
         if (page) {
-            link.href = page.url;
+            link.href = withCacheBust(page.url);
             link.style.display = '';
             document.getElementById('aiPrompt').placeholder = `Ex.: Ajuste a página de ${page.name} (${page.niche || 'setor'}) para ficar mais persuasiva e com imagens do setor.`;
         } else {
@@ -466,6 +466,10 @@
 
     function currentPage() {
         return AI.pages.find(p => p.id === AI.pageId) || null;
+    }
+
+    function withCacheBust(url) {
+        return url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now();
     }
 
     function useSuggestion(btn) {
@@ -670,7 +674,7 @@
             if (data.applied) toast('Alterações aplicadas na página.', 'success');
             if (data.page_url) {
                 const link = document.getElementById('pagePreviewLink');
-                link.href = data.page_url;
+                link.href = withCacheBust(data.page_url);
                 link.style.display = '';
             }
             await refreshConversationList();
@@ -748,7 +752,7 @@
             }
             if (conv.page_url) {
                 const link = document.getElementById('pagePreviewLink');
-                link.href = conv.page_url;
+                link.href = withCacheBust(conv.page_url);
                 link.style.display = '';
             }
 

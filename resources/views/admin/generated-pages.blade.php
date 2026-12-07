@@ -406,10 +406,12 @@
     function openDockPreview(url, title) {
         const dock = document.getElementById('previewDock');
         dock.classList.add('open');
+        // Evita cache do navegador após edições feitas pela IA.
+        const bust = url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now();
         document.getElementById('dockTitle').innerText = title;
         document.getElementById('dockUrlBadge').innerText = url;
-        document.getElementById('dockExtLink').href = url;
-        document.getElementById('dockIframe').src = url;
+        document.getElementById('dockExtLink').href = bust;
+        document.getElementById('dockIframe').src = bust;
         dock.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
