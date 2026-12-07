@@ -8,12 +8,15 @@ sed -i "s/__PORT__/$PORT/g" /etc/nginx/sites-available/default
 
 # Ensure storage and database directories exist and have proper permissions
 mkdir -p /var/www/html/storage/app/public \
+         /var/www/html/storage/app/templates \
          /var/www/html/storage/framework/sessions \
          /var/www/html/storage/framework/views \
          /var/www/html/storage/framework/cache/data \
          /var/www/html/storage/logs \
          /var/www/html/bootstrap/cache \
-         /var/www/html/database
+         /var/www/html/database \
+         /var/www/html/public/css \
+         /var/www/html/public/js
 
 # Setup SQLite if using sqlite
 if [ "${DB_CONNECTION}" = "sqlite" ] || [ -z "${DB_CONNECTION}" ]; then
@@ -24,8 +27,28 @@ if [ "${DB_CONNECTION}" = "sqlite" ] || [ -z "${DB_CONNECTION}" ]; then
 fi
 
 # Set ownership and full read/write permissions for web server (www-data)
-chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/database
-chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/database
+# As pastas de código abaixo são graváveis para o AI Studio aplicar edições
+# de template aprovadas pelo admin (com backup, diff e rollback).
+chown -R www-data:www-data \
+    /var/www/html/storage \
+    /var/www/html/bootstrap/cache \
+    /var/www/html/database \
+    /var/www/html/app \
+    /var/www/html/resources \
+    /var/www/html/routes \
+    /var/www/html/config \
+    /var/www/html/public/css \
+    /var/www/html/public/js
+chmod -R 775 \
+    /var/www/html/storage \
+    /var/www/html/bootstrap/cache \
+    /var/www/html/database \
+    /var/www/html/app \
+    /var/www/html/resources \
+    /var/www/html/routes \
+    /var/www/html/config \
+    /var/www/html/public/css \
+    /var/www/html/public/js
 chmod 777 /var/www/html/database
 
 echo "==> Creating storage link..."
