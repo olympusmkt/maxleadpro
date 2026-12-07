@@ -220,6 +220,7 @@ class AiStudioPageTest extends TestCase
             'badge' => 'Aprovado',
             'description' => 'Layout aprovado para escritórios de advocacia.',
             'include_copy' => 1,
+            'use_on_page' => 1,
         ]);
 
         $response->assertOk();
@@ -234,6 +235,9 @@ class AiStudioPageTest extends TestCase
             $catalog = TemplateGeneratorService::getAvailableTemplates();
             $this->assertArrayHasKey($slug, $catalog);
             $this->assertTrue($catalog[$slug]['custom']);
+
+            $page->refresh();
+            $this->assertSame($slug, $page->template_name);
 
             $newLead = Lead::create([
                 'name' => 'Novo Cliente Advocacia',
@@ -252,14 +256,7 @@ class AiStudioPageTest extends TestCase
             $this->assertSame('Serviço aprovado', $copy['SERVICO_CARD_1_TITULO']);
             $this->assertStringContainsString('Novo Cliente Advocacia', $copy['HERO_PARAGRAFO']);
 
-            $customPage = GeneratedPage::create([
-                'lead_id' => $newLead->id,
-                'template_name' => $slug,
-                'copy_data' => $copy,
-                'status' => 'published',
-            ]);
-
-            $this->get('/admin/page-generator/preview/'.$customPage->id)
+            $this->get('/admin/page-generator/preview/'.$page->id)
                 ->assertOk()
                 ->assertSee('Serviço aprovado');
         } finally {

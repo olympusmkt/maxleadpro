@@ -54,6 +54,11 @@
                 <span>Incluir os textos aprovados desta página (headline, serviços, benefícios, FAQ e depoimentos). Se desmarcar, o template mantém apenas o layout e o conteúdo é gerado pelo setor de cada lead.</span>
             </label>
 
+            <label style="display:flex; align-items:flex-start; gap:0.55rem; font-size:0.8rem; color:var(--text-secondary); cursor:pointer; margin-bottom:0.9rem;">
+                <input type="checkbox" id="saveTemplateUseOnPage" checked style="accent-color:var(--primary); margin-top:3px;">
+                <span><strong>Usar este template nesta página</strong> (recomendado). A página passa a apontar para o template salvo, garantindo que o layout aprovado persista mesmo após rebuild do container.</span>
+            </label>
+
             <div id="saveTemplateResult" style="font-size:0.8rem; margin-bottom:0.75rem; display:none;"></div>
 
             <div class="modal-actions">
@@ -82,6 +87,7 @@
         document.getElementById('saveTemplateAccent').value = /^#[0-9a-fA-F]{6}$/.test(accent || '') ? accent : '#7C5CFF';
         document.getElementById('saveTemplateIcon').value = 'fa-layer-group';
         document.getElementById('saveTemplateIncludeCopy').checked = true;
+        document.getElementById('saveTemplateUseOnPage').checked = true;
         document.getElementById('saveTemplateResult').style.display = 'none';
         document.getElementById('saveTemplateResult').innerHTML = '';
         document.getElementById('saveTemplateModal').classList.add('open');
@@ -102,6 +108,7 @@
             icon: document.getElementById('saveTemplateIcon').value.trim(),
             base_template: document.getElementById('saveTemplateBase').value,
             include_copy: document.getElementById('saveTemplateIncludeCopy').checked ? 1 : 0,
+            use_on_page: document.getElementById('saveTemplateUseOnPage').checked ? 1 : 0,
         };
 
         if (!payload.name) {
@@ -128,7 +135,7 @@
 
             if (data.status === 'success') {
                 result.style.display = 'block';
-                result.innerHTML = `<div style="color:#86EFAC; font-weight:700; margin-bottom:0.35rem;">✓ ${data.message}</div>
+                result.innerHTML = `<div style="color:#86EFAC; font-weight:700; margin-bottom:0.35rem;">✓ ${data.message}${data.template?.used_on_page ? ' Esta página agora usa o novo template.' : ''}</div>
                     <a href="${data.preview_url}" target="_blank" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i> Ver mockup</a>
                     <a href="${data.studio_url}" class="btn btn-primary btn-sm"><i class="fas fa-wand-magic-sparkles"></i> Ir ao Estúdio</a>`;
                 if (typeof showToast === 'function') showToast(data.message, 'success');

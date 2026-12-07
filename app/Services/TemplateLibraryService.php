@@ -195,7 +195,7 @@ class TemplateLibraryService
             $blueprint = $this->extractBlueprint($page->copy_data ?? [], $page->lead);
         }
 
-        return CustomTemplate::create([
+        $template = CustomTemplate::create([
             'slug' => $slug,
             'name' => $name,
             'category' => trim((string) ($data['category'] ?? '')) ?: ($baseMeta['category'] ?? 'Template Salvo'),
@@ -210,6 +210,18 @@ class TemplateLibraryService
             'default_copy' => $blueprint ?: null,
             'created_by' => $user?->id,
         ]);
+
+        // Opcionalmente a própria página passa a usar o template salvo, o que
+        // garante que edições de layout fiquem persistentes e isoladas.
+        if (($data['use_on_page'] ?? false)) {
+            $copy = $page->copy_data ?? [];
+            $copy['TEMPLATE_NAME'] = $template->slug;
+            $page->copy_data = $copy;
+            $page->template_name = $template->slug;
+            $page->save();
+        }
+
+        return $template;
     }
 
     public function delete(CustomTemplate $template): void

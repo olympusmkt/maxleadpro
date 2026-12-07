@@ -309,6 +309,7 @@ class PageGeneratorController extends Controller
             'icon' => 'nullable|string|max:60',
             'base_template' => 'nullable|string|max:120',
             'include_copy' => 'nullable|boolean',
+            'use_on_page' => 'nullable|boolean',
         ]);
 
         try {
@@ -328,6 +329,7 @@ class PageGeneratorController extends Controller
                     'icon' => $template->icon,
                     'base_template' => $template->base_template,
                     'is_custom' => true,
+                    'used_on_page' => $request->boolean('use_on_page'),
                 ],
                 'preview_url' => route('admin.page-generator.mockup', $template->slug),
                 'studio_url' => route('admin.page-generator'),
