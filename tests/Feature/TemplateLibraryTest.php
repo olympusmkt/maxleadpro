@@ -33,7 +33,7 @@ class TemplateLibraryTest extends TestCase
             'url' => '', 'h1' => [], 'h2' => [], 'h3' => [], 'paragraphs' => [], 'images' => [], 'colors' => [],
         ], 'template-pricing-pro');
 
-        $this->assertSame('Essencial', $copy['PLANO_1_NOME'] ?? null);
+        $this->assertSame('Starter', $copy['PLANO_1_NOME'] ?? null);
         $this->assertArrayHasKey('PLANO_2_NOME', $copy);
         $this->assertNotEmpty($copy['PLANO_1_ITEM_1']);
 
