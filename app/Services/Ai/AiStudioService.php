@@ -9,6 +9,7 @@ use App\Models\AiMessage;
 use App\Models\GeneratedPage;
 use App\Services\SectorLibraryService;
 use App\Services\TemplateGeneratorService;
+use App\Services\TemplateLibraryService;
 use App\Services\WebSnifferService;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -40,7 +41,8 @@ Responda SOMENTE com um único objeto JSON válido, sem markdown, sem comentári
 No MODO PÁGINA (conteúdo de uma landing page gerada):
 {
   "reply": "explicação curta do que foi feito",
-  "copy_patch": { "CHAVE_DO_COPY": "novo valor" }
+  "copy_patch": { "CHAVE_DO_COPY": "novo valor" },
+  "file_ops": [ ... opcional, quando o pedido também mudar o layout ... ]
 }
 
 No MODO APLICAÇÃO (código-fonte):
@@ -62,13 +64,16 @@ Se precisar ler mais arquivos antes de editar, responda:
 REGRAS CRÍTICAS:
 - Em "replace", o campo "search" deve ser copiado literalmente do arquivo fornecido e aparecer UMA única vez. Inclua contexto suficiente.
 - Nunca invente caminhos. Só edite arquivos listados no mapa do projeto ou fornecidos no contexto.
-- Nunca altere .env, vendor, storage, composer.lock, node_modules, public/geradas ou arquivos de build.
+- Nunca altere .env, vendor, storage (exceto storage/app/templates), composer.lock, node_modules, public/geradas ou arquivos de build.
 - Preserve acentuação, indentação, classes CSS e o estilo de código existente.
 - Para imagens por setor use SEMPRE /images/setores/{slug}-hero.jpg, -sobre.jpg, -servicos.jpg ou -cta.jpg.
 - Não use placeholders genéricos do Unsplash quando houver imagem do setor disponível.
 - Se o pedido for ambíguo, faça a interpretação mais útil e explique em "reply".
 - Em copy_patch use apenas chaves existentes no schema (ex.: HERO_TITULO, SOBRE_PARAGRAFO, SERVICO_CARD_1_TITULO, PRIMARY_COLOR...).
 - Mantenha textos públicos naturais, específicos do setor e sem promessas falsas.
+- Pedidos de LAYOUT/ESTRUTURA (novas seções, ordem, espaçamento, CSS, responsividade) podem ser devolvidos como file_ops no próprio modo Página, usando o Blade do template informado. Se o operador estiver no modo Código, use file_ops.
+- Quando gerar file_ops no template, preserve as variáveis Blade existentes e o contrato $copyData/$lead.
+- Não tente criar ou salvar templates por conta própria: o operador aprova o resultado e usa o botão "Salvar como novo template".
 
 CONTEXTO DO PRODUTO:
 - Templates Blade em resources/views/gerador-template (template-base, template-corporate, template-conversion, phantom-x9, lf-resolve).
@@ -183,7 +188,7 @@ PROMPT;
 
         // Segunda rodada quando o modelo pede arquivos adicionais.
         $needed = $data['needs_files'] ?? [];
-        if ($conversation->mode === 'app' && is_array($needed) && ! empty($needed)) {
+        if (is_array($needed) && ! empty($needed)) {
             $extra = $this->readContextFiles(array_slice($needed, 0, 8), 120_000);
             if (! empty($extra)) {
                 $messages[] = [
@@ -205,7 +210,8 @@ PROMPT;
             $reply = 'Pedido processado.';
         }
 
-        $proposal = null;
+        $copyProposal = null;
+        $fileProposal = null;
         $applied = false;
         $changes = [];
         $pageUrl = null;
@@ -213,31 +219,30 @@ PROMPT;
         $copyPatch = $data['copy_patch'] ?? null;
         $fileOps = $data['file_ops'] ?? null;
 
-        if ($conversation->mode === 'page') {
-            if (! is_array($copyPatch) || empty($copyPatch)) {
-                // Alguns modelos devolvem file_ops mesmo em modo página; aceitamos.
-                $copyPatch = [];
-            }
-
-            if (! empty($copyPatch)) {
-                $result = $this->createCopyProposal($conversation, $userMessage, $copyPatch);
-                $proposal = $result['proposal'];
-                $applied = $result['applied'];
-                $changes = $result['changes'];
-                $pageUrl = $result['page_url'];
-            }
+        if ($conversation->mode === 'page' && is_array($copyPatch) && ! empty($copyPatch)) {
+            $result = $this->createCopyProposal($conversation, $userMessage, $copyPatch);
+            $copyProposal = $result['proposal'];
+            $applied = $result['applied'];
+            $changes = $result['changes'];
+            $pageUrl = $result['page_url'];
         }
 
-        if ($conversation->mode === 'app' && is_array($fileOps) && ! empty($fileOps)) {
-            $proposal = $this->createFileProposal($conversation, $userMessage, $fileOps, $reply);
+        // file_ops podem vir no modo código ou junto de um copy_patch no modo
+        // página (ex.: “mude o texto e adicione uma seção no template”).
+        if (is_array($fileOps) && ! empty($fileOps)) {
+            $fileProposal = $this->createFileProposal($conversation, $userMessage, $fileOps, $reply);
         }
+
+        $proposals = array_values(array_filter([$copyProposal, $fileProposal]));
+        $primaryProposal = $fileProposal ?: $copyProposal;
 
         $assistant = AiMessage::create([
             'conversation_id' => $conversation->id,
             'role' => 'assistant',
             'content' => $reply,
             'meta' => [
-                'proposal_id' => $proposal?->id,
+                'proposal_id' => $primaryProposal?->id,
+                'proposal_ids' => array_map(fn ($proposal) => $proposal->id, $proposals),
                 'applied' => $applied,
             ],
         ]);
@@ -249,7 +254,8 @@ PROMPT;
 
         return [
             'reply' => $reply,
-            'proposal' => $proposal ? $this->serializeProposal($proposal) : null,
+            'proposal' => $primaryProposal ? $this->serializeProposal($primaryProposal) : null,
+            'proposals' => array_map(fn ($proposal) => $this->serializeProposal($proposal), $proposals),
             'applied' => $applied,
             'changes' => $changes,
             'page_url' => $pageUrl,
@@ -273,6 +279,7 @@ PROMPT;
             $schema = TemplateGeneratorService::getEditableSchema();
 
             $blocks[] = "MODO: PÁGINA\nPágina ID: {$page->id}\nTemplate: {$page->template_name}\nLead: ".($page->lead->name ?? '-')."\nNicho: ".($page->lead->niche ?? '-')."\nSetor detectado: {$sector['slug']} ({$sector['label']})\nImagens do setor: ".json_encode($images, JSON_UNESCAPED_UNICODE);
+            $blocks[] = "TEMPLATE DA PÁGINA: resources/views/gerador-template/{$page->template_name}.blade.php (editável no MODO CÓDIGO; se precisar alterá-lo, peça o arquivo via needs_files e devolva file_ops). Use file_ops também no modo Página quando o pedido for estrutural (layout, seções, CSS). Depois o operador pode salvar a página como um novo template.";
             $blocks[] = "SCHEMA DE VARIÁVEIS EDITÁVEIS:\n".json_encode($schema, JSON_UNESCAPED_UNICODE);
             $blocks[] = "COPY_DATA ATUAL (JSON):\n".json_encode($copy, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         } else {
@@ -286,7 +293,12 @@ PROMPT;
 
             $page = $conversation->page;
             if ($page) {
+                $isCustom = app(TemplateLibraryService::class)->isCustom($page->template_name);
+                $templatePath = $isCustom
+                    ? 'storage/app/templates/'.$page->template_name.'.blade.php'
+                    : 'resources/views/gerador-template/'.$page->template_name.'.blade.php';
                 $blocks[] = "PÁGINA EM CONTEXTO: #{$page->id} ({$page->template_name}) do lead ".($page->lead->name ?? '-').' | nicho '.($page->lead->niche ?? '-');
+                $blocks[] = "TEMPLATE DA PÁGINA (editável): {$templatePath}. Prefira editar este arquivo quando o pedido for de layout/estrutura.";
             }
 
             $contents = $this->readContextFiles($filePaths, 220_000);

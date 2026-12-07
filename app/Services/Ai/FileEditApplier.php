@@ -24,6 +24,7 @@ class FileEditApplier
         'database/migrations/',
         'public/css/',
         'public/js/',
+        'storage/app/templates/',
     ];
 
     /** Nunca acessíveis, mesmo que estejam sob um prefixo permitido. */
@@ -87,6 +88,13 @@ class FileEditApplier
         }
 
         $lower = strtolower($path);
+
+        // Templates salvos pelo operador ficam em storage/app/templates e
+        // podem ser editados (apenas arquivos .blade.php).
+        if (str_starts_with($lower, 'storage/app/templates/')) {
+            return str_ends_with($lower, '.blade.php');
+        }
+
         foreach (self::DENIED_PATTERNS as $denied) {
             if ($denied === '..' || $denied === "\0") {
                 if (str_contains($path, $denied)) {

@@ -178,6 +178,14 @@
             <a id="pagePreviewLink" href="#" target="_blank" class="btn btn-ghost btn-sm" style="display:none; width:100%; margin-top:0.5rem; justify-content:center;">
                 <i class="fas fa-up-right-from-square"></i> Abrir preview
             </a>
+            @if($isAdmin)
+                <button type="button" id="editTemplateBtn" class="btn btn-secondary btn-sm" style="display:none; width:100%; margin-top:0.35rem; justify-content:center;" onclick="editTemplateFile()">
+                    <i class="fas fa-code"></i> Editar template com IA
+                </button>
+                <button type="button" id="saveTemplateBtn" class="btn btn-secondary btn-sm" style="display:none; width:100%; margin-top:0.35rem; justify-content:center;" onclick="saveCurrentPageAsTemplate()">
+                    <i class="fas fa-bookmark"></i> Salvar como novo template
+                </button>
+            @endif
         </div>
 
         <div class="ai-side-section" id="filesSection" style="display:none;">
@@ -315,16 +323,19 @@
     </div>
 </div>
 @endif
+
+@include('partials.save-template-modal')
 @endsection
 
 @section('scripts')
 <script>
     const AI = {
         isAdmin: @json($isAdmin),
-        mode: 'page',
+        mode: @json($presetMode ?? 'page'),
+        presetFile: @json($presetFile),
         conversationId: {{ $selected?->id ?? 'null' }},
         pageId: {{ $selected?->generated_page_id ?? $presetPageId ?? 'null' }},
-        files: @json($defaultFiles),
+        files: @json($initialFiles),
         defaultFiles: @json($defaultFiles),
         pages: @json($pageOptions),
         projectMap: @json($projectMap),
@@ -385,6 +396,8 @@
             ? 'Ex.: Ajuste o hero e os serviços para o setor de odontologia, com tom acolhedor.'
             : 'Ex.: No template-base, reduza o espaço entre as seções e deixe o botão do WhatsApp fixo no mobile.';
         renderFiles();
+        ensureTemplateContext();
+        updateTemplateButtons();
         updateEmptyState();
     }
 
@@ -399,7 +412,56 @@
         } else {
             link.style.display = 'none';
         }
+        ensureTemplateContext();
+        updateTemplateButtons();
         updateEmptyState();
+    }
+
+    function ensureTemplateContext() {
+        const page = currentPage();
+        if (AI.mode !== 'app' || !page || !page.template_file) return;
+        if (!AI.files.includes(page.template_file)) {
+            AI.files.push(page.template_file);
+            renderFiles();
+        }
+    }
+
+    function updateTemplateButtons() {
+        const page = currentPage();
+        const editBtn = document.getElementById('editTemplateBtn');
+        const saveBtn = document.getElementById('saveTemplateBtn');
+        if (editBtn) editBtn.style.display = page && page.template_file ? '' : 'none';
+        if (saveBtn) saveBtn.style.display = page ? '' : 'none';
+    }
+
+    function editTemplateFile() {
+        const page = currentPage();
+        if (!page) {
+            toast('Selecione uma página primeiro.', 'error');
+            return;
+        }
+        if (!page.template_file) {
+            toast('O Blade deste template não foi localizado.', 'error');
+            return;
+        }
+        setMode('app');
+        if (page.template_file && !AI.files.includes(page.template_file)) {
+            AI.files.push(page.template_file);
+            renderFiles();
+        }
+        const input = document.getElementById('aiPrompt');
+        input.value = `Ajuste o template ${page.template} usado pela página de ${page.name}. Melhore o layout, o espaçamento e a hierarquia visual sem quebrar o restante.`;
+        input.focus();
+        toast('Template carregado no contexto. Descreva o ajuste e eu mostro o diff.', 'info');
+    }
+
+    function saveCurrentPageAsTemplate() {
+        const page = currentPage();
+        if (!page) {
+            toast('Selecione uma página primeiro.', 'error');
+            return;
+        }
+        openSaveTemplateModal(page.id, page.name, page.base_template || page.template, page.accent);
     }
 
     function currentPage() {
@@ -575,6 +637,7 @@
             AI.conversationId = data.conversation_id || AI.conversationId;
             pushMessage('assistant', data.reply || 'Pedido processado.');
             if (data.proposal) upsertProposal(data.proposal);
+            (data.proposals || []).forEach(upsertProposal);
             if (data.applied) toast('Alterações aplicadas na página.', 'success');
             if (data.page_url) {
                 const link = document.getElementById('pagePreviewLink');

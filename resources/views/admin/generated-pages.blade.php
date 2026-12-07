@@ -181,6 +181,48 @@
     </details>
 
 
+    @if($customTemplates->isNotEmpty())
+        <details class="card" style="padding:0; margin-bottom:1.25rem;">
+            <summary style="list-style:none; cursor:pointer; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+                <div>
+                    <div style="font-weight:800; font-size:0.95rem; color:var(--text-primary);">
+                        <i class="fas fa-bookmark" style="color:var(--accent); margin-right:6px;"></i>
+                        Templates Salvos
+                    </div>
+                    <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:3px;">
+                        Modelos aprovados pelo admin a partir de páginas editadas com IA.
+                    </div>
+                </div>
+                <span class="badge badge-primary">{{ $customTemplates->count() }}</span>
+            </summary>
+            <div style="padding:0 1.25rem 1.25rem; display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:0.75rem;">
+                @foreach($customTemplates as $custom)
+                    <div style="border:1px solid var(--border-color); border-radius:10px; padding:0.75rem; background:rgba(255,255,255,0.02);">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem;">
+                            <strong style="font-size:0.84rem; color:var(--text-primary);">{{ $custom->name }}</strong>
+                            <i class="fas {{ $custom->icon ?: 'fa-layer-group' }}" style="color:{{ $custom->accent }};"></i>
+                        </div>
+                        <div style="font-size:0.7rem; color:var(--text-muted); margin:0.25rem 0 0.55rem;">
+                            {{ $custom->category }} · base {{ $custom->base_template }}
+                        </div>
+                        <div style="display:flex; gap:0.4rem;">
+                            <a href="{{ route('admin.page-generator.mockup', $custom->slug) }}" target="_blank" class="btn btn-secondary btn-sm" style="flex:1; justify-content:center;" title="Ver mockup">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            @if(auth()->user()->isAdmin())
+                                <form method="POST" action="{{ route('admin.page-generator.templates.destroy', $custom) }}" style="margin:0;" onsubmit="return confirm('Excluir o template?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Excluir template"><i class="fas fa-trash"></i></button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </details>
+    @endif
+
     <div class="preview-dock" id="previewDock">
         <div class="dock-bar">
             <div style="display:flex; align-items:center; gap:0.65rem;">
@@ -257,6 +299,21 @@
                             <a href="{{ route('admin.ai-studio', ['page' => $page->id]) }}" class="btn btn-secondary btn-sm" title="Editar esta página com IA">
                                 <i class="fas fa-wand-magic-sparkles"></i>
                             </a>
+                            @php
+                                $tplFile = !empty($tplInfo['custom'])
+                                    ? 'storage/app/templates/'.$page->template_name.'.blade.php'
+                                    : 'resources/views/gerador-template/'.$page->template_name.'.blade.php';
+                            @endphp
+                            @if(file_exists(base_path($tplFile)))
+                                <a href="{{ route('admin.ai-studio', ['page' => $page->id, 'mode' => 'app', 'file' => $tplFile]) }}" class="btn btn-secondary btn-sm" title="Editar o template desta página com IA">
+                                    <i class="fas fa-code"></i>
+                                </a>
+                            @endif
+                            @if(auth()->user()->isAdmin())
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="openSaveTemplateModal({{ $page->id }}, @json($page->lead->name ?? 'Página'), @json($page->template_name), @json($tplInfo['accent'] ?? '#7C5CFF'))" title="Salvar esta página como novo template">
+                                    <i class="fas fa-bookmark"></i>
+                                </button>
+                            @endif
                             <button type="button" class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('{{ $previewUrl }}').then(()=>showToast('Link copiado!','info'))" title="Copiar Link">
                                 <i class="fas fa-copy"></i>
                             </button>
@@ -340,6 +397,8 @@
             </form>
         </div>
     </div>
+
+    @include('partials.save-template-modal')
 @endsection
 
 @section('scripts')

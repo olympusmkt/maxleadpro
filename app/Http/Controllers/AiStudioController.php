@@ -40,28 +40,56 @@ class AiStudioController extends Controller
         }
 
         $presetPageId = $request->filled('page') ? (int) $request->query('page') : null;
+        $presetMode = in_array($request->query('mode'), ['page', 'app'], true) ? $request->query('mode') : 'page';
+        $presetFile = $request->filled('file') && $this->files->isAllowed((string) $request->query('file'))
+            ? (string) $request->query('file')
+            : null;
 
-        $pageOptions = $pages->map(fn ($p) => [
-            'id' => $p->id,
-            'name' => $p->lead->name ?? ('Lead #'.$p->lead_id),
-            'niche' => $p->lead->niche ?? '',
-            'template' => $p->template_name,
-            'sector' => SectorLibraryService::slug($p->lead->niche ?? ''),
-            'url' => route('admin.page-generator.preview', $p->id),
-        ])->values();
+        $templates = TemplateGeneratorService::getAvailableTemplates();
+        $defaultFiles = $this->studio->defaultContextFiles();
+        $initialFiles = array_values(array_unique(array_merge(
+            $defaultFiles,
+            $presetFile ? [$presetFile] : []
+        )));
+
+        $pageOptions = $pages->map(function ($p) use ($templates) {
+            $meta = $templates[$p->template_name] ?? null;
+            $isCustom = (bool) ($meta['custom'] ?? false);
+
+            return [
+                'id' => $p->id,
+                'name' => $p->lead->name ?? ('Lead #'.$p->lead_id),
+                'niche' => $p->lead->niche ?? '',
+                'template' => $p->template_name,
+                'template_name' => $meta['name'] ?? $p->template_name,
+                'accent' => $meta['accent'] ?? '#7C5CFF',
+                'is_custom' => $isCustom,
+                'base_template' => $meta['base_template'] ?? $p->template_name,
+                'template_file' => $isCustom
+                    ? (is_file(storage_path('app/templates/'.$p->template_name.'.blade.php'))
+                        ? 'storage/app/templates/'.$p->template_name.'.blade.php'
+                        : null)
+                    : 'resources/views/gerador-template/'.$p->template_name.'.blade.php',
+                'sector' => SectorLibraryService::slug($p->lead->niche ?? ''),
+                'url' => route('admin.page-generator.preview', $p->id),
+            ];
+        })->values();
 
         return view('admin.ai-studio', [
             'conversations' => $conversations,
             'pages' => $pages,
             'pageOptions' => $pageOptions,
-            'templates' => TemplateGeneratorService::getAvailableTemplates(),
+            'templates' => $templates,
             'sectorCatalog' => $sectorCatalog,
             'projectMap' => $this->studio->projectMap(),
-            'defaultFiles' => $this->studio->defaultContextFiles(),
+            'defaultFiles' => $defaultFiles,
+            'initialFiles' => $initialFiles,
             'settings' => $this->settings->masked(),
             'providers' => AiSettings::PROVIDERS,
             'selected' => $selected,
             'presetPageId' => $presetPageId,
+            'presetMode' => $presetMode,
+            'presetFile' => $presetFile,
             'isAdmin' => $request->user()?->isAdmin() ?? false,
         ]);
     }

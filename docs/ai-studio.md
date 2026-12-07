@@ -74,7 +74,8 @@ Arquivos editáveis (allowlist):
 
 ```
 app/**, resources/views/**, resources/css/**, resources/js/**,
-routes/**, config/**, database/migrations/**, public/css/**, public/js/**
+routes/**, config/**, database/migrations/**, public/css/**, public/js/**,
+storage/app/templates/**
 ```
 
 Bloqueados sempre: `.env`, `vendor/`, `storage/`, `node_modules/`,
@@ -82,7 +83,54 @@ Bloqueados sempre: `.env`, `vendor/`, `storage/`, `node_modules/`,
 
 A IA **não executa comandos de shell** e não acessa o banco diretamente.
 
-## 3. Imagens por setor
+## 3. Templates: editar e salvar o resultado aprovado
+
+### Editar o template de uma página
+No **AI Studio**, selecione a página e clique em **Editar template com IA**
+(ou use o atalho de código no card da página). O modo Código já abre com o
+Blade do template no contexto e a IA devolve o diff para aprovação.
+
+- Ex.: “reduza o espaço entre as seções, deixe o WhatsApp fixo no mobile e
+  melhore a hierarquia do hero”.
+- O arquivo editado é o Blade real do template (ex.:
+  `resources/views/gerador-template/template-base.blade.php`).
+- Nada é gravado até você clicar em **Aplicar alterações**.
+
+> No Docker, a edição do Blade vale para o container atual. Para tornar o
+> resultado permanente e reutilizável, use **Salvar como novo template**.
+
+### Salvar a página como novo template
+Depois de aprovar o resultado (conteúdo e/ou layout), clique em
+**Salvar como novo template**:
+
+- No card da página em **Páginas Geradas**; ou
+- No painel lateral do **AI Studio** (com a página selecionada).
+
+Preencha nome, categoria, selo, descrição, cor e ícone. O template passa a
+aparecer no catálogo de modelos (Estúdio, filtros e “Gerar Novo Modelo”).
+
+O que é salvo:
+
+- o **Blade do template** em `storage/app/templates/{slug}.blade.php`
+  (volume persistente no Docker);
+- a **copy aprovada** (opcional, marcada por padrão), com o nome do cliente,
+  nicho, telefone, e-mail e endereço trocados por placeholders;
+- os metadados no banco (`custom_templates`).
+
+Ao gerar uma página para outro lead com esse template:
+
+- o layout aprovado é mantido;
+- a copy aprovada é reutilizada com o novo nome/nicho/contatos;
+- imagens, cores de imagem, setor, logo e links do novo lead são preenchidos
+  automaticamente.
+
+Se desmarcar **“Incluir os textos aprovados”**, o template mantém somente o
+layout; o conteúdo é gerado pelo setor de cada lead.
+
+Templates salvos podem ser excluídos em **Páginas Geradas → Templates Salvos**
+(somente se nenhuma página estiver usando).
+
+## 4. Imagens por setor
 
 O acervo fica em `public/images/setores/` e segue o padrão:
 
@@ -124,7 +172,7 @@ Um lead com nicho "Fisioterapia" passa a usar esse acervo automaticamente.
 Para melhorar o reconhecimento (ex.: "fisio", "reabilitação"), adicione as
 palavras-chave em `app/Services/SectorLibraryService.php`.
 
-## 4. Limites e cuidados
+## 5. Limites e cuidados
 
 - Cada conversa envia no máximo 12 arquivos de contexto.
 - Cada proposta de código aplica no máximo 12 arquivos.
@@ -134,9 +182,12 @@ palavras-chave em `app/Services/SectorLibraryService.php`.
 - Operadores comuns podem editar conteúdo de páginas; apenas administradores
   editam código e configuração de IA.
 
-## 5. Estrutura técnica
+## 6. Estrutura técnica
 
 ```
+app/Services/SectorLibraryService.php
+app/Services/TemplateLibraryService.php   → salva/gerencia templates aprovados
+app/Models/CustomTemplate.php
 app/Http/Controllers/AiStudioController.php
 app/Services/Ai/AiClient.php          → chamadas OpenAI/Gemini/Anthropic
 app/Services/Ai/AiSettings.php        → configuração + criptografia da chave
@@ -147,7 +198,9 @@ app/Models/AiMessage.php
 app/Models/AiEditProposal.php
 app/Models/AiEditLog.php
 resources/views/admin/ai-studio.blade.php
+resources/views/partials/save-template-modal.blade.php
 database/migrations/2026_12_07_000100_create_ai_studio_tables.php
+database/migrations/2026_12_07_000200_create_custom_templates_table.php
 ```
 
 Após atualizar o código, rode:

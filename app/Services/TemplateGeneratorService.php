@@ -12,6 +12,22 @@ class TemplateGeneratorService
      */
     public static function getAvailableTemplates(): array
     {
+        $builtIn = self::builtInTemplates();
+
+        try {
+            $custom = app(TemplateLibraryService::class)->catalog();
+        } catch (\Throwable $e) {
+            $custom = [];
+        }
+
+        return array_merge($builtIn, $custom);
+    }
+
+    /**
+     * Templates nativos do sistema (arquivos em resources/views/gerador-template).
+     */
+    public static function builtInTemplates(): array
+    {
         return [
             'template-base' => [
                 'slug' => 'template-base',
@@ -240,7 +256,7 @@ class TemplateGeneratorService
         $ratingVal = $lead->rating > 0 ? number_format((float) $lead->rating, 1, ',', '').' ★' : '4,9 ★';
         $reviewsLbl = $lead->reviews_count > 0 ? "{$lead->reviews_count}+ Avaliações no Google" : 'Clientes Satisfeitos';
 
-        return [
+        $copy = [
             'TEMPLATE_NAME' => $templateName,
             'NOME_EMPRESA' => $brandName,
             'NICHO_EMPRESA' => $niche,
@@ -394,6 +410,27 @@ class TemplateGeneratorService
             'CTA_FINAL_BTN' => 'INICIAR ATENDIMENTO NO WHATSAPP',
             'FOOTER_SOBRE' => Str::limit($heroParagraph, 180),
         ];
+
+        if ($this->isCustomTemplate($templateName)) {
+            $library = app(TemplateLibraryService::class);
+            $copy = $library->applyBlueprint(
+                $copy,
+                $library->blueprint($templateName),
+                $lead,
+                $templateName
+            );
+        }
+
+        return $copy;
+    }
+
+    protected function isCustomTemplate(string $templateName): bool
+    {
+        try {
+            return app(TemplateLibraryService::class)->isCustom($templateName);
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     /**
@@ -517,6 +554,19 @@ class TemplateGeneratorService
 
         $templates = self::getAvailableTemplates();
         $accent = $templates[$templateName]['accent'] ?? '#0F766E';
+
+        if ($this->isCustomTemplate($templateName)) {
+            return $this->generateCopyData($fakeLead, [
+                'url' => 'https://verticesolucoes.com.br',
+                'brand_name' => 'Vértice Soluções',
+                'h1' => [],
+                'h2' => [],
+                'h3' => [],
+                'paragraphs' => [],
+                'images' => [],
+                'colors' => [],
+            ], $templateName);
+        }
 
         $scraped = [
             'url' => 'https://verticesolucoes.com.br',

@@ -7,6 +7,7 @@ use App\Models\Lead;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Ai\AiClient;
+use App\Services\TemplateGeneratorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -174,5 +175,182 @@ class AiStudioPageTest extends TestCase
         $conversation->assertJsonPath('status', 'success');
         $this->assertCount(2, $conversation->json('conversation.messages'));
         $this->assertCount(1, $conversation->json('conversation.proposals'));
+    }
+
+    public function test_admin_can_save_page_as_reusable_template(): void
+    {
+        $user = $this->adminUser();
+        $this->actingAs($user);
+
+        $lead = Lead::create([
+            'name' => 'Cliente Antigo Advocacia',
+            'niche' => 'Advocacia',
+            'phone' => '(11) 98888-7777',
+            'email' => 'contato@antigo.com.br',
+            'search_query' => 'advocacia',
+            'place_id' => 'teste-5',
+        ]);
+
+        $page = GeneratedPage::create([
+            'lead_id' => $lead->id,
+            'template_name' => 'template-base',
+            'copy_data' => [
+                'TEMPLATE_NAME' => 'template-base',
+                'NOME_EMPRESA' => 'Cliente Antigo Advocacia',
+                'NICHO_EMPRESA' => 'Advocacia',
+                'TELEFONE' => '(11) 98888-7777',
+                'EMAIL' => 'contato@antigo.com.br',
+                'HERO_TITULO' => 'Defesa jurídica de alto nível',
+                'HERO_PARAGRAFO' => 'Atendimento próximo da Cliente Antigo Advocacia.',
+                'SERVICO_CARD_1_TITULO' => 'Serviço aprovado',
+                'SERVICO_CARD_1_TEXTO' => 'Texto aprovado no template.',
+                'PRIMARY_COLOR' => '#1E3A5F',
+                'PRIMARY_CONTRAST' => '#FFFFFF',
+                'HERO_IMAGE' => '/images/setores/advogado-hero.jpg',
+            ],
+            'status' => 'published',
+        ]);
+
+        $response = $this->postJson('/admin/page-generator/'.$page->id.'/save-template', [
+            'name' => 'Advocacia Editorial Aprovado',
+            'category' => 'Autoridade & Serviços',
+            'badge' => 'Aprovado',
+            'description' => 'Layout aprovado para escritórios de advocacia.',
+            'include_copy' => 1,
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('status', 'success');
+        $slug = $response->json('template.slug');
+        $blade = storage_path('app/templates/'.$slug.'.blade.php');
+
+        try {
+            $this->assertDatabaseHas('custom_templates', ['slug' => $slug]);
+            $this->assertFileExists($blade);
+
+            $catalog = TemplateGeneratorService::getAvailableTemplates();
+            $this->assertArrayHasKey($slug, $catalog);
+            $this->assertTrue($catalog[$slug]['custom']);
+
+            $newLead = Lead::create([
+                'name' => 'Novo Cliente Advocacia',
+                'niche' => 'Advocacia',
+                'search_query' => 'advocacia',
+                'place_id' => 'teste-6',
+            ]);
+
+            $copy = app(TemplateGeneratorService::class)->generateCopyData(
+                $newLead,
+                ['url' => '', 'h1' => [], 'h2' => [], 'h3' => [], 'paragraphs' => [], 'images' => [], 'colors' => []],
+                $slug
+            );
+
+            $this->assertSame('Novo Cliente Advocacia', $copy['NOME_EMPRESA']);
+            $this->assertSame('Serviço aprovado', $copy['SERVICO_CARD_1_TITULO']);
+            $this->assertStringContainsString('Novo Cliente Advocacia', $copy['HERO_PARAGRAFO']);
+
+            $customPage = GeneratedPage::create([
+                'lead_id' => $newLead->id,
+                'template_name' => $slug,
+                'copy_data' => $copy,
+                'status' => 'published',
+            ]);
+
+            $this->get('/admin/page-generator/preview/'.$customPage->id)
+                ->assertOk()
+                ->assertSee('Serviço aprovado');
+        } finally {
+            if (is_file($blade)) {
+                unlink($blade);
+            }
+        }
+    }
+
+    public function test_non_admin_cannot_save_template(): void
+    {
+        $tenant = Tenant::create(['name' => 'Agência Operador']);
+        $user = User::factory()->create(['current_tenant_id' => $tenant->id]);
+        $user->tenants()->attach($tenant->id, ['role' => 'operator']);
+        $this->actingAs($user);
+
+        $lead = Lead::create([
+            'name' => 'Lead Teste',
+            'niche' => 'Advocacia',
+            'search_query' => 'advocacia',
+            'place_id' => 'teste-7',
+        ]);
+
+        $page = GeneratedPage::create([
+            'lead_id' => $lead->id,
+            'template_name' => 'template-base',
+            'copy_data' => ['HERO_TITULO' => 'Teste'],
+            'status' => 'published',
+        ]);
+
+        $response = $this->postJson('/admin/page-generator/'.$page->id.'/save-template', [
+            'name' => 'Template do Operador',
+        ]);
+
+        $response->assertForbidden();
+    }
+
+    public function test_page_mode_can_propose_template_edit_together_with_copy(): void
+    {
+        $user = $this->adminUser();
+        $this->actingAs($user);
+
+        $lead = Lead::create([
+            'name' => 'Cliente Misto',
+            'niche' => 'Consultoria',
+            'search_query' => 'consultoria',
+            'place_id' => 'teste-8',
+        ]);
+
+        $page = GeneratedPage::create([
+            'lead_id' => $lead->id,
+            'template_name' => 'template-base',
+            'copy_data' => [
+                'HERO_TITULO' => 'Antigo',
+                'HERO_PARAGRAFO' => 'Antigo',
+            ],
+            'status' => 'published',
+        ]);
+
+        $fake = new class extends AiClient
+        {
+            public function __construct() {}
+
+            public function complete(array $messages, bool $json = true): string
+            {
+                return json_encode([
+                    'reply' => 'Alterei o texto e propus um ajuste de layout.',
+                    'copy_patch' => ['HERO_TITULO' => 'Novo título'],
+                    'file_ops' => [[
+                        'path' => 'public/css/__ai_pending_test.css',
+                        'action' => 'write',
+                        'content' => "/* proposta de layout */\n",
+                    ]],
+                ], JSON_UNESCAPED_UNICODE);
+            }
+        };
+
+        $this->app->instance(AiClient::class, $fake);
+
+        $response = $this->postJson('/admin/ai-studio/chat', [
+            'mode' => 'page',
+            'page_id' => $page->id,
+            'prompt' => 'Mude o título e adicione um respiro no layout',
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('status', 'success');
+        $response->assertJsonCount(2, 'proposals');
+        $this->assertSame('copy', $response->json('proposals.0.kind'));
+        $this->assertSame('files', $response->json('proposals.1.kind'));
+        $this->assertSame('applied', $response->json('proposals.0.status'));
+        $this->assertSame('pending', $response->json('proposals.1.status'));
+        $this->assertFalse(file_exists(base_path('public/css/__ai_pending_test.css')));
+
+        $this->assertSame('Novo título', $page->fresh()->copy_data['HERO_TITULO']);
     }
 }

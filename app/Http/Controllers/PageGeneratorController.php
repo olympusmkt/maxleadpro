@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CustomTemplate;
 use App\Models\GeneratedPage;
 use App\Models\Lead;
 use App\Services\LeadIntelligenceService;
 use App\Services\SectorLibraryService;
 use App\Services\TemplateGeneratorService;
+use App\Services\TemplateLibraryService;
 use App\Services\WebSnifferService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -19,14 +21,18 @@ class PageGeneratorController extends Controller
 
     protected LeadIntelligenceService $intelligence;
 
+    protected TemplateLibraryService $library;
+
     public function __construct(
         WebSnifferService $snifferService,
         TemplateGeneratorService $templateService,
-        LeadIntelligenceService $intelligence
+        LeadIntelligenceService $intelligence,
+        TemplateLibraryService $library
     ) {
         $this->snifferService = $snifferService;
         $this->templateService = $templateService;
         $this->intelligence = $intelligence;
+        $this->library = $library;
     }
 
     /**
@@ -81,6 +87,7 @@ class PageGeneratorController extends Controller
         $allLeads = Lead::orderByDesc('profile_score')->orderBy('name')->get(['id', 'name', 'niche', 'website']);
         $sectorCatalog = SectorLibraryService::catalog();
         $sectorVariants = SectorLibraryService::availableVariants();
+        $customTemplates = $this->library->customTemplates();
 
         return view('admin.generated-pages', compact(
             'pages',
@@ -92,7 +99,8 @@ class PageGeneratorController extends Controller
             'templateFilter',
             'nicheFilter',
             'sectorCatalog',
-            'sectorVariants'
+            'sectorVariants',
+            'customTemplates'
         ));
     }
 
@@ -139,9 +147,8 @@ class PageGeneratorController extends Controller
         $lead = $page->lead;
 
         $templateName = $this->resolveValidTemplate($page->template_name);
-        $viewPath = 'gerador-template.'.$templateName;
 
-        return view($viewPath, [
+        return $this->renderTemplate($templateName, [
             'copyData' => $copyData,
             'lead' => $lead,
             'copy' => $copyData,
@@ -156,11 +163,24 @@ class PageGeneratorController extends Controller
         $validTemplate = $this->resolveValidTemplate($templateName);
         $copyData = $this->templateService->getMockupData($validTemplate);
 
-        return view('gerador-template.'.$validTemplate, [
+        return $this->renderTemplate($validTemplate, [
             'copyData' => $copyData,
             'copy' => $copyData,
             'lead' => null,
         ]);
+    }
+
+    /**
+     * Renderiza templates nativos (Blade em resources) ou salvos (storage/app/templates).
+     */
+    protected function renderTemplate(string $templateName, array $data)
+    {
+        $customPath = $this->library->bladePath($templateName);
+        if ($customPath) {
+            return view()->file($customPath, $data);
+        }
+
+        return view('gerador-template.'.$templateName, $data);
     }
 
     /**
@@ -270,6 +290,84 @@ class PageGeneratorController extends Controller
         }
 
         return redirect()->back()->with('success', $message);
+    }
+
+    /**
+     * Salva a página aprovada como um novo template reutilizável.
+     */
+    public function saveAsTemplate(Request $request, GeneratedPage $page)
+    {
+        abort_unless($request->user()?->isAdmin(), 403, 'Somente administradores podem salvar templates.');
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:120',
+            'category' => 'nullable|string|max:120',
+            'badge' => 'nullable|string|max:60',
+            'description' => 'nullable|string|max:600',
+            'accent' => 'nullable|string|max:20',
+            'surface' => 'nullable|string|max:20',
+            'icon' => 'nullable|string|max:60',
+            'base_template' => 'nullable|string|max:120',
+            'include_copy' => 'nullable|boolean',
+        ]);
+
+        try {
+            $template = $this->library->saveFromPage($page, $validated, $request->user());
+
+            $payload = [
+                'status' => 'success',
+                'message' => "Template '{$template->name}' salvo com sucesso! Ele já aparece no catálogo de modelos.",
+                'template' => [
+                    'id' => $template->id,
+                    'slug' => $template->slug,
+                    'name' => $template->name,
+                    'category' => $template->category,
+                    'badge' => $template->badge,
+                    'description' => $template->description,
+                    'accent' => $template->accent,
+                    'icon' => $template->icon,
+                    'base_template' => $template->base_template,
+                    'is_custom' => true,
+                ],
+                'preview_url' => route('admin.page-generator.mockup', $template->slug),
+                'studio_url' => route('admin.page-generator'),
+            ];
+
+            if ($request->expectsJson()) {
+                return response()->json($payload);
+            }
+
+            return redirect()->back()
+                ->with('success', $payload['message'])
+                ->with('generated_url', $payload['preview_url']);
+        } catch (\Throwable $e) {
+            Log::error('Erro ao salvar template aprovado: '.$e->getMessage(), ['page_id' => $page->id]);
+
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => $e->getMessage()], 422)
+                : redirect()->back()->with('error', 'Não foi possível salvar o template: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Remove um template salvo (somente se não estiver em uso).
+     */
+    public function destroyTemplate(Request $request, CustomTemplate $template)
+    {
+        abort_unless($request->user()?->isAdmin(), 403, 'Somente administradores podem excluir templates.');
+
+        try {
+            $name = $template->name;
+            $this->library->delete($template);
+
+            return $request->expectsJson()
+                ? response()->json(['status' => 'success', 'message' => "Template '{$name}' removido."])
+                : redirect()->back()->with('success', "Template '{$name}' removido.");
+        } catch (\Throwable $e) {
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => $e->getMessage()], 422)
+                : redirect()->back()->with('error', $e->getMessage());
+        }
     }
 
     /**
@@ -553,7 +651,12 @@ class PageGeneratorController extends Controller
 
     private function resolveValidTemplate(string $templateName): string
     {
-        $available = TemplateGeneratorService::getAvailableTemplates();
+        // Template salvo pelo operador (Blade em storage/app/templates).
+        if ($this->library->bladePath($templateName)) {
+            return $templateName;
+        }
+
+        $available = TemplateGeneratorService::builtInTemplates();
         if (isset($available[$templateName]) && view()->exists('gerador-template.'.$templateName)) {
             return $templateName;
         }

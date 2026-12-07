@@ -91,6 +91,8 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::post('/page-generator/{lead}/sniff', [PageGeneratorController::class, 'sniffAndGenerate'])->name('page-generator.sniff');
     Route::post('/page-generator/{lead}/manual', [PageGeneratorController::class, 'markForManual'])->name('page-generator.manual');
     Route::post('/page-generator/{page}/update-copy', [PageGeneratorController::class, 'updateCopy'])->name('page-generator.update-copy');
+    Route::post('/page-generator/{page}/save-template', [PageGeneratorController::class, 'saveAsTemplate'])->name('page-generator.save-template');
+    Route::delete('/page-generator/templates/{template}', [PageGeneratorController::class, 'destroyTemplate'])->name('page-generator.templates.destroy');
     Route::delete('/page-generator/{page}', [PageGeneratorController::class, 'destroy'])->name('page-generator.destroy');
 
     // MaxLead AI Studio — edição por prompt (conteúdo e código)

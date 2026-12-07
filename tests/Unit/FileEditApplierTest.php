@@ -28,6 +28,9 @@ class FileEditApplierTest extends TestCase
         $this->assertTrue($applier->isAllowed('resources/views/gerador-template/template-base.blade.php'));
         $this->assertTrue($applier->isAllowed('routes/web.php'));
         $this->assertTrue($applier->isAllowed('public/css/custom-admin.css'));
+        $this->assertTrue($applier->isAllowed('storage/app/templates/meu-template.blade.php'));
+        $this->assertFalse($applier->isAllowed('storage/app/templates/meu-template.php'));
+        $this->assertFalse($applier->isAllowed('storage/app/ai/settings.json'));
     }
 
     public function test_preview_rejects_search_that_is_not_found(): void
