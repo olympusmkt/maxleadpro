@@ -299,6 +299,18 @@ PROMPT;
                     ."\nPara adicionar uma seção entre Serviços e Diferenciais, por exemplo, use insert_before com search = <!-- AI-SECTION:diferenciais:start -->.";
                 $blocks[] = "TEMPLATE BLADE ATUAL ({$templateRelative}):\n```blade\n{$templateContent}\n```";
             }
+
+            $templateModel = app(TemplateLibraryService::class)->find($page->template_name);
+            if ($templateModel) {
+                $customVariables = app(TemplateLibraryService::class)->customVariablesFor($templateModel);
+                if (! empty($customVariables)) {
+                    $variableLines = [];
+                    foreach ($customVariables as $variable) {
+                        $variableLines[] = "- {$variable['key']} ({$variable['type']}): ".($variable['default'] ?: 'sem default');
+                    }
+                    $blocks[] = "VARIÁVEIS PERSONALIZADAS DESTE TEMPLATE (já mapeadas; use estes nomes em copy_patch):\n".implode("\n", $variableLines);
+                }
+            }
         } else {
             $blocks[] = "MODO: APLICAÇÃO (código-fonte)\nRevise os arquivos fornecidos e proponha file_ops precisos.";
             $map = $this->projectMap();

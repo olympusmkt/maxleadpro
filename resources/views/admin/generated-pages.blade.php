@@ -293,7 +293,7 @@
                             <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openDockPreview('{{ $previewUrl }}', '{{ addslashes($page->lead->name ?? 'Preview') }} — {{ $tplInfo['name'] }}')">
                                 <i class="fas fa-eye"></i> Preview
                             </button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick='openEditVarsModal({{ $page->id }}, @json($page->lead->name ?? "Página"), @json($copy))' title="Editar Variáveis Extraídas">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick='openEditVarsModal({{ $page->id }}, @json($page->lead->name ?? "Página"), @json($copy), @json($page->template_name))' title="Editar Variáveis Extraídas">
                                 <i class="fas fa-sliders"></i> Variáveis
                             </button>
                             <a href="{{ route('admin.ai-studio', ['page' => $page->id]) }}" class="btn btn-secondary btn-sm" title="Editar esta página com IA">
@@ -372,7 +372,7 @@
             <form id="editVarsForm" method="POST" action="#">
                 @csrf
                 @foreach($editableSchema as $groupName => $fields)
-                    <div style="margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+                    <div data-group="{{ \Illuminate\Support\Str::slug($groupName) }}" style="margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
                         <div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent); margin-bottom:0.75rem;">{{ $groupName }}</div>
                         <div class="grid-2" style="gap: 0.75rem;">
                             @foreach($fields as $varKey => $meta)
@@ -403,6 +403,12 @@
 
 @section('scripts')
 <script>
+    const CUSTOM_VARS = @json($customVariablesByTemplate ?? []);
+
+    document.addEventListener('template-saved', () => {
+        setTimeout(() => window.location.reload(), 1600);
+    });
+
     function openDockPreview(url, title) {
         const dock = document.getElementById('previewDock');
         dock.classList.add('open');
@@ -432,7 +438,7 @@
         return true;
     }
 
-    function openEditVarsModal(pageId, leadName, copyObj) {
+    function openEditVarsModal(pageId, leadName, copyObj, templateName) {
         document.getElementById('editVarsTitle').innerText = leadName;
         const form = document.getElementById('editVarsForm');
         form.action = `/admin/page-generator/${pageId}/update-copy`;
@@ -444,6 +450,64 @@
             }
             input.value = val;
         });
+
+        // O grupo de planos/preços só aparece em páginas que usam esse modelo.
+        const pricingGroup = form.querySelector('[data-group="planos-precos"]');
+        if (pricingGroup) {
+            const showPricing = String(templateName || '').startsWith('template-pricing') || !!copyObj['PLANO_1_NOME'];
+            pricingGroup.style.display = showPricing ? '' : 'none';
+        }
+
+        // Variáveis novas mapeadas no template personalizado (ex.: TRACKING_*).
+        form.querySelectorAll('.custom-vars-block').forEach(el => el.remove());
+        const vars = (CUSTOM_VARS && CUSTOM_VARS[templateName]) ? CUSTOM_VARS[templateName] : {};
+        const keys = Object.keys(vars);
+        if (keys.length > 0) {
+            const block = document.createElement('div');
+            block.className = 'custom-vars-block';
+            block.style.cssText = 'margin-bottom:1.25rem; padding-bottom:1rem; border-bottom:1px solid var(--border-color);';
+            block.innerHTML = `<div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent); margin-bottom:0.35rem;">Variáveis do Template</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:0.75rem;">Mapeadas automaticamente a partir das alterações feitas por prompt neste modelo.</div>
+                <div class="grid-2" style="gap:0.75rem;"></div>`;
+            const grid = block.querySelector('.grid-2');
+
+            keys.forEach(key => {
+                const meta = vars[key] || {};
+                const wrap = document.createElement('div');
+                const isWide = meta.type === 'textarea';
+                if (isWide) wrap.style.gridColumn = '1 / -1';
+
+                const label = document.createElement('label');
+                label.className = 'form-label';
+                label.textContent = meta.label || key;
+
+                let input;
+                if (meta.type === 'textarea') {
+                    input = document.createElement('textarea');
+                    input.rows = 2;
+                } else {
+                    input = document.createElement('input');
+                    input.type = meta.type === 'color' ? 'color' : 'text';
+                    if (meta.type === 'color') {
+                        input.style.height = '40px';
+                        input.style.padding = '4px';
+                    }
+                }
+                input.className = 'form-control';
+                input.name = `copy[${key}]`;
+                let value = copyObj[key] ?? meta.default ?? '';
+                if (meta.type === 'color' && !/^#[0-9a-fA-F]{6}$/.test(value)) value = '#7C5CFF';
+                input.value = value;
+
+                wrap.appendChild(label);
+                wrap.appendChild(input);
+                grid.appendChild(wrap);
+            });
+
+            const actions = form.querySelector('.modal-actions');
+            form.insertBefore(block, actions);
+        }
+
         document.getElementById('editVarsModal').classList.add('open');
     }
 </script>

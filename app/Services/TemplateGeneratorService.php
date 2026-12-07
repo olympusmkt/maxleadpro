@@ -79,6 +79,56 @@ class TemplateGeneratorService
                 'surface' => '#060B18',
                 'icon' => 'fa-shield-halved',
             ],
+            'template-pricing-pro' => [
+                'slug' => 'template-pricing-pro',
+                'name' => 'Pricing Pro Dark',
+                'category' => 'Planos & Preços',
+                'badge' => '3 Planos',
+                'description' => 'Página de planos em fundo escuro com 3 ofertas, destaque do plano principal, comparativo de itens, garantia e FAQ. Ideal para vender pacotes e recorrência.',
+                'accent' => '#F59E0B',
+                'surface' => '#0B0F1A',
+                'icon' => 'fa-tags',
+            ],
+            'template-pricing-local' => [
+                'slug' => 'template-pricing-local',
+                'name' => 'Pricing Local Light',
+                'category' => 'Planos & Preços',
+                'badge' => 'Conversão Local',
+                'description' => 'Página clara de preços para serviços locais, com 3 pacotes, ancoragem de valor, garantia, depoimentos e CTA direto no WhatsApp.',
+                'accent' => '#0F766E',
+                'surface' => '#F8FAFC',
+                'icon' => 'fa-receipt',
+            ],
+            'template-clinic-trust' => [
+                'slug' => 'template-clinic-trust',
+                'name' => 'Clínica Trust',
+                'category' => 'Saúde & Clínicas',
+                'badge' => 'Autoridade',
+                'description' => 'Layout clean para clínicas e consultórios, com prova de autoridade, especialidades, apresentação do especialista, depoimentos e agendamento por WhatsApp.',
+                'accent' => '#0D9488',
+                'surface' => '#FFFFFF',
+                'icon' => 'fa-stethoscope',
+            ],
+            'template-restaurant-menu' => [
+                'slug' => 'template-restaurant-menu',
+                'name' => 'Restaurante Menu',
+                'category' => 'Gastronomia & Delivery',
+                'badge' => 'Imersivo',
+                'description' => 'Experiência gastronômica com hero imersivo, destaques do cardápio, galeria do ambiente, etapas do pedido e CTA de reserva/delivery no WhatsApp.',
+                'accent' => '#B45309',
+                'surface' => '#FFF7ED',
+                'icon' => 'fa-utensils',
+            ],
+            'template-lead-express' => [
+                'slug' => 'template-lead-express',
+                'name' => 'Oferta Express',
+                'category' => 'Alta Conversão',
+                'badge' => 'WhatsApp',
+                'description' => 'Landing de oferta única, com urgência, benefícios escaneáveis, prova social, formulário curto e CTA fixo de WhatsApp para maximizar contatos.',
+                'accent' => '#EA580C',
+                'surface' => '#0B0F1A',
+                'icon' => 'fa-bolt',
+            ],
         ];
     }
 
@@ -87,7 +137,7 @@ class TemplateGeneratorService
      */
     public static function getEditableSchema(): array
     {
-        return [
+        $schema = [
             'Identidade & Cores' => [
                 'NOME_EMPRESA' => ['label' => 'Nome da Empresa', 'type' => 'text'],
                 'NICHO_EMPRESA' => ['label' => 'Nicho / Segmento', 'type' => 'text'],
@@ -125,6 +175,30 @@ class TemplateGeneratorService
                 'CTA_FINAL_BTN' => ['label' => 'CTA Final · Texto do Botão', 'type' => 'text'],
             ],
         ];
+
+        $pricing = [
+            'PRICING_TAG' => ['label' => 'Preços · Tag', 'type' => 'text'],
+            'PRICING_TITULO' => ['label' => 'Preços · Título', 'type' => 'text'],
+            'PRICING_SUBTITULO' => ['label' => 'Preços · Subtítulo', 'type' => 'textarea'],
+            'PRICING_NOTA' => ['label' => 'Preços · Observação', 'type' => 'text'],
+            'PRICING_GARANTIA' => ['label' => 'Preços · Garantia', 'type' => 'text'],
+        ];
+
+        for ($plan = 1; $plan <= 3; $plan++) {
+            $pricing["PLANO_{$plan}_NOME"] = ['label' => "Plano {$plan} · Nome", 'type' => 'text'];
+            $pricing["PLANO_{$plan}_DESCRICAO"] = ['label' => "Plano {$plan} · Descrição", 'type' => 'text'];
+            $pricing["PLANO_{$plan}_PRECO"] = ['label' => "Plano {$plan} · Preço", 'type' => 'text'];
+            $pricing["PLANO_{$plan}_PERIODO"] = ['label' => "Plano {$plan} · Período", 'type' => 'text'];
+            $pricing["PLANO_{$plan}_DESTAQUE"] = ['label' => "Plano {$plan} · Selo (opcional)", 'type' => 'text'];
+            $pricing["PLANO_{$plan}_CTA"] = ['label' => "Plano {$plan} · Botão", 'type' => 'text'];
+            for ($item = 1; $item <= 5; $item++) {
+                $pricing["PLANO_{$plan}_ITEM_{$item}"] = ['label' => "Plano {$plan} · Item {$item}", 'type' => 'text'];
+            }
+        }
+
+        $schema['Planos & Preços'] = $pricing;
+
+        return $schema;
     }
 
     /**
@@ -340,6 +414,46 @@ class TemplateGeneratorService
             'BENEFICIO_4' => $sector['benefits'][3] ?? 'Soluções pensadas para gerar resultado concreto',
             'BENEFICIO_EXTRA' => "Na {$brandName}, cada projeto é conduzido com método, transparência e foco total na sua satisfação.",
 
+            // Pricing / Plans (editáveis no modelo de preços)
+            'PRICING_TAG' => 'Planos & Investimento',
+            'PRICING_TITULO' => 'Escolha o plano ideal para o seu momento',
+            'PRICING_SUBTITULO' => "Valores de referência para projetos em {$niche}. Ajuste os planos e preços conforme a sua tabela comercial.",
+            'PRICING_NOTA' => 'Valores de exemplo. Personalize os planos, preços e itens no editor antes de publicar.',
+            'PRICING_GARANTIA' => 'Transparência total: escopo, prazos e valores definidos antes de começar.',
+            'PLANO_1_NOME' => 'Essencial',
+            'PLANO_1_DESCRICAO' => 'Para começar com o essencial e validar o resultado.',
+            'PLANO_1_PRECO' => 'R$ 497',
+            'PLANO_1_PERIODO' => 'projeto',
+            'PLANO_1_DESTAQUE' => '',
+            'PLANO_1_CTA' => 'Começar agora',
+            'PLANO_1_ITEM_1' => $resolvedServices[0]['title'],
+            'PLANO_1_ITEM_2' => $resolvedServices[1]['title'],
+            'PLANO_1_ITEM_3' => 'Atendimento direto pelo WhatsApp',
+            'PLANO_1_ITEM_4' => 'Diagnóstico inicial incluso',
+            'PLANO_1_ITEM_5' => 'Entrega ágil e objetiva',
+            'PLANO_2_NOME' => 'Profissional',
+            'PLANO_2_DESCRICAO' => 'O plano mais escolhido por quem quer resultado consistente.',
+            'PLANO_2_PRECO' => 'R$ 997',
+            'PLANO_2_PERIODO' => 'projeto',
+            'PLANO_2_DESTAQUE' => 'Mais escolhido',
+            'PLANO_2_CTA' => 'Quero este plano',
+            'PLANO_2_ITEM_1' => $resolvedServices[0]['title'],
+            'PLANO_2_ITEM_2' => $resolvedServices[1]['title'],
+            'PLANO_2_ITEM_3' => $resolvedServices[2]['title'],
+            'PLANO_2_ITEM_4' => $resolvedServices[3]['title'],
+            'PLANO_2_ITEM_5' => 'Acompanhamento próximo durante o projeto',
+            'PLANO_3_NOME' => 'Premium',
+            'PLANO_3_DESCRICAO' => 'Estratégia completa, prioridade e acompanhamento dedicado.',
+            'PLANO_3_PRECO' => 'R$ 1.997',
+            'PLANO_3_PERIODO' => 'projeto',
+            'PLANO_3_DESTAQUE' => 'Estratégico',
+            'PLANO_3_CTA' => 'Falar com especialista',
+            'PLANO_3_ITEM_1' => $resolvedServices[0]['title'],
+            'PLANO_3_ITEM_2' => $resolvedServices[1]['title'],
+            'PLANO_3_ITEM_3' => $resolvedServices[2]['title'],
+            'PLANO_3_ITEM_4' => $resolvedServices[3]['title'],
+            'PLANO_3_ITEM_5' => $resolvedServices[4]['title'],
+
             // Services (6 dynamic cards)
             'SERVICOS_TAG' => 'Nossas Soluções',
             'SERVICOS_TITULO' => "Soluções completas em {$niche}",
@@ -541,9 +655,16 @@ class TemplateGeneratorService
             return self::getLfResolveCopyData();
         }
 
+        $mockNiche = match ($templateName) {
+            'template-clinic-trust' => 'Clínica Médica',
+            'template-restaurant-menu' => 'Restaurante',
+            'template-lead-express' => 'Serviços Especializados',
+            default => 'Consultoria Empresarial',
+        };
+
         $fakeLead = new Lead([
             'name' => 'Vértice Soluções & Consultoria',
-            'niche' => 'Consultoria Empresarial',
+            'niche' => $mockNiche,
             'phone' => '(11) 99999-0000',
             'email' => 'contato@verticesolucoes.com.br',
             'address' => 'Av. Paulista, 1500 — Bela Vista, São Paulo/SP',

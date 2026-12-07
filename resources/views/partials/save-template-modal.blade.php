@@ -1,5 +1,6 @@
 @php
     $saveTemplateUrl = route('admin.page-generator.save-template', 'PAGE');
+    $saveTemplateLibraryUrl = route('admin.templates');
 @endphp
 
 <div id="saveTemplateModal" class="modal-overlay" onclick="if(event.target === this) this.classList.remove('open')">
@@ -71,6 +72,7 @@
 
 <script>
     const SAVE_TEMPLATE_URL = @json($saveTemplateUrl);
+    const SAVE_TEMPLATE_LIBRARY_URL = @json($saveTemplateLibraryUrl);
 
     function openSaveTemplateModal(pageId, pageName, baseTemplate, accent) {
         if (!pageId) {
@@ -137,6 +139,7 @@
                 result.style.display = 'block';
                 result.innerHTML = `<div style="color:#86EFAC; font-weight:700; margin-bottom:0.35rem;">✓ ${data.message}${data.template?.used_on_page ? ' Esta página agora usa o novo template.' : ''}</div>
                     <a href="${data.preview_url}" target="_blank" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i> Ver mockup</a>
+                    <a href="${SAVE_TEMPLATE_LIBRARY_URL}" class="btn btn-secondary btn-sm"><i class="fas fa-layer-group"></i> Biblioteca</a>
                     <a href="${data.studio_url}" class="btn btn-primary btn-sm"><i class="fas fa-wand-magic-sparkles"></i> Ir ao Estúdio</a>`;
                 if (typeof showToast === 'function') showToast(data.message, 'success');
                 document.dispatchEvent(new CustomEvent('template-saved', { detail: data.template }));

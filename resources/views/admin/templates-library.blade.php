@@ -1,0 +1,224 @@
+@extends('layouts.admin')
+
+@section('title', 'Biblioteca de Modelos')
+@section('header_title', 'Biblioteca de Modelos')
+@section('header_subtitle', 'Modelos prontos e personalizados criados a partir do seu histórico. Reaproveite, adapte e gere páginas sem gastar novos prompts.')
+
+@section('header_actions')
+    <a href="{{ route('admin.page-generator') }}" class="btn btn-secondary btn-sm"><i class="fas fa-wand-magic-sparkles"></i> Estúdio de Páginas</a>
+    <a href="{{ route('admin.ai-studio') }}" class="btn btn-primary btn-sm"><i class="fas fa-robot"></i> AI Studio</a>
+@endsection
+
+@section('styles')
+<style>
+    .lib-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .lib-stat { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: flex; align-items: center; gap: 0.9rem; }
+    .lib-stat-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: var(--primary-soft); color: var(--primary); }
+    .lib-stat strong { display: block; font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+    .lib-stat span { font-size: 0.76rem; color: var(--text-secondary); }
+    .lib-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+    .lib-tab { border: 1px solid var(--border-color); background: rgba(255,255,255,0.02); color: var(--text-secondary); border-radius: 999px; padding: 0.45rem 0.9rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .lib-tab.active { background: var(--primary-soft); color: #FFF; border-color: rgba(124,92,255,0.5); }
+    .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+    .lib-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.05rem; display: flex; flex-direction: column; position: relative; overflow: hidden; transition: var(--transition); }
+    .lib-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(300px 140px at 8% 0%, color-mix(in srgb, var(--card-accent, #7C5CFF) 18%, transparent), transparent 70%); opacity: 0.6; pointer-events: none; }
+    .lib-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--card-accent, #7C5CFF) 45%, var(--border-color)); }
+    .lib-card > * { position: relative; }
+    .lib-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+    .lib-icon { width: 34px; height: 34px; border-radius: 9px; background: color-mix(in srgb, var(--card-accent, #7C5CFF) 16%, transparent); color: var(--card-accent, #7C5CFF); display: flex; align-items: center; justify-content: center; border: 1px solid color-mix(in srgb, var(--card-accent, #7C5CFF) 30%, transparent); }
+    .lib-badges { display: flex; gap: 0.25rem; flex-wrap: wrap; justify-content: flex-end; }
+    .lib-name { font-size: 0.9rem; font-weight: 800; margin-top: 0.6rem; color: var(--text-primary); line-height: 1.25; }
+    .lib-cat { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; margin-top: 0.15rem; }
+    .lib-desc { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5; margin-top: 0.5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 50px; }
+    .lib-meta { font-size: 0.68rem; color: var(--text-muted); margin-top: 0.55rem; }
+    .lib-vars { display: flex; gap: 0.25rem; flex-wrap: wrap; margin-top: 0.55rem; max-height: 54px; overflow: hidden; }
+    .lib-var { font-size: 0.6rem; padding: 0.1rem 0.38rem; border-radius: 999px; border: 1px solid var(--border-color); color: var(--text-muted); background: rgba(255,255,255,0.02); }
+    .lib-actions { display: flex; gap: 0.35rem; margin-top: auto; padding-top: 0.75rem; flex-wrap: wrap; }
+    .lib-empty { border: 1px dashed var(--border-color); border-radius: 14px; padding: 2rem; text-align: center; color: var(--text-muted); font-size: 0.82rem; grid-column: 1 / -1; }
+    @media (max-width: 640px) { .lib-grid { grid-template-columns: 1fr; } }
+</style>
+@endsection
+
+@section('content')
+    <div class="lib-stats">
+        <div class="lib-stat"><div class="lib-stat-icon"><i class="fas fa-layer-group"></i></div><div><strong>{{ $stats['builtin'] }}</strong><span>Modelos prontos</span></div></div>
+        <div class="lib-stat"><div class="lib-stat-icon" style="background:rgba(236,72,153,0.15); color:#F9A8D4;"><i class="fas fa-bookmark"></i></div><div><strong>{{ $stats['custom'] }}</strong><span>Personalizados salvos</span></div></div>
+        <div class="lib-stat"><div class="lib-stat-icon" style="background:var(--success-soft); color:#6EE7B7;"><i class="fas fa-code-branch"></i></div><div><strong>{{ $stats['variables'] }}</strong><span>Variáveis novas mapeadas</span></div></div>
+        <div class="lib-stat"><div class="lib-stat-icon" style="background:var(--info-soft); color:#7DD3FC;"><i class="fas fa-images"></i></div><div><strong>{{ $stats['sectors'] }}</strong><span>Setores no acervo</span></div></div>
+    </div>
+
+    <div class="lib-tabs">
+        <button type="button" class="lib-tab active" data-filter="all" onclick="filterLibrary('all', this)">Todos ({{ $stats['builtin'] + $stats['custom'] }})</button>
+        <button type="button" class="lib-tab" data-filter="ready" onclick="filterLibrary('ready', this)">Prontos ({{ $stats['builtin'] }})</button>
+        <button type="button" class="lib-tab" data-filter="custom" onclick="filterLibrary('custom', this)">Personalizados ({{ $stats['custom'] }})</button>
+    </div>
+
+    <div class="lib-grid" id="libraryGrid">
+        @foreach($builtIn as $slug => $tpl)
+            <div class="lib-card" data-kind="ready" style="--card-accent: {{ $tpl['accent'] ?? '#7C5CFF' }};">
+                <div class="lib-top">
+                    <div class="lib-icon"><i class="fas {{ $tpl['icon'] ?? 'fa-layer-group' }}"></i></div>
+                    <div class="lib-badges">
+                        <span class="badge badge-neutral" style="font-size:0.58rem;">Pronto</span>
+                        <span class="badge badge-primary" style="font-size:0.58rem;">{{ $tpl['badge'] ?? 'Modelo' }}</span>
+                    </div>
+                </div>
+                <div class="lib-name">{{ $tpl['name'] }}</div>
+                <div class="lib-cat">{{ $tpl['category'] ?? 'Modelo' }}</div>
+                <div class="lib-desc">{{ $tpl['description'] ?? '' }}</div>
+                <div class="lib-actions">
+                    <a href="{{ route('admin.page-generator.mockup', $slug) }}" target="_blank" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i> Mockup</a>
+                    <a href="{{ route('admin.page-generator', ['template' => $slug]) }}" class="btn btn-primary btn-sm" style="flex:1; justify-content:center;"><i class="fas fa-bolt"></i> Usar no Estúdio</a>
+                </div>
+            </div>
+        @endforeach
+
+        @forelse($customTemplates as $custom)
+            @php $vars = $customVariablesByTemplate[$custom->slug] ?? []; @endphp
+            <div class="lib-card" data-kind="custom" data-name="{{ $custom->name }}" style="--card-accent: {{ $custom->accent ?? '#EC4899' }};">
+                <div class="lib-top">
+                    <div class="lib-icon"><i class="fas {{ $custom->icon ?: 'fa-bookmark' }}"></i></div>
+                    <div class="lib-badges">
+                        <span class="badge badge-success" style="font-size:0.58rem;">Personalizado</span>
+                        @if(count($vars) > 0)
+                            <span class="badge badge-info" style="font-size:0.58rem;">{{ count($vars) }} variáveis</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="lib-name">{{ $custom->name }}</div>
+                <div class="lib-cat">{{ $custom->category }} · base {{ $custom->base_template }}</div>
+                <div class="lib-desc">{{ $custom->description }}</div>
+                <div class="lib-meta"><i class="fas fa-clock"></i> {{ $custom->created_at?->format('d/m/Y H:i') }} · {{ $custom->badge }}</div>
+
+                @if(count($vars) > 0)
+                    <div class="lib-vars" title="{{ implode(', ', array_keys($vars)) }}">
+                        @foreach(array_slice($vars, 0, 8) as $var)
+                            <span class="lib-var">{{ $var['label'] }}</span>
+                        @endforeach
+                        @if(count($vars) > 8)
+                            <span class="lib-var">+{{ count($vars) - 8 }}</span>
+                        @endif
+                    </div>
+                @endif
+
+                <div class="lib-actions">
+                    <a href="{{ route('admin.page-generator.mockup', $custom->slug) }}" target="_blank" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i></a>
+                    <a href="{{ route('admin.page-generator', ['template' => $custom->slug]) }}" class="btn btn-primary btn-sm" style="flex:1; justify-content:center;"><i class="fas fa-bolt"></i> Usar</a>
+                    @if(auth()->user()->isAdmin())
+                        <button type="button" class="btn btn-secondary btn-sm" title="Duplicar para adaptar sem novo prompt"
+                            onclick="openDuplicateModal({{ $custom->id }}, this.closest('.lib-card').dataset.name)">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <form method="POST" action="{{ route('admin.page-generator.templates.destroy', $custom) }}" style="margin:0;" onsubmit="return confirm('Excluir este modelo personalizado?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger btn-sm" title="Excluir"><i class="fas fa-trash"></i></button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        @empty
+            <div class="lib-empty">
+                <i class="fas fa-bookmark" style="font-size:1.8rem; opacity:0.35; display:block; margin-bottom:0.6rem;"></i>
+                Nenhum modelo personalizado ainda. Edite uma página com o AI Studio, aprove e clique em <strong>Salvar como novo template</strong>.
+                <div style="margin-top:0.8rem;"><a href="{{ route('admin.ai-studio') }}" class="btn btn-primary btn-sm"><i class="fas fa-robot"></i> Abrir AI Studio</a></div>
+            </div>
+        @endforelse
+    </div>
+
+    <!-- Modal: duplicar modelo personalizado -->
+    <div id="duplicateModal" class="modal-overlay" onclick="if(event.target === this) this.classList.remove('open')">
+        <div class="modal-box" style="max-width:480px;">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-copy" style="color:var(--accent);"></i> Adaptar modelo</h3>
+                <button type="button" class="modal-close" onclick="document.getElementById('duplicateModal').classList.remove('open')"><i class="fas fa-times"></i></button>
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-secondary); line-height:1.55; margin-bottom:0.9rem;">
+                Cria uma cópia do modelo <strong>sem gastar novos prompts</strong>. Depois ajuste o que precisar no AI Studio e use no Estúdio.
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nome do novo modelo *</label>
+                <input type="text" id="duplicateName" class="form-control" maxlength="120">
+            </div>
+            <div id="duplicateResult" style="font-size:0.78rem; display:none; margin-bottom:0.6rem;"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('duplicateModal').classList.remove('open')">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="duplicateBtn" onclick="submitDuplicate()"><i class="fas fa-copy"></i> Criar cópia</button>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@section('scripts')
+<script>
+    const DUP_URL = @json(route('admin.templates.duplicate', 'TEMPLATE'));
+    let duplicateId = null;
+
+    function filterLibrary(kind, btn) {
+        document.querySelectorAll('.lib-tab').forEach(tab => tab.classList.toggle('active', tab === btn));
+        document.querySelectorAll('#libraryGrid .lib-card').forEach(card => {
+            card.style.display = (kind === 'all' || card.dataset.kind === kind) ? '' : 'none';
+        });
+        document.querySelectorAll('#libraryGrid .lib-empty').forEach(empty => {
+            empty.style.display = (kind === 'custom' || kind === 'all') ? '' : 'none';
+        });
+    }
+
+    function openDuplicateModal(id, name) {
+        duplicateId = id;
+        document.getElementById('duplicateName').value = name + ' — Adaptado';
+        document.getElementById('duplicateResult').style.display = 'none';
+        document.getElementById('duplicateResult').innerHTML = '';
+        document.getElementById('duplicateModal').classList.add('open');
+        setTimeout(() => document.getElementById('duplicateName').select(), 50);
+    }
+
+    async function submitDuplicate() {
+        const name = document.getElementById('duplicateName').value.trim();
+        const result = document.getElementById('duplicateResult');
+        const button = document.getElementById('duplicateBtn');
+
+        if (!name) {
+            result.style.display = 'block';
+            result.innerHTML = '<span style="color:#FCA5A5;">Informe um nome.</span>';
+            return;
+        }
+
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Criando...';
+
+        try {
+            const response = await fetch(DUP_URL.replace('TEMPLATE', duplicateId), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({ name }),
+            });
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                result.style.display = 'block';
+                result.innerHTML = `<div style="color:#86EFAC; font-weight:700; margin-bottom:0.4rem;">✓ ${data.message}</div>
+                    <a href="${data.template.studio_url}" class="btn btn-primary btn-sm"><i class="fas fa-bolt"></i> Usar no Estúdio</a>
+                    <a href="${data.template.preview_url}" target="_blank" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i> Mockup</a>`;
+                if (typeof showToast === 'function') showToast(data.message, 'success');
+                setTimeout(() => window.location.reload(), 1800);
+            } else {
+                const validation = data.errors ? Object.values(data.errors).flat().join(' ') : '';
+                result.style.display = 'block';
+                result.innerHTML = `<span style="color:#FCA5A5;">${data.message || validation || 'Falha ao criar cópia.'}</span>`;
+            }
+        } catch (error) {
+            result.style.display = 'block';
+            result.innerHTML = `<span style="color:#FCA5A5;">Erro: ${error.message}</span>`;
+        } finally {
+            button.disabled = false;
+            button.innerHTML = '<i class="fas fa-copy"></i> Criar cópia';
+        }
+    }
+</script>
+@endsection

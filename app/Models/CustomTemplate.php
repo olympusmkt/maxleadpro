@@ -22,11 +22,13 @@ class CustomTemplate extends Model
         'base_template',
         'blade_path',
         'default_copy',
+        'custom_variables',
         'created_by',
     ];
 
     protected $casts = [
         'default_copy' => 'array',
+        'custom_variables' => 'array',
     ];
 
     public function creator()

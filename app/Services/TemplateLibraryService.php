@@ -100,6 +100,8 @@ class TemplateLibraryService
                 'custom' => true,
                 'base_template' => $template->base_template,
                 'created_by' => $template->created_by,
+                'custom_variables' => $template->custom_variables ?? [],
+                'custom_variables_count' => count($template->custom_variables ?? []),
             ];
         }
 
@@ -189,10 +191,20 @@ class TemplateLibraryService
         $absoluteBlade = storage_path('app/'.$relativeBlade);
         File::ensureDirectoryExists(dirname($absoluteBlade));
         File::put($absoluteBlade, File::get($source));
+        $bladeContent = File::get($absoluteBlade);
 
         $blueprint = [];
-        if (($data['include_copy'] ?? true)) {
+        if ($data['include_copy'] ?? true) {
             $blueprint = $this->extractBlueprint($page->copy_data ?? [], $page->lead);
+        }
+
+        // Mapeia variáveis novas introduzidas pelo prompt/template e garante
+        // que os defaults do Blade entrem na copy aprovada.
+        $customVariables = $this->extractCustomVariables($bladeContent, $blueprint);
+        foreach ($customVariables as $key => $meta) {
+            if (! array_key_exists($key, $blueprint) && ($meta['default'] ?? '') !== '') {
+                $blueprint[$key] = $meta['default'];
+            }
         }
 
         $template = CustomTemplate::create([
@@ -208,6 +220,7 @@ class TemplateLibraryService
             'base_template' => $baseTemplate,
             'blade_path' => $relativeBlade,
             'default_copy' => $blueprint ?: null,
+            'custom_variables' => $customVariables ?: null,
             'created_by' => $user?->id,
         ]);
 
@@ -236,6 +249,183 @@ class TemplateLibraryService
         }
 
         $template->delete();
+    }
+
+    /**
+     * Cria uma variação editável de um template salvo (sem gastar prompt).
+     */
+    public function duplicate(CustomTemplate $template, string $name, ?User $user = null): CustomTemplate
+    {
+        $slug = $this->uniqueSlug($name);
+        $source = $this->bladePath($template->slug);
+
+        if (! $source) {
+            throw new RuntimeException('O Blade deste template não foi encontrado.');
+        }
+
+        $relativeBlade = 'templates/'.$slug.'.blade.php';
+        $absoluteBlade = storage_path('app/'.$relativeBlade);
+        File::ensureDirectoryExists(dirname($absoluteBlade));
+        File::put($absoluteBlade, File::get($source));
+
+        return CustomTemplate::create([
+            'slug' => $slug,
+            'name' => $name,
+            'category' => $template->category,
+            'badge' => $template->badge ?: 'Personalizado',
+            'description' => $template->description,
+            'accent' => $template->accent,
+            'surface' => $template->surface,
+            'icon' => $template->icon,
+            'base_template' => $template->base_template,
+            'blade_path' => $relativeBlade,
+            'default_copy' => $template->default_copy,
+            'custom_variables' => $template->custom_variables,
+            'created_by' => $user?->id,
+        ]);
+    }
+
+    /**
+     * Variáveis personalizadas de um template salvo. Se ainda não foram
+     * mapeadas, faz o parse do Blade e persiste o resultado.
+     *
+     * @return array<string, array{key:string,label:string,type:string,default:string}>
+     */
+    public function customVariablesFor(CustomTemplate $template): array
+    {
+        if (is_array($template->custom_variables) && ! empty($template->custom_variables)) {
+            return $template->custom_variables;
+        }
+
+        $path = $this->bladePath($template->slug);
+        if (! $path) {
+            return [];
+        }
+
+        $variables = $this->extractCustomVariables(File::get($path), $template->default_copy ?? []);
+        if (! empty($variables)) {
+            $template->custom_variables = $variables;
+            $template->saveQuietly();
+        }
+
+        return $variables;
+    }
+
+    /**
+     * Encontra no Blade as variáveis que não fazem parte do schema padrão.
+     * Ex.: TRACKING_TAG, EXPERIENCIA_TITULO, etc. introduzidas por prompt.
+     *
+     * @return array<string, array{key:string,label:string,type:string,default:string}>
+     */
+    public function extractCustomVariables(string $blade, array $blueprint = []): array
+    {
+        $known = $this->standardKeys();
+
+        preg_match_all('/\$c\s*\[\s*[\'"]([A-Z0-9_]+)[\'"]\s*\]/u', $blade, $matches);
+        $used = array_values(array_unique($matches[1] ?? []));
+        $variables = [];
+
+        foreach ($used as $key) {
+            if (isset($known[$key]) || in_array($key, self::DYNAMIC_KEYS, true)) {
+                continue;
+            }
+
+            $default = $blueprint[$key] ?? $this->extractBladeDefault($blade, $key);
+            $variables[$key] = [
+                'key' => $key,
+                'label' => Str::headline(str_replace('_', ' ', mb_strtolower($key))),
+                'type' => $this->guessVariableType($key),
+                'default' => is_scalar($default) ? (string) $default : '',
+            ];
+        }
+
+        // Também mapeia chaves novas que existem na copy aprovada mas não
+        // aparecem no Blade (ex.: campos usados por JS/condicionais).
+        foreach ($blueprint as $key => $value) {
+            if (isset($known[$key]) || in_array($key, self::DYNAMIC_KEYS, true) || isset($variables[$key])) {
+                continue;
+            }
+            if (! is_string($key) || ! preg_match('/^[A-Z0-9_]+$/', $key)) {
+                continue;
+            }
+            $variables[$key] = [
+                'key' => $key,
+                'label' => Str::headline(str_replace('_', ' ', mb_strtolower($key))),
+                'type' => $this->guessVariableType($key),
+                'default' => is_scalar($value) ? (string) $value : '',
+            ];
+        }
+
+        ksort($variables);
+
+        return $variables;
+    }
+
+    /**
+     * Chaves que já fazem parte do contrato padrão de copy dos templates.
+     *
+     * @return array<string, bool>
+     */
+    protected function standardKeys(): array
+    {
+        $keys = [];
+
+        foreach (TemplateGeneratorService::getEditableSchema() as $group) {
+            foreach (array_keys($group) as $key) {
+                $keys[$key] = true;
+            }
+        }
+
+        foreach (self::DYNAMIC_KEYS as $key) {
+            $keys[$key] = true;
+        }
+
+        foreach (['SERVICO_CARD', 'DIFERENCIAL', 'BENEFICIO', 'METRIC', 'FAQ', 'DEPOIMENTO', 'MARQUEE', 'MENU', 'PLANO'] as $prefix) {
+            $max = match ($prefix) {
+                'SERVICO_CARD' => 6,
+                'DIFERENCIAL', 'BENEFICIO', 'METRIC', 'FAQ' => 4,
+                'DEPOIMENTO' => 3,
+                'MARQUEE' => 6,
+                'MENU' => 4,
+                'PLANO' => 3,
+                default => 0,
+            };
+
+            for ($i = 1; $i <= $max; $i++) {
+                $keys["{$prefix}_{$i}_TITULO"] = true;
+                $keys["{$prefix}_{$i}_TEXTO"] = true;
+                $keys["{$prefix}_{$i}_VAL"] = true;
+                $keys["{$prefix}_{$i}_LBL"] = true;
+                $keys["{$prefix}_{$i}_PERGUNTA"] = true;
+                $keys["{$prefix}_{$i}_RESPOSTA"] = true;
+                $keys["{$prefix}_{$i}_NOME"] = true;
+                $keys["{$prefix}_{$i}_TIPO"] = true;
+                $keys["{$prefix}_{$i}"] = true;
+            }
+        }
+
+        return $keys;
+    }
+
+    protected function extractBladeDefault(string $blade, string $key): string
+    {
+        $pattern = '/\$c\s*\[\s*[\'"]'.preg_quote($key, '/').'[\'"]\s*\]\s*\?\?\s*([\'"])(.*?)\1/su';
+
+        if (preg_match($pattern, $blade, $matches)) {
+            return (string) ($matches[2] ?? '');
+        }
+
+        return '';
+    }
+
+    protected function guessVariableType(string $key): string
+    {
+        return match (true) {
+            str_contains($key, 'COLOR') => 'color',
+            str_contains($key, 'URL'), str_contains($key, 'IMAGE'), str_contains($key, 'LINK') => 'url',
+            str_contains($key, 'TEXTO'), str_contains($key, 'PARAGRAFO'), str_contains($key, 'DESCRICAO'), str_contains($key, 'SUBTITULO') => 'textarea',
+            default => 'text',
+        };
     }
 
     /**

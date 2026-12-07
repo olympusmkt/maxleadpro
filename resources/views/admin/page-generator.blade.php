@@ -5,6 +5,9 @@
 @section('header_subtitle', 'Escolha um modelo, gere páginas para um ou vários leads e acompanhe a fila manual e o acervo por setor.')
 
 @section('header_actions')
+    <a href="{{ route('admin.templates') }}" class="btn btn-secondary btn-sm">
+        <i class="fas fa-layer-group"></i> Biblioteca
+    </a>
     <a href="{{ route('admin.page-generator.generated') }}" class="btn btn-secondary btn-sm">
         <i class="fas fa-globe"></i> Páginas Geradas
     </a>
@@ -77,6 +80,9 @@
     }
     .tpl-card:hover { border-color: color-mix(in srgb, var(--tpl-accent, #7C5CFF) 55%, var(--border-color)); transform: translateY(-2px); }
     .tpl-card.active { border-color: var(--tpl-accent, #7C5CFF); box-shadow: 0 0 0 1px var(--tpl-accent, #7C5CFF), 0 18px 40px -28px var(--tpl-accent, #7C5CFF); background: color-mix(in srgb, var(--tpl-accent, #7C5CFF) 8%, var(--bg-card)); }
+    .tpl-filters { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+    .tpl-filter { border: 1px solid var(--border-color); background: rgba(255,255,255,0.02); color: var(--text-secondary); border-radius: 999px; padding: 0.3rem 0.7rem; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
+    .tpl-filter.active { background: var(--primary-soft); color: #FFF; border-color: rgba(124,92,255,0.5); }
     .tpl-top { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 0.4rem; }
     .tpl-icon {
         width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
@@ -259,14 +265,23 @@
                         <div id="selectedTemplateLabel" style="font-size:0.74rem; color:var(--text-secondary);"></div>
                     </div>
 
+                    <div class="tpl-filters">
+                        <button type="button" class="tpl-filter active" onclick="filterTemplates('all', this)">Todos ({{ count($templates) }})</button>
+                        <button type="button" class="tpl-filter" onclick="filterTemplates('ready', this)">Prontos ({{ count($templates) - $stats['custom_templates'] }})</button>
+                        <button type="button" class="tpl-filter" onclick="filterTemplates('custom', this)">Personalizados ({{ $stats['custom_templates'] }})</button>
+                    </div>
+
                     <div class="tpl-grid" id="templateGrid">
                         @foreach($templates as $slug => $tpl)
-                            <div class="tpl-card {{ $loop->first ? 'active' : '' }}" data-slug="{{ $slug }}" data-name="{{ $tpl['name'] }}" style="--tpl-accent: {{ $tpl['accent'] ?? '#7C5CFF' }};" onclick="selectTemplate('{{ $slug }}', this)">
+                            <div class="tpl-card {{ $loop->first ? 'active' : '' }}" data-slug="{{ $slug }}" data-name="{{ $tpl['name'] }}" data-kind="{{ !empty($tpl['custom']) ? 'custom' : 'ready' }}" style="--tpl-accent: {{ $tpl['accent'] ?? '#7C5CFF' }};" onclick="selectTemplate('{{ $slug }}', this)">
                                 <div class="tpl-top">
                                     <div class="tpl-icon"><i class="fas {{ $tpl['icon'] ?? 'fa-layer-group' }}"></i></div>
                                     <div style="display:flex; gap:0.25rem; align-items:center;">
                                         @if(!empty($tpl['custom']))
-                                            <span class="badge badge-success" style="font-size:0.58rem;">Salvo</span>
+                                            <span class="badge badge-success" style="font-size:0.58rem;">Personalizado</span>
+                                            @if(!empty($tpl['custom_variables_count']))
+                                                <span class="badge badge-info" style="font-size:0.58rem;">{{ $tpl['custom_variables_count'] }} var.</span>
+                                            @endif
                                         @endif
                                         <button type="button" class="tpl-eye" title="Ver mockup" onclick="event.stopPropagation(); openTemplatePreview('{{ $slug }}', this.closest('.tpl-card').dataset.name)">
                                             <i class="fas fa-eye"></i>
@@ -571,8 +586,16 @@
     const STUDIO = {
         template: @json(array_key_first($templates)),
         templateName: @json($templates[array_key_first($templates)]['name'] ?? 'Modelo'),
+        presetTemplate: @json($presetTemplate),
         mockupUrl: @json(route('admin.page-generator.mockup', 'SLUG')),
     };
+
+    function filterTemplates(kind, btn) {
+        document.querySelectorAll('.tpl-filter').forEach(tab => tab.classList.toggle('active', tab === btn));
+        document.querySelectorAll('#templateGrid .tpl-card').forEach(card => {
+            card.style.display = (kind === 'all' || card.dataset.kind === kind) ? '' : 'none';
+        });
+    }
 
     function selectTemplate(slug, el) {
         STUDIO.template = slug;
@@ -690,7 +713,10 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        const first = document.querySelector('#templateGrid .tpl-card');
+        const preset = STUDIO.presetTemplate
+            ? document.querySelector(`#templateGrid .tpl-card[data-slug="${STUDIO.presetTemplate}"]`)
+            : null;
+        const first = preset || document.querySelector('#templateGrid .tpl-card');
         if (first) selectTemplate(first.dataset.slug, first);
         filterLeads();
         syncSelected();

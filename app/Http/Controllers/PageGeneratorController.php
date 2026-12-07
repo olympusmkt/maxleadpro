@@ -66,6 +66,11 @@ class PageGeneratorController extends Controller
         $niches = $leads->pluck('niche')->filter()->unique()->sort()->values();
         $manualLeads = $leads->where('manual_page_required', true)->take(6)->values();
 
+        $presetTemplate = $request->query('template');
+        if (! is_string($presetTemplate) || ! isset($templates[$presetTemplate])) {
+            $presetTemplate = null;
+        }
+
         return view('admin.page-generator', compact(
             'leads',
             'templates',
@@ -74,8 +79,73 @@ class PageGeneratorController extends Controller
             'recentPages',
             'stats',
             'niches',
-            'manualLeads'
+            'manualLeads',
+            'presetTemplate'
         ));
+    }
+
+    /**
+     * Biblioteca completa de modelos: prontos + personalizados.
+     */
+    public function templatesLibrary(Request $request)
+    {
+        $builtIn = TemplateGeneratorService::builtInTemplates();
+        $customTemplates = $this->library->customTemplates();
+        $customVariablesByTemplate = $customTemplates->mapWithKeys(
+            fn ($template) => [$template->slug => $this->library->customVariablesFor($template)]
+        );
+        $sectorCatalog = SectorLibraryService::catalog();
+        $customVariablesTotal = $customVariablesByTemplate->sum(fn ($vars) => count($vars));
+
+        $stats = [
+            'builtin' => count($builtIn),
+            'custom' => $customTemplates->count(),
+            'variables' => $customVariablesTotal,
+            'sectors' => count($sectorCatalog),
+        ];
+
+        return view('admin.templates-library', compact(
+            'builtIn',
+            'customTemplates',
+            'customVariablesByTemplate',
+            'sectorCatalog',
+            'stats'
+        ));
+    }
+
+    /**
+     * Duplica um modelo personalizado para adaptação sem novo prompt.
+     */
+    public function duplicateTemplate(Request $request, CustomTemplate $template)
+    {
+        abort_unless($request->user()?->isAdmin(), 403, 'Somente administradores podem duplicar templates.');
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:120',
+        ]);
+
+        try {
+            $copy = $this->library->duplicate($template, $validated['name'], $request->user());
+
+            $payload = [
+                'status' => 'success',
+                'message' => "Modelo '{$copy->name}' criado. Ajuste o que precisar e use no Estúdio.",
+                'template' => [
+                    'slug' => $copy->slug,
+                    'name' => $copy->name,
+                    'studio_url' => route('admin.page-generator', ['template' => $copy->slug]),
+                    'preview_url' => route('admin.page-generator.mockup', $copy->slug),
+                ],
+            ];
+
+            return $request->expectsJson()
+                ? response()->json($payload)
+                : redirect()->back()->with('success', $payload['message']);
+        } catch (\Throwable $e) {
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => $e->getMessage()], 422)
+                : redirect()->back()->with('error', $e->getMessage());
+        }
     }
 
     /**
@@ -116,6 +186,9 @@ class PageGeneratorController extends Controller
         $sectorCatalog = SectorLibraryService::catalog();
         $sectorVariants = SectorLibraryService::availableVariants();
         $customTemplates = $this->library->customTemplates();
+        $customVariablesByTemplate = $customTemplates->mapWithKeys(
+            fn ($template) => [$template->slug => $this->library->customVariablesFor($template)]
+        );
 
         return view('admin.generated-pages', compact(
             'pages',
@@ -128,7 +201,8 @@ class PageGeneratorController extends Controller
             'nicheFilter',
             'sectorCatalog',
             'sectorVariants',
-            'customTemplates'
+            'customTemplates',
+            'customVariablesByTemplate'
         ));
     }
 

@@ -79,6 +79,10 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::post('/financial/{lead}/clear', [FinancialController::class, 'clearFinancial'])->name('financial.clear');
     Route::get('/financial/{lead}/contract-preview', [FinancialController::class, 'contractPreview'])->name('financial.contract-preview');
 
+    // Biblioteca de Modelos (prontos + personalizados)
+    Route::get('/templates', [PageGeneratorController::class, 'templatesLibrary'])->name('templates');
+    Route::post('/templates/{template}/duplicate', [PageGeneratorController::class, 'duplicateTemplate'])->name('templates.duplicate');
+
     // Page Generator Studio & Generated Pages
     Route::get('/page-generator', [PageGeneratorController::class, 'index'])->name('page-generator');
     Route::get('/page-generator/generated', [PageGeneratorController::class, 'generatedPages'])->name('page-generator.generated');
