@@ -21,6 +21,10 @@
     .img-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
     .img-tab { border: 1px solid var(--border-color); background: rgba(255,255,255,0.02); color: var(--text-secondary); border-radius: 999px; padding: 0.45rem 0.95rem; font-size: 0.78rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; }
     .img-tab.active { background: var(--primary-soft); color: #FFF; border-color: rgba(124,92,255,0.5); }
+    .img-guide { display: flex; gap: 1rem; flex-wrap: wrap; border: 1px solid var(--border-color); background: linear-gradient(90deg, rgba(124,92,255,0.08), rgba(34,211,238,0.04)); border-radius: 10px; padding: 0.55rem 0.85rem; font-size: 0.73rem; color: var(--text-secondary); margin-bottom: 1rem; }
+    .img-guide span { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .img-guide b { color: var(--text-primary); }
+    .img-guide i { color: var(--accent); }
 
     .img-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 1.1rem; align-items: start; }
     .img-panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); overflow: hidden; min-width: 0; }
@@ -132,6 +136,11 @@
     </div>
 
     @if($tab === 'sectors')
+        <div class="img-guide">
+            <span><i class="fas fa-1"></i> <b>Escolha o setor</b> na lista</span>
+            <span><i class="fas fa-2"></i> <b>Envie ou substitua</b> as 4 imagens</span>
+            <span><i class="fas fa-3"></i> <b>Aplique nas páginas</b> existentes</span>
+        </div>
         <div class="img-layout">
             <aside class="img-panel">
                 <div class="img-panel-head">
@@ -245,6 +254,11 @@
             </section>
         </div>
     @elseif($tab === 'bank')
+        <div class="img-guide">
+            <span><i class="fas fa-1"></i> <b>Envie a imagem</b> com nome e categoria</span>
+            <span><i class="fas fa-2"></i> <b>Organize</b> pelo filtro de categoria</span>
+            <span><i class="fas fa-3"></i> <b>Use na aba Cliente</b> pelo seletor Biblioteca</span>
+        </div>
         <div class="img-panel" style="margin-bottom:1rem;">
             <div class="img-panel-head">
                 <div class="img-panel-title"><i class="fas fa-cloud-arrow-up"></i> Enviar para o banco geral</div>
@@ -323,6 +337,11 @@
             </div>
         </div>
     @else
+        <div class="img-guide">
+            <span><i class="fas fa-1"></i> <b>Escolha a página</b> do cliente</span>
+            <span><i class="fas fa-2"></i> <b>Troque cada slot</b> com site, setor, banco, URL ou upload</span>
+            <span><i class="fas fa-3"></i> <b>Salve</b> e confira o preview</span>
+        </div>
         <div class="page-layout">
             <aside class="img-panel">
                 <div class="img-panel-head"><div class="img-panel-title"><i class="fas fa-user-pen"></i> Cliente</div></div>
