@@ -707,7 +707,10 @@ class TemplateGeneratorService
         };
 
         foreach (['HERO_IMAGE' => 'hero', 'ABOUT_IMAGE' => 'sobre', 'SERVICES_IMAGE' => 'servicos'] as $key => $variant) {
-            if (! empty($images[$variant]) && $isGeneric($copy[$key] ?? null)) {
+            $current = (string) ($copy[$key] ?? '');
+            $isSectorImage = str_starts_with($current, '/images/setores/') || str_starts_with($current, '/storage/images/setores/');
+
+            if (! empty($images[$variant]) && ($isGeneric($current) || ($isSectorImage && $current !== $images[$variant]))) {
                 $copy[$key] = $images[$variant];
             }
         }

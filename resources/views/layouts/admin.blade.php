@@ -114,6 +114,13 @@
                     </a>
                 </li>
 
+                <li class="nav-item {{ Request::routeIs('admin.images') ? 'active' : '' }}">
+                    <a href="{{ route('admin.images') }}">
+                        <i class="fas fa-images"></i>
+                        <span>Biblioteca de Imagens</span>
+                    </a>
+                </li>
+
                 <li class="nav-item {{ Request::routeIs('admin.ai-studio') ? 'active' : '' }}">
                     <a href="{{ route('admin.ai-studio') }}" style="background: {{ Request::routeIs('admin.ai-studio') ? '' : 'linear-gradient(90deg, rgba(124,92,255,0.16), rgba(34,211,238,0.06))' }}; border-color: {{ Request::routeIs('admin.ai-studio') ? '' : 'rgba(124,92,255,0.32)' }}; color: #F8FAFC; font-weight: 700;">
                         <i class="fas fa-wand-magic-sparkles" style="color: var(--accent);"></i>

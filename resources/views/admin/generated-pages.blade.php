@@ -275,9 +275,9 @@
                         @endif
                         <div style="position:absolute; top:10px; left:10px; display:flex; gap:6px; flex-wrap:wrap; max-width:calc(100% - 20px);">
                             <span class="badge badge-primary" style="background:rgba(9,11,16,0.85);">{{ $tplInfo['name'] }}</span>
-                            <span class="badge {{ $imageSource === 'client' ? 'badge-success' : 'badge-neutral' }}" style="background:rgba(9,11,16,0.85); font-size:0.62rem;" title="Fonte das imagens da página">
-                                <i class="fas {{ $imageSource === 'client' ? 'fa-image' : 'fa-images' }}"></i>
-                                {{ $imageSource === 'client' ? 'Imagens do site'.($clientImagesCount > 0 ? ' ('.$clientImagesCount.')' : '') : 'Imagens do setor' }}
+                            <span class="badge {{ $imageSource === 'client' ? 'badge-success' : ($imageSource === 'sector' ? 'badge-neutral' : 'badge-warning') }}" style="background:rgba(9,11,16,0.85); font-size:0.62rem;" title="Fonte das imagens da página">
+                                <i class="fas {{ $imageSource === 'client' ? 'fa-image' : ($imageSource === 'sector' ? 'fa-images' : 'fa-pen-nib') }}"></i>
+                                {{ $imageSource === 'client' ? 'Imagens do site'.($clientImagesCount > 0 ? ' ('.$clientImagesCount.')' : '') : ($imageSource === 'sector' ? 'Imagens do setor' : 'Imagens escolhidas') }}
                             </span>
                         </div>
                         <div style="position:absolute; bottom:10px; right:10px; display:flex; gap:4px; background:rgba(9,11,16,0.8); padding:4px 6px; border-radius:8px;">

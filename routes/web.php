@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AiStudioController;
 use App\Http\Controllers\Api\LeadWebhookController;
 use App\Http\Controllers\FinancialController;
+use App\Http\Controllers\ImageLibraryController;
 use App\Http\Controllers\MessageTemplateController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PageGeneratorController;
@@ -82,6 +83,17 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     // Biblioteca de Modelos (prontos + personalizados)
     Route::get('/templates', [PageGeneratorController::class, 'templatesLibrary'])->name('templates');
     Route::post('/templates/{template}/duplicate', [PageGeneratorController::class, 'duplicateTemplate'])->name('templates.duplicate');
+
+    // Biblioteca de Imagens (setores, banco geral e imagens por cliente)
+    Route::get('/images', [ImageLibraryController::class, 'index'])->name('images');
+    Route::post('/images/sector', [ImageLibraryController::class, 'uploadSector'])->name('images.sector.upload');
+    Route::delete('/images/sector', [ImageLibraryController::class, 'deleteSector'])->name('images.sector.delete');
+    Route::post('/images/sector/apply', [ImageLibraryController::class, 'applySector'])->name('images.sector.apply');
+    Route::post('/images/bank', [ImageLibraryController::class, 'uploadBank'])->name('images.bank.upload');
+    Route::delete('/images/bank/{asset}', [ImageLibraryController::class, 'deleteBank'])->name('images.bank.delete');
+    Route::get('/images/pages/{page}', [ImageLibraryController::class, 'pageImages'])->name('images.pages.show');
+    Route::post('/images/pages/{page}', [ImageLibraryController::class, 'updatePage'])->name('images.pages.update');
+    Route::post('/images/pages/{page}/upload', [ImageLibraryController::class, 'uploadClient'])->name('images.pages.upload');
 
     // Page Generator Studio & Generated Pages
     Route::get('/page-generator', [PageGeneratorController::class, 'index'])->name('page-generator');

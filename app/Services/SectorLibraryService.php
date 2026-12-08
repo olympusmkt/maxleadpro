@@ -708,51 +708,100 @@ class SectorLibraryService
         return $images;
     }
 
+    protected static array $assetCache = [];
+
+    public static function flushAssetCache(): void
+    {
+        self::$assetCache = [];
+    }
+
     /**
      * URL pública de um asset de setor, se o arquivo existir.
+     * Prioriza uploads feitos pelo admin em storage/app/public (persistentes
+     * no Docker) e depois o acervo nativo em public/images/setores.
      */
     public static function asset(string $slug, string $variant): ?string
     {
-        static $cache = [];
-
         $slug = preg_replace('/[^a-z0-9\-]/', '', strtolower($slug)) ?: self::DEFAULT_SECTOR;
         $variant = preg_replace('/[^a-z0-9\-]/', '', strtolower($variant)) ?: 'hero';
         $key = $slug.'|'.$variant;
 
-        if (array_key_exists($key, $cache)) {
-            return $cache[$key];
+        if (array_key_exists($key, self::$assetCache)) {
+            return self::$assetCache[$key];
         }
 
-        $directory = public_path('images/setores');
-        foreach (['jpg', 'jpeg', 'png', 'webp', 'avif'] as $extension) {
-            $relative = "images/setores/{$slug}-{$variant}.{$extension}";
-            if (is_file(public_path($relative))) {
-                return $cache[$key] = '/'.$relative;
+        $sources = [
+            ['dir' => storage_path('app/public/images/setores'), 'url' => '/storage/images/setores'],
+            ['dir' => public_path('images/setores'), 'url' => '/images/setores'],
+        ];
+
+        foreach ($sources as $source) {
+            foreach (['jpg', 'jpeg', 'png', 'webp', 'avif'] as $extension) {
+                $file = "{$slug}-{$variant}.{$extension}";
+                if (is_file($source['dir'].'/'.$file)) {
+                    return self::$assetCache[$key] = $source['url'].'/'.$file;
+                }
             }
         }
 
-        return $cache[$key] = null;
+        return self::$assetCache[$key] = null;
+    }
+
+    public static function hasUploadedOverride(string $slug, string $variant): bool
+    {
+        $slug = preg_replace('/[^a-z0-9\-]/', '', strtolower($slug)) ?: self::DEFAULT_SECTOR;
+        $variant = preg_replace('/[^a-z0-9\-]/', '', strtolower($variant)) ?: 'hero';
+
+        foreach (['jpg', 'jpeg', 'png', 'webp', 'avif'] as $extension) {
+            if (is_file(storage_path("app/public/images/setores/{$slug}-{$variant}.{$extension}"))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function uploadedVariants(string $slug): array
+    {
+        $uploaded = [];
+        foreach (['hero', 'sobre', 'servicos', 'cta'] as $variant) {
+            if (self::hasUploadedOverride($slug, $variant)) {
+                $uploaded[] = $variant;
+            }
+        }
+
+        return $uploaded;
     }
 
     /**
      * Todas as variantes de imagem publicadas, agrupadas por slug.
+     * Uploads em storage sobrescrevem as imagens nativas.
      *
      * @return array<string, array<string, string>>
      */
     public static function availableVariants(): array
     {
-        $directory = public_path('images/setores');
-        if (! is_dir($directory)) {
-            return [];
-        }
-
         $found = [];
-        foreach (glob($directory.'/*') ?: [] as $file) {
-            $name = basename($file);
-            if (! preg_match('/^([a-z0-9\-]+)-(hero|sobre|servicos|cta)\.(jpe?g|png|webp|avif)$/i', $name, $matches)) {
+        $sources = [
+            ['dir' => public_path('images/setores'), 'url' => '/images/setores'],
+            ['dir' => storage_path('app/public/images/setores'), 'url' => '/storage/images/setores'],
+        ];
+
+        foreach ($sources as $source) {
+            if (! is_dir($source['dir'])) {
                 continue;
             }
-            $found[strtolower($matches[1])][strtolower($matches[2])] = '/images/setores/'.$name;
+
+            foreach (glob($source['dir'].'/*') ?: [] as $file) {
+                $name = basename($file);
+                if (! preg_match('/^([a-z0-9\-]+)-(hero|sobre|servicos|cta)\.(jpe?g|png|webp|avif)$/i', $name, $matches)) {
+                    continue;
+                }
+                $found[strtolower($matches[1])][strtolower($matches[2])] = $source['url'].'/'.$name;
+            }
         }
 
         return $found;
@@ -768,19 +817,25 @@ class SectorLibraryService
         $catalog = [];
 
         foreach ($sectors as $slug => $sector) {
+            $files = $variants[$slug] ?? [];
+            $uploaded = array_filter($files, fn ($url) => str_starts_with($url, '/storage/'));
+
             $catalog[] = [
                 'slug' => $slug,
                 'label' => $sector['label'],
                 'accent' => $sector['accent'],
                 'icon' => $sector['icon'],
-                'images' => array_keys($variants[$slug] ?? []),
-                'image_count' => count($variants[$slug] ?? []),
+                'images' => array_keys($files),
+                'image_count' => count($files),
+                'uploaded_count' => count($uploaded),
+                'has_uploads' => ! empty($uploaded),
             ];
         }
 
         // Setores descobertos por arquivo mas ainda sem playbook.
         foreach ($variants as $slug => $files) {
             if (! isset($sectors[$slug])) {
+                $uploaded = array_filter($files, fn ($url) => str_starts_with($url, '/storage/'));
                 $catalog[] = [
                     'slug' => $slug,
                     'label' => Str::headline(str_replace('-', ' ', $slug)),
@@ -788,6 +843,8 @@ class SectorLibraryService
                     'icon' => 'fa-image',
                     'images' => array_keys($files),
                     'image_count' => count($files),
+                    'uploaded_count' => count($uploaded),
+                    'has_uploads' => ! empty($uploaded),
                 ];
             }
         }
