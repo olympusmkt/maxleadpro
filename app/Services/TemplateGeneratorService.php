@@ -243,30 +243,15 @@ class TemplateGeneratorService
         // Images (smart assignment: Logo vs Hero vs About vs Services)
         // Prioriza fotos reais do site do cliente; quando não existem (ou são
         // genéricas/ícones), usa o acervo do setor em public/images/setores.
-        $allImages = array_values(array_filter($scrapedData['images'] ?? []));
         $logoUrl = $scrapedData['logo_url'] ?? null;
-        $nonLogoImages = array_values(array_filter($allImages, fn ($img) => $img !== $logoUrl));
-        $usableImages = array_values(array_filter($nonLogoImages, fn ($img) => $this->isUsableImage($img)));
-
-        $heroCandidate = $this->isUsableImage($scrapedData['hero_image'] ?? null)
-            ? $scrapedData['hero_image']
-            : ($usableImages[0] ?? null);
-
-        $contentImages = array_values(array_unique(array_filter(array_merge(
-            [$heroCandidate],
-            $usableImages
-        ))));
-
-        $heroImage = $contentImages[0] ?? $sectorImages['hero'];
-        $aboutImage = $contentImages[1] ?? ($sectorImages['sobre'] ?: $heroImage);
-        $servicesImage = $contentImages[2] ?? ($sectorImages['servicos'] ?: $heroImage);
-        $galleryImages = ! empty($contentImages)
-            ? array_slice($contentImages, 0, 6)
-            : array_values(array_filter([
-                $sectorImages['hero'],
-                $sectorImages['sobre'],
-                $sectorImages['servicos'],
-            ]));
+        $images = $this->resolveContentImages($scrapedData, $niche, $logoUrl);
+        $allImages = $images['all'];
+        $heroImage = $images['hero'];
+        $aboutImage = $images['about'];
+        $servicesImage = $images['services'];
+        $galleryImages = $images['gallery'];
+        $imageSource = $images['source'];
+        $clientImagesCount = $images['client_count'];
 
         // Registration & CNPJ
         $registration = ! empty($scrapedData['registrations'])
@@ -362,6 +347,8 @@ class TemplateGeneratorService
             'ABOUT_IMAGE' => $aboutImage,
             'SERVICES_IMAGE' => $servicesImage,
             'GALLERY_IMAGES' => $galleryImages,
+            'IMAGE_SOURCE' => $imageSource,
+            'CLIENT_IMAGES_COUNT' => $clientImagesCount,
             'sector_images' => $sectorImages,
             'scraped_images' => $allImages,
             'scraped_colors' => ! empty($scrapedData['colors']) ? $scrapedData['colors'] : [$primaryColor, $secondaryColor],
@@ -558,12 +545,17 @@ class TemplateGeneratorService
         }
 
         $url = trim($url);
-        if ($url === '' || str_starts_with(strtolower($url), 'data:')) {
+        $lower = strtolower($url);
+        if ($url === '' || str_starts_with($lower, 'data:') || str_starts_with($lower, 'blob:')) {
             return false;
         }
 
-        $lower = strtolower($url);
-        foreach (['sprite', 'favicon', 'logo', 'icon-', 'icon.', 'pixel', 'tracking', 'spacer', 'placeholder', 'avatar', 'whatsapp', 'facebook', 'instagram', 'linkedin', 'youtube', 'loading'] as $needle) {
+        foreach ([
+            'sprite', 'favicon', 'logo', 'logotipo', 'brand', 'icon', 'pixel', 'tracking',
+            'spacer', 'placeholder', 'avatar', 'whatsapp', 'whats', 'facebook', 'instagram',
+            'linkedin', 'youtube', 'loading', 'loader', 'spinner', 'transparent', 'blur_',
+            '.woff', '.woff2', '.ttf', '.otf', '.eot', '.css', '.js',
+        ] as $needle) {
             if (str_contains($lower, $needle)) {
                 return false;
             }
@@ -573,14 +565,120 @@ class TemplateGeneratorService
             return false;
         }
 
-        // Imagens minúsculas (ícones) costumam vir com w/width pequenos.
-        if (preg_match('/(?:[?&](?:w|width)=)([1-9][0-9]?)(?:&|$)/', $lower, $m)) {
-            if ((int) $m[1] <= 160) {
-                return false;
-            }
+        [$width, $height] = $this->imageDimensionsFromUrl($url);
+        if ($width > 0 && $height > 0 && ($width < 300 || $height < 200)) {
+            return false;
+        }
+        if ($width > 0 && $height === 0 && $width < 300) {
+            return false;
+        }
+        if ($height > 0 && $width === 0 && $height < 200) {
+            return false;
         }
 
         return true;
+    }
+
+    /**
+     * Resolve as imagens de conteúdo (hero, sobre, serviços, galeria) priorizando
+     * o site do cliente e caindo para o acervo do setor quando necessário.
+     *
+     * @return array{hero:string,about:string,services:string,gallery:array<int,string>,all:array<int,string>,source:string,client_count:int}
+     */
+    public function resolveContentImages(array $scrapedData, ?string $niche, ?string $logoUrl = null): array
+    {
+        $allImages = array_values(array_filter($scrapedData['images'] ?? []));
+        $nonLogoImages = array_values(array_filter($allImages, fn ($img) => $img !== $logoUrl));
+        $usableImages = array_values(array_filter($nonLogoImages, fn ($img) => $this->isUsableImage($img)));
+
+        $heroCandidate = $this->isUsableImage($scrapedData['hero_image'] ?? null)
+            ? $scrapedData['hero_image']
+            : null;
+
+        $contentImages = array_values(array_unique(array_filter(array_merge(
+            [$heroCandidate],
+            $usableImages
+        ))));
+
+        $sectorImages = SectorLibraryService::imagesFor($niche);
+
+        $heroImage = $contentImages[0] ?? $sectorImages['hero'];
+        $aboutImage = $contentImages[1] ?? ($sectorImages['sobre'] ?: $heroImage);
+        $servicesImage = $contentImages[2] ?? ($sectorImages['servicos'] ?: $heroImage);
+        $galleryImages = ! empty($contentImages)
+            ? array_slice($contentImages, 0, 6)
+            : array_values(array_filter([
+                $sectorImages['hero'],
+                $sectorImages['sobre'],
+                $sectorImages['servicos'],
+            ]));
+
+        return [
+            'hero' => $heroImage,
+            'about' => $aboutImage,
+            'services' => $servicesImage,
+            'gallery' => $galleryImages,
+            'all' => $allImages,
+            'source' => ! empty($contentImages) ? 'client' : 'sector',
+            'client_count' => count($contentImages),
+        ];
+    }
+
+    /**
+     * Atualiza as imagens de uma página já existente a partir do site atual
+     * do cliente. Preserva o restante da copy.
+     */
+    public function applyClientImagesToCopy(array $copy, Lead $lead, array $scrapedData): array
+    {
+        $resolved = $this->resolveContentImages($scrapedData, $lead->niche, $scrapedData['logo_url'] ?? null);
+
+        if (! empty($resolved['all'])) {
+            $copy['scraped_images'] = $resolved['all'];
+        }
+        if (! empty($scrapedData['colors'])) {
+            $copy['scraped_colors'] = array_values($scrapedData['colors']);
+        }
+
+        if ($resolved['source'] === 'client') {
+            $copy['HERO_IMAGE'] = $resolved['hero'];
+            $copy['ABOUT_IMAGE'] = $resolved['about'];
+            $copy['SERVICES_IMAGE'] = $resolved['services'];
+            $copy['GALLERY_IMAGES'] = $resolved['gallery'];
+            $copy['IMAGE_SOURCE'] = 'client';
+            $copy['CLIENT_IMAGES_COUNT'] = $resolved['client_count'];
+        } else {
+            $copy['CLIENT_IMAGES_COUNT'] = 0;
+            $hero = (string) ($copy['HERO_IMAGE'] ?? '');
+            if ($hero === '' || str_starts_with($hero, '/images/setores')) {
+                $copy['IMAGE_SOURCE'] = 'sector';
+            }
+        }
+
+        return $copy;
+    }
+
+    /**
+     * Extrai largura/altura de padrões comuns de URL.
+     *
+     * @return array{0:int,1:int}
+     */
+    public function imageDimensionsFromUrl(string $url): array
+    {
+        $width = 0;
+        $height = 0;
+
+        if (preg_match_all('/(?:[?&](?:w|width)=|[\/_,]w_)(\d{2,5})/i', $url, $matches)) {
+            $width = max(array_map('intval', $matches[1]));
+        }
+        if (preg_match_all('/(?:[?&](?:h|height)=|[\/_,]h_)(\d{2,5})/i', $url, $matches)) {
+            $height = max(array_map('intval', $matches[1]));
+        }
+        if (preg_match('/(?:[-_])(\d{2,5})x(\d{2,5})(?:[.\-_]|$)/i', $url, $matches)) {
+            $width = max($width, (int) $matches[1]);
+            $height = max($height, (int) $matches[2]);
+        }
+
+        return [$width, $height];
     }
 
     /**
@@ -639,6 +737,12 @@ class TemplateGeneratorService
         $copy['SECTOR_LABEL'] = $sector['label'];
         $copy['SECTOR_ACCENT'] = $sector['accent'];
         $copy['sector_images'] = $images;
+
+        $heroAfter = (string) ($copy['HERO_IMAGE'] ?? '');
+        if ($force || str_starts_with($heroAfter, '/images/setores')) {
+            $copy['IMAGE_SOURCE'] = 'sector';
+            $copy['CLIENT_IMAGES_COUNT'] = 0;
+        }
 
         return $copy;
     }

@@ -261,6 +261,8 @@
                     $colors = $copy['scraped_colors'] ?? [$copy['PRIMARY_COLOR'] ?? '#7C5CFF'];
                     $tplInfo = $templates[$page->template_name] ?? ['name' => $page->template_name, 'accent' => '#7C5CFF'];
                     $previewUrl = route('admin.page-generator.preview', $page->id);
+                    $imageSource = $copy['IMAGE_SOURCE'] ?? (str_starts_with((string) ($copy['HERO_IMAGE'] ?? ''), '/images/setores') ? 'sector' : 'client');
+                    $clientImagesCount = (int) ($copy['CLIENT_IMAGES_COUNT'] ?? 0);
                 @endphp
                 <div class="page-card">
                     <div class="page-card-cover">
@@ -271,8 +273,12 @@
                                 <i class="fas fa-globe" style="font-size:2.5rem; color:var(--text-muted);"></i>
                             </div>
                         @endif
-                        <div style="position:absolute; top:10px; left:10px; display:flex; gap:6px;">
+                        <div style="position:absolute; top:10px; left:10px; display:flex; gap:6px; flex-wrap:wrap; max-width:calc(100% - 20px);">
                             <span class="badge badge-primary" style="background:rgba(9,11,16,0.85);">{{ $tplInfo['name'] }}</span>
+                            <span class="badge {{ $imageSource === 'client' ? 'badge-success' : 'badge-neutral' }}" style="background:rgba(9,11,16,0.85); font-size:0.62rem;" title="Fonte das imagens da página">
+                                <i class="fas {{ $imageSource === 'client' ? 'fa-image' : 'fa-images' }}"></i>
+                                {{ $imageSource === 'client' ? 'Imagens do site'.($clientImagesCount > 0 ? ' ('.$clientImagesCount.')' : '') : 'Imagens do setor' }}
+                            </span>
                         </div>
                         <div style="position:absolute; bottom:10px; right:10px; display:flex; gap:4px; background:rgba(9,11,16,0.8); padding:4px 6px; border-radius:8px;">
                             @foreach(array_slice($colors, 0, 3) as $hex)
@@ -312,6 +318,11 @@
                             @if(auth()->user()->isAdmin())
                                 <button type="button" class="btn btn-secondary btn-sm" onclick="openSaveTemplateModal({{ $page->id }}, @json($page->lead->name ?? 'Página'), @json($page->template_name), @json($tplInfo['accent'] ?? '#7C5CFF'))" title="Salvar esta página como novo template">
                                     <i class="fas fa-bookmark"></i>
+                                </button>
+                            @endif
+                            @if(!empty($page->lead?->website))
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="refreshClientImages({{ $page->id }})" title="Buscar novamente as imagens do site atual do cliente">
+                                    <i class="fas fa-cloud-arrow-down"></i>
                                 </button>
                             @endif
                             <button type="button" class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('{{ $previewUrl }}').then(()=>showToast('Link copiado!','info'))" title="Copiar Link">
@@ -408,6 +419,25 @@
     document.addEventListener('template-saved', () => {
         setTimeout(() => window.location.reload(), 1600);
     });
+
+    async function refreshClientImages(pageId) {
+        if (!confirm('Buscar novamente as imagens do site atual do cliente? O hero, sobre, serviços e galeria serão atualizados com fotos reais do site.')) return;
+        try {
+            const response = await fetch(`/admin/page-generator/${pageId}/refresh-client-images`, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+            const data = await response.json();
+            if (typeof showToast === 'function') showToast(data.message || data.status, data.status === 'success' ? 'success' : 'error');
+            if (data.status === 'success') setTimeout(() => window.location.reload(), 1400);
+        } catch (error) {
+            if (typeof showToast === 'function') showToast('Erro ao atualizar imagens: ' + error.message, 'error');
+        }
+    }
 
     function openDockPreview(url, title) {
         const dock = document.getElementById('previewDock');

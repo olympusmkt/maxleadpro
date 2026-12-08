@@ -56,16 +56,16 @@ class WebSnifferService
      */
     public function sniff(string $url): array
     {
-        if (!preg_match('~^https?://~i', $url)) {
-            $url = 'https://' . ltrim($url, '/');
+        if (! preg_match('~^https?://~i', $url)) {
+            $url = 'https://'.ltrim($url, '/');
         }
 
         $parsed = parse_url($url);
         $host = strtolower($parsed['host'] ?? '');
-        $baseOrigin = ($parsed['scheme'] ?? 'https') . '://' . $host . (isset($parsed['port']) ? ':' . $parsed['port'] : '');
+        $baseOrigin = ($parsed['scheme'] ?? 'https').'://'.$host.(isset($parsed['port']) ? ':'.$parsed['port'] : '');
 
         foreach (LeadIntelligenceService::GENERIC_DOMAINS as $domain) {
-            if ($host === $domain || str_ends_with($host, '.' . $domain)) {
+            if ($host === $domain || str_ends_with($host, '.'.$domain)) {
                 return $this->getEmptyData($url);
             }
         }
@@ -79,8 +79,8 @@ class WebSnifferService
                 ->timeout(15)
                 ->get($url);
 
-            if (!$response->successful()) {
-                throw new \Exception('HTTP status ' . $response->status());
+            if (! $response->successful()) {
+                throw new \Exception('HTTP status '.$response->status());
             }
 
             $html = $response->body();
@@ -117,7 +117,7 @@ class WebSnifferService
                 $crawler->filter($tag)->each(function (Crawler $node) use (&$data, $tag, &$seen) {
                     $text = $this->cleanText($node->text());
                     $key = mb_strtolower($text, 'UTF-8');
-                    if (mb_strlen($text) >= 4 && mb_strlen($text) <= 180 && !isset($seen[$key])) {
+                    if (mb_strlen($text) >= 4 && mb_strlen($text) <= 180 && ! isset($seen[$key])) {
                         $seen[$key] = true;
                         $data[$tag][] = $text;
                     }
@@ -127,10 +127,12 @@ class WebSnifferService
             // Paragraphs (deduplicated, meaningful length)
             $seenP = [];
             $crawler->filter('p')->each(function (Crawler $node) use (&$data, &$seenP) {
-                if (count($data['paragraphs']) >= 16) return;
+                if (count($data['paragraphs']) >= 16) {
+                    return;
+                }
                 $text = $this->cleanText($node->text());
                 $key = mb_strtolower(mb_substr($text, 0, 60), 'UTF-8');
-                if (mb_strlen($text) >= 35 && mb_strlen($text) <= 600 && !isset($seenP[$key])) {
+                if (mb_strlen($text) >= 35 && mb_strlen($text) <= 600 && ! isset($seenP[$key])) {
                     $seenP[$key] = true;
                     $data['paragraphs'][] = $text;
                 }
@@ -142,12 +144,16 @@ class WebSnifferService
             // Social links, mailto:, tel:
             $crawler->filter('a[href]')->each(function (Crawler $node) use (&$data) {
                 $href = trim((string) $node->attr('href'));
-                if ($href === '') return;
+                if ($href === '') {
+                    return;
+                }
 
                 if (stripos($href, 'mailto:') === 0) {
                     $rawMail = explode('?', substr($href, 7))[0];
                     $clean = $this->intelligence->sanitizeEmail($rawMail);
-                    if ($clean) $data['emails'][] = $clean;
+                    if ($clean) {
+                        $data['emails'][] = $clean;
+                    }
                 } elseif (stripos($href, 'tel:') === 0) {
                     $rawTel = trim(urldecode(substr($href, 4)));
                     if (strlen(preg_replace('/\D/', '', $rawTel)) >= 10) {
@@ -156,19 +162,19 @@ class WebSnifferService
                 } elseif (preg_match('/(wa\.me|api\.whatsapp\.com)/i', $href)) {
                     $data['social_links']['whatsapp'] = $href;
                     if (preg_match('/(?:wa\.me\/|phone=)(\d{10,15})/i', $href, $m)) {
-                        $data['phones'][] = '+' . $m[1];
+                        $data['phones'][] = '+'.$m[1];
                     }
-                } elseif (stripos($href, 'instagram.com/') !== false && !$data['social_links']['instagram']) {
+                } elseif (stripos($href, 'instagram.com/') !== false && ! $data['social_links']['instagram']) {
                     $data['social_links']['instagram'] = $href;
-                } elseif (stripos($href, 'facebook.com/') !== false && !$data['social_links']['facebook']) {
+                } elseif (stripos($href, 'facebook.com/') !== false && ! $data['social_links']['facebook']) {
                     $data['social_links']['facebook'] = $href;
-                } elseif (stripos($href, 'linkedin.com/') !== false && !$data['social_links']['linkedin']) {
+                } elseif (stripos($href, 'linkedin.com/') !== false && ! $data['social_links']['linkedin']) {
                     $data['social_links']['linkedin'] = $href;
                 }
             });
 
             // Images (logo + hero + gallery) with smart resolution and pixel filtering
-            $imageBundle = $this->extractImages($crawler, $baseOrigin, $url);
+            $imageBundle = $this->extractImages($crawler, $baseOrigin, $url, $html);
             $data['logo_url'] = $imageBundle['logo'];
             $data['hero_image'] = $imageBundle['hero'];
             $data['images'] = $imageBundle['all'];
@@ -176,11 +182,11 @@ class WebSnifferService
             // Brand Colors (meta theme-color + inline styles + CSS vars + linked CSS)
             $colors = $this->extractColors($crawler, $html, $baseOrigin);
             $data['colors'] = $colors;
-            if (!empty($colors[0])) {
+            if (! empty($colors[0])) {
                 $data['primary_color'] = $colors[0];
                 $data['primary_contrast'] = $this->getContrastColor($colors[0]);
             }
-            if (!empty($colors[1])) {
+            if (! empty($colors[1])) {
                 $data['secondary_color'] = $colors[1];
             }
 
@@ -193,7 +199,7 @@ class WebSnifferService
             if (preg_match_all('/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/', $spacedText, $matches)) {
                 foreach ($matches[0] as $candidate) {
                     $clean = $this->intelligence->sanitizeEmail($candidate);
-                    if ($clean && !str_contains($clean, 'example.com') && !str_contains($clean, 'sentry.io') && !str_contains($clean, 'wixpress')) {
+                    if ($clean && ! str_contains($clean, 'example.com') && ! str_contains($clean, 'sentry.io') && ! str_contains($clean, 'wixpress')) {
                         $data['emails'][] = $clean;
                     }
                 }
@@ -233,7 +239,8 @@ class WebSnifferService
 
             return $data;
         } catch (\Throwable $e) {
-            Log::warning("Sniffer Error para {$url}: " . $e->getMessage());
+            Log::warning("Sniffer Error para {$url}: ".$e->getMessage());
+
             return $this->getEmptyData($url);
         }
     }
@@ -241,6 +248,7 @@ class WebSnifferService
     private function cleanText(string $text): string
     {
         $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
         return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
 
@@ -250,16 +258,24 @@ class WebSnifferService
         $seen = [];
 
         $crawler->filter('h2, h3')->each(function (Crawler $node) use (&$services, &$seen) {
-            if (count($services) >= 6) return;
+            if (count($services) >= 6) {
+                return;
+            }
             $title = $this->cleanText($node->text());
-            if (mb_strlen($title) < 4 || mb_strlen($title) > 70) return;
+            if (mb_strlen($title) < 4 || mb_strlen($title) > 70) {
+                return;
+            }
 
             $lower = mb_strtolower($title, 'UTF-8');
             $skipWords = ['sobre', 'contato', 'fale conosco', 'depoimentos', 'dúvidas', 'faq', 'blog', 'menu', 'onde estamos', 'localização', 'política'];
             foreach ($skipWords as $sw) {
-                if (str_contains($lower, $sw)) return;
+                if (str_contains($lower, $sw)) {
+                    return;
+                }
             }
-            if (isset($seen[$lower])) return;
+            if (isset($seen[$lower])) {
+                return;
+            }
 
             $desc = '';
             try {
@@ -295,9 +311,13 @@ class WebSnifferService
         if (count($services) < 3) {
             $headings = array_values(array_unique(array_merge($h3, $h2)));
             foreach ($headings as $idx => $heading) {
-                if (count($services) >= 6) break;
+                if (count($services) >= 6) {
+                    break;
+                }
                 $lower = mb_strtolower($heading, 'UTF-8');
-                if (isset($seen[$lower]) || mb_strlen($heading) > 70) continue;
+                if (isset($seen[$lower]) || mb_strlen($heading) > 70) {
+                    continue;
+                }
                 $seen[$lower] = true;
                 $services[] = [
                     'title' => $heading,
@@ -309,91 +329,275 @@ class WebSnifferService
         return $services;
     }
 
-    private function extractImages(Crawler $crawler, string $baseOrigin, string $pageUrl): array
+    private function extractImages(Crawler $crawler, string $baseOrigin, string $pageUrl, string $html = ''): array
     {
         $logo = null;
-        $hero = null;
-        $all = [];
+        $candidates = [];
         $seen = [];
+        $order = 0;
 
-        $addImage = function (?string $raw, bool $isLogo = false, bool $isHero = false) use (&$logo, &$hero, &$all, &$seen, $baseOrigin, $pageUrl) {
-            if (empty($raw)) return;
-            $raw = trim($raw);
-            if (str_starts_with($raw, 'data:') || str_starts_with($raw, 'blob:')) return;
-
-            $lower = strtolower($raw);
-            $ignorePatterns = ['1x1', 'pixel', 'spacer', 'blank.gif', 'gravatar', 'wp-emoji', 's.w.org', 'facebook.com/tr', 'doubleclick', 'analytics', '.ico', 'whatsapp-icon', 'spinner', 'loader'];
-            foreach ($ignorePatterns as $pat) {
-                if (str_contains($lower, $pat)) return;
-            }
-
-            $resolved = $this->resolveUrl($raw, $baseOrigin, $pageUrl);
-            if (!$resolved || !filter_var($resolved, FILTER_VALIDATE_URL)) return;
-
-            if ($isLogo && !$logo) {
-                $logo = $resolved;
-            } elseif ($isHero && !$hero && !$isLogo) {
-                $hero = $resolved;
-            }
-
-            if (!isset($seen[$resolved])) {
-                $seen[$resolved] = true;
-                if (!$isLogo && count($all) < 8) {
-                    $all[] = $resolved;
-                }
-            }
-        };
-
-        // 1. Open Graph / Twitter image (usually the best high-res hero/cover image)
-        foreach (['meta[property="og:image"]', 'meta[name="twitter:image"]'] as $sel) {
-            if ($crawler->filter($sel)->count() > 0) {
-                $addImage($crawler->filter($sel)->first()->attr('content'), false, true);
-            }
-        }
-
-        // 2. Scan DOM <img> tags
-        $crawler->filter('img')->each(function (Crawler $node) use ($addImage) {
-            $src = $node->attr('src') ?: $node->attr('data-src') ?: $node->attr('data-lazy-src');
-            if (!$src && $node->attr('srcset')) {
-                $parts = explode(',', $node->attr('srcset'));
-                $src = trim(explode(' ', trim(end($parts)))[0]);
-            }
-            if (!$src) return;
-
-            $alt = strtolower((string) $node->attr('alt'));
-            $cls = strtolower((string) $node->attr('class'));
-            $id = strtolower((string) $node->attr('id'));
-            $srcLower = strtolower($src);
-
-            // Skip tiny icons based on explicit HTML attributes
-            $w = (int) $node->attr('width');
-            $h = (int) $node->attr('height');
-            $isLogo = str_contains($alt, 'logo') || str_contains($cls, 'logo') || str_contains($id, 'logo') || str_contains($srcLower, 'logo');
-
-            if (!$isLogo && (($w > 0 && $w < 120) || ($h > 0 && $h < 80))) {
+        $consider = function (?string $raw, array $meta = []) use (&$logo, &$candidates, &$seen, &$order, $baseOrigin, $pageUrl) {
+            $raw = trim((string) $raw);
+            if ($raw === '' || str_starts_with($raw, 'data:') || str_starts_with($raw, 'blob:')) {
                 return;
             }
 
-            $isHero = str_contains($cls, 'hero') || str_contains($cls, 'banner') || str_contains($srcLower, 'hero') || str_contains($srcLower, 'banner');
-            $addImage($src, $isLogo, $isHero);
-        });
+            $resolved = $this->resolveUrl($raw, $baseOrigin, $pageUrl);
+            if (! $resolved || ! filter_var($resolved, FILTER_VALIDATE_URL)) {
+                return;
+            }
 
-        // Prepend logo as index 0 only if needed for backwards compatibility, but keep hero/all clean
-        if (!$hero && !empty($all[0])) {
-            $hero = $all[0];
+            $lower = strtolower($resolved);
+            $hay = strtolower($lower.' '.($meta['alt'] ?? '').' '.($meta['class'] ?? '').' '.($meta['id'] ?? ''));
+
+            $isLogo = str_contains($hay, 'logo') || str_contains($hay, 'logotipo') || str_contains($hay, 'favicon') || str_contains($hay, 'brand');
+            if ($isLogo) {
+                if (! $logo) {
+                    $logo = $resolved;
+                }
+
+                return;
+            }
+
+            $ignorePatterns = [
+                '1x1', 'pixel', 'spacer', 'blank.gif', 'gravatar', 'wp-emoji', 's.w.org',
+                'facebook.com/tr', 'doubleclick', 'analytics', '.ico', 'whatsapp', 'whats',
+                'icon', 'sprite', 'avatar', 'loader', 'spinner', 'placeholder', 'transparent', 'blur_',
+                '.woff', '.woff2', '.ttf', '.otf', '.eot', '.css', '.js',
+            ];
+            foreach ($ignorePatterns as $pattern) {
+                if (str_contains($hay, $pattern)) {
+                    return;
+                }
+            }
+
+            $dimensions = $this->parseImageDimensions($resolved);
+            $width = $dimensions[0] ?: (int) ($meta['width'] ?? 0);
+            $height = $dimensions[1] ?: (int) ($meta['height'] ?? 0);
+
+            // Descarta miniaturas, thumbnails de logo e placeholders de Wix/CDN.
+            if ($width > 0 && $height > 0 && ($width < 300 || $height < 200)) {
+                return;
+            }
+            if ($width > 0 && $height === 0 && $width < 300) {
+                return;
+            }
+            if ($height > 0 && $width === 0 && $height < 200) {
+                return;
+            }
+
+            $path = strtolower((string) parse_url($resolved, PHP_URL_PATH));
+            if (str_ends_with($path, '.svg')) {
+                return;
+            }
+
+            if (isset($seen[$resolved])) {
+                return;
+            }
+            $seen[$resolved] = true;
+            $order++;
+
+            $heroHint = ! empty($meta['hero']) || ! empty($meta['og']);
+            $score = max($width, $height)
+                + ($heroHint ? 1200 : 0)
+                + (! empty($meta['og']) ? 800 : 0)
+                - ($order * 0.1);
+
+            $candidates[] = ['url' => $resolved, 'score' => $score, 'hero' => $heroHint];
+        };
+
+        // 1. Open Graph / Twitter image (normalmente a melhor imagem de capa)
+        foreach (['meta[property="og:image"]', 'meta[name="twitter:image"]'] as $selector) {
+            if ($crawler->filter($selector)->count() > 0) {
+                $consider($crawler->filter($selector)->first()->attr('content'), ['og' => true, 'hero' => true]);
+            }
         }
 
-        $ordered = array_values(array_unique(array_filter(array_merge(
-            $logo ? [$logo] : [],
-            $hero ? [$hero] : [],
-            $all
-        ))));
+        // 2. <picture><source srcset> — escolhe a maior variante
+        $crawler->filter('picture source[srcset], picture source[data-srcset]')->each(function (Crawler $node) use ($consider) {
+            $srcset = (string) ($node->attr('srcset') ?: $node->attr('data-srcset'));
+            $best = $this->bestFromSrcset($srcset);
+            if ($best) {
+                $consider($best, ['class' => $node->attr('class')]);
+            }
+        });
+
+        // 3. <img> com suporte a lazy-load, data-src, srcset e placeholders
+        $crawler->filter('img')->each(function (Crawler $node) use ($consider) {
+            $src = (string) $node->attr('src');
+            $srcLower = strtolower($src);
+            $lazy = $node->attr('data-src') ?: $node->attr('data-lazy-src') ?: $node->attr('data-original');
+
+            // Se a imagem está diretamente dentro de um <picture>, usa a maior
+            // variante do <source>. O Crawler::ancestors() é impreciso aqui,
+            // então usamos o DOMNode pai.
+            $pictureBest = null;
+            $domNode = $node->getNode(0);
+            $parentNode = $domNode?->parentNode;
+            if ($parentNode && strtolower($parentNode->nodeName) === 'picture') {
+                foreach ($parentNode->getElementsByTagName('source') as $sourceNode) {
+                    $srcset = $sourceNode->getAttribute('srcset') ?: $sourceNode->getAttribute('data-srcset');
+                    if ($srcset !== '') {
+                        $candidate = $this->bestFromSrcset($srcset);
+                        if ($candidate) {
+                            $pictureBest = $candidate;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if ($lazy && (
+                $src === ''
+                || str_starts_with($srcLower, 'data:')
+                || str_contains($srcLower, 'placeholder')
+                || str_contains($srcLower, 'loader')
+                || str_contains($srcLower, 'blank')
+                || str_contains($srcLower, 'spinner')
+            )) {
+                $src = (string) $lazy;
+            }
+
+            $srcset = $node->attr('srcset') ?: $node->attr('data-srcset');
+            if ($srcset && ($best = $this->bestFromSrcset((string) $srcset))) {
+                $src = $best;
+            }
+            if ($pictureBest) {
+                $src = $pictureBest;
+            }
+
+            if (trim($src) === '') {
+                return;
+            }
+
+            $class = strtolower((string) $node->attr('class'));
+            $alt = strtolower((string) $node->attr('alt'));
+            $isHero = str_contains($class, 'hero')
+                || str_contains($class, 'banner')
+                || str_contains($alt, 'hero')
+                || str_contains($alt, 'banner')
+                || str_contains(strtolower($src), 'hero')
+                || str_contains(strtolower($src), 'banner');
+
+            $consider($src, [
+                'alt' => $alt,
+                'class' => $class,
+                'id' => $node->attr('id'),
+                'width' => $node->attr('width'),
+                'height' => $node->attr('height'),
+                'hero' => $isHero,
+            ]);
+        });
+
+        // 4. Backgrounds inline (hero de muitos sites modernos)
+        $crawler->filter('[style*="url("]')->each(function (Crawler $node) use ($consider) {
+            if (preg_match_all('/url\(\s*([\'"]?)(.*?)\1\s*\)/i', (string) $node->attr('style'), $matches)) {
+                foreach ($matches[2] as $url) {
+                    $consider($url, ['class' => $node->attr('class'), 'id' => $node->attr('id')]);
+                }
+            }
+        });
+
+        // 5. Backgrounds declarados em blocos <style> (hero via CSS)
+        if ($html !== '' && preg_match_all('/background(?:-image)?\s*:\s*url\(\s*([\'"]?)(.*?)\1\s*\)/i', $html, $matches)) {
+            foreach ($matches[2] as $url) {
+                $consider($url);
+            }
+        }
+
+        usort($candidates, fn ($a, $b) => $b['score'] <=> $a['score']);
+
+        $all = [];
+        foreach ($candidates as $candidate) {
+            if (! in_array($candidate['url'], $all, true)) {
+                $all[] = $candidate['url'];
+            }
+        }
+
+        $hero = null;
+        foreach ($candidates as $candidate) {
+            if ($candidate['hero']) {
+                $hero = $candidate['url'];
+                break;
+            }
+        }
+        if (! $hero && ! empty($all[0])) {
+            $hero = $all[0];
+        }
 
         return [
             'logo' => $logo,
             'hero' => $hero,
-            'all' => array_slice($ordered, 0, 8),
+            'all' => array_slice($all, 0, 12),
         ];
+    }
+
+    /**
+     * Escolhe a maior variante de um atributo srcset.
+     */
+    private function bestFromSrcset(?string $srcset): ?string
+    {
+        $srcset = trim((string) $srcset);
+        if ($srcset === '') {
+            return null;
+        }
+
+        $best = null;
+        $bestWidth = -1;
+
+        foreach (explode(',', $srcset) as $part) {
+            $part = trim($part);
+            if ($part === '') {
+                continue;
+            }
+
+            $bits = preg_split('/\s+/', $part) ?: [];
+            $url = trim((string) ($bits[0] ?? ''));
+            if ($url === '') {
+                continue;
+            }
+
+            $width = 0;
+            if (isset($bits[1]) && preg_match('/^(\d+)w$/i', $bits[1], $matches)) {
+                $width = (int) $matches[1];
+            }
+            if ($width === 0) {
+                $dimensions = $this->parseImageDimensions($url);
+                $width = $dimensions[0];
+            }
+
+            if ($width >= $bestWidth) {
+                $bestWidth = $width;
+                $best = $url;
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * Extrai largura/altura de padrões comuns de URL:
+     * ?w=1200, /w_2500,h_1330/, 768x823, etc.
+     *
+     * @return array{0:int,1:int}
+     */
+    private function parseImageDimensions(string $url): array
+    {
+        $width = 0;
+        $height = 0;
+
+        if (preg_match_all('/(?:[?&](?:w|width)=|[\/_,]w_)(\d{2,5})/i', $url, $matches)) {
+            $width = max(array_map('intval', $matches[1]));
+        }
+        if (preg_match_all('/(?:[?&](?:h|height)=|[\/_,]h_)(\d{2,5})/i', $url, $matches)) {
+            $height = max(array_map('intval', $matches[1]));
+        }
+        if (preg_match('/(?:[-_])(\d{2,5})x(\d{2,5})(?:[.\-_]|$)/i', $url, $matches)) {
+            $width = max($width, (int) $matches[1]);
+            $height = max($height, (int) $matches[2]);
+        }
+
+        return [$width, $height];
     }
 
     private function resolveUrl(string $raw, string $baseOrigin, string $pageUrl): string
@@ -402,14 +606,15 @@ class WebSnifferService
             return $raw;
         }
         if (str_starts_with($raw, '//')) {
-            return 'https:' . $raw;
+            return 'https:'.$raw;
         }
         if (str_starts_with($raw, '/')) {
-            return rtrim($baseOrigin, '/') . $raw;
+            return rtrim($baseOrigin, '/').$raw;
         }
         $dir = dirname(parse_url($pageUrl, PHP_URL_PATH) ?: '/');
         $dir = $dir === '.' || $dir === '\\' ? '' : rtrim($dir, '/');
-        return rtrim($baseOrigin, '/') . $dir . '/' . ltrim($raw, '/');
+
+        return rtrim($baseOrigin, '/').$dir.'/'.ltrim($raw, '/');
     }
 
     private function extractColors(Crawler $crawler, string $html, string $baseOrigin): array
@@ -418,7 +623,9 @@ class WebSnifferService
 
         $addColor = function (string $hex, int $weight = 1) use (&$scores) {
             $hex = $this->normalizeHex($hex);
-            if (!$hex || $this->isNeutralColor($hex)) return;
+            if (! $hex || $this->isNeutralColor($hex)) {
+                return;
+            }
             $scores[$hex] = ($scores[$hex] ?? 0) + $weight;
         };
 
@@ -434,16 +641,18 @@ class WebSnifferService
         // Fetch first 2 local stylesheets for accurate brand colors (fast 4s timeout)
         $fetched = 0;
         $crawler->filter('link[rel="stylesheet"][href]')->each(function (Crawler $node) use (&$cssBlob, &$fetched, $baseOrigin) {
-            if ($fetched >= 2) return;
+            if ($fetched >= 2) {
+                return;
+            }
             $href = (string) $node->attr('href');
             if (str_contains($href, 'fonts.googleapis') || str_contains($href, 'font-awesome') || str_contains($href, 'cdnjs')) {
                 return;
             }
-            $cssUrl = $this->resolveUrl($href, $baseOrigin, $baseOrigin . '/');
+            $cssUrl = $this->resolveUrl($href, $baseOrigin, $baseOrigin.'/');
             try {
                 $res = Http::withoutVerifying()->timeout(4)->get($cssUrl);
                 if ($res->successful() && strlen($res->body()) < 400000) {
-                    $cssBlob .= "\n" . $res->body();
+                    $cssBlob .= "\n".$res->body();
                     $fetched++;
                 }
             } catch (\Throwable $e) {
@@ -471,20 +680,22 @@ class WebSnifferService
         }
 
         arsort($scores);
+
         return array_slice(array_keys($scores), 0, 4);
     }
 
     private function normalizeHex(string $color): ?string
     {
         $color = strtolower(trim($color));
-        if (!preg_match('/^#([a-f0-9]{3}|[a-f0-9]{6})$/', $color, $m)) {
+        if (! preg_match('/^#([a-f0-9]{3}|[a-f0-9]{6})$/', $color, $m)) {
             return null;
         }
         $h = $m[1];
         if (strlen($h) === 3) {
-            $h = $h[0] . $h[0] . $h[1] . $h[1] . $h[2] . $h[2];
+            $h = $h[0].$h[0].$h[1].$h[1].$h[2].$h[2];
         }
-        return '#' . strtoupper($h);
+
+        return '#'.strtoupper($h);
     }
 
     private function isNeutralColor(string $hex): bool
@@ -506,12 +717,13 @@ class WebSnifferService
     {
         $hex = ltrim($hex, '#');
         if (strlen($hex) === 3) {
-            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+            $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
         }
         $r = hexdec(substr($hex, 0, 2));
         $g = hexdec(substr($hex, 2, 2));
         $b = hexdec(substr($hex, 4, 2));
         $yiq = (($r * 299) + ($g * 587) + ($b * 114)) / 1000;
+
         return $yiq >= 145 ? '#0F172A' : '#FFFFFF';
     }
 
@@ -522,9 +734,9 @@ class WebSnifferService
     {
         $content = "# {$lead->name}\n\n";
         $content .= "## Informações Básicas\n";
-        $content .= "- **Nicho:** " . ($lead->niche ?: 'Não definido') . "\n";
-        $content .= "- **Telefone:** " . ($lead->phone ?: ($data['phones'][0] ?? 'N/A')) . "\n";
-        $content .= "- **E-mail:** " . ($lead->email ?: ($data['emails'][0] ?? 'N/A')) . "\n";
+        $content .= '- **Nicho:** '.($lead->niche ?: 'Não definido')."\n";
+        $content .= '- **Telefone:** '.($lead->phone ?: ($data['phones'][0] ?? 'N/A'))."\n";
+        $content .= '- **E-mail:** '.($lead->email ?: ($data['emails'][0] ?? 'N/A'))."\n";
         $content .= "- **URL Raspada:** {$data['url']}\n\n";
 
         $content .= "## Meta Dados\n";
@@ -547,7 +759,7 @@ class WebSnifferService
         }
 
         $content .= "\n## Imagens Extraídas\n";
-        if (!empty($data['logo_url'])) {
+        if (! empty($data['logo_url'])) {
             $content .= "- **Logo:** {$data['logo_url']}\n";
         }
         foreach ($data['images'] as $img) {
@@ -560,10 +772,10 @@ class WebSnifferService
         }
 
         $content .= "\n## Contatos & Registros\n";
-        $content .= "- **CNPJs:** " . (!empty($data['cnpjs']) ? implode(', ', $data['cnpjs']) : 'Nenhum') . "\n";
-        $content .= "- **Registros:** " . (!empty($data['registrations']) ? implode(', ', $data['registrations']) : 'Nenhum') . "\n";
-        $content .= "- **E-mails:** " . (!empty($data['emails']) ? implode(', ', $data['emails']) : 'Nenhum') . "\n";
-        $content .= "- **Telefones:** " . (!empty($data['phones']) ? implode(', ', $data['phones']) : 'Nenhum') . "\n";
+        $content .= '- **CNPJs:** '.(! empty($data['cnpjs']) ? implode(', ', $data['cnpjs']) : 'Nenhum')."\n";
+        $content .= '- **Registros:** '.(! empty($data['registrations']) ? implode(', ', $data['registrations']) : 'Nenhum')."\n";
+        $content .= '- **E-mails:** '.(! empty($data['emails']) ? implode(', ', $data['emails']) : 'Nenhum')."\n";
+        $content .= '- **Telefones:** '.(! empty($data['phones']) ? implode(', ', $data['phones']) : 'Nenhum')."\n";
 
         return $content;
     }

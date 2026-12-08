@@ -52,6 +52,8 @@ class TemplateLibraryService
         'SECTOR_SLUG',
         'SECTOR_LABEL',
         'SECTOR_ACCENT',
+        'IMAGE_SOURCE',
+        'CLIENT_IMAGES_COUNT',
         'HERO_BADGE_TITULO',
         'HERO_BADGE_SUBTITULO',
         'METRIC_1_VAL',

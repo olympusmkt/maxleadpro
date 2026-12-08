@@ -92,6 +92,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::post('/page-generator/batch-manual', [PageGeneratorController::class, 'batchManual'])->name('page-generator.batchManual');
     Route::post('/page-generator/sniff-url', [PageGeneratorController::class, 'sniffManualUrl'])->name('page-generator.sniffUrl');
     Route::post('/page-generator/refresh-sector-images', [PageGeneratorController::class, 'refreshSectorImages'])->name('page-generator.refresh-sector-images');
+    Route::post('/page-generator/{page}/refresh-client-images', [PageGeneratorController::class, 'refreshClientImages'])->name('page-generator.refresh-client-images');
     Route::post('/page-generator/{lead}/sniff', [PageGeneratorController::class, 'sniffAndGenerate'])->name('page-generator.sniff');
     Route::post('/page-generator/{lead}/manual', [PageGeneratorController::class, 'markForManual'])->name('page-generator.manual');
     Route::post('/page-generator/{page}/update-copy', [PageGeneratorController::class, 'updateCopy'])->name('page-generator.update-copy');

@@ -395,6 +395,54 @@ class PageGeneratorController extends Controller
     }
 
     /**
+     * Re-sniffa o site atual do cliente e atualiza hero, sobre, serviços e
+     * galeria da página, preservando o restante da copy.
+     */
+    public function refreshClientImages(Request $request, GeneratedPage $page)
+    {
+        $page->loadMissing('lead');
+        $lead = $page->lead;
+
+        if (! $lead || empty($lead->website)) {
+            $message = 'Este lead não possui site cadastrado para extrair imagens.';
+
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => $message], 422)
+                : redirect()->back()->with('error', $message);
+        }
+
+        try {
+            $scraped = $this->snifferService->sniff($lead->website);
+            $copy = $this->templateService->applyClientImagesToCopy($page->copy_data ?? [], $lead, $scraped);
+
+            $page->copy_data = $copy;
+            $page->save();
+
+            $count = (int) ($copy['CLIENT_IMAGES_COUNT'] ?? 0);
+            $source = (string) ($copy['IMAGE_SOURCE'] ?? 'sector');
+            $message = $source === 'client'
+                ? "Imagens atualizadas com sucesso: {$count} foto(s) extraída(s) do site atual."
+                : 'O site não retornou fotos utilizáveis. As imagens do acervo do setor foram mantidas.';
+
+            return $request->expectsJson()
+                ? response()->json([
+                    'status' => 'success',
+                    'message' => $message,
+                    'source' => $source,
+                    'count' => $count,
+                    'preview_url' => route('admin.page-generator.preview', $page->id),
+                ])
+                : redirect()->back()->with('success', $message)->with('generated_url', route('admin.page-generator.preview', $page->id));
+        } catch (\Throwable $e) {
+            Log::error('Erro ao atualizar imagens do site: '.$e->getMessage(), ['page_id' => $page->id]);
+
+            return $request->expectsJson()
+                ? response()->json(['status' => 'error', 'message' => 'Falha ao atualizar imagens: '.$e->getMessage()], 422)
+                : redirect()->back()->with('error', 'Falha ao atualizar imagens: '.$e->getMessage());
+        }
+    }
+
+    /**
      * Salva a página aprovada como um novo template reutilizável.
      */
     public function saveAsTemplate(Request $request, GeneratedPage $page)
