@@ -43,6 +43,18 @@ página deve seguir o setor do cliente, não um modelo genérico.
   Tipografia serifada.
 - **Imóveis:** busca rápida, oportunidades e captação de proprietários;
   CRECI obrigatório.
+- **Fisioterapia/Pilates:** alívio de dor e reabilitação; sem promessa de cura
+  ou prazo de alta. CREFITO.
+- **Nutrição:** saúde e constância, sem terrorismo nutricional; sem antes/depois
+  ou promessa de quilos/dias. CRN.
+- **Veterinária/Pet:** cuidado com cães e gatos, manejo cat friendly; sem preços
+  de procedimentos clínicos como promoção. CRMV.
+- **Contabilidade:** economia tributária legal, rotina digital e atendimento
+  humano; sem promessa de sonegação. CRC.
+- **Construção/Reformas:** previsibilidade de prazo e gestão de custos; foco em
+  segurança e normas técnicas. CREA/CAU.
+- **Educação/Cursos:** metodologia, estrutura real e acolhimento; sem provas
+  sociais ou taxas de aprovação inventadas.
 
 ## Estrutura obrigatória
 

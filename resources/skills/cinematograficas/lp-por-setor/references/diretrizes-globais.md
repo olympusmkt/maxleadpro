@@ -13,11 +13,12 @@ para copy, layout, imagens e ajustes pedidos no chat do AI Studio.
 ## Hierarquia tipográfica
 
 - **Setores tradicionais/de autoridade** (advocacia, saúde/medicina,
-  arquitetura): títulos em serifada elegante (Playfair Display, Cormorant,
-  Lora) + corpo em sans-serif limpa (Inter, Plus Jakarta Sans).
+  arquitetura, contabilidade): títulos em serifada elegante (Playfair Display,
+  Cormorant, Lora) + corpo em sans-serif limpa (Inter, Plus Jakarta Sans).
 - **Setores modernos/dinâmicos** (odontologia, estética, psicologia, beleza,
-  imóveis): títulos e corpo em sans-serif geométrica/humanista (Plus Jakarta
-  Sans, DM Sans, Outfit).
+  imóveis, fisioterapia, nutrição, veterinária, construção e educação):
+  títulos e corpo em sans-serif geométrica/humanista (Plus Jakarta Sans,
+  DM Sans, Outfit).
 
 ## CTAs
 
@@ -69,6 +70,14 @@ para copy, layout, imagens e ajustes pedidos no chat do AI Studio.
   do salão.
 - **Arquitetura:** CAU real; portfólio e prêmios reais.
 - **Imóveis:** CRECI obrigatório em todas as peças e no rodapé; dados reais.
+- **Fisioterapia/Pilates:** CREFITO; sem promessa de cura, prazo de alta ou
+  antes/depois sensacionalista.
+- **Nutrição:** CRN; sem antes/depois, promessa de quilos/dias ou dieta genérica.
+- **Veterinária/Pet:** CRMV; sem preços de procedimentos clínicos como promoção.
+- **Contabilidade:** CRC; sem sonegação, isenção fiscal inexistente ou
+  aliciamento ilegal.
+- **Construção/Reformas:** CREA/CAU; segurança, cronograma e custos reais.
+- **Educação/Cursos:** sem provas sociais ou taxas de aprovação inventadas.
 
 Consulte `estrutura-por-setor.json` para a estrutura detalhada, os slots de
 foto, o processo e o FAQ de cada setor.

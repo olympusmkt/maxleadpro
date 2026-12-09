@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Services\Ai\SkillLibraryService;
+use App\Services\SectorLibraryService;
 use Tests\TestCase;
 
 class SectorPlaybookTest extends TestCase
@@ -31,6 +32,15 @@ class SectorPlaybookTest extends TestCase
         $cardio = $skills->sectorGuide('Cardiologista');
         $this->assertSame('saude', $cardio['slug']);
 
+        $this->assertSame('fisioterapia', $skills->sectorGuide('Consultório de fisioterapia')['slug']);
+        $this->assertSame('nutricao', $skills->sectorGuide('Nutricionista')['slug']);
+        $this->assertSame('veterinaria', $skills->sectorGuide('Clínica veterinária')['slug']);
+        $this->assertSame('nutricao', $skills->sectorGuide('Consultório de nutrição')['slug']);
+        $this->assertSame('veterinaria', $skills->sectorGuide('Consultório veterinário')['slug']);
+        $this->assertSame('contabilidade', $skills->sectorGuide('Escritório de contabilidade')['slug']);
+        $this->assertSame('construcao', $skills->sectorGuide('Reforma de apartamento')['slug']);
+        $this->assertSame('educacao', $skills->sectorGuide('Escola de idiomas')['slug']);
+
         $this->assertNull($skills->sectorGuide('Piscinas e spas'));
     }
 
@@ -45,6 +55,18 @@ class SectorPlaybookTest extends TestCase
         $this->assertStringContainsString('Processo/etapas', $prompt);
         $this->assertStringContainsString('Slots de foto real', $prompt);
         $this->assertStringContainsString('nunca invente provas', $prompt);
+    }
+
+    public function test_new_sector_prompts_include_their_council_rules(): void
+    {
+        $skills = app(SkillLibraryService::class);
+
+        $this->assertStringContainsString('CREFITO', $skills->sectorGuideForPrompt('Fisioterapia'));
+        $this->assertStringContainsString('CRN', $skills->sectorGuideForPrompt('Nutricionista'));
+        $this->assertStringContainsString('CRMV', $skills->sectorGuideForPrompt('Clínica veterinária'));
+        $this->assertStringContainsString('CRC', $skills->sectorGuideForPrompt('Contabilidade'));
+        $this->assertStringContainsString('CREA', $skills->sectorGuideForPrompt('Construtora'));
+        $this->assertStringContainsString('MEC', $skills->sectorGuideForPrompt('Escola de idiomas'));
     }
 
     public function test_global_guidelines_cover_layout_typography_cta_and_media(): void
@@ -67,6 +89,22 @@ class SectorPlaybookTest extends TestCase
         $this->assertStringContainsString('slots [FOTO]', $prompt);
         $this->assertStringContainsString('WhatsApp flutuante', $prompt);
         $this->assertStringContainsString('OAB/CRO/CRP/CRM-RQE/CAU/CRECI', $prompt);
+    }
+
+    public function test_new_sectors_have_default_images_for_all_slots(): void
+    {
+        foreach (['fisioterapia', 'nutricao', 'veterinaria', 'contabilidade', 'construcao', 'educacao'] as $slug) {
+            foreach (['hero', 'sobre', 'servicos'] as $variant) {
+                $url = SectorLibraryService::asset($slug, $variant);
+                $this->assertNotNull($url, "{$slug}-{$variant}");
+                $this->assertStringContainsString("/images/setores/{$slug}-{$variant}.jpg", (string) $url);
+            }
+        }
+
+        $this->assertSame('/images/setores/fisioterapia-hero.jpg', SectorLibraryService::imagesFor('Fisioterapeuta')['hero']);
+        $this->assertSame('/images/setores/nutricao-hero.jpg', SectorLibraryService::imagesFor('Nutricionista')['hero']);
+        $this->assertSame('fisioterapia', SectorLibraryService::slug('Consultório de fisioterapia'));
+        $this->assertSame('nutricao', SectorLibraryService::slug('Nutricionista'));
     }
 
     public function test_sector_playbook_provides_art_direction_for_openrouter_images(): void

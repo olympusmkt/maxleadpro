@@ -152,7 +152,7 @@
             "id": "lp-por-setor",
             "name": "Landing pages por setor",
             "category": "conteudo",
-            "description": "Estrutura, paleta e seções de alta conversão para landing pages de serviços por especialidade: advocacia, odontologia, estética, psicologia, saúde, beleza, arquitetura e imóveis. Também define a direção de arte das imagens geradas.",
+            "description": "Estrutura, paleta e seções de alta conversão para landing pages de serviços por especialidade: advocacia, odontologia, estética, psicologia, saúde, beleza, arquitetura, imóveis, fisioterapia, nutrição, veterinária, contabilidade, construção e educação. Também define a direção de arte das imagens geradas.",
             "capabilities": [
                 "copy",
                 "layout",
@@ -171,7 +171,13 @@
                 "saude",
                 "beleza",
                 "arquitetura",
-                "imoveis"
+                "imoveis",
+                "fisioterapia",
+                "nutricao",
+                "veterinaria",
+                "contabilidade",
+                "construcao",
+                "educacao"
             ],
             "when_to_use": "Antes de escrever copy ou propor a estrutura de uma landing page de serviços; define as seções e a paleta conforme o setor do cliente.",
             "entry": "lp-por-setor/SKILL.md",

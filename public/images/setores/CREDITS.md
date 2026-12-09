@@ -142,3 +142,24 @@ Para adicionar um setor novo, publique `{setor}-hero.jpg`, `{setor}-sobre.jpg` e
 - `generico-sobre.jpg` — https://images.unsplash.com/photo-1521737711867-e3b97375f902
 - `generico-servicos.jpg` — https://images.unsplash.com/photo-1497366216548-37526070297c
 
+## Fisioterapia
+
+- `fisioterapia-hero.jpg` — https://images.unsplash.com/photo-1770012905139-713758ded6ec
+- `fisioterapia-sobre.jpg` — https://images.unsplash.com/photo-1649751361457-01d3a696c7e6
+- `fisioterapia-servicos.jpg` — https://images.unsplash.com/photo-1783841193384-4269c68aa050
+
+## Nutricao
+
+- `nutricao-hero.jpg` — https://images.unsplash.com/photo-1675270882554-ab6817fb44f3
+- `nutricao-sobre.jpg` — https://images.unsplash.com/photo-1675270360889-2c850358e364
+- `nutricao-servicos.jpg` — https://images.unsplash.com/photo-1512621776951-a57141f2eefd
+
+## Aliases de acervo
+
+As variantes abaixo são cópias das imagens já cadastradas, publicadas com o slug
+do playbook para manter consistência entre imagem e setor:
+
+- `veterinaria-*` → mesmas fotos de `veterinario-*`
+- `contabilidade-*` → mesmas fotos de `contador-*`
+- `construcao-*` → mesmas fotos de `obras-*`
+

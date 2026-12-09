@@ -303,6 +303,21 @@ class TemplateGeneratorService
         $imageSource = $images['source'];
         $clientImagesCount = $images['client_count'];
 
+        // Quando o cliente não tem fotos próprias, prefere o acervo nomeado pelo
+        // slug do playbook (ex.: fisioterapia-hero.jpg), que é mais específico
+        // que o slug interno antigo do SectorLibraryService.
+        $playbookImageSlug = $sectorGuide['slug'] ?? null;
+        if ($imageSource !== 'client' && is_string($playbookImageSlug) && $playbookImageSlug !== '') {
+            $playbookHero = SectorLibraryService::asset($playbookImageSlug, 'hero');
+            if ($playbookHero) {
+                $heroImage = $playbookHero;
+                $aboutImage = SectorLibraryService::asset($playbookImageSlug, 'sobre') ?: $heroImage;
+                $servicesImage = SectorLibraryService::asset($playbookImageSlug, 'servicos') ?: $aboutImage;
+                $galleryImages = array_values(array_filter([$heroImage, $aboutImage, $servicesImage]));
+                $imageSource = 'sector';
+            }
+        }
+
         // Registration & CNPJ — só usa dado real; nunca inventa registro de classe.
         $registration = ! empty($scrapedData['registrations'])
             ? (string) $scrapedData['registrations'][0]
@@ -315,17 +330,29 @@ class TemplateGeneratorService
             'saude' => 'CRM/RQE',
             'arquitetura' => 'CAU',
             'imoveis' => 'CRECI',
+            'fisioterapia' => 'CREFITO',
+            'nutricao' => 'CRN',
+            'veterinaria' => 'CRMV',
+            'contabilidade' => 'CRC',
+            'construcao' => 'CREA/CAU',
+            'educacao' => 'Credenciamento',
         ][$sectorGuide['slug'] ?? ''] ?? '';
-        $registrationRequired = in_array($sectorGuide['slug'] ?? '', ['advocacia', 'odontologia', 'psicologia', 'saude', 'arquitetura', 'imoveis'], true);
+        $registrationRequired = in_array($sectorGuide['slug'] ?? '', [
+            'advocacia', 'odontologia', 'psicologia', 'saude', 'arquitetura', 'imoveis',
+            'fisioterapia', 'nutricao', 'veterinaria', 'contabilidade', 'construcao',
+        ], true);
 
         // Build 6 service cards cleanly from scraped services or the sector playbook
+        $sourceServices = ! empty($sectorGuide['servicos'])
+            ? (array) $sectorGuide['servicos']
+            : (array) $sector['services'];
         $defaultServices = [];
-        foreach (array_slice($sector['services'], 0, 6) as $sectorService) {
+        foreach (array_slice($sourceServices, 0, 6) as $sectorService) {
             $title = is_array($sectorService)
-                ? (string) ($sectorService['title'] ?? $sectorService[0] ?? '')
+                ? (string) ($sectorService['title'] ?? $sectorService['titulo'] ?? $sectorService[0] ?? '')
                 : (string) $sectorService;
             $description = is_array($sectorService)
-                ? (string) ($sectorService['description'] ?? $sectorService[1] ?? '')
+                ? (string) ($sectorService['description'] ?? $sectorService['texto'] ?? $sectorService[1] ?? '')
                 : '';
 
             $defaultServices[] = [
@@ -352,21 +379,21 @@ class TemplateGeneratorService
         // Dynamic Hero Title / Paragraph
         $heroTitle = ! empty($h1[0]) && mb_strlen($h1[0]) <= 110
             ? $h1[0]
-            : $sector['headline'];
+            : ($sectorGuide['hero_titulo'] ?? $sector['headline']);
 
         $heroParagraph = ! empty($p[0])
             ? Str::limit($p[0], 240)
             : (! empty($scrapedData['meta_description'])
                 ? Str::limit($scrapedData['meta_description'], 240)
-                : "A {$brandName} combina experiência prática, atendimento consultivo e soluções sob medida em {$niche} para entregar resultados consistentes.");
+                : ($sectorGuide['about_text'] ?? "A {$brandName} combina experiência prática, atendimento consultivo e soluções sob medida em {$niche} para entregar resultados consistentes."));
 
         $aboutTitle = ! empty($h2[0]) && mb_strlen($h2[0]) <= 90
             ? $h2[0]
-            : $sector['about_title'];
+            : ($sectorGuide['about_title'] ?? $sector['about_title']);
 
         $aboutParagraph = ! empty($p[1])
             ? Str::limit($p[1], 320)
-            : $sector['about_text'];
+            : ($sectorGuide['about_text'] ?? $sector['about_text']);
 
         $aboutParagraph2 = ! empty($p[2])
             ? Str::limit($p[2], 260)
@@ -388,8 +415,8 @@ class TemplateGeneratorService
             'NICHO_EMPRESA' => $niche,
             'SECTOR_SLUG' => $sector['slug'],
             'SECTOR_PLAYBOOK_SLUG' => $sectorGuide['slug'] ?? null,
-            'SECTOR_LABEL' => $sector['label'],
-            'SECTOR_ACCENT' => $sector['accent'],
+            'SECTOR_LABEL' => $sectorGuide['label'] ?? $sector['label'],
+            'SECTOR_ACCENT' => $sectorPalette[0] ?? $sector['accent'],
             'SECTOR_OBJECTIVE' => $sectorGuide['objetivo'] ?? '',
             'SECTOR_SECTIONS' => $sectorGuide['secoes'] ?? [],
             'SECTOR_SECTIONS_DETAILED' => $sectorGuide['secoes_detalhadas'] ?? [],
@@ -446,7 +473,9 @@ class TemplateGeneratorService
             'MENU_4' => 'Dúvidas',
 
             // Hero
-            'HERO_TAG' => $sector['hero_tag'],
+            'HERO_TAG' => ($sector['slug'] ?? '') === 'generico' && ! empty($sectorGuide['label'])
+                ? $sectorGuide['label']
+                : $sector['hero_tag'],
             'HERO_TITULO' => $heroTitle,
             'HERO_SUBTITULO' => "{$brandName} · {$niche}",
             'HERO_PARAGRAFO' => $heroParagraph,
@@ -481,10 +510,10 @@ class TemplateGeneratorService
             'METRIC_4_LBL' => "Projetos em {$niche}",
 
             // Benefits
-            'BENEFICIO_1' => $sector['benefits'][0] ?? 'Diagnóstico transparente antes de qualquer contratação',
-            'BENEFICIO_2' => $sector['benefits'][1] ?? "Equipe especializada e atualizada em {$niche}",
-            'BENEFICIO_3' => $sector['benefits'][2] ?? 'Atendimento ágil com acompanhamento do início ao fim',
-            'BENEFICIO_4' => $sector['benefits'][3] ?? 'Soluções pensadas para gerar resultado concreto',
+            'BENEFICIO_1' => $sectorDifferentiators[0]['titulo'] ?? $sector['benefits'][0] ?? 'Diagnóstico transparente antes de qualquer contratação',
+            'BENEFICIO_2' => $sectorDifferentiators[1]['titulo'] ?? $sector['benefits'][1] ?? "Equipe especializada e atualizada em {$niche}",
+            'BENEFICIO_3' => $sectorDifferentiators[2]['titulo'] ?? $sector['benefits'][2] ?? 'Atendimento ágil com acompanhamento do início ao fim',
+            'BENEFICIO_4' => $sectorDifferentiators[3]['titulo'] ?? $sector['benefits'][3] ?? 'Soluções pensadas para gerar resultado concreto',
             'BENEFICIO_EXTRA' => "Na {$brandName}, cada projeto é conduzido com método, transparência e foco total na sua satisfação.",
 
             // Pricing / Plans (baseado na tabela pública da MaxLead/Insane)
@@ -530,7 +559,9 @@ class TemplateGeneratorService
             // Services (6 dynamic cards)
             'SERVICOS_TAG' => $sectorLabels['servicos'] ?? 'Nossas Soluções',
             'SERVICOS_TITULO' => $sectorLabels['servicos'] ?? "Soluções completas em {$niche}",
-            'SERVICOS_SUBTITULO' => "Confira como a {$brandName} pode ajudar você ou sua empresa hoje mesmo.",
+            'SERVICOS_SUBTITULO' => ! empty($sectorGuide['objetivo'])
+                ? $sectorGuide['objetivo']
+                : "Confira como a {$brandName} pode ajudar você ou sua empresa hoje mesmo.",
             'SERVICO_CARD_1_TITULO' => $resolvedServices[0]['title'],
             'SERVICO_CARD_1_TEXTO' => $resolvedServices[0]['description'],
             'SERVICO_CARD_2_TITULO' => $resolvedServices[1]['title'],
@@ -545,7 +576,7 @@ class TemplateGeneratorService
             'SERVICO_CARD_6_TEXTO' => $resolvedServices[5]['description'],
 
             // Differentials (Bento section) — usa os diferenciais do setor quando existirem.
-            'DIFERENCIAIS_TAG' => 'Diferenciais',
+            'DIFERENCIAIS_TAG' => $sectorLabels['diferenciais'] ?? 'Diferenciais',
             'DIFERENCIAIS_TITULO' => $sectorLabels['diferenciais'] ?? 'Uma abordagem orientada a resultado',
             'DIFERENCIAIS_SUBTITULO' => 'Estrutura moderna, processo organizado e transparência em cada etapa.',
             'DIFERENCIAL_1_TITULO' => $sectorDifferentiators[0]['titulo'] ?? 'Planejamento Personalizado',

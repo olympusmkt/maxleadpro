@@ -273,7 +273,13 @@ A skill `lp-por-setor` guarda a arquitetura de página de alta conversão para:
 - saúde e medicina;
 - beleza e salão;
 - arquitetura e interiores;
-- imóveis e locação.
+- imóveis e locação;
+- fisioterapia, Pilates e reabilitação;
+- nutrição e emagrecimento;
+- veterinária e pet;
+- contabilidade consultiva;
+- construção, reformas e engenharia;
+- educação, cursos e escolas.
 
 Arquivos:
 

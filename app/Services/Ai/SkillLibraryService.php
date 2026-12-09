@@ -157,11 +157,11 @@ class SkillLibraryService
         $lines = [
             'DIRETRIZES GLOBAIS DE LANDING PAGE (obrigatórias para qualquer template):',
             '- Container de '.($guide['container_max_width'] ?? '1200px a 1280px').'; espaçamento entre seções de '.($guide['section_spacing'] ?? '64px a 96px').'.',
-            '- Tipografia: títulos serifados em advocacia, saúde e arquitetura; sans-serif em odontologia, estética, psicologia, beleza e imóveis.',
+            '- Tipografia: títulos serifados em advocacia, saúde, arquitetura e contabilidade; sans-serif em odontologia, estética, psicologia, beleza, imóveis, fisioterapia, nutrição, veterinária, construção e educação.',
             '- CTA de alto contraste, cantos consistentes, microcopy de ação e botão flutuante de WhatsApp no canto inferior direito.',
             '- Mobile-first: grids empilhados, menu colapsável e CTAs acessíveis sem zoom.',
             '- Regra de ouro de mídia: nunca forçar fotos genéricas em seções analíticas/processuais; usar fotos reais só nos slots [FOTO] do setor.',
-            '- Nunca inventar provas, depoimentos, prêmios, números ou registros profissionais (OAB/CRO/CRP/CRM-RQE/CAU/CRECI).',
+            '- Nunca inventar provas, depoimentos, prêmios, números ou registros profissionais (OAB/CRO/CRP/CRM-RQE/CAU/CRECI/CRC/CREFITO/CRN/CRMV/CREA).',
         ];
 
         if (! empty($guide['ordem_recomendada']) && is_array($guide['ordem_recomendada'])) {
@@ -176,11 +176,15 @@ class SkillLibraryService
      *
      * @return array<string, mixed>|null
      */
-    public function sectorGuide(?string $niche): ?array    {
+    public function sectorGuide(?string $niche): ?array
+    {
         $needle = $this->normalizeText((string) $niche);
         if ($needle === '') {
             return null;
         }
+
+        $best = null;
+        $bestScore = 0;
 
         foreach ($this->sectorCatalog() as $slug => $sector) {
             $aliases = array_merge(
@@ -193,13 +197,25 @@ class SkillLibraryService
                 if ($alias === '') {
                     continue;
                 }
-                if (str_contains($needle, $alias) || str_contains($alias, $needle)) {
-                    return ['slug' => $slug] + $sector;
+
+                // Prioriza o apelido mais específico: "consultório de
+                // fisioterapia" deve casar com fisioterapia, não com saúde;
+                // "reforma de apartamento" com construção, não com arquitetura.
+                $score = 0;
+                if (str_contains($needle, $alias)) {
+                    $score = mb_strlen($alias) * 2;
+                } elseif (str_contains($alias, $needle)) {
+                    $score = mb_strlen($needle);
+                }
+
+                if ($score > $bestScore) {
+                    $bestScore = $score;
+                    $best = ['slug' => $slug] + $sector;
                 }
             }
         }
 
-        return null;
+        return $best;
     }
 
     /**
@@ -239,6 +255,20 @@ class SkillLibraryService
         $menus = $this->sectorMenus($niche);
         if ($menus) {
             $lines[] = 'Menu sugerido: '.implode(' · ', $menus);
+        }
+
+        $services = (array) ($guide['servicos'] ?? []);
+        if ($services) {
+            $serviceTitles = [];
+            foreach ($services as $service) {
+                if (is_array($service)) {
+                    $serviceTitles[] = (string) ($service['titulo'] ?? $service['title'] ?? '');
+                }
+            }
+            $serviceTitles = array_values(array_filter($serviceTitles, 'strlen'));
+            if ($serviceTitles) {
+                $lines[] = 'Serviços/cards sugeridos: '.implode(' · ', $serviceTitles);
+            }
         }
 
         $lines[] = 'Estrutura recomendada (siga esta ordem, adaptando ao negócio real):';

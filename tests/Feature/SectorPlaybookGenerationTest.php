@@ -99,6 +99,12 @@ class SectorPlaybookGenerationTest extends TestCase
             'Salão de beleza' => 'beleza',
             'Arquiteta' => 'arquitetura',
             'Imobiliária' => 'imoveis',
+            'Fisioterapeuta' => 'fisioterapia',
+            'Nutricionista' => 'nutricao',
+            'Clínica veterinária' => 'veterinaria',
+            'Escritório de contabilidade' => 'contabilidade',
+            'Construtora' => 'construcao',
+            'Escola de idiomas' => 'educacao',
         ];
 
         $service = app(TemplateGeneratorService::class);

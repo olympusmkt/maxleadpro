@@ -204,3 +204,78 @@ layout, imagens e ajustes pedidos no chat.
      `[FOTO]` equipe de corretores ou interior decorado.
   7. FAQ: documentos, financiamento e agendamento.
   8. Rodapé completo: endereço, WhatsApp, redes e CRECI.
+
+## 9. Fisioterapia, Pilates e Reabilitação
+
+- **Conversão:** agendamento de avaliação funcional ou aula experimental.
+- **Compliance (CREFITO):** registro visível; sem promessa de cura, prazo
+  exato de alta ou antes/depois sensacionalista.
+- **Tipografia:** sans-serif. **Paleta:** azul-petróleo, verde-água, areia.
+- **Seções:** Navbar → Hero (dor/movimento) `[FOTO]` fisioterapeuta com
+  paciente → Especialidades (ortopedia, Pilates clínico, pós-operatório, RPG,
+  esportiva) → Processo (avaliação → plano → alta assistida) → Diferenciais
+  (sessões individuais, equipamentos, horários) → Sobre `[FOTO]` retrato →
+  FAQ (encaminhamento, convênio, Pilates clínico, duração) → Footer CREFITO.
+
+## 10. Nutrição e Emagrecimento
+
+- **Conversão:** consulta nutricional presencial ou online.
+- **Compliance (CRN):** sem antes/depois, sem promessa de quilos/dias e sem
+  dieta genérica.
+- **Tipografia:** sans-serif. **Paleta:** terracota, areia, off-white.
+- **Seções:** Navbar → Hero (saúde/constância) `[FOTO]` nutricionista →
+  Focos (emagrecimento, esportiva, intestinal, reeducação) → Processo
+  (anamnese → bioimpedância → plano no app → suporte) → Diferenciais
+  (cardápio possível, app, WhatsApp) → Sobre `[FOTO]` consultório →
+  FAQ (cortar tudo, online, retorno, exames) → Footer CRN.
+
+## 11. Veterinária e Pet
+
+- **Conversão:** consulta, vacinação, banho/tosa ou plantão.
+- **Compliance (CRMV):** responsável técnico visível; sem preços de
+  procedimentos clínicos como promoção.
+- **Tipografia:** sans-serif. **Paleta:** azul-céu, amarelo suave, branco.
+- **Seções:** Navbar → Hero (cuidado/segurança) `[FOTO]` veterinário com pet →
+  Serviços (consultas, vacinas, exames, cirurgias, banho/tosa) → Processo
+  (agendamento → recepção cães/gatos → diagnóstico) → Diferenciais
+  (cat friendly, centro cirúrgico, exames) `[FOTO]` estrutura → Corpo Clínico
+  CRMV → FAQ (emergência, vacinas, exames, banho) → Footer CRMV.
+
+## 12. Contabilidade Consultiva
+
+- **Conversão:** proposta de honorários, abertura de empresa ou troca de
+  contador.
+- **Compliance (CRC):** sem sonegação, isenção fiscal inexistente ou
+  aliciamento ilegal.
+- **Tipografia:** serifada nos títulos; corpo sans-serif.
+- **Paleta:** azul-marinho, dourado sóbrio, cinza e branco.
+- **Seções:** Navbar → Hero (economia tributária legal) `[FOTO]` reunião/retrato
+  → Soluções (abertura, contabilidade, tributário, DP, migração) → Processo
+  (diagnóstico → transferência → gestão mensal) → Diferenciais (humano,
+  tributário, digital, segmentos) `[FOTO]` escritório → Sobre CRC →
+  FAQ (CNPJ, troca, Brasil, documentos) → Footer CNPJ/CRC.
+
+## 13. Construção, Reformas e Engenharia
+
+- **Conversão:** orçamento técnico ou visita técnica.
+- **Compliance (CREA/CAU):** responsável técnico visível; foco em segurança,
+  cronograma e custos reais, sem promessa impossível.
+- **Tipografia:** sans-serif estruturada. **Paleta:** marrom-terra, âmbar,
+  concreto e branco.
+- **Seções:** Navbar → Hero (previsibilidade) `[FOTO]` obra concluída →
+  Escopo (construção, reformas, gerenciamento, projetos) → Metodologia
+  (vistoria → cronograma → execução → entrega) → Obras Realizadas `[FOTO]`
+  portfólio → Diferenciais (relatórios, responsável, ABNT, custos) → FAQ
+  (material, pagamento, alvarás, garantia) → Footer CREA/CAU.
+
+## 14. Educação, Cursos e Escolas
+
+- **Conversão:** visita, aula experimental ou matrícula.
+- **Compliance:** sem provas sociais inventadas ou taxas de aprovação não
+  comprovadas; metodologia, estrutura e corpo docente reais.
+- **Tipografia:** sans-serif. **Paleta:** azul-royal, amarelo suave, branco.
+- **Seções:** Navbar → Hero (futuro/acolhimento) `[FOTO]` alunos em sala →
+  Cursos/segmentos (público, duração, turno) → Jornada (visita → nivelamento →
+  aulas) → Infraestrutura `[FOTO]` estrutura real → Sobre (história,
+  credenciamento) → FAQ (matrícula/bolsas, experimental, horários, material) →
+  Footer endereço/secretaria/redes.
