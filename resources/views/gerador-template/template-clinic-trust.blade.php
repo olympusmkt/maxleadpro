@@ -9,6 +9,18 @@
     $heroImg = $c['HERO_IMAGE'] ?? '/images/setores/medico-hero.jpg';
     $aboutImg = $c['ABOUT_IMAGE'] ?? $heroImg;
     $whatsapp = $c['WHATSAPP_LINK'] ?? '#contato';
+    $headingFont = ($c['SECTOR_TYPOGRAPHY'] ?? 'sans') === 'serif'
+        ? 'Fraunces, Georgia, serif'
+        : 'Plus Jakarta Sans, sans-serif';
+    $registro = trim((string) ($c['REGISTRO_PROFISSIONAL'] ?? ''));
+    $processo = [];
+    for ($i = 1; $i <= 4; $i++) {
+        $titulo = trim((string) ($c["PROCESSO_PASSO_{$i}_TITULO"] ?? ''));
+        $texto = trim((string) ($c["PROCESSO_PASSO_{$i}_TEXTO"] ?? ''));
+        if ($titulo !== '') {
+            $processo[] = ['titulo' => $titulo, 'texto' => $texto];
+        }
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -18,15 +30,16 @@
     <title>{{ $brandName }} | {{ $niche }}</title>
     <meta name="description" content="{{ $c['META_DESCRIPTION'] ?? '' }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <style>
         :root { --brand: {{ $primary }}; --contrast: {{ $contrast }}; --ink: #0F172A; --muted: #64748B; --line: #E2E8F0; --soft: #F0FDFA; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; background: #FFF; color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3, h4 { font-family: {{ $headingFont }}; }
         a { color: inherit; text-decoration: none; }
         .container { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
-        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border-radius: 10px; padding: 13px 22px; font-weight: 800; font-size: 0.9rem; transition: transform .2s ease; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border-radius: 10px; padding: 13px 22px; font-weight: 800; font-size: 0.9rem; transition: transform .2s ease; white-space: nowrap; }
         .btn:hover { transform: translateY(-2px); }
         .btn-primary { background: var(--brand); color: var(--contrast); box-shadow: 0 14px 30px -16px var(--brand); }
         .btn-outline { border: 1px solid var(--line); background: #FFF; color: var(--ink); }
@@ -38,7 +51,8 @@
         .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; }
         .brand img { height: 34px; }
         .brand-mark { width: 36px; height: 36px; border-radius: 10px; background: var(--brand); color: var(--contrast); display: flex; align-items: center; justify-content: center; font-weight: 900; }
-        .nav-links { display: flex; gap: 22px; font-size: 0.84rem; color: var(--muted); }
+        .nav-links { display: flex; gap: 18px; font-size: 0.84rem; color: var(--muted); }
+        .nav-links a { white-space: nowrap; }
         .nav-links a:hover { color: var(--brand); }
 
         .hero { background: linear-gradient(180deg, var(--soft), #FFF); padding: 70px 0 46px; }
@@ -64,6 +78,12 @@
         .service i { width: 40px; height: 40px; border-radius: 10px; background: var(--soft); color: var(--brand); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
         .service h4 { font-size: 0.96rem; margin-bottom: 5px; }
         .service p { font-size: 0.82rem; color: var(--muted); }
+
+        .processo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .passo { border: 1px solid var(--line); border-radius: 16px; padding: 24px; background: #FFF; }
+        .passo-num { width: 36px; height: 36px; border-radius: 999px; background: var(--brand); color: var(--contrast); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.78rem; margin-bottom: 12px; }
+        .passo h4 { font-size: 0.95rem; margin-bottom: 6px; }
+        .passo p { font-size: 0.82rem; color: var(--muted); }
 
         .about { background: var(--soft); }
         .about-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 36px; align-items: center; }
@@ -106,13 +126,13 @@
         @media (max-width: 950px) {
             .hero-grid, .about-grid { grid-template-columns: 1fr; }
             .hero-media img, .about-media img { height: 300px; }
-            .services, .testimonials { grid-template-columns: 1fr 1fr; }
+            .services, .testimonials, .processo-grid { grid-template-columns: 1fr 1fr; }
             .metrics { grid-template-columns: 1fr 1fr; }
             .nav-links { display: none; }
         }
         @media (max-width: 560px) {
             .container { width: calc(100% - 28px); }
-            .services, .testimonials { grid-template-columns: 1fr; }
+            .services, .testimonials, .processo-grid { grid-template-columns: 1fr; }
             body { padding-bottom: 74px; }
         }
     </style>
@@ -124,8 +144,8 @@
                 @if($logoUrl)<img src="{{ $logoUrl }}" alt="{{ $brandName }}">@else<span class="brand-mark">{{ mb_strtoupper(mb_substr($brandName, 0, 1)) }}</span>@endif
                 <span>{{ $brandName }}</span>
             </a>
-            <div class="nav-links"><a href="#especialidades">Especialidades</a><a href="#sobre">Sobre</a><a href="#faq">Dúvidas</a></div>
-            <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="btn btn-primary"><i class="fab fa-whatsapp"></i> Agendar</a>
+            <div class="nav-links"><a href="#especialidades">{{ $c['MENU_1'] ?? 'Especialidades' }}</a><a href="#processo">{{ $c['MENU_2'] ?? 'Como funciona' }}</a><a href="#sobre">{{ $c['MENU_3'] ?? 'Sobre' }}</a><a href="#faq">{{ $c['MENU_4'] ?? 'Dúvidas' }}</a></div>
+            <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="btn btn-primary"><i class="fab fa-whatsapp"></i> {{ $c['SECTOR_CTA_PRIMARY'] ?? 'Agendar' }}</a>
         </div>
     </nav>
 
@@ -141,8 +161,12 @@
                     <a href="#especialidades" class="btn btn-outline">{{ $c['HERO_BTN_2'] ?? 'Ver especialidades' }}</a>
                 </div>
                 <div class="trust">
-                    <span><i class="fas fa-user-doctor"></i> {{ $c['REGISTRO_PROFISSIONAL'] ?? 'Equipe especializada' }}</span>
-                    <span><i class="fas fa-star"></i> {{ $c['HERO_BADGE_TITULO'] ?? '4,9 ★' }} · {{ $c['HERO_BADGE_SUBTITULO'] ?? 'Avaliações reais' }}</span>
+                    @if($registro !== '')
+                        <span><i class="fas fa-id-badge"></i> {{ $registro }}</span>
+                    @else
+                        <span><i class="fas fa-user-doctor"></i> Equipe especializada</span>
+                    @endif
+                    <span><i class="fas fa-star"></i> {{ $c['HERO_BADGE_TITULO'] ?? 'Atendimento' }} · {{ $c['HERO_BADGE_SUBTITULO'] ?? 'Humano e consultivo' }}</span>
                 </div>
             </div>
             <div class="hero-media">
@@ -156,7 +180,7 @@
     <!-- AI-SECTION:especialidades:start -->
     <section class="section" id="especialidades">
         <div class="container">
-            <div class="section-head"><span class="eyebrow">Especialidades</span><h2>{{ $c['SERVICOS_TITULO'] ?? 'Como podemos cuidar de você' }}</h2><p>{{ $c['SERVICOS_SUBTITULO'] ?? '' }}</p></div>
+            <div class="section-head"><span class="eyebrow">{{ $c['SERVICOS_TAG'] ?? 'Especialidades' }}</span><h2>{{ $c['SERVICOS_TITULO'] ?? 'Como podemos cuidar de você' }}</h2><p>{{ $c['SERVICOS_SUBTITULO'] ?? '' }}</p></div>
             <div class="services">
                 @for($i = 1; $i <= 6; $i++)
                     @if(!empty($c["SERVICO_CARD_{$i}_TITULO"]))
@@ -177,12 +201,31 @@
     </section>
     <!-- AI-SECTION:especialidades:end -->
 
+    @if(! empty($processo))
+        <!-- AI-SECTION:processo:start -->
+        <section class="section" id="processo" style="padding-top:0;">
+            <div class="container">
+                <div class="section-head"><span class="eyebrow">{{ $c['PROCESSO_TAG'] ?? 'Como funciona' }}</span><h2>{{ $c['PROCESSO_TITULO'] ?? 'Como funciona o atendimento' }}</h2><p>{{ $c['PROCESSO_SUBTITULO'] ?? '' }}</p></div>
+                <div class="processo-grid" style="grid-template-columns: repeat({{ min(4, max(1, count($processo))) }}, 1fr);">
+                    @foreach($processo as $index => $passo)
+                        <article class="passo">
+                            <span class="passo-num">0{{ $index + 1 }}</span>
+                            <h4>{{ $passo['titulo'] }}</h4>
+                            <p>{{ $passo['texto'] }}</p>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+        <!-- AI-SECTION:processo:end -->
+    @endif
+
     <!-- AI-SECTION:sobre:start -->
     <section class="section about" id="sobre">
         <div class="container about-grid">
             <div class="about-media"><img src="{{ $aboutImg }}" alt="{{ $brandName }}" onerror="this.src='/images/setores/medico-sobre.jpg';"></div>
             <div>
-                <span class="eyebrow">Sobre</span>
+                <span class="eyebrow">{{ $c['SOBRE_TAG'] ?? 'Sobre' }}</span>
                 <h2>{{ $c['SOBRE_TITULO'] ?? 'Cuidado que começa na escuta' }}</h2>
                 <p>{{ $c['SOBRE_PARAGRAFO'] ?? '' }}</p>
                 <p>{{ $c['SOBRE_PARAGRAFO_2'] ?? '' }}</p>
@@ -198,6 +241,7 @@
     <!-- AI-SECTION:sobre:end -->
 
     <!-- AI-SECTION:depoimentos:start -->
+    @if(!empty($c['DEPOIMENTO_1_TEXTO']))
     <section class="section">
         <div class="container">
             <div class="section-head"><span class="eyebrow">Depoimentos</span><h2>{{ $c['DEPOIMENTOS_TITULO'] ?? 'Quem confia, recomenda' }}</h2></div>
@@ -213,12 +257,13 @@
             </div>
         </div>
     </section>
+    @endif
     <!-- AI-SECTION:depoimentos:end -->
 
     <!-- AI-SECTION:faq:start -->
     <section class="section" style="padding-top:0;" id="faq">
         <div class="container">
-            <div class="section-head"><span class="eyebrow">Dúvidas</span><h2>{{ $c['FAQ_TITULO'] ?? 'Perguntas frequentes' }}</h2></div>
+            <div class="section-head"><span class="eyebrow">{{ $c['FAQ_TITULO'] ?? 'Dúvidas' }}</span><h2>{{ $c['FAQ_TITULO'] ?? 'Perguntas frequentes' }}</h2></div>
             <div class="faq">
                 @for($i = 1; $i <= 4; $i++)
                     @if(!empty($c["FAQ_{$i}_PERGUNTA"]))
@@ -245,7 +290,7 @@
     </section>
     <!-- AI-SECTION:cta:end -->
 
-    <footer><div class="container footer-inner"><span>&copy; {{ date('Y') }} {{ $brandName }}.</span><span>{{ $niche }} · {{ $c['TELEFONE'] ?? '' }} · {{ $c['ENDERECO'] ?? '' }}</span></div></footer>
+    <footer><div class="container footer-inner"><span>&copy; {{ date('Y') }} {{ $brandName }}.</span><span>{{ $niche }} · {{ $c['TELEFONE'] ?? '' }} · {{ $c['ENDERECO'] ?? '' }}@if($registro !== '') · {{ $registro }}@endif</span></div></footer>
     <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="wpp-float" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
 </body>
 </html>

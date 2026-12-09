@@ -190,6 +190,16 @@ class PageGeneratorController extends Controller
             fn ($template) => [$template->slug => $this->library->customVariablesFor($template)]
         );
 
+        $gapCounts = $pages->mapWithKeys(function ($page) {
+            $report = app(\App\Services\Ai\SnifferGapService::class)->report($page);
+
+            return [$page->id => [
+                'missing' => count($report['missing']),
+                'critical' => count($report['critical']),
+                'completion' => $report['completion'],
+            ]];
+        });
+
         return view('admin.generated-pages', compact(
             'pages',
             'templates',
@@ -197,6 +207,7 @@ class PageGeneratorController extends Controller
             'niches',
             'allLeads',
             'search',
+            'gapCounts',
             'templateFilter',
             'nicheFilter',
             'sectorCatalog',

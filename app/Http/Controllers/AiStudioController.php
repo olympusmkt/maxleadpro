@@ -4,11 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\AiConversation;
 use App\Models\AiEditProposal;
+use App\Models\AiMediaJob;
 use App\Models\GeneratedPage;
 use App\Services\Ai\AiClient;
 use App\Services\Ai\AiSettings;
 use App\Services\Ai\AiStudioService;
 use App\Services\Ai\FileEditApplier;
+use App\Services\Ai\FrameSequenceService;
+use App\Services\Ai\LocalVideoService;
+use App\Services\Ai\MediaGenerationService;
+use App\Services\Ai\MediaProfileService;
+use App\Services\Ai\SkillLibraryService;
+use App\Services\Ai\SnifferGapService;
 use App\Services\SectorLibraryService;
 use App\Services\TemplateGeneratorService;
 use Illuminate\Http\Request;
@@ -22,6 +29,9 @@ class AiStudioController extends Controller
         protected AiSettings $settings,
         protected AiClient $client,
         protected FileEditApplier $files,
+        protected SkillLibraryService $skills,
+        protected SnifferGapService $gaps,
+        protected MediaGenerationService $media,
     ) {}
 
     public function index(Request $request)
@@ -52,14 +62,21 @@ class AiStudioController extends Controller
             $presetFile ? [$presetFile] : []
         )));
 
-        $pageOptions = $pages->map(function ($p) use ($templates) {
+        $pageOptions = $pages->map(function ($p) {
             $meta = $templates[$p->template_name] ?? null;
             $isCustom = (bool) ($meta['custom'] ?? false);
+            $gapReport = $this->gaps->report($p);
+
+            $website = trim((string) ($p->lead->website ?? ''));
+            if ($website !== '' && ! preg_match('~^https?://~i', $website)) {
+                $website = 'https://'.ltrim($website, '/');
+            }
 
             return [
                 'id' => $p->id,
                 'name' => $p->lead->name ?? ('Lead #'.$p->lead_id),
                 'niche' => $p->lead->niche ?? '',
+                'website' => $website !== '' ? $website : null,
                 'template' => $p->template_name,
                 'template_name' => $meta['name'] ?? $p->template_name,
                 'accent' => $meta['accent'] ?? '#7C5CFF',
@@ -72,6 +89,9 @@ class AiStudioController extends Controller
                     : 'resources/views/gerador-template/'.$p->template_name.'.blade.php',
                 'sector' => SectorLibraryService::slug($p->lead->niche ?? ''),
                 'url' => route('admin.page-generator.preview', $p->id),
+                'gap_count' => count($gapReport['missing']),
+                'gap_critical' => count($gapReport['critical']),
+                'gap_completion' => $gapReport['completion'],
             ];
         })->values();
 
@@ -81,16 +101,19 @@ class AiStudioController extends Controller
             'pageOptions' => $pageOptions,
             'templates' => $templates,
             'sectorCatalog' => $sectorCatalog,
+            'skills' => $this->skills->catalog(),
+            'mediaStatus' => $this->media->status(),
             'projectMap' => $this->studio->projectMap(),
             'defaultFiles' => $defaultFiles,
             'initialFiles' => $initialFiles,
             'settings' => $this->settings->masked(),
-            'providers' => AiSettings::PROVIDERS,
             'selected' => $selected,
             'presetPageId' => $presetPageId,
             'presetMode' => $presetMode,
             'presetFile' => $presetFile,
             'isAdmin' => $request->user()?->isAdmin() ?? false,
+            'videoOptions' => app(MediaProfileService::class)->videoOptions(),
+            'defaultVideoKey' => app(MediaProfileService::class)->videoOption()['key'],
         ]);
     }
 
@@ -103,6 +126,10 @@ class AiStudioController extends Controller
             'prompt' => 'required|string|min:3|max:6000',
             'files' => 'nullable|array|max:12',
             'files.*' => 'string|max:300',
+            'skills' => 'nullable|array|max:4',
+            'skills.*' => 'string|max:80',
+            'model_key' => 'nullable|string|max:80',
+            'video_key' => 'nullable|string|max:60',
         ]);
 
         if ($validated['mode'] === 'app') {
@@ -151,9 +178,10 @@ class AiStudioController extends Controller
         }
 
         $files = $validated['files'] ?? ($conversation->context['files'] ?? $this->studio->defaultContextFiles());
+        $skills = $validated['skills'] ?? [];
 
         try {
-            $result = $this->studio->chat($conversation, $validated['prompt'], $files);
+            $result = $this->studio->chat($conversation, $validated['prompt'], $files, $skills, $validated['model_key'] ?? null, $validated['video_key'] ?? null);
 
             return response()->json([
                 'status' => 'success',
@@ -184,6 +212,10 @@ class AiStudioController extends Controller
                 'context' => $conversation->context ?? [],
                 'messages' => $conversation->messages->map(fn ($message) => $this->studio->serializeMessage($message)),
                 'proposals' => $conversation->proposals->map(fn ($proposal) => $this->studio->serializeProposal($proposal)),
+                'skills' => $conversation->context['skills'] ?? [],
+                'model_key' => $conversation->context['model_key'] ?? null,
+                'video_key' => $conversation->context['video_key'] ?? null,
+                'gaps' => $conversation->page ? $this->gaps->report($conversation->page) : null,
                 'page_url' => $conversation->page
                     ? route('admin.page-generator.preview', $conversation->page->id)
                     : null,
@@ -204,7 +236,30 @@ class AiStudioController extends Controller
             $this->ensureAdmin($request);
         }
 
+        if ($proposal->kind === 'media') {
+            $this->ensureAdmin($request);
+            $request->validate([
+                'profile' => 'nullable|in:economy,ai_economy,premium',
+                'video_key' => 'nullable|string|max:60',
+                'override_budget' => 'nullable|boolean',
+            ]);
+        }
+
         try {
+            if ($proposal->kind === 'media') {
+                $profile = $request->input('profile');
+                $override = $request->boolean('override_budget');
+                $videoKey = $request->input('video_key');
+                $result = $this->studio->applyMediaProposal($proposal, is_string($profile) ? $profile : null, $override, is_string($videoKey) ? $videoKey : null);
+
+                return response()->json([
+                    'status' => 'success',
+                    'message' => count($result['jobs']).' mídia(s) enviada(s). Vídeo: '.($result['video_key'] ?? '-').'.',
+                    'proposal' => $this->studio->serializeProposal($proposal->fresh()),
+                    'media_jobs' => $result['jobs'],
+                ]);
+            }
+
             $result = $this->studio->applyFileProposal($proposal);
 
             return response()->json([
@@ -213,13 +268,121 @@ class AiStudioController extends Controller
                 'proposal' => $this->studio->serializeProposal($proposal->fresh()),
             ]);
         } catch (Throwable $e) {
-            $proposal->update(['status' => 'failed', 'error' => $e->getMessage()]);
+            if ($proposal->kind !== 'media') {
+                $proposal->update(['status' => 'failed', 'error' => $e->getMessage()]);
+            }
 
             return response()->json([
                 'status' => 'error',
                 'message' => $e->getMessage(),
                 'proposal' => $this->studio->serializeProposal($proposal->fresh()),
             ], 422);
+        }
+    }
+
+    /**
+     * Relatório de dados que o sniffer não extraiu para uma página.
+     */
+    public function gaps(GeneratedPage $page)
+    {
+        $report = $this->gaps->report($page);
+
+        return response()->json([
+            'status' => 'success',
+            'gaps' => $report,
+            'prompt' => $this->gaps->promptFor($page),
+        ]);
+    }
+
+    /**
+     * Operador preenche diretamente os dados ausentes (sem IA).
+     */
+    public function fillGaps(Request $request, GeneratedPage $page)
+    {
+        $validated = $request->validate([
+            'answers' => 'required|array|min:1|max:40',
+            'answers.*' => 'nullable',
+        ]);
+
+        try {
+            $result = $this->gaps->apply($page, $validated['answers']);
+            $rejected = $result['rejected'] ?? [];
+
+            return response()->json([
+                'status' => 'success',
+                'message' => count($result['changes']).' dado(s) atualizado(s).'
+                    .(! empty($rejected) ? ' Ignorado(s) por formato inválido: '.implode(', ', $rejected).'.' : ''),
+                'changes' => $result['changes'],
+                'rejected' => $rejected,
+                'gaps' => $this->gaps->report($page->fresh()),
+                'page_url' => route('admin.page-generator.preview', $page->id),
+            ]);
+        } catch (Throwable $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Falha ao salvar os dados: '.$e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Consulta o status de um vídeo/imagem gerado.
+     */
+    public function refreshMedia(Request $request, AiMediaJob $job)
+    {
+        $this->ensureAdmin($request);
+
+        try {
+            $job = $this->studio->refreshMediaJob($job);
+
+            return response()->json([
+                'status' => 'success',
+                'job' => $this->studio->serializeMediaJob($job),
+            ]);
+        } catch (Throwable $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    /**
+     * Reexecuta uma mídia que falhou (ex.: 402 de teto de créditos).
+     */
+    public function retryMedia(Request $request, AiMediaJob $job)
+    {
+        $this->ensureAdmin($request);
+
+        try {
+            $job = $this->studio->retryMediaJob($job);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Mídia reenviada.',
+                'job' => $this->studio->serializeMediaJob($job),
+            ]);
+        } catch (Throwable $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    /**
+     * Usa a mídia gerada na página selecionada.
+     */
+    public function attachMedia(Request $request, AiMediaJob $job)
+    {
+        $validated = $request->validate([
+            'target_key' => 'nullable|string|max:60',
+        ]);
+
+        try {
+            $result = $this->studio->attachMediaJob($job, $validated['target_key'] ?? null);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Mídia aplicada em {$result['key']}.",
+                ...$result,
+            ]);
+        } catch (Throwable $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
         }
     }
 
@@ -281,15 +444,13 @@ class AiStudioController extends Controller
         $this->ensureAdmin($request);
 
         $validated = $request->validate([
-            'provider' => 'required|in:deepseek,openai,gemini,anthropic',
-            'model' => 'required|string|max:120',
-            'base_url' => 'required|string|max:300',
-            'api_key' => 'nullable|string|max:500',
-            'temperature' => 'nullable|numeric|min:0|max:1.5',
-            'max_tokens' => 'nullable|integer|min:512|max:32000',
+            'deepseek_api_key' => 'nullable|string|max:500',
+            'openrouter_api_key' => 'nullable|string|max:500',
+            'clear_deepseek_key' => 'nullable|boolean',
+            'clear_openrouter_key' => 'nullable|boolean',
         ]);
 
-        $this->settings->save($validated);
+        $this->settings->saveKeys($validated);
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -318,6 +479,23 @@ class AiStudioController extends Controller
         }
     }
 
+    public function testMedia(Request $request)
+    {
+        $this->ensureAdmin($request);
+
+        try {
+            $result = $this->media->test();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => $result['message'],
+                'models' => $result['models'] ?? [],
+            ]);
+        } catch (Throwable $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+        }
+    }
+
     /**
      * Fontes de imagens por setor, para consulta rápida na interface.
      */
@@ -327,7 +505,206 @@ class AiStudioController extends Controller
             'status' => 'success',
             'sectors' => SectorLibraryService::catalog(),
             'variants' => SectorLibraryService::availableVariants(),
+            'skills' => $this->skills->catalog(),
+            'media' => $this->media->status(),
         ]);
+    }
+
+    /**
+     * Kit de mídia aprovado para a página (setor/estilo).
+     */
+    public function kit(GeneratedPage $page)
+    {
+        return response()->json([
+            'status' => 'success',
+            'kit' => $this->studio->kitForPage($page),
+        ]);
+    }
+
+    /**
+     * Aplica o kit do setor na página (sem custo de API).
+     */
+    public function applyKit(Request $request, GeneratedPage $page)
+    {
+        try {
+            $preserve = $request->boolean('preserve_client_images', true);
+            $result = $this->studio->applyKitToPage($page, $preserve);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Kit aplicado na página.',
+                ...$result,
+            ]);
+        } catch (Throwable $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    /**
+     * Salva a mídia atual como kit reutilizável do setor.
+     */
+    public function saveKit(Request $request, GeneratedPage $page)
+    {
+        $this->ensureAdmin($request);
+
+        $validated = $request->validate([
+            'name' => 'required|string|min:3|max:120',
+        ]);
+
+        try {
+            $result = $this->studio->savePageAsKit($page, $validated['name']);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Kit salvo para reutilização no setor.',
+                ...$result,
+            ]);
+        } catch (Throwable $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    /**
+     * Troca o modelo/layout de uma página já gerada.
+     */
+    public function applyTemplate(Request $request, GeneratedPage $page)
+    {
+        $this->ensureAdmin($request);
+
+        $validated = $request->validate([
+            'template' => 'required|string|max:80',
+        ]);
+
+        $templates = TemplateGeneratorService::getAvailableTemplates();
+        if (! isset($templates[$validated['template']])) {
+            return response()->json(['status' => 'error', 'message' => 'Modelo não encontrado.'], 422);
+        }
+
+        $key = $validated['template'];
+        $page->template_name = $key;
+
+        $copy = $page->copy_data ?? [];
+        $copy['TEMPLATE_NAME'] = $key;
+        $mediaNote = null;
+        if ($key === 'template-cinematic') {
+            $copy['MEDIA_LAYOUT'] = 'premium-cinematic';
+            [$copy, $mediaNote] = $this->prepareCinematicMedia($page, $copy);
+        }
+        $page->copy_data = $copy;
+        $page->save();
+
+        $isCustom = is_file(storage_path('app/templates/'.$key.'.blade.php'));
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Modelo aplicado: '.($templates[$key]['name'] ?? $key).'.',
+            'media_note' => $mediaNote,
+            'template' => $key,
+            'template_name' => $templates[$key]['name'] ?? $key,
+            'template_file' => $isCustom
+                ? 'storage/app/templates/'.$key.'.blade.php'
+                : 'resources/views/gerador-template/'.$key.'.blade.php',
+            'page_url' => route('admin.page-generator.preview', $page->id),
+        ]);
+    }
+
+    /**
+     * Garante a sequência de frames do hero cinematográfico sem custo:
+     * reutiliza o vídeo já gerado ou cria um vídeo local (Ken Burns) a partir
+     * da imagem de hero que a página já tem.
+     *
+     * @return array{0:array,1:?string} [copy atualizado, aviso para a interface]
+     */
+    protected function prepareCinematicMedia(GeneratedPage $page, array $copy): array
+    {
+        $frames = $copy['MEDIA_HERO_FRAMES'] ?? null;
+        if (is_string($frames)) {
+            $frames = json_decode($frames, true);
+        }
+        if (is_array($frames) && ! empty($frames['total'])) {
+            return [$copy, null];
+        }
+
+        $framesService = app(FrameSequenceService::class);
+        $localVideo = app(LocalVideoService::class);
+
+        if (! $framesService->available()) {
+            return [$copy, 'ffmpeg indisponível: o hero fica com o poster e os 3 momentos.'];
+        }
+
+        $slug = Str::slug(($page->lead?->name ?: 'hero').'-'.$page->id);
+        $target = (int) config('services.ai_media.frame_count', 160);
+
+        @set_time_limit(0);
+
+        try {
+            $videoAbs = $this->resolvePublicPath($copy['MEDIA_HERO_VIDEO_URL'] ?? null);
+
+            if (! $videoAbs) {
+                $videoAbs = $this->resolvePublicPath($copy['MEDIA_HERO_VIDEO'] ?? null);
+            }
+
+            if (! $videoAbs) {
+                $videoAbs = $this->resolvePublicPath($copy['VIDEO_HERO_URL'] ?? null);
+            }
+
+            if (! $videoAbs) {
+                $hero = $copy['MEDIA_HERO_IMAGE'] ?? $copy['HERO_IMAGE'] ?? null;
+                if (! is_string($hero) || trim($hero) === '') {
+                    return [$copy, 'Sem vídeo ou imagem de hero: gere o kit para ativar os frames.'];
+                }
+
+                $local = $localVideo->create($hero, $slug.'-local', 5, 1920, 1080);
+                $copy['MEDIA_HERO_VIDEO_URL'] = '/storage/'.$local['path'];
+                $copy['MEDIA_HERO_VIDEO'] = $copy['MEDIA_HERO_VIDEO_URL'];
+                $copy['VIDEO_HERO_URL'] = $copy['MEDIA_HERO_VIDEO_URL'];
+                $copy['MEDIA_VIDEO_SOURCE'] = 'local';
+                $videoAbs = $local['absolute'];
+            }
+
+            $manifest = $framesService->slice($videoAbs, $slug, $target);
+            $copy['MEDIA_HERO_FRAMES'] = $manifest;
+            $copy['MEDIA_HERO_POSTER'] = $manifest['poster'] ?? ($copy['MEDIA_HERO_POSTER'] ?? null);
+            $copy['MEDIA_VIDEO_SOURCE'] = $copy['MEDIA_VIDEO_SOURCE'] ?? 'existing';
+
+            return [$copy, $manifest['total'].' frames prontos (custo R$ 0): role a página para tocar o vídeo.'];
+        } catch (Throwable $e) {
+            report($e);
+
+            return [$copy, 'Não foi possível preparar os frames agora: '.Str::limit($e->getMessage(), 120)];
+        }
+    }
+
+    /**
+     * Converte um caminho/URL do disco público em caminho absoluto local.
+     */
+    protected function resolvePublicPath(?string $value): ?string
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        $value = trim($value);
+
+        if (str_starts_with($value, '/storage/')) {
+            $abs = \Illuminate\Support\Facades\Storage::disk('public')->path(Str::after($value, '/storage/'));
+
+            return is_file($abs) ? $abs : null;
+        }
+
+        if (str_starts_with($value, '/')) {
+            $abs = public_path(ltrim($value, '/'));
+
+            return is_file($abs) ? $abs : null;
+        }
+
+        if (filter_var($value, FILTER_VALIDATE_URL)) {
+            return null;
+        }
+
+        $abs = \Illuminate\Support\Facades\Storage::disk('public')->path($value);
+
+        return is_file($abs) ? $abs : null;
     }
 
     protected function ensureAdmin(Request $request): void

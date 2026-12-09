@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Lead;
+use App\Services\Ai\SkillLibraryService;
 use Illuminate\Support\Str;
 
 class TemplateGeneratorService
@@ -129,6 +130,16 @@ class TemplateGeneratorService
                 'surface' => '#0B0F1A',
                 'icon' => 'fa-bolt',
             ],
+            'template-cinematic' => [
+                'slug' => 'template-cinematic',
+                'name' => 'Premium Cinematográfico',
+                'category' => 'Cinema & Premium',
+                'badge' => 'Novo · Frames',
+                'description' => 'Layout premium com abertura em frames controlados pela rolagem, vídeo local/IA, kit de mídia por setor e identidade real do cliente preservada.',
+                'accent' => '#C8A46A',
+                'surface' => '#0B0A09',
+                'icon' => 'fa-film',
+            ],
         ];
     }
 
@@ -170,9 +181,32 @@ class TemplateGeneratorService
                 'TELEFONE' => ['label' => 'Telefone / WhatsApp', 'type' => 'text'],
                 'EMAIL' => ['label' => 'E-mail de Contato', 'type' => 'text'],
                 'ENDERECO' => ['label' => 'Endereço Completo', 'type' => 'text'],
+                'REGISTRO_PROFISSIONAL' => ['label' => 'Registro profissional real (OAB/CRO/CRP/CRM-RQE/CAU/CRECI)', 'type' => 'text'],
                 'CTA_FINAL_TITULO' => ['label' => 'CTA Final · Título', 'type' => 'text'],
                 'CTA_FINAL_SUBTITULO' => ['label' => 'CTA Final · Subtítulo', 'type' => 'textarea'],
                 'CTA_FINAL_BTN' => ['label' => 'CTA Final · Texto do Botão', 'type' => 'text'],
+            ],
+            'Processo & FAQ do Setor' => [
+                'SECTOR_CONVERSION_GOAL' => ['label' => 'Objetivo de conversão do setor', 'type' => 'text'],
+                'SECTOR_COMPLIANCE' => ['label' => 'Compliance do setor', 'type' => 'textarea'],
+                'PROCESSO_TITULO' => ['label' => 'Processo · Título', 'type' => 'text'],
+                'PROCESSO_PASSO_1_TITULO' => ['label' => 'Processo · Passo 1 título', 'type' => 'text'],
+                'PROCESSO_PASSO_1_TEXTO' => ['label' => 'Processo · Passo 1 texto', 'type' => 'textarea'],
+                'PROCESSO_PASSO_2_TITULO' => ['label' => 'Processo · Passo 2 título', 'type' => 'text'],
+                'PROCESSO_PASSO_2_TEXTO' => ['label' => 'Processo · Passo 2 texto', 'type' => 'textarea'],
+                'PROCESSO_PASSO_3_TITULO' => ['label' => 'Processo · Passo 3 título', 'type' => 'text'],
+                'PROCESSO_PASSO_3_TEXTO' => ['label' => 'Processo · Passo 3 texto', 'type' => 'textarea'],
+                'PROCESSO_PASSO_4_TITULO' => ['label' => 'Processo · Passo 4 título (opcional)', 'type' => 'text'],
+                'PROCESSO_PASSO_4_TEXTO' => ['label' => 'Processo · Passo 4 texto (opcional)', 'type' => 'textarea'],
+                'FAQ_TITULO' => ['label' => 'FAQ · Título', 'type' => 'text'],
+                'FAQ_1_PERGUNTA' => ['label' => 'FAQ 1 · Pergunta', 'type' => 'text'],
+                'FAQ_1_RESPOSTA' => ['label' => 'FAQ 1 · Resposta', 'type' => 'textarea'],
+                'FAQ_2_PERGUNTA' => ['label' => 'FAQ 2 · Pergunta', 'type' => 'text'],
+                'FAQ_2_RESPOSTA' => ['label' => 'FAQ 2 · Resposta', 'type' => 'textarea'],
+                'FAQ_3_PERGUNTA' => ['label' => 'FAQ 3 · Pergunta', 'type' => 'text'],
+                'FAQ_3_RESPOSTA' => ['label' => 'FAQ 3 · Resposta', 'type' => 'textarea'],
+                'FAQ_4_PERGUNTA' => ['label' => 'FAQ 4 · Pergunta', 'type' => 'text'],
+                'FAQ_4_RESPOSTA' => ['label' => 'FAQ 4 · Resposta', 'type' => 'textarea'],
             ],
         ];
 
@@ -220,6 +254,22 @@ class TemplateGeneratorService
         // com o segmento real do cliente (advocacia, odontologia, etc.).
         $sector = SectorLibraryService::resolve($niche);
         $sectorImages = SectorLibraryService::imagesFor($niche);
+
+        // Playbook de landing page por setor: paleta, rótulos, FAQ e direção
+        // de arte usados tanto nos modelos nativos quanto no cinematográfico.
+        $playbook = app(SkillLibraryService::class);
+        $sectorLabels = $playbook->sectorLabels($niche);
+        $sectorPalette = $playbook->sectorPalette($niche);
+        $sectorFaq = $playbook->sectorFaq($niche);
+        $sectorGuide = $playbook->sectorGuide($niche);
+        $sectorImageStyle = $playbook->sectorImageStyle($niche);
+        $sectorProcess = $playbook->sectorProcess($niche);
+        $sectorDifferentiators = $playbook->sectorDifferentiators($niche);
+        $sectorTypography = $playbook->sectorTypography($niche);
+        $sectorCta = $playbook->sectorCta($niche);
+        $sectorPhotoSlots = $playbook->sectorPhotoSlots($niche);
+        $sectorCompliance = $playbook->sectorCompliance($niche);
+        $sectorConversionGoal = $playbook->sectorConversionGoal($niche);
         $phone = trim((string) ($lead->phone ?: ($scrapedData['phones'][0] ?? '')));
         $email = trim((string) ($lead->email ?: ($scrapedData['emails'][0] ?? '')));
         $address = trim((string) ($lead->address ?: ($scrapedData['address'] ?? 'Atendimento presencial e online')));
@@ -236,8 +286,8 @@ class TemplateGeneratorService
         // Colors with high-contrast defaults per template
         $templates = self::getAvailableTemplates();
         $defaultPrimary = $templates[$templateName]['accent'] ?? '#0F766E';
-        $primaryColor = $scrapedData['colors'][0] ?? ($scrapedData['primary_color'] ?? $defaultPrimary);
-        $secondaryColor = $scrapedData['colors'][1] ?? '#1E293B';
+        $primaryColor = $scrapedData['colors'][0] ?? ($scrapedData['primary_color'] ?? ($sectorPalette[0] ?? $defaultPrimary));
+        $secondaryColor = $scrapedData['colors'][1] ?? ($sectorPalette[1] ?? '#1E293B');
         $primaryContrast = app(WebSnifferService::class)->getContrastColor($primaryColor);
 
         // Images (smart assignment: Logo vs Hero vs About vs Services)
@@ -253,10 +303,20 @@ class TemplateGeneratorService
         $imageSource = $images['source'];
         $clientImagesCount = $images['client_count'];
 
-        // Registration & CNPJ
+        // Registration & CNPJ — só usa dado real; nunca inventa registro de classe.
         $registration = ! empty($scrapedData['registrations'])
-            ? $scrapedData['registrations'][0]
-            : (! empty($scrapedData['cnpjs']) ? 'CNPJ '.$scrapedData['cnpjs'][0] : 'Atendimento Certificado');
+            ? (string) $scrapedData['registrations'][0]
+            : (! empty($scrapedData['cnpjs']) ? 'CNPJ '.$scrapedData['cnpjs'][0] : '');
+        $registrationLabel = [
+            'advocacia' => 'OAB',
+            'odontologia' => 'CRO',
+            'estetica' => 'Registro profissional',
+            'psicologia' => 'CRP',
+            'saude' => 'CRM/RQE',
+            'arquitetura' => 'CAU',
+            'imoveis' => 'CRECI',
+        ][$sectorGuide['slug'] ?? ''] ?? '';
+        $registrationRequired = in_array($sectorGuide['slug'] ?? '', ['advocacia', 'odontologia', 'psicologia', 'saude', 'arquitetura', 'imoveis'], true);
 
         // Build 6 service cards cleanly from scraped services or the sector playbook
         $defaultServices = [];
@@ -312,16 +372,40 @@ class TemplateGeneratorService
             ? Str::limit($p[2], 260)
             : 'Cada atendimento é planejado individualmente para garantir agilidade, segurança e o melhor custo-benefício para o seu momento.';
 
-        $ratingVal = $lead->rating > 0 ? number_format((float) $lead->rating, 1, ',', '').' ★' : '4,9 ★';
-        $reviewsLbl = $lead->reviews_count > 0 ? "{$lead->reviews_count}+ Avaliações no Google" : 'Clientes Satisfeitos';
+        $hasRating = $lead->rating > 0;
+        $ratingVal = $hasRating ? number_format((float) $lead->rating, 1, ',', '').' ★' : 'Atendimento';
+        $reviewsLbl = $hasRating && $lead->reviews_count > 0
+            ? "{$lead->reviews_count}+ Avaliações no Google"
+            : 'Humano e consultivo';
+        $marqueeDifferentials = array_slice(array_map(
+            fn ($item) => mb_strtoupper($item['titulo'], 'UTF-8'),
+            $sectorDifferentiators
+        ), 0, 4);
 
         $copy = [
             'TEMPLATE_NAME' => $templateName,
             'NOME_EMPRESA' => $brandName,
             'NICHO_EMPRESA' => $niche,
             'SECTOR_SLUG' => $sector['slug'],
+            'SECTOR_PLAYBOOK_SLUG' => $sectorGuide['slug'] ?? null,
             'SECTOR_LABEL' => $sector['label'],
             'SECTOR_ACCENT' => $sector['accent'],
+            'SECTOR_OBJECTIVE' => $sectorGuide['objetivo'] ?? '',
+            'SECTOR_SECTIONS' => $sectorGuide['secoes'] ?? [],
+            'SECTOR_SECTIONS_DETAILED' => $sectorGuide['secoes_detalhadas'] ?? [],
+            'SECTOR_PALETTE' => $sectorPalette,
+            'SECTOR_IMAGE_STYLE' => $sectorImageStyle,
+            'SECTOR_CONVERSION_GOAL' => $sectorConversionGoal,
+            'SECTOR_COMPLIANCE' => $sectorCompliance,
+            'SECTOR_TYPOGRAPHY' => $sectorTypography['style'] ?? 'sans',
+            'SECTOR_FONT_HEADING' => $sectorTypography['heading'] ?? '',
+            'SECTOR_FONT_BODY' => $sectorTypography['body'] ?? '',
+            'SECTOR_CTA_PRIMARY' => $sectorCta['primary'] ?: 'Falar Agora',
+            'SECTOR_CTA_SECONDARY' => $sectorCta['secondary'] ?: 'Conhecer Soluções',
+            'SECTOR_CTA_FINAL' => $sectorCta['final'] ?: 'Falar no WhatsApp',
+            'SECTOR_PHOTO_SLOTS' => $sectorPhotoSlots,
+            'SECTOR_PROCESS' => $sectorProcess,
+            'SECTOR_DIFFERENTIATORS' => $sectorDifferentiators,
             'URL_EMPRESA' => $website,
             'META_DESCRIPTION' => ! empty($scrapedData['meta_description']) ? $scrapedData['meta_description'] : "Conheça a {$brandName} — referência em {$niche}.",
             'META_KEYWORDS' => ! empty($scrapedData['meta_keywords']) ? $scrapedData['meta_keywords'] : "{$brandName}, {$niche}",
@@ -332,6 +416,8 @@ class TemplateGeneratorService
             'ENDERECO' => $address,
             'CNPJ' => $scrapedData['cnpjs'][0] ?? '',
             'REGISTRO_PROFISSIONAL' => $registration,
+            'REGISTRO_LABEL' => $registrationLabel,
+            'REGISTRO_REQUERIDO' => $registrationRequired,
             'WHATSAPP_LINK' => $whatsappLink,
             'INSTAGRAM_LINK' => $social['instagram'] ?? '#',
             'FACEBOOK_LINK' => $social['facebook'] ?? '#',
@@ -353,10 +439,10 @@ class TemplateGeneratorService
             'scraped_images' => $allImages,
             'scraped_colors' => ! empty($scrapedData['colors']) ? $scrapedData['colors'] : [$primaryColor, $secondaryColor],
 
-            // Navigation
-            'MENU_1' => 'Sobre',
-            'MENU_2' => 'Soluções',
-            'MENU_3' => 'Diferenciais',
+            // Navigation (rótulos do playbook do setor quando existirem)
+            'MENU_1' => $sectorLabels['servicos'] ?? 'Soluções',
+            'MENU_2' => 'Como Funciona',
+            'MENU_3' => $sectorLabels['sobre'] ?? 'Sobre',
             'MENU_4' => 'Dúvidas',
 
             // Hero
@@ -364,21 +450,21 @@ class TemplateGeneratorService
             'HERO_TITULO' => $heroTitle,
             'HERO_SUBTITULO' => "{$brandName} · {$niche}",
             'HERO_PARAGRAFO' => $heroParagraph,
-            'HERO_BTN_1' => 'Solicitar Atendimento',
-            'HERO_BTN_2' => 'Conhecer Soluções',
+            'HERO_BTN_1' => $sectorCta['primary'] ?: 'Solicitar Atendimento',
+            'HERO_BTN_2' => $sectorCta['secondary'] ?: 'Conhecer Soluções',
             'HERO_BADGE_TITULO' => $ratingVal,
             'HERO_BADGE_SUBTITULO' => $reviewsLbl,
 
-            // Marquee
+            // Marquee (frases do setor, sem promessa de resultado)
             'MARQUEE_1' => mb_strtoupper($niche, 'UTF-8'),
-            'MARQUEE_2' => 'ATENDIMENTO CONSULTIVO',
-            'MARQUEE_3' => 'ALTA PERFORMANCE',
-            'MARQUEE_4' => 'QUALIDADE COMPROVADA',
-            'MARQUEE_5' => 'RESULTADOS REAIS',
+            'MARQUEE_2' => $marqueeDifferentials[0] ?? 'ATENDIMENTO CONSULTIVO',
+            'MARQUEE_3' => $marqueeDifferentials[1] ?? 'COMUNICAÇÃO CLARA',
+            'MARQUEE_4' => $marqueeDifferentials[2] ?? 'ATENDIMENTO HUMANIZADO',
+            'MARQUEE_5' => $marqueeDifferentials[3] ?? 'AGENDAMENTO FÁCIL',
             'MARQUEE_6' => mb_strtoupper($brandName, 'UTF-8'),
 
             // About
-            'SOBRE_TAG' => 'Sobre Nós',
+            'SOBRE_TAG' => $sectorLabels['sobre'] ?? 'Sobre Nós',
             'SOBRE_TITULO' => $aboutTitle,
             'CARGO_ESPECIALIDADE' => "Referência em {$niche}",
             'SOBRE_PARAGRAFO' => $aboutParagraph,
@@ -442,8 +528,8 @@ class TemplateGeneratorService
             'PLANO_3_ITEM_5' => 'Acompanhamento próximo',
 
             // Services (6 dynamic cards)
-            'SERVICOS_TAG' => 'Nossas Soluções',
-            'SERVICOS_TITULO' => "Soluções completas em {$niche}",
+            'SERVICOS_TAG' => $sectorLabels['servicos'] ?? 'Nossas Soluções',
+            'SERVICOS_TITULO' => $sectorLabels['servicos'] ?? "Soluções completas em {$niche}",
             'SERVICOS_SUBTITULO' => "Confira como a {$brandName} pode ajudar você ou sua empresa hoje mesmo.",
             'SERVICO_CARD_1_TITULO' => $resolvedServices[0]['title'],
             'SERVICO_CARD_1_TEXTO' => $resolvedServices[0]['description'],
@@ -458,18 +544,31 @@ class TemplateGeneratorService
             'SERVICO_CARD_6_TITULO' => $resolvedServices[5]['title'],
             'SERVICO_CARD_6_TEXTO' => $resolvedServices[5]['description'],
 
-            // Differentials (Bento section)
+            // Differentials (Bento section) — usa os diferenciais do setor quando existirem.
             'DIFERENCIAIS_TAG' => 'Diferenciais',
-            'DIFERENCIAIS_TITULO' => 'Uma abordagem orientada a resultado',
+            'DIFERENCIAIS_TITULO' => $sectorLabels['diferenciais'] ?? 'Uma abordagem orientada a resultado',
             'DIFERENCIAIS_SUBTITULO' => 'Estrutura moderna, processo organizado e transparência em cada etapa.',
-            'DIFERENCIAL_1_TITULO' => 'Planejamento Personalizado',
-            'DIFERENCIAL_1_TEXTO' => "Entendemos sua necessidade específica em {$niche} para entregar a solução exata, sem fórmulas genéricas.",
-            'DIFERENCIAL_2_TITULO' => 'Transparência & Confiança',
-            'DIFERENCIAL_2_TEXTO' => 'Comunicação clara sobre prazos, etapas e entregáveis desde o primeiro contato.',
-            'DIFERENCIAL_3_TITULO' => 'Agilidade no Suporte',
-            'DIFERENCIAL_3_TEXTO' => 'Canal direto pelo WhatsApp para tirar dúvidas e agilizar agendamentos ou orçamentos.',
-            'DIFERENCIAL_4_TITULO' => 'Qualidade Comprovada',
-            'DIFERENCIAL_4_TEXTO' => "Compromisso contínuo com excelência técnica e satisfação dos clientes da {$brandName}.",
+            'DIFERENCIAL_1_TITULO' => $sectorDifferentiators[0]['titulo'] ?? 'Planejamento Personalizado',
+            'DIFERENCIAL_1_TEXTO' => $sectorDifferentiators[0]['texto'] ?? "Entendemos sua necessidade específica em {$niche} para entregar a solução exata, sem fórmulas genéricas.",
+            'DIFERENCIAL_2_TITULO' => $sectorDifferentiators[1]['titulo'] ?? 'Transparência & Confiança',
+            'DIFERENCIAL_2_TEXTO' => $sectorDifferentiators[1]['texto'] ?? 'Comunicação clara sobre prazos, etapas e entregáveis desde o primeiro contato.',
+            'DIFERENCIAL_3_TITULO' => $sectorDifferentiators[2]['titulo'] ?? 'Agilidade no Suporte',
+            'DIFERENCIAL_3_TEXTO' => $sectorDifferentiators[2]['texto'] ?? 'Canal direto pelo WhatsApp para tirar dúvidas e agilizar agendamentos ou orçamentos.',
+            'DIFERENCIAL_4_TITULO' => $sectorDifferentiators[3]['titulo'] ?? 'Qualidade Comprovada',
+            'DIFERENCIAL_4_TEXTO' => $sectorDifferentiators[3]['texto'] ?? "Compromisso contínuo com excelência técnica e satisfação dos clientes da {$brandName}.",
+
+            // Processo/metodologia do setor (3 a 4 passos)
+            'PROCESSO_TAG' => $sectorLabels['processo'] ?? 'Como Funciona',
+            'PROCESSO_TITULO' => $sectorLabels['processo'] ?? 'Como funciona o atendimento',
+            'PROCESSO_SUBTITULO' => 'Um caminho claro, do primeiro contato ao acompanhamento.',
+            'PROCESSO_PASSO_1_TITULO' => $sectorProcess[0]['titulo'] ?? 'Conversa inicial',
+            'PROCESSO_PASSO_1_TEXTO' => $sectorProcess[0]['texto'] ?? 'Entendemos o seu momento e o que você precisa resolver.',
+            'PROCESSO_PASSO_2_TITULO' => $sectorProcess[1]['titulo'] ?? 'Diagnóstico e proposta',
+            'PROCESSO_PASSO_2_TEXTO' => $sectorProcess[1]['texto'] ?? 'Apresentamos o caminho mais adequado, com clareza e sem promessas vazias.',
+            'PROCESSO_PASSO_3_TITULO' => $sectorProcess[2]['titulo'] ?? 'Execução e acompanhamento',
+            'PROCESSO_PASSO_3_TEXTO' => $sectorProcess[2]['texto'] ?? 'Acompanhamos cada etapa até a entrega, com contato próximo.',
+            'PROCESSO_PASSO_4_TITULO' => $sectorProcess[3]['titulo'] ?? '',
+            'PROCESSO_PASSO_4_TEXTO' => $sectorProcess[3]['texto'] ?? '',
 
             // Mid CTA / Experience
             'CTA_INTERMEDIARIA_TITULO' => "Pronto para dar o próximo passo em {$niche}?",
@@ -480,35 +579,35 @@ class TemplateGeneratorService
             'PREMIUM_PARAGRAFO_2' => ! empty($p[4]) ? Str::limit($p[4], 180) : 'Clique abaixo para iniciar seu atendimento agora pelo WhatsApp.',
             'PREMIUM_BTN_TEXTO' => 'FALAR COM ESPECIALISTA',
 
-            // Testimonials
+            // Testimonials — só com prova real fornecida; nunca inventar depoimentos.
             'DEPOIMENTOS_TAG' => 'Prova Social',
             'DEPOIMENTOS_TITULO' => 'Quem contrata, recomenda',
-            'DEPOIMENTO_1_TEXTO' => "\"Atendimento impecável da {$brandName}! Profissionalismo do início ao fim e resultado acima do esperado.\"",
-            'DEPOIMENTO_1_NOME' => 'Mariana R.',
-            'DEPOIMENTO_1_TIPO' => "Cliente · {$niche}",
-            'DEPOIMENTO_2_TEXTO' => '"Equipe muito atenciosa, transparente e rápida para resolver. Recomendo de olhos fechados."',
-            'DEPOIMENTO_2_NOME' => 'Carlos E.',
-            'DEPOIMENTO_2_TIPO' => 'Cliente Verificado',
-            'DEPOIMENTO_3_TEXTO' => "\"Excelente estrutura e domínio técnico em {$niche}. Fez toda a diferença no nosso resultado.\"",
-            'DEPOIMENTO_3_NOME' => 'Fernanda L.',
-            'DEPOIMENTO_3_TIPO' => 'Cliente Recorrente',
+            'DEPOIMENTO_1_TEXTO' => '',
+            'DEPOIMENTO_1_NOME' => '',
+            'DEPOIMENTO_1_TIPO' => '',
+            'DEPOIMENTO_2_TEXTO' => '',
+            'DEPOIMENTO_2_NOME' => '',
+            'DEPOIMENTO_2_TIPO' => '',
+            'DEPOIMENTO_3_TEXTO' => '',
+            'DEPOIMENTO_3_NOME' => '',
+            'DEPOIMENTO_3_TIPO' => '',
 
-            // FAQ
-            'FAQ_TITULO' => 'Perguntas Frequentes',
+            // FAQ (perguntas do playbook do setor quando existirem)
+            'FAQ_TITULO' => $sectorLabels['faq'] ?? 'Perguntas Frequentes',
             'FAQ_SUBTITULO' => "Tire suas principais dúvidas antes de falar com a {$brandName}.",
-            'FAQ_1_PERGUNTA' => "Como funciona o primeiro atendimento na {$brandName}?",
-            'FAQ_1_RESPOSTA' => "Basta clicar no botão de WhatsApp desta página. Nossa equipe faz uma triagem rápida para entender sua necessidade em {$niche} e apresentar a melhor opção.",
-            'FAQ_2_PERGUNTA' => 'Os atendimentos são personalizados?',
-            'FAQ_2_RESPOSTA' => 'Sim! Cada cliente recebe uma proposta e condução sob medida, respeitando objetivos, prazo e orçamento.',
-            'FAQ_3_PERGUNTA' => 'Como solicitar um orçamento ou agendamento?',
-            'FAQ_3_RESPOSTA' => 'Você pode solicitar diretamente pelo botão de WhatsApp ou pelos canais de contato disponíveis no rodapé desta página.',
-            'FAQ_4_PERGUNTA' => 'Qual é o horário e formato de atendimento?',
-            'FAQ_4_RESPOSTA' => "Atendemos com agendamento flexível. Entre em contato para confirmar os horários disponíveis na {$brandName}.",
+            'FAQ_1_PERGUNTA' => $sectorFaq[0][0] ?? "Como funciona o primeiro atendimento na {$brandName}?",
+            'FAQ_1_RESPOSTA' => $sectorFaq[0][1] ?? "Basta clicar no botão de WhatsApp desta página. Nossa equipe faz uma triagem rápida para entender sua necessidade em {$niche} e apresentar a melhor opção.",
+            'FAQ_2_PERGUNTA' => $sectorFaq[1][0] ?? 'Os atendimentos são personalizados?',
+            'FAQ_2_RESPOSTA' => $sectorFaq[1][1] ?? 'Sim! Cada cliente recebe uma proposta e condução sob medida, respeitando objetivos, prazo e orçamento.',
+            'FAQ_3_PERGUNTA' => $sectorFaq[2][0] ?? 'Como solicitar um orçamento ou agendamento?',
+            'FAQ_3_RESPOSTA' => $sectorFaq[2][1] ?? 'Você pode solicitar diretamente pelo botão de WhatsApp ou pelos canais de contato disponíveis no rodapé desta página.',
+            'FAQ_4_PERGUNTA' => $sectorFaq[3][0] ?? 'Qual é o horário e formato de atendimento?',
+            'FAQ_4_RESPOSTA' => $sectorFaq[3][1] ?? "Atendemos com agendamento flexível. Entre em contato para confirmar os horários disponíveis na {$brandName}.",
 
             // Final CTA & Footer
             'CTA_FINAL_TITULO' => "Fale agora com a {$brandName}",
             'CTA_FINAL_SUBTITULO' => "Solicite seu atendimento ou orçamento personalizado em {$niche} sem compromisso.",
-            'CTA_FINAL_BTN' => 'INICIAR ATENDIMENTO NO WHATSAPP',
+            'CTA_FINAL_BTN' => $sectorCta['final'] ?: 'INICIAR ATENDIMENTO NO WHATSAPP',
             'FOOTER_SOBRE' => Str::limit($heroParagraph, 180),
         ];
 

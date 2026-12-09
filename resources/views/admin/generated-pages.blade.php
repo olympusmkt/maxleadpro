@@ -279,6 +279,13 @@
                                 <i class="fas {{ $imageSource === 'client' ? 'fa-image' : ($imageSource === 'sector' ? 'fa-images' : 'fa-pen-nib') }}"></i>
                                 {{ $imageSource === 'client' ? 'Imagens do site'.($clientImagesCount > 0 ? ' ('.$clientImagesCount.')' : '') : ($imageSource === 'sector' ? 'Imagens do setor' : 'Imagens escolhidas') }}
                             </span>
+                            @php $gap = $gapCounts[$page->id] ?? null; @endphp
+                            @if($gap && $gap['missing'] > 0)
+                                <span class="badge {{ $gap['critical'] > 0 ? 'badge-danger' : 'badge-warning' }}" style="background:rgba(9,11,16,0.85); font-size:0.62rem;" title="Dados que o sniffer não extraiu — complete no AI Studio">
+                                    <i class="fas fa-clipboard-question"></i>
+                                    {{ $gap['missing'] }} dado(s) faltando
+                                </span>
+                            @endif
                         </div>
                         <div style="position:absolute; bottom:10px; right:10px; display:flex; gap:4px; background:rgba(9,11,16,0.8); padding:4px 6px; border-radius:8px;">
                             @foreach(array_slice($colors, 0, 3) as $hex)

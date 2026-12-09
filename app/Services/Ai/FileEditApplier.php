@@ -13,12 +13,17 @@ use Symfony\Component\Process\Process;
  */
 class FileEditApplier
 {
+    protected bool $phpCliResolved = false;
+
+    protected ?string $phpCliBinary = null;
+
     /** Somente estas pastas podem ser editadas pela IA. */
     public const ALLOWED_PREFIXES = [
         'app/',
         'resources/views/',
         'resources/css/',
         'resources/js/',
+        'resources/skills/',
         'routes/',
         'config/',
         'database/migrations/',
@@ -397,22 +402,110 @@ class FileEditApplier
     }
 
     /**
+     * Valida PHP/Blade dos arquivos alterados.
+     *
+     * Em container com php-fpm, PHP_BINARY aponta para o binário FPM, que não
+     * aceita -l. Nesse caso procuramos o PHP CLI (mesma versão) e, se não
+     * houver, validamos apenas a sintaxe Blade e seguimos sem reverter.
+     *
      * @param  array<int, string>  $absoluteFiles
      */
     protected function lintPhpFiles(array $absoluteFiles): void
     {
+        $binary = $this->phpCliBinary();
+
         foreach ($absoluteFiles as $file) {
             if (strtolower(pathinfo($file, PATHINFO_EXTENSION)) !== 'php') {
                 continue;
             }
 
-            $process = new Process([PHP_BINARY, '-l', $file], base_path(), null, null, 30);
+            if (str_ends_with(strtolower($file), '.blade.php')) {
+                $this->lintBladeFile($file);
+            }
+
+            if ($binary === null) {
+                continue;
+            }
+
+            $process = new Process([$binary, '-l', $file], base_path(), null, null, 30);
             $process->run();
 
             if (! $process->isSuccessful()) {
                 $message = trim($process->getErrorOutput() ?: $process->getOutput());
+
+                // Alguns builds só têm o binário FPM; ele imprime o usage.
+                if (preg_match('/Usage:\s+php-(fpm|cgi)/i', $message)) {
+                    continue;
+                }
+
                 throw new RuntimeException('Erro de sintaxe em '.basename($file).': '.$message);
             }
+        }
+    }
+
+    protected function lintBladeFile(string $file): void
+    {
+        try {
+            app('blade.compiler')->compileString(File::get($file));
+        } catch (\Throwable $e) {
+            throw new RuntimeException('Erro de sintaxe Blade em '.basename($file).': '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Localiza um PHP CLI utilizável (cache por request).
+     */
+    protected function phpCliBinary(): ?string
+    {
+        if ($this->phpCliResolved) {
+            return $this->phpCliBinary;
+        }
+
+        $this->phpCliResolved = true;
+
+        $candidates = array_filter([
+            config('services.ai.php_binary'),
+            $this->isFpmBinary(PHP_BINARY) ? null : PHP_BINARY,
+            PHP_BINDIR.'/php',
+            PHP_BINDIR.'/php'.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION,
+            '/usr/local/bin/php',
+            '/usr/bin/php',
+            'php',
+        ]);
+
+        foreach (array_unique($candidates) as $candidate) {
+            if ($this->canLintWith($candidate)) {
+                return $this->phpCliBinary = $candidate;
+            }
+        }
+
+        \Illuminate\Support\Facades\Log::warning(
+            'AI Studio: nenhum binário PHP CLI encontrado ('.PHP_BINARY.'). O lint de PHP foi ignorado nesta edição.'
+        );
+
+        return null;
+    }
+
+    protected function isFpmBinary(string $binary): bool
+    {
+        $name = strtolower(basename($binary));
+
+        return str_contains($name, 'php-fpm') || str_contains($name, 'php-cgi');
+    }
+
+    protected function canLintWith(string $binary): bool
+    {
+        try {
+            $process = new Process([$binary, '-r', 'echo PHP_SAPI;'], base_path(), null, null, 10);
+            $process->run();
+
+            if (! $process->isSuccessful()) {
+                return false;
+            }
+
+            return in_array(strtolower(trim($process->getOutput())), ['cli', 'phpdbg'], true);
+        } catch (\Throwable $e) {
+            return false;
         }
     }
 

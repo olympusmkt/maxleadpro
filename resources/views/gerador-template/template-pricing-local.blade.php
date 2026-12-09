@@ -8,6 +8,10 @@
     $logoUrl = $c['LOGO_URL'] ?? null;
     $heroImg = $c['HERO_IMAGE'] ?? '/images/setores/generico-hero.jpg';
     $whatsapp = $c['WHATSAPP_LINK'] ?? '#contato';
+    $headingFont = ($c['SECTOR_TYPOGRAPHY'] ?? 'sans') === 'serif'
+        ? 'Fraunces, Georgia, serif'
+        : 'Plus Jakarta Sans, sans-serif';
+    $registro = trim((string) ($c['REGISTRO_PROFISSIONAL'] ?? ''));
 @endphp
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -17,12 +21,13 @@
     <title>{{ $brandName }} | Planos e Preços</title>
     <meta name="description" content="{{ $c['META_DESCRIPTION'] ?? '' }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <style>
         :root { --brand: {{ $primary }}; --brand-contrast: {{ $contrast }}; --ink: #0F172A; --muted: #64748B; --bg: #F8FAFC; --card: #FFFFFF; --line: #E2E8F0; --soft: #F1F5F9; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3, h4 { font-family: {{ $headingFont }}; }
         a { color: inherit; text-decoration: none; }
         .container { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
         .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border-radius: 10px; padding: 13px 22px; font-weight: 800; font-size: 0.9rem; transition: transform .2s ease, box-shadow .2s ease; }
@@ -133,7 +138,7 @@
                     <div class="hero-chips">
                         <span><i class="fas fa-check"></i> Escopo definido</span>
                         <span><i class="fas fa-check"></i> Atendimento próximo</span>
-                        <span><i class="fas fa-star"></i> {{ $c['HERO_BADGE_TITULO'] ?? '4,9 ★' }}</span>
+                        <span><i class="fas fa-star"></i> {{ $c['HERO_BADGE_TITULO'] ?? 'Atendimento' }}</span>
                     </div>
                 </div>
                 <div class="hero-media">
@@ -214,7 +219,7 @@
     </section>
     <!-- AI-SECTION:cta:end -->
 
-    <footer><div class="container footer-inner"><span>&copy; {{ date('Y') }} {{ $brandName }}.</span><span>{{ $niche }} · {{ $c['TELEFONE'] ?? '' }}</span></div></footer>
+    <footer><div class="container footer-inner"><span>&copy; {{ date('Y') }} {{ $brandName }}.</span><span>{{ $niche }} · {{ $c['TELEFONE'] ?? '' }}@if($registro !== '') · {{ $registro }}@endif</span></div></footer>
     <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="wpp-float" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
 </body>
 </html>

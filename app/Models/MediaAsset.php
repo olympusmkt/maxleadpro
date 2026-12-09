@@ -20,16 +20,33 @@ class MediaAsset extends Model
         'width',
         'height',
         'uploaded_by',
+        'source',
+        'ai_media_job_id',
+        'media_kit_id',
+        'reusable',
+        'license',
+        'prompt_hash',
+        'model',
+        'cost',
+        'meta',
     ];
 
     protected $casts = [
         'size' => 'integer',
         'width' => 'integer',
         'height' => 'integer',
+        'reusable' => 'boolean',
+        'cost' => 'float',
+        'meta' => 'array',
     ];
 
     public function uploader()
     {
         return $this->belongsTo(User::class, 'uploaded_by');
+    }
+
+    public function aiJob()
+    {
+        return $this->belongsTo(AiMediaJob::class, 'ai_media_job_id');
     }
 }

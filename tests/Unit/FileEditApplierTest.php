@@ -104,6 +104,27 @@ BLADE;
         $this->assertStringContainsString('<!-- AI-SECTION:diferenciais:start -->'."\n".'<p>Inserido depois do marcador</p>', $after);
     }
 
+    public function test_apply_writes_blade_file_without_false_lint_failure(): void
+    {
+        $applier = app(FileEditApplier::class);
+        $path = 'storage/app/templates/__ai_lint_test.blade.php';
+        $absolute = base_path($path);
+        File::delete($absolute);
+
+        try {
+            $applier->apply([[
+                'path' => $path,
+                'action' => 'write',
+                'content' => "<div>{{ \$copyData['HERO_TITULO'] ?? 'Título' }}</div>\n",
+            ]], 999999);
+
+            $this->assertFileExists($absolute);
+            $this->assertStringContainsString('HERO_TITULO', File::get($absolute));
+        } finally {
+            File::delete($absolute);
+        }
+    }
+
     public function test_replace_tolerates_indentation_differences(): void
     {
         $applier = app(FileEditApplier::class);

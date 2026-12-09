@@ -123,7 +123,17 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::post('/ai-studio/proposals/{proposal}/undo', [AiStudioController::class, 'undoProposal'])->name('ai-studio.proposals.undo');
     Route::post('/ai-studio/settings', [AiStudioController::class, 'saveSettings'])->name('ai-studio.settings');
     Route::post('/ai-studio/test', [AiStudioController::class, 'testConnection'])->name('ai-studio.test');
+    Route::post('/ai-studio/test-media', [AiStudioController::class, 'testMedia'])->name('ai-studio.test-media');
     Route::get('/ai-studio/assets', [AiStudioController::class, 'assets'])->name('ai-studio.assets');
+    Route::get('/ai-studio/gaps/{page}', [AiStudioController::class, 'gaps'])->name('ai-studio.gaps');
+    Route::post('/ai-studio/gaps/{page}', [AiStudioController::class, 'fillGaps'])->name('ai-studio.gaps.fill');
+    Route::post('/ai-studio/pages/{page}/template', [AiStudioController::class, 'applyTemplate'])->name('ai-studio.pages.template');
+    Route::get('/ai-studio/kit/{page}', [AiStudioController::class, 'kit'])->name('ai-studio.kit');
+    Route::post('/ai-studio/kit/{page}/apply', [AiStudioController::class, 'applyKit'])->name('ai-studio.kit.apply');
+    Route::post('/ai-studio/kit/{page}/save', [AiStudioController::class, 'saveKit'])->name('ai-studio.kit.save');
+    Route::get('/ai-studio/media/{job}', [AiStudioController::class, 'refreshMedia'])->name('ai-studio.media.refresh');
+    Route::post('/ai-studio/media/{job}/retry', [AiStudioController::class, 'retryMedia'])->name('ai-studio.media.retry');
+    Route::post('/ai-studio/media/{job}/attach', [AiStudioController::class, 'attachMedia'])->name('ai-studio.media.attach');
 
     // Treinamento Insano + MaxLeadPro 1.0 (LMS Gamificado)
     Route::get('/training', [TrainingController::class, 'index'])->name('training');

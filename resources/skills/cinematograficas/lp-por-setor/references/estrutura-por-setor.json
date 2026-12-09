@@ -1,0 +1,568 @@
+{
+    "advocacia": {
+        "label": "Advocacia",
+        "aliases": ["advogado", "advogada", "advocacia", "juridico", "juridica", "direito", "escritorio de advocacia", "oab"],
+        "objetivo": "Transmitir autoridade, segurança jurídica e discrição.",
+        "objetivo_conversao": "Agendamento de consulta ou análise de caso via WhatsApp/formulário de triagem, qualificando o lead com dor jurídica urgente ou patrimonial.",
+        "compliance": "Provimento 205/2021 da OAB: proibido prometer resultado, usar mercantilização explícita (\"desconto\", \"promoção\", \"consulta grátis\" como isca) ou sensacionalismo. Tom sóbrio, técnico e informativo. Exibir OAB no hero e no rodapé.",
+        "tipografia": "serif",
+        "fonte_titulo": "Playfair Display, Cormorant ou Lora",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Falar com Especialista",
+        "cta_secundario": "Ver Áreas de Atuação",
+        "cta_final": "Agendar Análise de Caso",
+        "menus": ["Áreas de Atuação", "O Escritório", "Dúvidas"],
+        "paleta": "Azul-marinho, grafite, dourado sóbrio ou bordô; fundo claro ou dark mode institucional.",
+        "paleta_hex": ["#1E3A5F", "#374151", "#C8A46A"],
+        "rotulos": {
+            "servicos": "Áreas de Atuação",
+            "processo": "Como Funciona o Atendimento",
+            "diferenciais": "Diferenciais do Escritório",
+            "sobre": "Sobre o Escritório",
+            "prova": "Conteúdo e Credibilidade",
+            "faq": "Perguntas Frequentes"
+        },
+        "secoes": [
+            "Navbar minimalista: logo + 3 links âncora (Áreas de Atuação, O Escritório, Dúvidas) + CTA sóbrio.",
+            "Hero: headline focada na dor/direito específico + subheadline humanizada e sigilosa + CTA + OAB visível.",
+            "Áreas de Atuação: grid de 3 a 6 cards com ícones lineares e breve descrição.",
+            "Como Funciona o Atendimento: 1. relato e triagem sigilosa; 2. análise documental e estratégia; 3. acompanhamento transparente.",
+            "Sobre o Escritório: formação, pós-graduações, anos de experiência e OAB.",
+            "Conteúdo educativo: 3 cards com dúvidas comuns respondidas de forma técnica (opcional para SEO).",
+            "FAQ: atendimento online, documentos necessários e sigilo.",
+            "CTA final + rodapé: endereço físico, horário, WhatsApp, e-mail e OAB/sociedade."
+        ],
+        "secoes_detalhadas": [
+            {"titulo": "Navbar minimalista", "texto": "Logo + 3 links âncora + CTA sóbrio. Sem menus longos nem linguagem comercial.", "midia": null},
+            {"titulo": "Hero de autoridade", "texto": "Headline focada na dor/direito específico, subheadline sobre atendimento humanizado e sigiloso, CTA primário e OAB visível.", "midia": "Retrato corporativo do(s) sócio(s) em postura confiante, fundo neutro ou escritório."},
+            {"titulo": "Áreas de Atuação", "texto": "3 a 6 cards com ícones lineares (sem fotos), detalhando teses e serviços.", "midia": null},
+            {"titulo": "Como Funciona o Atendimento", "texto": "Três etapas: relato e triagem sigilosa, análise documental e estratégia, acompanhamento transparente. Usar ícones ou números.", "midia": null},
+            {"titulo": "Sobre o Escritório", "texto": "Formação acadêmica, pós-graduações, anos de experiência e número da OAB.", "midia": "Foto em ambiente de trabalho (reunião, mesa com livros/notebook) ou fachada/sala do escritório."},
+            {"titulo": "Conteúdo educativo", "texto": "3 cards com dúvidas comuns respondidas de forma técnica, sem promessa de resultado.", "midia": null},
+            {"titulo": "FAQ", "texto": "Accordion: atendimento 100% online, documentos necessários e sigilo das informações.", "midia": null},
+            {"titulo": "CTA final + rodapé", "texto": "Endereço físico, horário, WhatsApp, e-mail e inscrição OAB da sociedade.", "midia": null}
+        ],
+        "processo": [
+            {"titulo": "Relato e triagem sigilosa", "texto": "Você conta o que aconteceu e a equipe identifica a área do direito e a urgência do caso, com sigilo desde o primeiro contato."},
+            {"titulo": "Análise documental e estratégia", "texto": "Os documentos são analisados e o escritório apresenta os caminhos possíveis, prazos e riscos de forma técnica e transparente."},
+            {"titulo": "Acompanhamento transparente", "texto": "O caso segue com comunicação clara sobre cada etapa, decisões e próximos passos, sem promessa de resultado."}
+        ],
+        "diferenciais": [
+            {"titulo": "Atendimento humanizado", "texto": "Escuta atenta e linguagem acessível para entender o seu caso antes de qualquer decisão."},
+            {"titulo": "Sigilo absoluto", "texto": "Informações e documentos tratados com confidencialidade durante todo o atendimento."},
+            {"titulo": "Atuação digital e presencial", "texto": "Reuniões por vídeo ou no escritório, com a mesma seriedade e acompanhamento."},
+            {"titulo": "Comunicação clara", "texto": "Prazos, etapas e possibilidades explicados sem juridiquês e sem promessas vazias."}
+        ],
+        "faq": [
+            ["Como funciona a primeira consulta?", "A primeira conversa serve para entender o seu caso, explicar os caminhos possíveis e combinar os próximos passos, sempre com sigilo profissional."],
+            ["Quais documentos devo levar?", "Documentos pessoais e tudo o que estiver relacionado ao caso, como contratos, mensagens e notificações. A lista final é confirmada no atendimento."],
+            ["O atendimento pode ser online?", "Sim. Reuniões e consultas podem ser feitas por vídeo, mantendo o mesmo sigilo e acompanhamento do atendimento presencial."],
+            ["Como funciona o sigilo das informações?", "O sigilo profissional protege tudo o que é compartilhado no atendimento. Documentos e relatos não são divulgados sem autorização."]
+        ],
+        "imagens": {
+            "sujeitos": ["escritório de advocacia elegante com estantes de livros jurídicos", "advogado em reunião com cliente, luz natural suave", "mesa de trabalho com contrato, caneta e óculos"],
+            "slots": ["Retrato corporativo do(s) sócio(s) no hero", "Foto em ambiente de trabalho ou reunião na seção Sobre", "Fachada ou sala do escritório para reforçar segurança"],
+            "clima": "autoridade, discrição e segurança jurídica",
+            "evitar": "martelo de juiz genérico, algemas, maços de dinheiro",
+            "clima_en": "authority, discretion and legal confidence",
+            "sujeitos_en": ["elegant law office with shelves of legal books", "lawyer meeting a client, soft natural light", "desk detail with contract, pen and glasses"],
+            "evitar_en": "generic judge gavel, handcuffs, stacks of cash"
+        },
+        "cuidados": "Sem promessa de resultado. Aviso legal e conformidade com o Código de Ética da OAB."
+    },
+    "odontologia": {
+        "label": "Odontologia",
+        "aliases": ["odontologia", "dentista", "odontologico", "clinica odontologica", "implante", "implante dentario", "ortodontia", "cro"],
+        "objetivo": "Gerar confiança, reduzir medo/ansiedade e destacar tecnologia e estética.",
+        "objetivo_conversao": "Agendamento de avaliação presencial na clínica.",
+        "compliance": "Normas do CFO: não exibir antes e depois sem identificação do CRO do responsável e termos específicos; não divulgar preços ou parcelamentos de procedimentos clínicos. Foco em tecnologia, conforto e saúde. Exibir CRO da clínica/responsável técnico.",
+        "tipografia": "sans",
+        "fonte_titulo": "Plus Jakarta Sans, DM Sans ou Outfit",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Agendar Avaliação",
+        "cta_secundario": "Conhecer Tratamentos",
+        "cta_final": "Agendar Avaliação",
+        "menus": ["Tratamentos", "A Clínica", "Corpo Clínico", "Localização"],
+        "paleta": "Branco, azul-celeste, verde-água ou neutros sofisticados (off-white/dourado).",
+        "paleta_hex": ["#0EA5E9", "#E0F2FE", "#FFFFFF"],
+        "rotulos": {
+            "servicos": "Tratamentos",
+            "processo": "Como Funciona a Avaliação",
+            "diferenciais": "Tecnologia e Conforto",
+            "sobre": "Corpo Clínico",
+            "prova": "Avaliações de Pacientes",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "Navbar: logo + links (Tratamentos, A Clínica, Corpo Clínico, Localização) + CTA Agendar Avaliação.",
+            "Hero: headline de transformação e bem-estar + selos de confiança (escaneamento 3D, atendimento humanizado) + CTA.",
+            "Tratamentos principais: 4 a 6 cards (implantes, lentes, ortodontia invisível, clínico geral).",
+            "Diferenciais da clínica: biossegurança, planejamento digital, estacionamento/acessibilidade e sedação consciente.",
+            "Corpo Clínico: foto do dentista/equipe, especializações e CRO.",
+            "Prova social: avaliações reais do Google focadas em atendimento e conforto.",
+            "FAQ: convênios/reembolso, duração da avaliação e se o procedimento dói.",
+            "Mapa e rodapé: endereço com Google Maps/Waze, WhatsApp e CRO."
+        ],
+        "secoes_detalhadas": [
+            {"titulo": "Navbar", "texto": "Logo + links objetivos + CTA \"Agendar Avaliação\".", "midia": null},
+            {"titulo": "Hero de conforto e tecnologia", "texto": "Headline de transformação e bem-estar, selos de confiança e CTA.", "midia": "Sorriso natural radiante em close humanizado ou dentista sorrindo em consultório moderno."},
+            {"titulo": "Tratamentos principais", "texto": "4 a 6 cards visuais com especialidades e descrição curta.", "midia": "Detalhe tecnológico: scanner 3D, cadeira odontológica moderna ou atendimento cuidadoso."},
+            {"titulo": "Diferenciais da clínica", "texto": "Biossegurança rigorosa, planejamento digital do sorriso, estacionamento/acessibilidade e sedação consciente.", "midia": null},
+            {"titulo": "Corpo Clínico", "texto": "Foto do dentista principal/equipe, especializações e registro CRO.", "midia": "Retrato do profissional de jaleco em ambiente iluminado e acolhedor."},
+            {"titulo": "Prova social", "texto": "Cards com avaliações reais do Google focadas em atendimento e conforto.", "midia": null},
+            {"titulo": "FAQ", "texto": "Convênios ou reembolso, duração da primeira avaliação e se o procedimento dói.", "midia": null},
+            {"titulo": "Mapa e rodapé", "texto": "Endereço com link para Google Maps/Waze, WhatsApp e CRO da clínica/responsável técnico.", "midia": null}
+        ],
+        "processo": [
+            {"titulo": "Avaliação clínica", "texto": "Exame clínico e registro fotográfico quando necessário para entender o seu sorriso e as suas necessidades."},
+            {"titulo": "Plano de tratamento", "texto": "O dentista explica etapas, alternativas, tempo de tratamento e cuidados antes de iniciar."},
+            {"titulo": "Execução e acompanhamento", "texto": "O tratamento segue com técnicas de conforto e retornos de acompanhamento para ajustar o que for preciso."}
+        ],
+        "diferenciais": [
+            {"titulo": "Biossegurança rigorosa", "texto": "Protocolos de esterilização e cuidado em cada atendimento."},
+            {"titulo": "Planejamento digital", "texto": "Escaneamento e planejamento do sorriso para previsibilidade e conforto."},
+            {"titulo": "Atendimento sem dor", "texto": "Técnicas e anestesia adequadas para reduzir a ansiedade durante o procedimento."},
+            {"titulo": "Estrutura e localização", "texto": "Ambiente acolhedor, acessibilidade e estacionamento para facilitar a sua visita."}
+        ],
+        "faq": [
+            ["Como funciona a avaliação?", "A avaliação inclui exame clínico, registro fotográfico quando necessário e um plano de tratamento explicado etapa por etapa."],
+            ["O tratamento dói?", "Usamos técnicas e anestesia adequadas para o máximo de conforto. Qualquer desconforto é acompanhado e ajustado durante o tratamento."],
+            ["Vocês atendem convênio?", "Os convênios aceitos são confirmados no agendamento. Também atendemos particular e informamos as formas de pagamento antes de iniciar."],
+            ["Quanto tempo dura a primeira avaliação?", "A primeira avaliação costuma levar cerca de 40 a 60 minutos, incluindo exame, conversa sobre o plano e orientações."]
+        ],
+        "imagens": {
+            "sujeitos": ["consultório odontológico moderno e acolhedor", "dentista atendendo paciente com luz suave", "close de sorriso natural com estética limpa"],
+            "slots": ["Sorriso natural ou dentista no hero", "Detalhe tecnológico na seção de tratamentos", "Retrato do profissional no corpo clínico"],
+            "clima": "confiança, conforto e tecnologia",
+            "evitar": "dentes irreais, antes e depois agressivo, sangue, instrumentos em destaque",
+            "clima_en": "trust, comfort and modern technology",
+            "sujeitos_en": ["modern welcoming dental clinic", "dentist treating a patient under soft light", "natural smile close-up, clean aesthetic"],
+            "evitar_en": "unrealistic teeth, aggressive before-and-after, blood, close-up instruments"
+        },
+        "cuidados": "Respeitar normas do CFO para antes e depois e publicidade."
+    },
+    "estetica": {
+        "label": "Estética e harmonização",
+        "aliases": ["estetica", "harmonizacao", "harmonização", "botox", "preenchimento", "biomedico", "biomédico", "clinica de estetica", "esteticista"],
+        "objetivo": "Despertar desejo, mostrar resultados naturais e transmitir segurança técnica.",
+        "objetivo_conversao": "Agendamento de avaliação estética para protocolo personalizado.",
+        "compliance": "Biossegurança, credenciais e conformidade com o conselho de classe. Não prometer resultado ou padronizar rostos. Antes e depois apenas com autorização e dentro das normas do conselho. Exibir registro profissional quando houver.",
+        "tipografia": "sans",
+        "fonte_titulo": "Plus Jakarta Sans, DM Sans ou Outfit",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Agendar Avaliação",
+        "cta_secundario": "Conhecer Protocolos",
+        "cta_final": "Agendar Avaliação Personalizada",
+        "menus": ["Protocolos", "Tecnologias", "Resultados", "A Clínica"],
+        "paleta": "Rose gold, nude, bege, champagne e branco.",
+        "paleta_hex": ["#C2557A", "#E8C9B8", "#F7EFE9"],
+        "rotulos": {
+            "servicos": "Protocolos",
+            "processo": "Metodologia",
+            "diferenciais": "Protocolo Exclusivo",
+            "sobre": "Especialista Responsável",
+            "prova": "Resultados e Ambiente",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "Navbar: logo + links (Protocolos, Tecnologias, Resultados, A Clínica) + CTA Agendar Avaliação.",
+            "Hero: headline aspiracional + imagem editorial de pele saudável ou ambiente sofisticado + CTA.",
+            "Protocolos mais procurados: grid por facial, corporal e capilar (botox, bioestimuladores, preenchimento, tecnologias).",
+            "Metodologia: avaliação individualizada, planejamento, execução e acompanhamento — sem rostos padronizados.",
+            "Especialista/equipe: credenciais, certificações internacionais e registro no conselho.",
+            "Galeria de ambiente e prova social: depoimentos e fotos da estrutura/biossegurança.",
+            "FAQ: durabilidade, recuperação e como funciona a avaliação.",
+            "CTA final + rodapé: avaliação personalizada, endereço, Instagram e WhatsApp."
+        ],
+        "secoes_detalhadas": [
+            {"titulo": "Navbar", "texto": "Logo + links de protocolos, tecnologias, resultados e clínica + CTA de avaliação.", "midia": null},
+            {"titulo": "Hero de desejo e naturalidade", "texto": "Headline aspiracional e CTA direto para WhatsApp.", "midia": "Retrato editorial de pele saudável/iluminada ou ambiente sofisticado da clínica."},
+            {"titulo": "Protocolos mais procurados", "texto": "Divisão clara entre facial, corporal e capilar, com procedimentos e tecnologias.", "midia": "Aplicação de procedimento ou equipamento estético de alta tecnologia em uso."},
+            {"titulo": "Metodologia", "texto": "Planejamento individualizado, sem rostos padronizados, com etapas e acompanhamento.", "midia": null},
+            {"titulo": "Especialista / equipe", "texto": "Credenciais, certificações internacionais e registro no conselho.", "midia": "Retrato elegante da profissional em ambiente claro."},
+            {"titulo": "Galeria de ambiente e prova social", "texto": "Depoimentos de pacientes e fotos da estrutura/biossegurança da clínica.", "midia": null},
+            {"titulo": "FAQ", "texto": "Durabilidade dos efeitos, afastamento do trabalho e funcionamento da avaliação.", "midia": null},
+            {"titulo": "CTA final + rodapé", "texto": "Chamada para avaliação personalizada, endereço, Instagram e WhatsApp.", "midia": null}
+        ],
+        "processo": [
+            {"titulo": "Avaliação individualizada", "texto": "Análise dos traços, da pele e dos objetivos para indicar o protocolo mais adequado."},
+            {"titulo": "Planejamento", "texto": "Definição de técnicas, quantidades e cuidados, com expectativas realistas e naturais."},
+            {"titulo": "Execução", "texto": "Procedimento realizado com biossegurança, produtos certificados e acompanhamento professional."},
+            {"titulo": "Acompanhamento", "texto": "Retornos para avaliar a evolução e ajustar os cuidados pós-procedimento."}
+        ],
+        "diferenciais": [
+            {"titulo": "Naturalidade", "texto": "Protocolos pensados para valorizar os traços de cada pessoa, sem padronização."},
+            {"titulo": "Tecnologia certificada", "texto": "Equipamentos e produtos com registro e manutenção adequada."},
+            {"titulo": "Biossegurança", "texto": "Protocolos de higiene e descarte em todas as etapas do atendimento."},
+            {"titulo": "Acompanhamento próximo", "texto": "Retornos e orientações para preservar o resultado e a saúde da pele."}
+        ],
+        "faq": [
+            ["Os resultados são naturais?", "Sim. O protocolo é planejado para valorizar os traços de cada pessoa, com ajustes graduais e acompanhamento."],
+            ["Quanto tempo dura o resultado?", "A durabilidade varia conforme o procedimento, a resposta individual e os cuidados pós. O prazo é explicado na avaliação."],
+            ["Preciso de avaliação antes?", "Sim. A avaliação individualizada define indicação, quantidade e cuidados antes de qualquer procedimento."],
+            ["Preciso me afastar do trabalho?", "Na maioria dos protocolos a rotina pode ser retomada no mesmo dia ou no dia seguinte, com orientações específicas de cuidado."]
+        ],
+        "imagens": {
+            "sujeitos": ["pele luminosa em close, luz suave e natural", "sala de estética clean em tons nude e champagne", "profissional de estética com jaleco em ambiente claro"],
+            "slots": ["Retrato editorial de pele/ambiente no hero", "Aplicação de procedimento ou equipamento na seção de protocolos", "Retrato da especialista na seção Sobre"],
+            "clima": "beleza natural, sofisticação e biossegurança",
+            "evitar": "rostos exageradamente editados, antes e depois chocante, seringas em destaque",
+            "clima_en": "natural beauty, sophistication and safety",
+            "sujeitos_en": ["luminous skin close-up with soft natural light", "clean aesthetic room in nude and champagne tones", "aesthetic professional in a light environment"],
+            "evitar_en": "over-edited faces, shocking before-and-after, syringes in focus"
+        },
+        "cuidados": "Biossegurança, credenciais e conformidade do conselho de classe."
+    },
+    "psicologia": {
+        "label": "Psicologia",
+        "aliases": ["psicologia", "psicologo", "psicóloga", "psicologa", "terapia", "psicanalise", "psicanálise", "crp", "saude mental"],
+        "objetivo": "Acolhimento imediato, empatia, quebra de estigmas e primeiro contato fácil.",
+        "objetivo_conversao": "Agendamento da primeira sessão, online ou presencial.",
+        "compliance": "Código de Ética do CFP: proibido prometer cura, usar gatilhos de escassez agressivos ou expor depoimentos de pacientes. Tom acolhedor, ético e seguro. Exibir CRP ativo.",
+        "tipografia": "sans",
+        "fonte_titulo": "Plus Jakarta Sans, DM Sans ou Outfit",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Agendar Sessão",
+        "cta_secundario": "Entender a Abordagem",
+        "cta_final": "Conversar com o Psicólogo",
+        "menus": ["Abordagem", "Como Funciona", "Sobre Mim", "Dúvidas"],
+        "paleta": "Pastéis e terrosos suaves (verde-sálvia, lavanda claro, areia, azul-sereno).",
+        "paleta_hex": ["#7C6FA8", "#A8BFA3", "#F3EDE4"],
+        "rotulos": {
+            "servicos": "Como posso ajudar",
+            "processo": "Como Funciona a Sessão",
+            "diferenciais": "Um Espaço Seguro",
+            "sobre": "Sobre o Psicólogo",
+            "prova": "Formato do Atendimento",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "Navbar: nome/logo + links (Abordagem, Como Funciona, Sobre Mim, Dúvidas) + CTA Agendar Sessão.",
+            "Hero: mensagem acolhedora + atendimento online e presencial + CTA.",
+            "Quando buscar terapia: cards leves com ansiedade, burnout, relacionamentos, autoconhecimento, luto e transições.",
+            "Como funcionam as sessões: duração de 50 min, sigilo absoluto, plataforma online ou consultório.",
+            "Sobre o profissional e abordagem: linha teórica, formação e CRP ativo.",
+            "FAQ: primeira sessão, terapia online, frequência, valores e reembolso.",
+            "CTA final + rodapé: convite tranquilo para conversar, CRP e contatos."
+        ],
+        "secoes_detalhadas": [
+            {"titulo": "Navbar", "texto": "Nome/logo do psicólogo + links objetivos + CTA \"Agendar Sessão\".", "midia": null},
+            {"titulo": "Hero de acolhimento", "texto": "Headline empática, indicação de atendimento online e/ou presencial e CTA.", "midia": "Retrato acolhedor, expressão serena e acessível do psicólogo."},
+            {"titulo": "Quando buscar terapia", "texto": "Lista leve/cards com situações comuns, sem fotos e com ícones suaves.", "midia": null},
+            {"titulo": "Como funcionam as sessões", "texto": "Duração de 50 minutos, sigilo absoluto, plataforma (Google Meet/Zoom) ou consultório.", "midia": null},
+            {"titulo": "Sobre o profissional", "texto": "Linha teórica (TCC, psicanálise, fenomenologia), formação e CRP ativo.", "midia": "Consultório acolhedor (poltrona, plantas, luz quente) ou profissional fazendo anotações."},
+            {"titulo": "FAQ", "texto": "Primeira sessão, terapia online, frequência, valores e reembolso de plano de saúde.", "midia": null},
+            {"titulo": "CTA final + rodapé", "texto": "Convite tranquilo para conversar pelo WhatsApp, CRP e informações de contato.", "midia": null}
+        ],
+        "processo": [
+            {"titulo": "Primeiro contato", "texto": "Você chama no WhatsApp ou preenche o formulário. A conversa inicial serve para alinhar horários, formato e expectativas."},
+            {"titulo": "Primeira sessão", "texto": "Um espaço de escuta, sem julgamento, para entender o que você busca e como o acompanhamento pode ajudar."},
+            {"titulo": "Acompanhamento", "texto": "As sessões seguem com frequência combinada, sigilo absoluto e objetivos construídos junto com você."}
+        ],
+        "diferenciais": [
+            {"titulo": "Sigilo absoluto", "texto": "Tudo o que é trazido na sessão é protegido pelo sigilo ético profissional."},
+            {"titulo": "Atendimento online e presencial", "texto": "Você escolhe o formato que faz sentido para a sua rotina, com o mesmo cuidado."},
+            {"titulo": "Escuta sem julgamento", "texto": "Um espaço seguro para falar sobre ansiedade, relações, trabalho e o que mais pesar."},
+            {"titulo": "Abordagem clara", "texto": "A linha teórica e o funcionamento das sessões são explicados antes de começar."}
+        ],
+        "faq": [
+            ["O que é dito na sessão fica em sigilo?", "Sim. O sigilo é um princípio ético da profissão e protege tudo o que é trazido no atendimento."],
+            ["Você atende online?", "Sim. As sessões online têm o mesmo cuidado, duração e sigilo do atendimento presencial."],
+            ["Como agendar?", "Você pode chamar no WhatsApp ou preencher o formulário da página. A primeira conversa serve para alinhar horários e expectativas."],
+            ["Nunca fiz terapia. Como é a primeira sessão?", "A primeira sessão é uma conversa acolhedora para entender o seu momento, sem cobrança de desempenho e no seu ritmo."]
+        ],
+        "imagens": {
+            "sujeitos": ["consultório acolhedor com poltronas e luz natural", "detalhe de plantas e livros em tons pastéis", "pessoa em momento de reflexão, luz suave"],
+            "slots": ["Retrato acolhedor do psicólogo no hero", "Consultório ou detalhe de escuta na seção Sobre"],
+            "clima": "acolhimento, calma e privacidade",
+            "evitar": "pessoas em sofrimento explícito, estereótipos, textos na imagem",
+            "clima_en": "warmth, calm and privacy",
+            "sujeitos_en": ["cozy therapy room with armchairs and natural light", "plants and books detail in soft pastel tones", "person in a quiet reflective moment, soft light"],
+            "evitar_en": "explicit distress, stereotypes, text in image"
+        },
+        "cuidados": "Sigilo profissional e linguagem acolhedora; sem promessa de cura."
+    },
+    "saude": {
+        "label": "Saúde e medicina",
+        "aliases": ["saude", "saúde", "medico", "médico", "medica", "médica", "clinica medica", "clínica médica", "crm", "rqe", "consultorio", "cardiologia", "cardiologista", "dermatologia", "dermatologista", "pediatra", "pediatria", "ginecologista", "ginecologia", "ortopedista", "ortopedia", "neurologista", "neurologia", "psiquiatra", "psiquiatria", "oftalmologista", "oftalmologia", "otorrino", "otorrinolaringologista", "urologista", "urologia", "endocrinologista", "endocrinologia", "geriatra", "geriatria", "reumatologista", "oncologista", "oncologia", "clinico geral", "clínico geral", "exames"],
+        "objetivo": "Credibilidade científica, clareza no diagnóstico/tratamento e agilidade no agendamento.",
+        "objetivo_conversao": "Agendamento de consulta médica particular ou via convênio.",
+        "compliance": "Resolução CFM 2.336/2023: exibir CRM e RQE sempre que divulgar especialidade. Proibido sensacionalismo ou garantia de cura. Informar o responsável técnico no rodapé.",
+        "tipografia": "serif",
+        "fonte_titulo": "Playfair Display, Cormorant ou Lora",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Marcar Consulta",
+        "cta_secundario": "Ver Especialidades",
+        "cta_final": "Agendar Consulta",
+        "menus": ["Especialidades", "Corpo Médico", "Exames", "Convênios"],
+        "paleta": "Azul-clínico, branco, cinza-claro e verde-esmeralda suave.",
+        "paleta_hex": ["#0D9488", "#E2E8F0", "#FFFFFF"],
+        "rotulos": {
+            "servicos": "Especialidades e Procedimentos",
+            "processo": "Como Funciona a Consulta",
+            "diferenciais": "Estrutura e Cuidado",
+            "sobre": "Corpo Médico",
+            "prova": "Convênios e Facilidades",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "Navbar: logo + links (Especialidades, Corpo Médico, Exames, Convênios) + CTA Marcar Consulta.",
+            "Hero: especialidade clara + benefício ao paciente + CRM/RQE visíveis + CTA.",
+            "Sintomas e tratamentos atendidos: grid por condição clínica para o paciente se identificar.",
+            "Infraestrutura e exames: equipamentos, conforto da recepção e agilidade nos laudos.",
+            "Corpo clínico/médico: currículo, residências, CRM e RQE em destaque.",
+            "Convênios e facilidades: planos aceitos ou nota para reembolso.",
+            "FAQ: pedido médico, convênios e retorno incluso.",
+            "Localização, mapa e rodapé: endereço, acessibilidade, telefone, WhatsApp, CRM e RQE do diretor técnico."
+        ],
+        "secoes_detalhadas": [
+            {"titulo": "Navbar", "texto": "Logo + links de especialidades, corpo médico, exames e convênios + CTA.", "midia": null},
+            {"titulo": "Hero de confiança e precisão", "texto": "Especialidade clara, benefício ao paciente, CRM/RQE e CTA.", "midia": "Médico em atendimento humanizado ou retrato institucional de alta credibilidade."},
+            {"titulo": "Sintomas e tratamentos", "texto": "Grid organizado por condições clínicas para o paciente identificar rapidamente se está no lugar certo.", "midia": null},
+            {"titulo": "Infraestrutura e exames", "texto": "Equipamentos diagnósticos, conforto da recepção e agilidade nos laudos.", "midia": "Ambiente clínico limpo e moderno ou equipamento médico em detalhe."},
+            {"titulo": "Corpo clínico", "texto": "Currículo resumido, residências, CRM e RQE em destaque.", "midia": "Retrato profissional do médico(a)."},
+            {"titulo": "Convênios e facilidades", "texto": "Planos aceitos ou informação sobre nota para reembolso.", "midia": null},
+            {"titulo": "FAQ", "texto": "Pedido médico para exames, convênios aceitos e retorno incluso.", "midia": null},
+            {"titulo": "Localização, mapa e rodapé", "texto": "Endereço completo, acessibilidade, telefone fixo, WhatsApp, CRM e RQE do diretor técnico.", "midia": null}
+        ],
+        "processo": [
+            {"titulo": "Agendamento", "texto": "Escolha o horário pelo WhatsApp ou formulário, com confirmação e orientações prévias."},
+            {"titulo": "Consulta", "texto": "O médico ouve o histórico, examina e explica as hipóteses e os próximos passos com clareza."},
+            {"titulo": "Exames e retorno", "texto": "Quando necessário, os exames são solicitados e o retorno é agendado para revisar os resultados."}
+        ],
+        "diferenciais": [
+            {"titulo": "Credibilidade científica", "texto": "Formação, residência e título de especialista (RQE) informados com transparência."},
+            {"titulo": "Estrutura completa", "texto": "Consultório equipado, acessibilidade e conforto na recepção."},
+            {"titulo": "Agilidade no atendimento", "texto": "Agendamento simples e orientações claras antes e depois da consulta."},
+            {"titulo": "Cuidado humanizado", "texto": "Escuta atenta e linguagem acessível em cada etapa do atendimento."}
+        ],
+        "faq": [
+            ["Como agendar uma consulta?", "O agendamento pode ser feito pelo WhatsApp ou formulário da página, com confirmação de horário e orientações prévias."],
+            ["Quais convênios são aceitos?", "Os convênios atendidos são informados no agendamento. Também há atendimento particular com recibo para reembolso quando aplicável."],
+            ["Preciso de pedido médico para agendar exames?", "Alguns exames exigem pedido médico e outros não. A equipe confirma a necessidade no momento do agendamento."],
+            ["O retorno está incluso na consulta?", "O retorno é combinado conforme a especialidade e o motivo da consulta. A recepção informa as condições antes do agendamento."]
+        ],
+        "imagens": {
+            "sujeitos": ["consultório médico claro e organizado", "médico conversando com paciente, postura acolhedora", "equipamentos médicos em detalhe, luz limpa"],
+            "slots": ["Médico em atendimento ou retrato institucional no hero", "Ambiente clínico/equipamento na seção de estrutura", "Retrato do médico no corpo clínico"],
+            "clima": "credibilidade científica, clareza e cuidado",
+            "evitar": "batas com marcas, procedimentos invasivos, gráficos inventados",
+            "clima_en": "scientific credibility, clarity and care",
+            "sujeitos_en": ["bright organized medical office", "doctor talking to a patient, welcoming posture", "medical equipment detail, clean light"],
+            "evitar_en": "branded coats, invasive procedures, invented charts"
+        },
+        "cuidados": "CRM/RQE reais e linguagem sem promessa de cura."
+    },
+    "beleza": {
+        "label": "Beleza e salão",
+        "aliases": ["salao", "salão", "salao de beleza", "cabelo", "cabeleireiro", "cabelereiro", "manicure", "unhas", "maquiagem", "sobrancelha", "noiva", "barbearia"],
+        "objetivo": "Mostrar estilo, portfólio visual forte e facilitar o agendamento rápido.",
+        "objetivo_conversao": "Agendamento rápido de horário via WhatsApp ou sistema de agenda (Trinks, Booksy, AppBarber).",
+        "compliance": "Usar fotos reais dos trabalhos do salão; não usar imagens de banco como se fossem do próprio salão. Informar produtos profissionais utilizados e tempo médio dos serviços.",
+        "tipografia": "sans",
+        "fonte_titulo": "Plus Jakarta Sans, DM Sans ou Outfit",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Agendar Horário",
+        "cta_secundario": "Ver Portfólio",
+        "cta_final": "Agendar Horário",
+        "menus": ["Serviços", "Portfólio", "O Espaço", "Localização"],
+        "paleta": "Preto e dourado, terracota, rosê ou estética editorial minimalista (preto e branco).",
+        "paleta_hex": ["#C084FC", "#111111", "#D4AF37"],
+        "rotulos": {
+            "servicos": "Menu de Serviços",
+            "processo": "Como Agendar",
+            "diferenciais": "Experiência no Salão",
+            "sobre": "Sobre o Salão",
+            "prova": "Portfólio e Avaliações",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "Navbar: logo + links (Serviços, Portfólio, O Espaço, Localização) + CTA Agendar Horário.",
+            "Hero: foto de impacto de cabelo/produção impecável ou ambiente descolado + CTA + horário de funcionamento.",
+            "Menu de serviços: categorias (cabelo, unhas, sobrancelhas/cílios, barba/combo) com tempo médio.",
+            "Vitrine/portfólio: grid visual estilo feed com trabalhos reais.",
+            "Experiência no espaço: produtos profissionais, café/bar, Wi-Fi, estacionamento.",
+            "Avaliações de clientes: depoimentos curtos sobre pontualidade, atendimento e resultado.",
+            "CTA final + rodapé: agendamento online/WhatsApp, endereço com mapa e Instagram."
+        ],
+        "secoes_detalhadas": [
+            {"titulo": "Navbar", "texto": "Logo + links de serviços, portfólio, espaço e localização + CTA de agendamento.", "midia": null},
+            {"titulo": "Hero de estilo e transformação", "texto": "Headline direta, CTA de agendamento rápido e horário de funcionamento.", "midia": "Foto de impacto mostrando cabelo/produção impecável ou ambiente descolado do salão/barbearia."},
+            {"titulo": "Menu de serviços", "texto": "Lista categorizada com tempo médio de execução.", "midia": null},
+            {"titulo": "Vitrine de trabalhos", "texto": "Grid visual estilo feed mostrando acabamentos reais.", "midia": "Fotos reais de cabelos/produções finalizadas e profissionais trabalhando."},
+            {"titulo": "Experiência no espaço", "texto": "Produtos profissionais, café/bar, Wi-Fi e estacionamento.", "midia": null},
+            {"titulo": "Avaliações de clientes", "texto": "Depoimentos curtos sobre pontualidade, atendimento e resultado.", "midia": null},
+            {"titulo": "CTA final + rodapé", "texto": "Agendamento online/WhatsApp, endereço com mapa e Instagram.", "midia": null}
+        ],
+        "processo": [
+            {"titulo": "Escolha o serviço", "texto": "Veja o menu com tempo médio e escolha o serviço ou combo mais adequado."},
+            {"titulo": "Agende o horário", "texto": "Chame no WhatsApp ou use o link da agenda para escolher profissional, dia e horário."},
+            {"titulo": "Confirme e venha", "texto": "A equipe confirma o agendamento e passa as orientações de preparo quando necessário."}
+        ],
+        "diferenciais": [
+            {"titulo": "Profissionais especializados", "texto": "Equipe treinada em cortes, coloração, unhas e produção de noiva."},
+            {"titulo": "Produtos profissionais", "texto": "Linhas profissionais escolhidas para preservar a saúde dos fios e a durabilidade do resultado."},
+            {"titulo": "Ambiente confortável", "texto": "Espaço pensado para você relaxar durante o atendimento."},
+            {"titulo": "Portfólio real", "texto": "Fotos dos trabalhos feitos no salão, sem imagens genéricas de banco."}
+        ],
+        "faq": [
+            ["Como agendar horário?", "O agendamento é feito pelo WhatsApp ou pelo link de agenda da página, com confirmação do profissional e do serviço."],
+            ["Usam produtos profissionais?", "Sim. Trabalhamos com linhas profissionais e explicamos os produtos indicados para o seu tipo de cabelo ou pele."],
+            ["Fazem teste de mecha?", "Quando o serviço envolve coloração, o teste de mecha é avaliado na consultoria para preservar a saúde dos fios."],
+            ["Quanto tempo dura o atendimento?", "O tempo varia conforme o serviço. O menu e a confirmação do agendamento informam a duração média."]
+        ],
+        "imagens": {
+            "sujeitos": ["salão de beleza com espelhos e iluminação quente", "profissional finalizando penteado, close nas mãos", "detalhe de produtos e ferramentas sobre bancada"],
+            "slots": ["Produção/cabelo ou ambiente no hero", "Trabalho finalizado e profissional em ação no portfólio"],
+            "clima": "estilo, portfólio e sofisticação",
+            "evitar": "fotos de banco genéricas, pessoas sem rosto, excesso de filtro",
+            "clima_en": "style, portfolio and sophistication",
+            "sujeitos_en": ["beauty salon with mirrors and warm lighting", "stylist finishing a hairstyle, hands close-up", "products and tools on a counter detail"],
+            "evitar_en": "generic stock photos, faceless people, heavy filters"
+        },
+        "cuidados": "Usar fotos reais dos trabalhos; não usar imagens de banco como se fossem do salão."
+    },
+    "arquitetura": {
+        "label": "Arquitetura e interiores",
+        "aliases": ["arquitetura", "arquiteto", "arquiteta", "interiores", "design de interiores", "cau", "obra", "reforma"],
+        "objetivo": "Encantamento visual com portfólio protagonista, alto valor e processo criativo claro.",
+        "objetivo_conversao": "Solicitação de orçamento de projeto ou agendamento de reunião de briefing.",
+        "compliance": "Portfólio e prêmios reais. Exibir registro no CAU. Não inventar publicações, metragens ou obras. O design deve dar protagonismo às fotos dos projetos.",
+        "tipografia": "serif",
+        "fonte_titulo": "Playfair Display, Cormorant ou Lora",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Solicitar Orçamento",
+        "cta_secundario": "Ver Projetos",
+        "cta_final": "Solicitar Orçamento",
+        "menus": ["Projetos", "Etapas", "O Escritório", "Contato"],
+        "paleta": "Minimalista (branco, off-white, cinza-concreto, preto) para não competir com as fotos.",
+        "paleta_hex": ["#4B5563", "#E7E5E4", "#111827"],
+        "rotulos": {
+            "servicos": "Tipos de Projeto",
+            "processo": "Etapas do Projeto",
+            "diferenciais": "Processo Criativo",
+            "sobre": "O Escritório",
+            "prova": "Portfólio Selecionado",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "Navbar transparente/minimalista: logo + links (Projetos, Etapas, O Escritório, Contato) + CTA Solicitar Orçamento.",
+            "Hero full-screen: foto de projeto autoral + frase conceitual sofisticada + CTA.",
+            "Portfólio selecionado: grid assimétrico de 3 a 6 projetos com metragem, localização e ano.",
+            "Tipos de projeto: projeto arquitetônico completo, design de interiores/marcenaria, consultoria e acompanhamento de obra.",
+            "Etapas do projeto: briefing e viabilidade, anteprojeto e 3D, executivo detalhado, gestão/entrega.",
+            "O escritório/arquiteto: filosofia, prêmios/mostras reais e CAU.",
+            "Depoimentos: prazo, fidelidade ao orçamento e acabamento.",
+            "Formulário de briefing + rodapé: tipo de imóvel, metragem, previsão de início, WhatsApp e CAU."
+        ],
+        "secoes_detalhadas": [
+            {"titulo": "Navbar minimalista", "texto": "Logo + links de projetos, etapas, escritório e contato + CTA de orçamento.", "midia": null},
+            {"titulo": "Hero full-screen", "texto": "Headline conceitual e sofisticada, com foto em alta resolução como protagonista.", "midia": "Ambiente assinado (living integrado, fachada contemporânea ou iluminação cênica)."},
+            {"titulo": "Portfólio selecionado", "texto": "Grid assimétrico de 3 a 6 projetos com metragem, localização e ano.", "midia": "Fotos de ambientes internos (cozinha gourmet, suíte, área externa)."},
+            {"titulo": "Tipos de projeto", "texto": "Cards limpos com escopo de atuação.", "midia": null},
+            {"titulo": "Etapas do projeto", "texto": "Briefing e viabilidade, anteprojeto e maquete 3D, executivo detalhado, gestão/entrega.", "midia": null},
+            {"titulo": "O escritório", "texto": "Filosofia de trabalho, prêmios/mostras reais e registro no CAU.", "midia": "Arquiteto(a) no ambiente de trabalho ou detalhe de materiais."},
+            {"titulo": "Depoimentos", "texto": "Foco em cumprimento de prazo, fidelidade ao orçamento e acabamento.", "midia": null},
+            {"titulo": "Formulário de briefing + rodapé", "texto": "Tipo de imóvel, metragem aproximada, previsão de início, WhatsApp e CAU.", "midia": null}
+        ],
+        "processo": [
+            {"titulo": "Briefing e viabilidade", "texto": "Conversa sobre o espaço, o estilo de vida e o investimento, com estudo de viabilidade."},
+            {"titulo": "Anteprojeto e 3D", "texto": "Estudo preliminar e maquete 3D realista para visualizar e ajustar o projeto."},
+            {"titulo": "Projeto executivo", "texto": "Detalhamento técnico de materiais, marcenaria, iluminação e instalações."},
+            {"titulo": "Gestão e entrega", "texto": "Acompanhamento de obra e orientação aos fornecedores para preservar o projeto."}
+        ],
+        "diferenciais": [
+            {"titulo": "Projeto autoral", "texto": "Cada projeto nasce do espaço, do cliente e do modo de viver — sem soluções prontas."},
+            {"titulo": "Visualização 3D", "texto": "Maquete realista para decidir com segurança antes da obra."},
+            {"titulo": "Detalhamento executivo", "texto": "Projeto completo para orientar a execução e evitar improvisos."},
+            {"titulo": "Acompanhamento de obra", "texto": "Visitas e orientação para manter a fidelidade ao projeto e ao orçamento."}
+        ],
+        "faq": [
+            ["Como começa um projeto?", "Começa com um briefing e uma conversa sobre o espaço, o estilo e o investimento. Depois vem o estudo preliminar e a proposta."],
+            ["Vocês acompanham a obra?", "Sim. O acompanhamento pode ser contratado para preservar o projeto durante a execução, com visitas e orientação aos fornecedores."],
+            ["Atendem reforma?", "Sim. Reformas são planejadas com levantamento do espaço, escopo e cronograma, respeitando as condições do imóvel."],
+            ["Qual o prazo de um projeto?", "O prazo depende da metragem e do escopo. O cronograma é apresentado junto com a proposta, após o briefing."]
+        ],
+        "imagens": {
+            "sujeitos": ["interior residencial autoral com luz natural", "arquiteta revisando plantas em mesa de trabalho", "detalhe de materiais, madeira e concreto"],
+            "slots": ["Projeto autoral em tela cheia no hero", "Ambientes internos no portfólio", "Arquiteto ou detalhe de materiais na seção Sobre"],
+            "clima": "minimalismo, autoral e alto valor",
+            "evitar": "render genérico com marca d'água, excesso de móveis, cores saturadas",
+            "clima_en": "minimalism, authorial design and high value",
+            "sujeitos_en": ["authorial residential interior with natural light", "architect reviewing plans at a work desk", "material detail with wood and concrete"],
+            "evitar_en": "generic watermarked render, cluttered furniture, saturated colors"
+        },
+        "cuidados": "Portfólio real; não inventar prêmios ou publicações."
+    },
+    "imoveis": {
+        "label": "Imóveis e locação",
+        "aliases": ["imovel", "imóvel", "imoveis", "imóveis", "imobiliaria", "imobiliária", "corretor", "locacao", "locação", "aluguel", "creci", "apartamento", "casa"],
+        "objetivo": "Gerar leads qualificados, busca intuitiva e destaque de oportunidades exclusivas.",
+        "objetivo_conversao": "Agendamento de visita ao imóvel, contato com corretor ou captação de proprietários.",
+        "compliance": "Exibir o CRECI (físico ou jurídico) em todas as peças e no rodapé. Preços, metragens e dados dos imóveis sempre verdadeiros.",
+        "tipografia": "sans",
+        "fonte_titulo": "Plus Jakarta Sans, DM Sans ou Outfit",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Falar com Corretor",
+        "cta_secundario": "Ver Imóveis",
+        "cta_final": "Agendar Visita",
+        "menus": ["Imóveis em Destaque", "Comprar", "Alugar", "Anunciar Imóvel"],
+        "paleta": "Azul-corporativo, verde-escuro, branco e laranja/amarelo pontual nos botões.",
+        "paleta_hex": ["#0F766E", "#1E293B", "#F59E0B"],
+        "rotulos": {
+            "servicos": "Imóveis em Destaque",
+            "processo": "Como Agendar uma Visita",
+            "diferenciais": "Por que escolher",
+            "sobre": "Sobre a Imobiliária",
+            "prova": "Captação e Credenciais",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "Navbar: logo + links (Imóveis em Destaque, Comprar, Alugar, Anunciar Imóvel) + CTA Falar com Corretor.",
+            "Hero: busca rápida (comprar/alugar, tipo, bairro) ou empreendimento âncora + CTA.",
+            "Vitrine de imóveis: cards com foto, bairro, metragem, quartos/suítes, vagas, valor e Agendar Visita.",
+            "Diferenciais: assessoria jurídica e financiamento, locação sem fiador, visitas ágeis.",
+            "Captação: banner para proprietários com avaliação e fotos profissionais.",
+            "Sobre a imobiliária/corretor: tempo de atuação, conhecimento de mercado e CRECI.",
+            "FAQ: documentos para alugar, financiamento e agendamento de visita.",
+            "Rodapé completo: endereço, WhatsApp comercial, redes e CRECI em destaque."
+        ],
+        "secoes_detalhadas": [
+            {"titulo": "Navbar", "texto": "Logo + links de imóveis, comprar, alugar e anunciar + CTA de corretor.", "midia": null},
+            {"titulo": "Hero de busca ou empreendimento", "texto": "Busca rápida por comprar/alugar, tipo e bairro, ou destaque de lançamento único.", "midia": "Fachada de edifício moderno, casa em condomínio fechado ou vista panorâmica."},
+            {"titulo": "Vitrine de imóveis", "texto": "Cards com foto, bairro, metragem, quartos/suítes, vagas, valor e botão Agendar Visita.", "midia": "Foto principal de cada imóvel real."},
+            {"titulo": "Diferenciais", "texto": "Assessoria jurídica e financiamento, locação sem fiador e visitas agendadas com agilidade.", "midia": null},
+            {"titulo": "Captação", "texto": "Banner para proprietários com avaliação gratuita e fotos profissionais.", "midia": null},
+            {"titulo": "Sobre e credenciais", "texto": "Tempo de atuação na região, conhecimento de mercado e CRECI.", "midia": "Equipe de corretores ou interior de imóvel decorado."},
+            {"titulo": "FAQ", "texto": "Documentos para alugar, financiamento Caixa/bancos e agendamento de visita.", "midia": null},
+            {"titulo": "Rodapé completo", "texto": "Endereço, WhatsApp comercial, redes sociais e CRECI em destaque.", "midia": null}
+        ],
+        "processo": [
+            {"titulo": "Escolha o imóvel", "texto": "Filtre por comprar/alugar, tipo e bairro, ou fale com o corretor para receber opções."},
+            {"titulo": "Agende a visita", "texto": "O corretor combina dia e horário, apresenta o imóvel e esclarece documentação e condições."},
+            {"titulo": "Proposta e documentação", "texto": "A equipe apoia a proposta, a análise e o financiamento até a assinatura."}
+        ],
+        "diferenciais": [
+            {"titulo": "Assessoria jurídica", "texto": "Apoio na documentação e nas etapas até a assinatura do contrato."},
+            {"titulo": "Financiamento", "texto": "Simulação e contato com bancos para encontrar a melhor condição."},
+            {"titulo": "Locação sem fiador", "texto": "Opções com seguro-fiança ou credenciamento, sujeitas à análise."},
+            {"titulo": "Visitas ágeis", "texto": "Agendamento rápido com corretor que conhece a região e os imóveis."}
+        ],
+        "faq": [
+            ["Como agendar uma visita?", "Basta chamar no WhatsApp ou preencher o formulário informando o imóvel de interesse. A visita é combinada no seu horário."],
+            ["Preciso de fiador?", "Existem opções de locação com e sem fiador, sujeitas à análise. O corretor explica as alternativas disponíveis."],
+            ["Vocês ajudam com financiamento?", "Sim. Apoiamos a simulação, a documentação e o contato com o banco até a aprovação."],
+            ["Quais documentos preciso para alugar?", "Documentos pessoais, comprovantes de renda e residência, além da documentação exigida pela análise escolhida."]
+        ],
+        "imagens": {
+            "sujeitos": ["fachada de edifício moderno em luz dourada", "sala de apartamento claro e mobiliado", "corretor recebendo cliente em escritório"],
+            "slots": ["Fachada ou vista no hero", "Fotos reais dos imóveis na vitrine", "Equipe ou interior decorado na seção Sobre"],
+            "clima": "confiança, oportunidade e clareza",
+            "evitar": "preços inventados, imóveis com marca d'água, pessoas tristes",
+            "clima_en": "confidence, opportunity and clarity",
+            "sujeitos_en": ["modern building facade in golden light", "bright furnished apartment living room", "realtor welcoming a client at the office"],
+            "evitar_en": "invented prices, watermarked properties, unhappy people"
+        },
+        "cuidados": "CRECI real e dados dos imóveis sempre verdadeiros."
+    }
+}

@@ -73,6 +73,7 @@
     .bank-card { border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: rgba(255,255,255,0.02); }
     .bank-card-img { height: 120px; background: #0B0F18; position: relative; }
     .bank-card-img img { width: 100%; height: 100%; object-fit: cover; }
+    .bank-card-img video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .bank-card-body { padding: 0.5rem 0.6rem; }
     .bank-card-name { font-size: 0.72rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bank-card-meta { font-size: 0.62rem; color: var(--text-muted); margin-top: 1px; }
@@ -314,7 +315,13 @@
                     <div class="bank-grid" id="bankGrid">
                         @foreach($mediaAssets as $asset)
                             <div class="bank-card" data-search="{{ mb_strtolower($asset->name.' '.$asset->category, 'UTF-8') }}" data-category="{{ $asset->category }}">
-                                <div class="bank-card-img"><img src="{{ $asset->url }}" alt="{{ $asset->name }}" loading="lazy"></div>
+                                <div class="bank-card-img">
+                                    @if(str_starts_with((string) $asset->mime, 'video/'))
+                                        <video src="{{ $asset->url }}" muted loop playsinline preload="metadata"></video>
+                                    @else
+                                        <img src="{{ $asset->url }}" alt="{{ $asset->name }}" loading="lazy">
+                                    @endif
+                                </div>
                                 <div class="bank-card-body">
                                     <div class="bank-card-name" title="{{ $asset->name }}">{{ $asset->name }}</div>
                                     <div class="bank-card-meta">{{ $asset->category ?: 'Geral' }}@if($asset->width) · {{ $asset->width }}×{{ $asset->height }}@endif</div>

@@ -142,7 +142,7 @@
                 <a href="#cardapio" class="btn btn-outline">{{ $c['HERO_BTN_2'] ?? 'Ver o cardápio' }}</a>
             </div>
             <div class="hero-badges">
-                <span><i class="fas fa-star"></i> {{ $c['HERO_BADGE_TITULO'] ?? '4,9 ★' }}</span>
+                <span><i class="fas fa-star"></i> {{ $c['HERO_BADGE_TITULO'] ?? 'Atendimento' }}</span>
                 <span><i class="fas fa-leaf"></i> Ingredientes frescos</span>
                 <span><i class="fas fa-clock"></i> Almoço & jantar</span>
             </div>

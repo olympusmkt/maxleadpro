@@ -9,6 +9,18 @@
     $heroImg = $c['HERO_IMAGE'] ?? ($c['scraped_images'][1] ?? ($c['scraped_images'][0] ?? '/images/setores/generico-hero.jpg'));
     $aboutImg = $c['ABOUT_IMAGE'] ?? ($c['scraped_images'][2] ?? $heroImg);
     $whatsapp = $c['WHATSAPP_LINK'] ?? '#contato';
+    $headingFont = ($c['SECTOR_TYPOGRAPHY'] ?? 'sans') === 'serif'
+        ? 'Fraunces, Georgia, serif'
+        : 'Plus Jakarta Sans, sans-serif';
+    $registro = trim((string) ($c['REGISTRO_PROFISSIONAL'] ?? ''));
+    $processo = [];
+    for ($i = 1; $i <= 4; $i++) {
+        $titulo = trim((string) ($c["PROCESSO_PASSO_{$i}_TITULO"] ?? ''));
+        $texto = trim((string) ($c["PROCESSO_PASSO_{$i}_TEXTO"] ?? ''));
+        if ($titulo !== '') {
+            $processo[] = ['titulo' => $titulo, 'texto' => $texto];
+        }
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -17,7 +29,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $brandName }} | {{ $niche }}</title>
     <meta name="description" content="{{ $c['META_DESCRIPTION'] ?? '' }}">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <style>
         :root {
@@ -34,13 +46,13 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html { scroll-behavior: smooth; }
         body { font-family: 'Inter', sans-serif; background: var(--bg-0); color: var(--text-1); line-height: 1.6; }
-        h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.025em; }
+        h1, h2, h3, h4 { font-family: {{ $headingFont }}; letter-spacing: -0.025em; }
         a { text-decoration: none; color: inherit; }
         .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
         .btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 10px;
             padding: 14px 28px; border-radius: 12px; font-weight: 700; font-size: 0.94rem;
-            font-family: 'Plus Jakarta Sans', sans-serif; transition: .2s ease; cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif; transition: .2s ease; cursor: pointer; white-space: nowrap;
         }
         .btn-brand { background: var(--brand); color: var(--brand-contrast); box-shadow: 0 12px 30px -10px color-mix(in srgb, var(--brand) 65%, transparent); }
         .btn-brand:hover { transform: translateY(-2px); filter: brightness(1.06); }
@@ -52,7 +64,8 @@
         .logo { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.15rem; font-family: 'Plus Jakarta Sans', sans-serif; }
         .logo img { max-height: 40px; max-width: 170px; width: auto; object-fit: contain; }
         .logo-mark { width: 38px; height: 38px; border-radius: 10px; background: var(--brand); color: var(--brand-contrast); display: inline-flex; align-items: center; justify-content: center; }
-        .nav-links { display: flex; gap: 28px; font-size: 0.9rem; color: var(--text-2); font-weight: 600; }
+        .nav-links { display: flex; gap: 24px; font-size: 0.88rem; color: var(--text-2); font-weight: 600; }
+        .nav-links a { white-space: nowrap; }
         .nav-links a:hover { color: #FFFFFF; }
 
         .hero {
@@ -96,6 +109,12 @@
         .panel h3 { font-size: 1.12rem; }
         .panel p { color: var(--text-2); font-size: 0.92rem; flex: 1; }
 
+        .processo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+        .passo-num {
+            width: 40px; height: 40px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+            background: var(--brand); color: var(--brand-contrast); font-weight: 800; font-size: 0.82rem; margin-bottom: 6px;
+        }
+
         .faq-item { background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; }
         .faq-btn { width: 100%; background: none; border: none; color: #FFFFFF; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.98rem; cursor: pointer; text-align: left; }
         .faq-body { display: none; padding: 0 24px 20px; color: var(--text-2); font-size: 0.94rem; }
@@ -110,7 +129,7 @@
         .wpp-float { position: fixed; right: 24px; bottom: 24px; width: 56px; height: 56px; border-radius: 50%; background: #25D366; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.65rem; box-shadow: 0 12px 30px rgba(37, 211, 102, 0.45); z-index: 90; }
 
         @media (max-width: 960px) {
-            .hero-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+            .hero-grid, .grid-3, .grid-2, .processo-grid { grid-template-columns: 1fr; }
             .kpi-strip { grid-template-columns: repeat(2, 1fr); }
             .nav-links { display: none; }
         }
@@ -128,13 +147,13 @@
                 <span>{{ $brandName }}</span>
             </a>
             <nav class="nav-links">
-                <a href="#solucoes">Soluções</a>
-                <a href="#sobre">Empresa</a>
-                <a href="#diferenciais">Diferenciais</a>
-                <a href="#faq">FAQ</a>
+                <a href="#solucoes">{{ $c['MENU_1'] ?? 'Soluções' }}</a>
+                <a href="#processo">{{ $c['MENU_2'] ?? 'Como funciona' }}</a>
+                <a href="#sobre">{{ $c['MENU_3'] ?? 'Empresa' }}</a>
+                <a href="#faq">{{ $c['MENU_4'] ?? 'FAQ' }}</a>
             </nav>
             <a href="{{ $whatsapp }}" target="_blank" class="btn btn-brand" style="padding: 10px 20px; font-size: 0.85rem;">
-                <i class="fab fa-whatsapp"></i> Contato Direto
+                <i class="fab fa-whatsapp"></i> {{ $c['SECTOR_CTA_PRIMARY'] ?? 'Contato Direto' }}
             </a>
         </div>
     </header>
@@ -151,6 +170,9 @@
                         <a href="{{ $whatsapp }}" target="_blank" class="btn btn-brand"><i class="fab fa-whatsapp"></i> {{ $c['HERO_BTN_1'] ?? 'Agendar Reunião' }}</a>
                         <a href="#solucoes" class="btn btn-ghost">{{ $c['HERO_BTN_2'] ?? 'Explorar Soluções' }}</a>
                     </div>
+                    @if($registro !== '')
+                        <p style="margin-top:18px; font-size:0.82rem; color:var(--text-2);"><i class="fas fa-id-badge" style="color:var(--brand); margin-right:6px;"></i>{{ $registro }}</p>
+                    @endif
                 </div>
                 <div class="cover-card">
                     <img src="{{ $heroImg }}" alt="{{ $brandName }}" onerror="this.src='/images/setores/generico-hero.jpg';">
@@ -188,6 +210,29 @@
             </div>
         </div>
     </section>
+
+    @if(! empty($processo))
+        <!-- AI-SECTION:processo:start -->
+        <section id="processo">
+            <div class="container">
+                <div class="sec-head">
+                    <span class="tag">{{ $c['PROCESSO_TAG'] ?? 'Como Funciona' }}</span>
+                    <h2>{{ $c['PROCESSO_TITULO'] ?? 'Como funciona o atendimento' }}</h2>
+                    <p>{{ $c['PROCESSO_SUBTITULO'] ?? '' }}</p>
+                </div>
+                <div class="processo-grid" style="grid-template-columns: repeat({{ min(4, max(1, count($processo))) }}, 1fr);">
+                    @foreach($processo as $index => $passo)
+                        <div class="panel">
+                            <span class="passo-num">0{{ $index + 1 }}</span>
+                            <h3>{{ $passo['titulo'] }}</h3>
+                            <p>{{ $passo['texto'] }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+        <!-- AI-SECTION:processo:end -->
+    @endif
 
     <!-- AI-SECTION:sobre:start -->
     <section id="sobre">
@@ -268,6 +313,9 @@
             <div>
                 <strong style="color:#FFFFFF; font-size:1.05rem;">{{ $brandName }}</strong>
                 <div style="margin-top:6px;">{{ $c['ENDERECO'] ?? '' }}</div>
+                @if($registro !== '')
+                    <div style="margin-top:6px; color:var(--brand);">{{ $registro }}</div>
+                @endif
             </div>
             <div>
                 @if(!empty($c['TELEFONE']))<div><i class="fas fa-phone" style="color:var(--brand); width:18px;"></i> {{ $c['TELEFONE'] }}</div>@endif

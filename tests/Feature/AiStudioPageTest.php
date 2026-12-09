@@ -35,6 +35,7 @@ class AiStudioPageTest extends TestCase
         $lead = Lead::create([
             'name' => 'Emmanuele Santiago Advocacia',
             'niche' => 'Advocacia',
+            'website' => 'https://antigo.exemplo.com.br',
             'search_query' => 'advocacia',
             'place_id' => 'teste-1',
         ]);
@@ -51,6 +52,68 @@ class AiStudioPageTest extends TestCase
         $response->assertOk();
         $response->assertSee('MaxLead AI Studio');
         $response->assertSee('Emmanuele Santiago Advocacia');
+        $response->assertSee('OpenRouter');
+        $response->assertSee('Kit de mídia do setor');
+        $response->assertSee('Chave da API DeepSeek');
+        $response->assertSee('Chave da API OpenRouter');
+        $response->assertSee('ffmpeg');
+        $response->assertSee('Modelo do site');
+        $response->assertSee('Premium Cinematográfico');
+        $response->assertSee('Gere o kit cinematográfico desta página');
+        $response->assertSee('Ver site antigo');
+        $response->assertSee('antigo.exemplo.com.br');
+        $response->assertSee('Vídeo da abertura');
+        $response->assertSee('videoModelSelect');
+        $response->assertSee('Veo 3.1 Lite');
+        $response->assertSee('Ver modelos e custos');
+        $response->assertSee('videoModal');
+    }
+
+    public function test_admin_can_apply_cinematic_template_to_page(): void
+    {
+        $user = $this->adminUser();
+        $this->actingAs($user);
+
+        $lead = Lead::create([
+            'name' => 'Piscina Teste',
+            'niche' => 'Piscina',
+            'search_query' => 'piscina',
+            'place_id' => 'cinematic-'.uniqid(),
+        ]);
+        $page = GeneratedPage::create([
+            'lead_id' => $lead->id,
+            'template_name' => 'template-base',
+            'copy_data' => ['HERO_TITULO' => 'Piscina aquecida'],
+            'status' => 'published',
+        ]);
+
+        $response = $this->postJson('/admin/ai-studio/pages/'.$page->id.'/template', [
+            'template' => 'template-cinematic',
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('status', 'success');
+        $this->assertSame('template-cinematic', $page->fresh()->template_name);
+
+        $this->get('/admin/page-generator/preview/'.$page->id)
+            ->assertOk()
+            ->assertSee('cine-canvas')
+            ->assertSee('arte--direita')
+            ->assertSee('passos')
+            ->assertSee('Piscina aquecida')
+            ->assertDontSee('hero-grid')
+            ->assertDontSee('marquee-track');
+    }
+
+    public function test_cinematic_template_source_is_utf8_without_mojibake(): void
+    {
+        $blade = file_get_contents(resource_path('views/gerador-template/template-cinematic.blade.php'));
+
+        $this->assertStringContainsString('Serviços', $blade);
+        $this->assertStringContainsString('Diagnóstico', $blade);
+        $this->assertStringNotContainsString('Ã§', $blade);
+        $this->assertStringNotContainsString('Ã£', $blade);
+        $this->assertStringNotContainsString('Ã³', $blade);
     }
 
     public function test_refresh_sector_images_updates_only_generic_images(): void

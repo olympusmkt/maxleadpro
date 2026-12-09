@@ -1,0 +1,412 @@
+{
+    "version": "2026.12.08b",
+    "origin": "storage/skills-cinematograficas (pacotes Labrego IA + skills complementares + referência de projeto cinematográfico)",
+    "base_path": "resources/skills/cinematograficas",
+    "defaults": {
+        "provider": "openrouter",
+        "chat_base_url": "https://openrouter.ai/api/v1",
+        "image_model": "black-forest-labs/flux-3-image-klein",
+        "video_model": "google/veo-3.1-lite",
+        "aspect": "16:9",
+        "resolution": "2K",
+        "video_duration": 4,
+        "video_resolution": "720p",
+        "video_mode": "local",
+        "prompt_language": "en",
+        "copy_language": "pt-BR",
+        "sector_playbook": "lp-por-setor/references/estrutura-por-setor.json",
+        "style_block": "cinematic still, 35mm, soft window light, film grain, shallow depth of field, editorial photography, no text, no letters, no logo, no watermark, no frame, no border."
+    },
+    "media_models": {
+        "image": {
+            "default": "black-forest-labs/flux-3-image-klein",
+            "fallback": "google/gemini-3.1-flash-lite-image",
+            "cost_usd_1k": 0.009,
+            "cost_usd_2k": 0.014
+        },
+        "video": {
+            "local": {
+                "label": "Local (Ken Burns)",
+                "mode": "local",
+                "resolution": "1080p",
+                "duration": 5,
+                "cost_usd": 0
+            },
+            "veo-3.1-lite": {
+                "label": "Veo 3.1 Lite",
+                "model": "google/veo-3.1-lite",
+                "resolution": "720p",
+                "duration": 4,
+                "cost_usd": 0.12
+            },
+            "seedance-2.0-mini": {
+                "label": "Seedance 2.0 Mini",
+                "model": "bytedance/seedance-2.0-mini",
+                "resolution": "480p",
+                "duration": 4,
+                "cost_usd": 0.142
+            },
+            "veo-3.1-fast": {
+                "label": "Veo 3.1 Fast",
+                "model": "google/veo-3.1-fast",
+                "resolution": "720p",
+                "duration": 4,
+                "cost_usd": 0.32
+            },
+            "veo-3.1": {
+                "label": "Veo 3.1",
+                "model": "google/veo-3.1",
+                "resolution": "720p",
+                "duration": 4,
+                "cost_usd": 0.8
+            }
+        },
+        "note": "Referência para o agente; o runtime usa App\\Services\\Ai\\MediaProfileService. O admin escolhe o modelo de vídeo no AI Studio."
+    },
+    "media_targets": {
+        "HERO_IMAGE": {
+            "label": "Imagem do hero",
+            "kind": "image",
+            "aspect": "16:9",
+            "resolution": "2K",
+            "hint": "Sujeito no terço central, fundo dissolve na cor do site, sem texto."
+        },
+        "ABOUT_IMAGE": {
+            "label": "Imagem da seção Sobre",
+            "kind": "image",
+            "aspect": "4:3",
+            "resolution": "2K",
+            "hint": "Sujeito à direita ou esquerda, espaço vazio para o painel de texto."
+        },
+        "SERVICES_IMAGE": {
+            "label": "Imagem da seção de serviços",
+            "kind": "image",
+            "aspect": "16:9",
+            "resolution": "2K",
+            "hint": "Composição atmosférica, fundo dissolvido, nada de moldura."
+        },
+        "CTA_IMAGE": {
+            "label": "Imagem de fundo do CTA/contato",
+            "kind": "image",
+            "aspect": "16:9",
+            "resolution": "2K",
+            "hint": "Arte difusa, fora de foco, sem texto."
+        },
+        "VIDEO_HERO": {
+            "label": "Vídeo da abertura (scroll)",
+            "kind": "video",
+            "aspect": "16:9",
+            "resolution": "1080p",
+            "duration": 8,
+            "hint": "Plano contínuo, câmera lenta, sem cortes e sem áudio."
+        },
+        "GALLERY_IMAGES": {
+            "label": "Galeria",
+            "kind": "image",
+            "aspect": "1:1",
+            "resolution": "2K",
+            "hint": "Uma imagem por item; a galeria recebe todas ao mesmo tempo."
+        }
+    },
+    "skills": [
+        {
+            "id": "site-cinematografico",
+            "name": "Site Cinematográfico",
+            "category": "direcao",
+            "description": "Cria um site cinematográfico completo: entrevista curta, vídeo de abertura no OpenRouter, frames extraídos para scroll tipo filme, imagens de seção integradas ao fundo, WhatsApp e formulário por e-mail.",
+            "capabilities": [
+                "briefing",
+                "copy",
+                "imagem",
+                "video",
+                "frames",
+                "layout",
+                "publicacao"
+            ],
+            "tags": [
+                "cinematografico",
+                "scroll de video",
+                "landing page",
+                "apple style",
+                "hero video",
+                "frames"
+            ],
+            "when_to_use": "Quando o pedido envolve site cinematográfico, scroll que 'toca' vídeo, hero com vídeo, frames WebP por rolagem ou vídeo/imagens geradas para uma landing.",
+            "entry": "site-cinematografico/SKILL.md",
+            "references": [
+                "lp-por-setor/references/diretrizes-globais.md",
+                "site-cinematografico/references/direcao-de-arte.md",
+                "site-cinematografico/references/prompts.md",
+                "site-cinematografico/references/brief-exemplo.json",
+                "lp-por-setor/references/estrutura-por-setor.json",
+                "site-cinematografico/template/index.html",
+                "site-cinematografico/template/config.js",
+                "site-cinematografico/template/estilo.css",
+                "referencias/projeto-nexo/lib/frame-sequence.ts",
+                "referencias/projeto-nexo/components/film/CinematicFilm.tsx"
+            ],
+            "can_generate_media": true,
+            "notes": "Os scripts Python (.py) descrevem o contrato exato das APIs /images e /videos do OpenRouter. O template HTML/CSS/JS é a referência de integração dos frames na rolagem."
+        },
+        {
+            "id": "lp-por-setor",
+            "name": "Landing pages por setor",
+            "category": "conteudo",
+            "description": "Estrutura, paleta e seções de alta conversão para landing pages de serviços por especialidade: advocacia, odontologia, estética, psicologia, saúde, beleza, arquitetura e imóveis. Também define a direção de arte das imagens geradas.",
+            "capabilities": [
+                "copy",
+                "layout",
+                "briefing",
+                "imagem"
+            ],
+            "tags": [
+                "landing page",
+                "por setor",
+                "conversao",
+                "estrutura",
+                "advocacia",
+                "odontologia",
+                "estetica",
+                "psicologia",
+                "saude",
+                "beleza",
+                "arquitetura",
+                "imoveis"
+            ],
+            "when_to_use": "Antes de escrever copy ou propor a estrutura de uma landing page de serviços; define as seções e a paleta conforme o setor do cliente.",
+            "entry": "lp-por-setor/SKILL.md",
+            "references": [
+                "lp-por-setor/references/diretrizes-globais.md",
+                "lp-por-setor/references/estrutura-por-setor.md",
+                "lp-por-setor/references/estrutura-por-setor.json"
+            ],
+            "can_generate_media": false
+        },
+        {
+            "id": "site-imagens",
+            "name": "Imagens para sites",
+            "category": "midia",
+            "description": "Planeja e gera imagens para páginas web: prompt, enquadramento, consistência visual, recorte mobile, alt e inventário de arquivos.",
+            "capabilities": [
+                "imagem",
+                "direcao"
+            ],
+            "tags": [
+                "imagem",
+                "hero",
+                "produto",
+                "secao",
+                "prompt",
+                "alt"
+            ],
+            "when_to_use": "Ao criar ou trocar imagens de hero, produto, seções ou galeria; ao montar prompts de imagem coerentes com a identidade.",
+            "entry": "site-imagens/SKILL.md",
+            "references": [
+                "lp-por-setor/references/diretrizes-globais.md",
+                "site-imagens/references/exemplos.md",
+                "lp-por-setor/references/estrutura-por-setor.json"
+            ],
+            "can_generate_media": true
+        },
+        {
+            "id": "site-videos-cinematograficos",
+            "name": "Vídeos cinematográficos",
+            "category": "midia",
+            "description": "Desenha planos de cena e prompts para vídeos de hero e sequências cinematográficas, com câmera, luz, movimento, poster e manifesto de mídia.",
+            "capabilities": [
+                "video",
+                "direcao"
+            ],
+            "tags": [
+                "video",
+                "camera",
+                "dolly",
+                "orbita",
+                "storyboard",
+                "poster"
+            ],
+            "when_to_use": "Quando o pedido envolve gerar vídeo de abertura, storyboard, movimento de câmera ou preparar vídeo para o scroll.",
+            "entry": "site-videos-cinematograficos/SKILL.md",
+            "references": [
+                "lp-por-setor/references/diretrizes-globais.md",
+                "site-videos-cinematograficos/references/cenas.md",
+                "site-videos-cinematograficos/references/exemplos.md"
+            ],
+            "can_generate_media": true
+        },
+        {
+            "id": "site-animacoes",
+            "name": "Animações e interações",
+            "category": "implementacao",
+            "description": "Implementa movimento em sites (rolagem, transições e microinterações) com fallback, controle de carregamento e prefers-reduced-motion.",
+            "capabilities": [
+                "layout",
+                "animacao",
+                "frames"
+            ],
+            "tags": [
+                "animacao",
+                "scroll",
+                "microinteracao",
+                "reduced motion",
+                "canvas"
+            ],
+            "when_to_use": "Para integrar vídeo/frames à rolagem, criar transições e microinterações com alternativa estática.",
+            "entry": "site-animacoes/SKILL.md",
+            "references": [
+                "lp-por-setor/references/diretrizes-globais.md",
+                "site-animacoes/references/fontes.md",
+                "site-animacoes/references/exemplos.md"
+            ],
+            "can_generate_media": false
+        },
+        {
+            "id": "site-direcao-de-arte",
+            "name": "Direção de arte",
+            "category": "direcao",
+            "description": "Define identidade visual: tipografia, cores, composição, fotografia e movimento, a partir de briefing e referências.",
+            "capabilities": [
+                "direcao",
+                "copy"
+            ],
+            "tags": [
+                "paleta",
+                "tipografia",
+                "identidade",
+                "composicao",
+                "fotografia"
+            ],
+            "when_to_use": "Para definir ou corrigir paleta, fontes, hierarquia e linguagem visual de uma página.",
+            "entry": "site-direcao-de-arte/SKILL.md",
+            "references": [
+                "lp-por-setor/references/diretrizes-globais.md",
+                "site-direcao-de-arte/references/exemplos.md",
+                "lp-por-setor/references/estrutura-por-setor.json"
+            ],
+            "can_generate_media": false
+        },
+        {
+            "id": "site-copy",
+            "name": "Textos para sites",
+            "category": "conteudo",
+            "description": "Escreve e revisa textos de páginas e landing pages a partir da oferta real, do público e das provas disponíveis.",
+            "capabilities": [
+                "copy"
+            ],
+            "tags": [
+                "copy",
+                "titulo",
+                "cta",
+                "secao",
+                "formulario"
+            ],
+            "when_to_use": "Para títulos, seções, CTAs e mensagens de formulário sem inventar provas ou números.",
+            "entry": "site-copy/SKILL.md",
+            "references": [
+                "lp-por-setor/references/diretrizes-globais.md",
+                "site-copy/references/exemplos.md",
+                "lp-por-setor/references/estrutura-por-setor.json"
+            ],
+            "can_generate_media": false
+        },
+        {
+            "id": "site-briefing",
+            "name": "Briefing de site",
+            "category": "conteudo",
+            "description": "Transforma informações do cliente em briefing executável: objetivo, páginas, conteúdo, integrações e critérios de aceite.",
+            "capabilities": [
+                "briefing",
+                "copy"
+            ],
+            "tags": [
+                "briefing",
+                "escopo",
+                "publico",
+                "requisitos"
+            ],
+            "when_to_use": "Antes de criar/reformular uma página ou quando faltam informações do cliente.",
+            "entry": "site-briefing/SKILL.md",
+            "references": [
+                "lp-por-setor/references/diretrizes-globais.md",
+                "site-briefing/references/exemplos.md"
+            ],
+            "can_generate_media": false
+        },
+        {
+            "id": "site-responsivo",
+            "name": "Layout responsivo",
+            "category": "implementacao",
+            "description": "Diagnostica e corrige layouts para celular, tablet e desktop preservando conteúdo e identidade.",
+            "capabilities": [
+                "layout",
+                "auditoria"
+            ],
+            "tags": [
+                "mobile",
+                "overflow",
+                "breakpoint",
+                "toque",
+                "formulario"
+            ],
+            "when_to_use": "Para overflow, navegação, recortes de mídia e efeitos inadequados em telas pequenas.",
+            "entry": "site-responsivo/SKILL.md",
+            "references": [
+                "lp-por-setor/references/diretrizes-globais.md",
+                "site-responsivo/references/exemplos.md"
+            ],
+            "can_generate_media": false
+        },
+        {
+            "id": "site-auditoria",
+            "name": "Auditoria de qualidade",
+            "category": "qualidade",
+            "description": "Revisa sites e produz achados verificáveis de funcionalidade, acessibilidade, desempenho e SEO básico.",
+            "capabilities": [
+                "auditoria"
+            ],
+            "tags": [
+                "auditoria",
+                "acessibilidade",
+                "desempenho",
+                "seo",
+                "qa"
+            ],
+            "when_to_use": "Antes da entrega ou para diagnosticar defeitos de uma página.",
+            "entry": "site-auditoria/SKILL.md",
+            "references": [
+                "site-auditoria/references/fontes.md",
+                "site-auditoria/references/exemplos.md"
+            ],
+            "can_generate_media": false
+        },
+        {
+            "id": "site-publicacao",
+            "name": "Publicação e entrega",
+            "category": "entrega",
+            "description": "Prepara e publica sites em GitHub, Vercel e domínio autorizado, verificando build, ambiente e entrega.",
+            "capabilities": [
+                "publicacao",
+                "auditoria"
+            ],
+            "tags": [
+                "deploy",
+                "vercel",
+                "dominio",
+                "handoff",
+                "checklist"
+            ],
+            "when_to_use": "Para preparar preview/deploy, revisar variáveis e fechar checklist de entrega.",
+            "entry": "site-publicacao/SKILL.md",
+            "references": [
+                "site-publicacao/references/fontes.md",
+                "site-publicacao/references/exemplos.md"
+            ],
+            "can_generate_media": false
+        }
+    ],
+    "data_formats": {
+        "skill_selection": "{ \"load_skills\": [\"site-cinematografico\"] }",
+        "media_plan": "{ \"media_plan\": [{ \"kind\": \"image\", \"target_key\": \"HERO_IMAGE\", \"prompt\": \"...\", \"aspect\": \"16:9\", \"resolution\": \"2K\" }] }",
+        "supersede_rule": "O operador aprova antes de qualquer geração paga; nada é gerado no chat sem clique em 'Gerar mídia'."
+    }
+}

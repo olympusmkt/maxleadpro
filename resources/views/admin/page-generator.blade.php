@@ -271,6 +271,18 @@
                         <button type="button" class="tpl-filter" onclick="filterTemplates('custom', this)">Personalizados ({{ $stats['custom_templates'] }})</button>
                     </div>
 
+                    @if(isset($templates['template-cinematic']))
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.6rem; flex-wrap:wrap; border:1px solid rgba(245,158,11,0.45); background:rgba(245,158,11,0.07); border-radius:10px; padding:0.55rem 0.7rem; margin-bottom:0.65rem;">
+                            <div style="font-size:0.74rem; color:var(--text-secondary);">
+                                <strong style="color:#FCD34D;"><i class="fas fa-film"></i> Novo: Premium Cinematográfico</strong>
+                                · frames na rolagem + vídeo local/IA
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="selectTemplate('template-cinematic', document.querySelector('#templateGrid .tpl-card[data-slug=\'template-cinematic\']'))">
+                                Selecionar modelo
+                            </button>
+                        </div>
+                    @endif
+
                     <div class="tpl-grid" id="templateGrid">
                         @foreach($templates as $slug => $tpl)
                             <div class="tpl-card {{ $loop->first ? 'active' : '' }}" data-slug="{{ $slug }}" data-name="{{ $tpl['name'] }}" data-kind="{{ !empty($tpl['custom']) ? 'custom' : 'ready' }}" style="--tpl-accent: {{ $tpl['accent'] ?? '#7C5CFF' }};" onclick="selectTemplate('{{ $slug }}', this)">

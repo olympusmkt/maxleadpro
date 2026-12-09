@@ -8,6 +8,10 @@
     $logoUrl = $c['LOGO_URL'] ?? null;
     $heroImg = $c['HERO_IMAGE'] ?? '/images/setores/generico-hero.jpg';
     $whatsapp = $c['WHATSAPP_LINK'] ?? '#contato';
+    $headingFont = ($c['SECTOR_TYPOGRAPHY'] ?? 'sans') === 'serif'
+        ? 'Fraunces, Georgia, serif'
+        : 'Plus Jakarta Sans, sans-serif';
+    $registro = trim((string) ($c['REGISTRO_PROFISSIONAL'] ?? ''));
 @endphp
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -17,7 +21,7 @@
     <title>{{ $brandName }} | Planos & Preços</title>
     <meta name="description" content="{{ $c['META_DESCRIPTION'] ?? '' }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <style>
         :root {
@@ -33,6 +37,7 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html { scroll-behavior: smooth; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3, h4 { font-family: {{ $headingFont }}; }
         a { color: inherit; text-decoration: none; }
         .container { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
         .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; padding: 14px 26px; font-weight: 800; font-size: 0.92rem; transition: transform .2s ease, box-shadow .2s ease; }
@@ -149,7 +154,7 @@
                 <div class="hero-badges">
                     <span><i class="fas fa-shield-halved"></i> Sem surpresas</span>
                     <span><i class="fas fa-headset"></i> Atendimento próximo</span>
-                    <span><i class="fas fa-star"></i> {{ $c['HERO_BADGE_TITULO'] ?? '4,9 ★' }} · {{ $c['HERO_BADGE_SUBTITULO'] ?? 'Alta avaliação' }}</span>
+                    <span><i class="fas fa-star"></i> {{ $c['HERO_BADGE_TITULO'] ?? 'Atendimento' }} · {{ $c['HERO_BADGE_SUBTITULO'] ?? 'Humano e consultivo' }}</span>
                 </div>
             </div>
 
@@ -245,7 +250,7 @@
     <footer>
         <div class="container footer-inner">
             <span>&copy; {{ date('Y') }} {{ $brandName }}. Todos os direitos reservados.</span>
-            <span>{{ $niche }} · {{ $c['TELEFONE'] ?? '' }} · {{ $c['EMAIL'] ?? '' }}</span>
+            <span>{{ $niche }} · {{ $c['TELEFONE'] ?? '' }} · {{ $c['EMAIL'] ?? '' }}@if($registro !== '') · {{ $registro }}@endif</span>
         </div>
     </footer>
 

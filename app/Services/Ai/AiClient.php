@@ -63,12 +63,20 @@ class AiClient
             $payload['response_format'] = ['type' => 'json_object'];
         }
 
+        $request = Http::withToken($config['api_key'])
+            ->acceptJson()
+            ->timeout(150)
+            ->connectTimeout(20);
+
+        if (str_contains($url, 'openrouter.ai')) {
+            $request = $request->withHeaders([
+                'HTTP-Referer' => (string) config('app.url', 'http://localhost'),
+                'X-Title' => 'MaxLead AI Studio',
+            ]);
+        }
+
         try {
-            $response = Http::withToken($config['api_key'])
-                ->acceptJson()
-                ->timeout(150)
-                ->connectTimeout(20)
-                ->post($url, $payload);
+            $response = $request->post($url, $payload);
         } catch (ConnectionException $e) {
             throw new RuntimeException('Não foi possível conectar ao provedor de IA: '.$e->getMessage());
         }
@@ -76,18 +84,22 @@ class AiClient
         if ($response->failed() && $json) {
             // Alguns provedores compatíveis não aceitam response_format.
             unset($payload['response_format']);
-            $response = Http::withToken($config['api_key'])
-                ->acceptJson()
-                ->timeout(150)
-                ->connectTimeout(20)
-                ->post($url, $payload);
+            $response = $request->post($url, $payload);
         }
 
         if ($response->failed()) {
             throw new RuntimeException($this->friendlyError($response->status(), $response->json('error.message') ?? $response->body()));
         }
 
-        return trim((string) $response->json('choices.0.message.content'));
+        $content = $response->json('choices.0.message.content');
+
+        if (is_array($content)) {
+            $content = collect($content)
+                ->map(fn ($part) => is_array($part) ? (string) ($part['text'] ?? '') : (string) $part)
+                ->implode('');
+        }
+
+        return trim((string) $content);
     }
 
     protected function completeGemini(array $config, array $messages, bool $json): string
