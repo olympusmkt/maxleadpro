@@ -31,3 +31,16 @@ Skills são instruções: não incluem créditos, assinatura de hospedagem, ferr
 ## Verificação deste pacote
 
 Estrutura e metadados verificados pelo validador de skills; referências locais verificadas e integridade dos ZIPs conferida. Foi realizado um piloto manual em projeto fictício: verificações de arquivos por HTTP, contraste, mídia sintética e seis testes da lógica de animação passaram. A geração de mídia por IA, a avaliação visual no navegador e o deploy externo não foram testados. Isso não equivale a validação de ponta a ponta ou garantia de resultado.
+
+## Skills externas integradas
+
+Além das skills locais, o MaxLeadPro mapeia três skills externas em
+`resources/skills/cinematograficas/externa/`:
+
+- `scroll-craft` — https://github.com/nateherkai/scroll-craft (MIT)
+- `motionsites-web-builder` — https://github.com/Motionsites-AI/claude-skill (MIT nas instruções/referências; exemplos e mídia © MotionSites)
+- `cinematic-scrub-landing` — https://github.com/hoodini/ai-agents-skills (MIT)
+
+Elas são referências de execução. O playbook por setor e o compliance do
+MaxLeadPro continuam prevalecendo sobre qualquer estrutura, ordem ou efeito
+sugerido por elas.

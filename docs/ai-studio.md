@@ -248,19 +248,27 @@ As skills ficam versionadas em `resources/skills/cinematograficas/` e são lidas
 por `SkillLibraryService`. O `manifest.json` normaliza o catálogo (id, nome,
 capacidades, quando usar, referências e modelos de mídia).
 
-| Skill | Para quê |
-| --- | --- |
-| `site-cinematografico` | Site completo com vídeo na rolagem, frames WebP, imagens integradas ao fundo |
-| `site-imagens` | Planejamento/prompts de imagens por seção |
-| `site-videos-cinematograficos` | Storyboard e prompts de vídeo de hero |
-| `site-animacoes` | Integração de vídeo/frames na rolagem e microinterações |
-| `site-direcao-de-arte` | Paleta, tipografia, composição |
-| `site-copy` | Textos e CTAs sem inventar provas |
-| `site-briefing` | Escopo e briefing executável |
-| `site-responsivo` | Correções de layout em celular/tablet |
-| `site-auditoria` | Achados de acessibilidade, desempenho e SEO |
-| `site-publicacao` | Checklist e deploy autorizado |
-| `lp-por-setor` | Estrutura e paleta de landing page por especialidade (8 setores) |
+| Skill | Grupo | Para quê |
+| --- | --- | --- |
+| `lp-por-setor` | Playbook & setores | Estrutura, paleta e compliance por especialidade (14 setores) |
+| `site-briefing` | Sites genéricos iniciais | Escopo e briefing executável |
+| `site-copy` | Sites genéricos iniciais | Textos e CTAs sem inventar provas |
+| `site-imagens` | Sites genéricos iniciais | Planejamento/prompts de imagens por seção |
+| `site-direcao-de-arte` | Sites genéricos iniciais | Paleta, tipografia, composição |
+| `site-animacoes` | Sites genéricos iniciais | Integração de vídeo/frames na rolagem e microinterações |
+| `site-responsivo` | Sites genéricos iniciais | Correções de layout em celular/tablet |
+| `site-auditoria` | Sites genéricos iniciais | Achados de acessibilidade, desempenho e SEO |
+| `site-publicacao` | Sites genéricos iniciais | Checklist e deploy autorizado |
+| `site-cinematografico` | Sites cinematográficos completos | Site completo com vídeo na rolagem, frames WebP, imagens integradas ao fundo |
+| `site-videos-cinematograficos` | Sites cinematográficos completos | Storyboard e prompts de vídeo de hero |
+| `scroll-craft` | Skills externas | Rolagem imersiva, hero em camadas, gramática de página e verificação visual |
+| `motionsites-web-builder` | Skills externas | Hero/landing cinematográfica, mídia de fundo, receitas visuais e screenshot |
+| `cinematic-scrub-landing` | Skills externas | Vídeo de hero com mouse-scrub, keyframes e narrativa em 5 beats |
+
+> As três skills externas ficam em `resources/skills/cinematograficas/externa/`.
+> Elas são referência: o playbook do setor e o compliance do MaxLeadPro sempre
+> prevalecem. O `cinematic-scrub-landing` é experimental e não deve ser o padrão
+> em setores sóbrios/regulados.
 
 ### Playbook de landing page por setor
 

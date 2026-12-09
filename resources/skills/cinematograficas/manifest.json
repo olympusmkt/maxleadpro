@@ -1,5 +1,5 @@
 {
-    "version": "2026.12.08b",
+    "version": "2026.12.09",
     "origin": "storage/skills-cinematograficas (pacotes Labrego IA + skills complementares + referência de projeto cinematográfico)",
     "base_path": "resources/skills/cinematograficas",
     "defaults": {
@@ -110,45 +110,6 @@
     },
     "skills": [
         {
-            "id": "site-cinematografico",
-            "name": "Site Cinematográfico",
-            "category": "direcao",
-            "description": "Cria um site cinematográfico completo: entrevista curta, vídeo de abertura no OpenRouter, frames extraídos para scroll tipo filme, imagens de seção integradas ao fundo, WhatsApp e formulário por e-mail.",
-            "capabilities": [
-                "briefing",
-                "copy",
-                "imagem",
-                "video",
-                "frames",
-                "layout",
-                "publicacao"
-            ],
-            "tags": [
-                "cinematografico",
-                "scroll de video",
-                "landing page",
-                "apple style",
-                "hero video",
-                "frames"
-            ],
-            "when_to_use": "Quando o pedido envolve site cinematográfico, scroll que 'toca' vídeo, hero com vídeo, frames WebP por rolagem ou vídeo/imagens geradas para uma landing.",
-            "entry": "site-cinematografico/SKILL.md",
-            "references": [
-                "lp-por-setor/references/diretrizes-globais.md",
-                "site-cinematografico/references/direcao-de-arte.md",
-                "site-cinematografico/references/prompts.md",
-                "site-cinematografico/references/brief-exemplo.json",
-                "lp-por-setor/references/estrutura-por-setor.json",
-                "site-cinematografico/template/index.html",
-                "site-cinematografico/template/config.js",
-                "site-cinematografico/template/estilo.css",
-                "referencias/projeto-nexo/lib/frame-sequence.ts",
-                "referencias/projeto-nexo/components/film/CinematicFilm.tsx"
-            ],
-            "can_generate_media": true,
-            "notes": "Os scripts Python (.py) descrevem o contrato exato das APIs /images e /videos do OpenRouter. O template HTML/CSS/JS é a referência de integração dos frames na rolagem."
-        },
-        {
             "id": "lp-por-setor",
             "name": "Landing pages por setor",
             "category": "conteudo",
@@ -186,7 +147,60 @@
                 "lp-por-setor/references/estrutura-por-setor.md",
                 "lp-por-setor/references/estrutura-por-setor.json"
             ],
-            "can_generate_media": false
+            "can_generate_media": false,
+            "group": "Playbook & setores",
+            "origin": "Labrego IA / MaxLeadPro"
+        },
+        {
+            "id": "site-briefing",
+            "name": "Briefing de site",
+            "category": "conteudo",
+            "description": "Transforma informações do cliente em briefing executável: objetivo, páginas, conteúdo, integrações e critérios de aceite.",
+            "capabilities": [
+                "briefing",
+                "copy"
+            ],
+            "tags": [
+                "briefing",
+                "escopo",
+                "publico",
+                "requisitos"
+            ],
+            "when_to_use": "Antes de criar/reformular uma página ou quando faltam informações do cliente.",
+            "entry": "site-briefing/SKILL.md",
+            "references": [
+                "lp-por-setor/references/diretrizes-globais.md",
+                "site-briefing/references/exemplos.md"
+            ],
+            "can_generate_media": false,
+            "group": "Sites genéricos iniciais",
+            "origin": "Labrego IA / MaxLeadPro"
+        },
+        {
+            "id": "site-copy",
+            "name": "Textos para sites",
+            "category": "conteudo",
+            "description": "Escreve e revisa textos de páginas e landing pages a partir da oferta real, do público e das provas disponíveis.",
+            "capabilities": [
+                "copy"
+            ],
+            "tags": [
+                "copy",
+                "titulo",
+                "cta",
+                "secao",
+                "formulario"
+            ],
+            "when_to_use": "Para títulos, seções, CTAs e mensagens de formulário sem inventar provas ou números.",
+            "entry": "site-copy/SKILL.md",
+            "references": [
+                "lp-por-setor/references/diretrizes-globais.md",
+                "site-copy/references/exemplos.md",
+                "lp-por-setor/references/estrutura-por-setor.json"
+            ],
+            "can_generate_media": false,
+            "group": "Sites genéricos iniciais",
+            "origin": "Labrego IA / MaxLeadPro"
         },
         {
             "id": "site-imagens",
@@ -212,33 +226,36 @@
                 "site-imagens/references/exemplos.md",
                 "lp-por-setor/references/estrutura-por-setor.json"
             ],
-            "can_generate_media": true
+            "can_generate_media": true,
+            "group": "Sites genéricos iniciais",
+            "origin": "Labrego IA / MaxLeadPro"
         },
         {
-            "id": "site-videos-cinematograficos",
-            "name": "Vídeos cinematográficos",
-            "category": "midia",
-            "description": "Desenha planos de cena e prompts para vídeos de hero e sequências cinematográficas, com câmera, luz, movimento, poster e manifesto de mídia.",
+            "id": "site-direcao-de-arte",
+            "name": "Direção de arte",
+            "category": "direcao",
+            "description": "Define identidade visual: tipografia, cores, composição, fotografia e movimento, a partir de briefing e referências.",
             "capabilities": [
-                "video",
-                "direcao"
+                "direcao",
+                "copy"
             ],
             "tags": [
-                "video",
-                "camera",
-                "dolly",
-                "orbita",
-                "storyboard",
-                "poster"
+                "paleta",
+                "tipografia",
+                "identidade",
+                "composicao",
+                "fotografia"
             ],
-            "when_to_use": "Quando o pedido envolve gerar vídeo de abertura, storyboard, movimento de câmera ou preparar vídeo para o scroll.",
-            "entry": "site-videos-cinematograficos/SKILL.md",
+            "when_to_use": "Para definir ou corrigir paleta, fontes, hierarquia e linguagem visual de uma página.",
+            "entry": "site-direcao-de-arte/SKILL.md",
             "references": [
                 "lp-por-setor/references/diretrizes-globais.md",
-                "site-videos-cinematograficos/references/cenas.md",
-                "site-videos-cinematograficos/references/exemplos.md"
+                "site-direcao-de-arte/references/exemplos.md",
+                "lp-por-setor/references/estrutura-por-setor.json"
             ],
-            "can_generate_media": true
+            "can_generate_media": false,
+            "group": "Sites genéricos iniciais",
+            "origin": "Labrego IA / MaxLeadPro"
         },
         {
             "id": "site-animacoes",
@@ -264,79 +281,9 @@
                 "site-animacoes/references/fontes.md",
                 "site-animacoes/references/exemplos.md"
             ],
-            "can_generate_media": false
-        },
-        {
-            "id": "site-direcao-de-arte",
-            "name": "Direção de arte",
-            "category": "direcao",
-            "description": "Define identidade visual: tipografia, cores, composição, fotografia e movimento, a partir de briefing e referências.",
-            "capabilities": [
-                "direcao",
-                "copy"
-            ],
-            "tags": [
-                "paleta",
-                "tipografia",
-                "identidade",
-                "composicao",
-                "fotografia"
-            ],
-            "when_to_use": "Para definir ou corrigir paleta, fontes, hierarquia e linguagem visual de uma página.",
-            "entry": "site-direcao-de-arte/SKILL.md",
-            "references": [
-                "lp-por-setor/references/diretrizes-globais.md",
-                "site-direcao-de-arte/references/exemplos.md",
-                "lp-por-setor/references/estrutura-por-setor.json"
-            ],
-            "can_generate_media": false
-        },
-        {
-            "id": "site-copy",
-            "name": "Textos para sites",
-            "category": "conteudo",
-            "description": "Escreve e revisa textos de páginas e landing pages a partir da oferta real, do público e das provas disponíveis.",
-            "capabilities": [
-                "copy"
-            ],
-            "tags": [
-                "copy",
-                "titulo",
-                "cta",
-                "secao",
-                "formulario"
-            ],
-            "when_to_use": "Para títulos, seções, CTAs e mensagens de formulário sem inventar provas ou números.",
-            "entry": "site-copy/SKILL.md",
-            "references": [
-                "lp-por-setor/references/diretrizes-globais.md",
-                "site-copy/references/exemplos.md",
-                "lp-por-setor/references/estrutura-por-setor.json"
-            ],
-            "can_generate_media": false
-        },
-        {
-            "id": "site-briefing",
-            "name": "Briefing de site",
-            "category": "conteudo",
-            "description": "Transforma informações do cliente em briefing executável: objetivo, páginas, conteúdo, integrações e critérios de aceite.",
-            "capabilities": [
-                "briefing",
-                "copy"
-            ],
-            "tags": [
-                "briefing",
-                "escopo",
-                "publico",
-                "requisitos"
-            ],
-            "when_to_use": "Antes de criar/reformular uma página ou quando faltam informações do cliente.",
-            "entry": "site-briefing/SKILL.md",
-            "references": [
-                "lp-por-setor/references/diretrizes-globais.md",
-                "site-briefing/references/exemplos.md"
-            ],
-            "can_generate_media": false
+            "can_generate_media": false,
+            "group": "Sites genéricos iniciais",
+            "origin": "Labrego IA / MaxLeadPro"
         },
         {
             "id": "site-responsivo",
@@ -360,7 +307,9 @@
                 "lp-por-setor/references/diretrizes-globais.md",
                 "site-responsivo/references/exemplos.md"
             ],
-            "can_generate_media": false
+            "can_generate_media": false,
+            "group": "Sites genéricos iniciais",
+            "origin": "Labrego IA / MaxLeadPro"
         },
         {
             "id": "site-auditoria",
@@ -383,7 +332,9 @@
                 "site-auditoria/references/fontes.md",
                 "site-auditoria/references/exemplos.md"
             ],
-            "can_generate_media": false
+            "can_generate_media": false,
+            "group": "Sites genéricos iniciais",
+            "origin": "Labrego IA / MaxLeadPro"
         },
         {
             "id": "site-publicacao",
@@ -407,12 +358,200 @@
                 "site-publicacao/references/fontes.md",
                 "site-publicacao/references/exemplos.md"
             ],
-            "can_generate_media": false
+            "can_generate_media": false,
+            "group": "Sites genéricos iniciais",
+            "origin": "Labrego IA / MaxLeadPro"
+        },
+        {
+            "id": "site-cinematografico",
+            "name": "Site Cinematográfico",
+            "category": "direcao",
+            "description": "Cria um site cinematográfico completo: entrevista curta, vídeo de abertura no OpenRouter, frames extraídos para scroll tipo filme, imagens de seção integradas ao fundo, WhatsApp e formulário por e-mail.",
+            "capabilities": [
+                "briefing",
+                "copy",
+                "imagem",
+                "video",
+                "frames",
+                "layout",
+                "publicacao"
+            ],
+            "tags": [
+                "cinematografico",
+                "scroll de video",
+                "landing page",
+                "apple style",
+                "hero video",
+                "frames"
+            ],
+            "when_to_use": "Quando o pedido envolve site cinematográfico, scroll que 'toca' vídeo, hero com vídeo, frames WebP por rolagem ou vídeo/imagens geradas para uma landing.",
+            "entry": "site-cinematografico/SKILL.md",
+            "references": [
+                "lp-por-setor/references/diretrizes-globais.md",
+                "site-cinematografico/references/direcao-de-arte.md",
+                "site-cinematografico/references/prompts.md",
+                "site-cinematografico/references/brief-exemplo.json",
+                "lp-por-setor/references/estrutura-por-setor.json",
+                "site-cinematografico/template/index.html",
+                "site-cinematografico/template/config.js",
+                "site-cinematografico/template/estilo.css",
+                "referencias/projeto-nexo/lib/frame-sequence.ts",
+                "referencias/projeto-nexo/components/film/CinematicFilm.tsx"
+            ],
+            "can_generate_media": true,
+            "notes": "Os scripts Python (.py) descrevem o contrato exato das APIs /images e /videos do OpenRouter. O template HTML/CSS/JS é a referência de integração dos frames na rolagem.",
+            "group": "Sites cinematográficos completos",
+            "origin": "Labrego IA / MaxLeadPro"
+        },
+        {
+            "id": "site-videos-cinematograficos",
+            "name": "Vídeos cinematográficos",
+            "category": "midia",
+            "description": "Desenha planos de cena e prompts para vídeos de hero e sequências cinematográficas, com câmera, luz, movimento, poster e manifesto de mídia.",
+            "capabilities": [
+                "video",
+                "direcao"
+            ],
+            "tags": [
+                "video",
+                "camera",
+                "dolly",
+                "orbita",
+                "storyboard",
+                "poster"
+            ],
+            "when_to_use": "Quando o pedido envolve gerar vídeo de abertura, storyboard, movimento de câmera ou preparar vídeo para o scroll.",
+            "entry": "site-videos-cinematograficos/SKILL.md",
+            "references": [
+                "lp-por-setor/references/diretrizes-globais.md",
+                "site-videos-cinematograficos/references/cenas.md",
+                "site-videos-cinematograficos/references/exemplos.md"
+            ],
+            "can_generate_media": true,
+            "group": "Sites cinematográficos completos",
+            "origin": "Labrego IA / MaxLeadPro"
+        },
+        {
+            "id": "scroll-craft",
+            "name": "Scroll Craft (externo)",
+            "category": "externa",
+            "group": "Skills externas",
+            "origin": "https://github.com/nateherkai/scroll-craft",
+            "description": "Skill externa MIT para landing pages imersivas com rolagem: gramática de página, hero em camadas, movimento contido, mundos fotográficos e verificação visual desktop/mobile/reduced-motion.",
+            "capabilities": [
+                "layout",
+                "animacao",
+                "direcao",
+                "auditoria"
+            ],
+            "tags": [
+                "scroll",
+                "imersivo",
+                "hero em camadas",
+                "scrollytelling",
+                "premium",
+                "externo"
+            ],
+            "when_to_use": "Quando o pedido for uma landing premium com rolagem como narrativa, hero em camadas, parallax ou experiência visual que fuja do layout padrão. Filtrar sempre pelo playbook do setor e pelo compliance.",
+            "entry": "externa/scroll-craft/SKILL.md",
+            "references": [
+                "externa/scroll-craft/references/devices.md",
+                "externa/scroll-craft/references/feel.md",
+                "externa/scroll-craft/references/verify.md",
+                "externa/scroll-craft/references/assets.md",
+                "externa/scroll-craft/references/hero-depth.md",
+                "externa/scroll-craft/references/worlds.md",
+                "externa/scroll-craft/references/uniqueness.md",
+                "externa/scroll-craft/references/taste.md",
+                "externa/scroll-craft/references/template.html",
+                "externa/scroll-craft/SOURCE.md"
+            ],
+            "can_generate_media": false,
+            "notes": "Engine própria em engine/scrollcraft.css e engine/scrollcraft.js. Use como referência de execução, não como substituto do blueprint por setor."
+        },
+        {
+            "id": "motionsites-web-builder",
+            "name": "MotionSites Web Builder (externo)",
+            "category": "externa",
+            "group": "Skills externas",
+            "origin": "https://github.com/Motionsites-AI/claude-skill",
+            "description": "Skill externa para heros e landing pages cinematográficas com referência real, mídia de fundo, receitas visuais, revisão por screenshot e saída em HTML único ou stack existente.",
+            "capabilities": [
+                "direcao",
+                "layout",
+                "animacao",
+                "auditoria"
+            ],
+            "tags": [
+                "hero cinematográfico",
+                "vídeo de fundo",
+                "motion",
+                "screenshot",
+                "premium",
+                "externo"
+            ],
+            "when_to_use": "Quando o pedido for hero/landing com impacto visual, biblioteca de vídeos de fundo, composição autoral ou revisão visual por captura de tela. Manter a ordem e os slots de foto do playbook.",
+            "entry": "externa/motionsites-web-builder/SKILL.md",
+            "references": [
+                "externa/motionsites-web-builder/references/craft.md",
+                "externa/motionsites-web-builder/references/review.md",
+                "externa/motionsites-web-builder/references/assets.md",
+                "externa/motionsites-web-builder/references/spec-template.md",
+                "externa/motionsites-web-builder/references/techniques/INDEX.md",
+                "externa/motionsites-web-builder/references/techniques/scroll.md",
+                "externa/motionsites-web-builder/references/techniques/video-and-media.md",
+                "externa/motionsites-web-builder/references/techniques/type-and-text-motion.md",
+                "externa/motionsites-web-builder/references/techniques/layout-and-ui.md",
+                "externa/motionsites-web-builder/examples/INDEX.md",
+                "externa/motionsites-web-builder/media/MEDIA.md",
+                "externa/motionsites-web-builder/SOURCE.md"
+            ],
+            "can_generate_media": true,
+            "notes": "As receitas e referências são MIT; exemplos e mídia são © MotionSites e não devem ser revendidos como coleção. O MaxLeadPro usa apenas as regras e a lista de mídias livres."
+        },
+        {
+            "id": "cinematic-scrub-landing",
+            "name": "Cinematic Scrub Landing (externo)",
+            "category": "externa",
+            "group": "Skills externas",
+            "origin": "https://github.com/hoodini/ai-agents-skills",
+            "description": "Skill externa para landing com vídeo de hero controlado por mouse/scroll, reencode all-keyframes, extração de paleta, tipografia e narrativa em 5 beats.",
+            "capabilities": [
+                "video",
+                "direcao",
+                "layout",
+                "animacao"
+            ],
+            "tags": [
+                "mouse scrub",
+                "vídeo hero",
+                "keyframes",
+                "narrativa",
+                "premium",
+                "experimental",
+                "externo"
+            ],
+            "when_to_use": "Somente como experimento ou template especial em nichos muito visuais. Não usar como padrão global em setores sóbrios/regulados, e nunca sem o playbook e o compliance do setor.",
+            "entry": "externa/cinematic-scrub-landing/SKILL.md",
+            "references": [
+                "externa/cinematic-scrub-landing/references/GOLDEN_PROMPT.md",
+                "externa/cinematic-scrub-landing/SOURCE.md"
+            ],
+            "can_generate_media": true,
+            "notes": "O reencode all-keyframes depende de ffmpeg e é caro em tamanho. Use apenas quando o operador pedir e o orçamento permitir."
         }
     ],
     "data_formats": {
         "skill_selection": "{ \"load_skills\": [\"site-cinematografico\"] }",
         "media_plan": "{ \"media_plan\": [{ \"kind\": \"image\", \"target_key\": \"HERO_IMAGE\", \"prompt\": \"...\", \"aspect\": \"16:9\", \"resolution\": \"2K\" }] }",
         "supersede_rule": "O operador aprova antes de qualquer geração paga; nada é gerado no chat sem clique em 'Gerar mídia'."
+    },
+    "external_skills": {
+        "note": "Skills externas de repositórios públicos, integradas como referência. O playbook por setor e o compliance do MaxLeadPro continuam prevalecendo.",
+        "repositories": {
+            "scroll-craft": "https://github.com/nateherkai/scroll-craft",
+            "motionsites-web-builder": "https://github.com/Motionsites-AI/claude-skill",
+            "cinematic-scrub-landing": "https://github.com/hoodini/ai-agents-skills"
+        }
     }
 }

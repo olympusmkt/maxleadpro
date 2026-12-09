@@ -142,7 +142,10 @@
     .ai-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: aiPulse 1s infinite alternate; }
     @keyframes aiPulse { from { opacity: 0.3; transform: scale(0.8); } to { opacity: 1; transform: scale(1.15); } }
 
-    .ai-skills { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .ai-skills { display: flex; flex-direction: column; gap: 0.55rem; max-height: 300px; overflow-y: auto; padding-right: 2px; }
+    .ai-skill-group { display: flex; flex-direction: column; gap: 0.28rem; }
+    .ai-skill-group-label { font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); opacity: 0.75; }
+    .ai-skill-row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
     .ai-skill {
         display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer;
         font-size: 0.68rem; padding: 0.28rem 0.5rem; border-radius: 999px;
@@ -952,14 +955,31 @@
         const wrap = document.getElementById('skillList');
         if (!wrap) return;
         wrap.innerHTML = '';
+        const groups = {};
         (AI.skillsCatalog || []).forEach(skill => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'ai-skill' + (AI.skills.includes(skill.id) ? ' active' : '');
-            btn.title = (skill.description || '') + (skill.when_to_use ? '\n\nQuando usar: ' + skill.when_to_use : '');
-            btn.innerHTML = `<i class="fas ${skill.icon || 'fa-book-open'}"></i> ${escapeHtml(skill.name)}`;
-            btn.onclick = () => toggleSkill(skill.id);
-            wrap.appendChild(btn);
+            const group = skill.group || 'Geral';
+            (groups[group] = groups[group] || []).push(skill);
+        });
+        Object.keys(groups).forEach(groupName => {
+            const groupEl = document.createElement('div');
+            groupEl.className = 'ai-skill-group';
+            const label = document.createElement('div');
+            label.className = 'ai-skill-group-label';
+            label.textContent = groupName;
+            groupEl.appendChild(label);
+            const row = document.createElement('div');
+            row.className = 'ai-skill-row';
+            groups[groupName].forEach(skill => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ai-skill' + (AI.skills.includes(skill.id) ? ' active' : '');
+                btn.title = (skill.description || '') + (skill.when_to_use ? '\n\nQuando usar: ' + skill.when_to_use : '') + (skill.origin ? '\n\nFonte: ' + skill.origin : '');
+                btn.innerHTML = `<i class="fas ${skill.icon || 'fa-book-open'}"></i> ${escapeHtml(skill.name)}`;
+                btn.onclick = () => toggleSkill(skill.id);
+                row.appendChild(btn);
+            });
+            groupEl.appendChild(row);
+            wrap.appendChild(groupEl);
         });
         const count = document.getElementById('skillCount');
         if (count) count.textContent = AI.skills.length

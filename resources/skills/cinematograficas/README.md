@@ -15,6 +15,9 @@ Copiadas de `storage/skills-cinematograficas`:
 - `referencias/projeto-nexo/`: somente o **código** do projeto de exemplo
   (scroll por frames). Os frames WebP e o `video-master.mp4` (≈36 MB) foram
   omitidos de propósito para não inflar o repositório.
+- `externa/scroll-craft/`: skill externa MIT de https://github.com/nateherkai/scroll-craft
+- `externa/motionsites-web-builder/`: skill externa de https://github.com/Motionsites-AI/claude-skill
+- `externa/cinematic-scrub-landing/`: skill externa MIT de https://github.com/hoodini/ai-agents-skills
 
 Consulte `LICENSE.md` da skill `site-cinematografico` antes de redistribuir.
 Os sites gerados não devem carregar assinatura ou crédito da Labrego IA.
@@ -23,7 +26,8 @@ Os sites gerados não devem carregar assinatura ou crédito da Labrego IA.
 
 - `manifest.json` → catálogo usado pela IA e pela interface.
   Cada skill tem `id`, `name`, `category`, `description`, `capabilities`,
-  `tags`, `when_to_use`, `entry`, `references` e `can_generate_media`.
+  `tags`, `when_to_use`, `entry`, `references`, `can_generate_media`, `group`
+  e `origin`.
 - `defaults` → modelos padrão de imagem/vídeo, aspecto, resolução e bloco de estilo.
 - `media_targets` → chaves de destino aceitas (`HERO_IMAGE`, `ABOUT_IMAGE`,
   `SERVICES_IMAGE`, `CTA_IMAGE`, `VIDEO_HERO`, `GALLERY_IMAGES`).

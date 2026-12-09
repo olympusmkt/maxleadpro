@@ -569,6 +569,9 @@ class SkillLibraryService
                 'can_generate_media' => (bool) ($skill['can_generate_media'] ?? false),
                 'available' => $this->entryExists($entry),
                 'icon' => $this->iconFor($skill),
+                'group' => (string) ($skill['group'] ?? 'Geral'),
+                'origin' => (string) ($skill['origin'] ?? 'Local'),
+                'notes' => (string) ($skill['notes'] ?? ''),
             ];
         }
 
@@ -588,8 +591,7 @@ class SkillLibraryService
             }
             $caps = implode(', ', $skill['capabilities']) ?: 'geral';
             $lines[] = "- {$skill['id']} — {$skill['name']} ({$caps}): {$skill['description']}"
-                .($skill['when_to_use'] !== '' ? ' QUANDO: '.$skill['when_to_use'] : '');
-        }
+                .($skill['when_to_use'] !== '' ? ' QUANDO: '.$skill['when_to_use'] : '');        }
 
         return implode("\n", $lines);
     }
@@ -727,6 +729,7 @@ class SkillLibraryService
             'implementacao' => 'fa-code',
             'qualidade' => 'fa-shield-halved',
             'entrega' => 'fa-rocket',
+            'externa' => 'fa-globe',
             default => 'fa-book-open',
         };
     }
