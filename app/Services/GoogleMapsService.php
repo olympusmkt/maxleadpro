@@ -12,8 +12,8 @@ class GoogleMapsService
 
     public function __construct()
     {
-        $this->apiKey = config('services.google.maps_key') ?: env('GOOGLE_MAPS_API_KEY');
-        $this->useNewApi = filter_var(env('GOOGLE_PLACES_USE_NEW_API', true), FILTER_VALIDATE_BOOL);
+        $this->apiKey = config('services.google.maps_key');
+        $this->useNewApi = (bool) config('services.google.places_use_new_api', true);
     }
 
     /**

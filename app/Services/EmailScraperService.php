@@ -17,7 +17,8 @@ class EmailScraperService
         }
 
         // Check if it's a mock url or standard dev mode
-        if (str_contains($url, 'mock') || empty(env('GOOGLE_MAPS_API_KEY')) || env('GOOGLE_MAPS_API_KEY') === 'your_key_here') {
+        $mapsKey = config('services.google.maps_key');
+        if (str_contains($url, 'mock') || empty($mapsKey) || $mapsKey === 'your_key_here') {
             return $this->generateMockEmail($url, $leadName);
         }
 

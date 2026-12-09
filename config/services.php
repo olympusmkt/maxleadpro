@@ -37,6 +37,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Google Maps / Places
+    |--------------------------------------------------------------------------
+    | A chave fica somente no .env do servidor/local. Nunca exponha no
+    | front-end: todas as chamadas ao Google Maps são feitas pelo backend.
+    */
+    'google' => [
+        'maps_key' => env('GOOGLE_MAPS_API_KEY'),
+        'places_use_new_api' => filter_var(env('GOOGLE_PLACES_USE_NEW_API', true), FILTER_VALIDATE_BOOL),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | MaxLead AI Studio (editor integrado por prompt)
     |--------------------------------------------------------------------------
     | Suporta provedores compatíveis com OpenAI (OpenAI, DeepSeek, OpenRouter,

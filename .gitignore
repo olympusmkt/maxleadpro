@@ -4,10 +4,14 @@
 .env.backup
 .env.production
 .env-vercel
-.env.example
-instructions/
 .phpactor.json
 .phpunit.result.cache
+/test_*.php
+/run.php
+/fix*.py
+/rewrite_blade.py
+/transform_blade.py
+instructions/
 /.codex
 /.cursor/
 /.idea

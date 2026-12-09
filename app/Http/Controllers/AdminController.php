@@ -145,7 +145,8 @@ class AdminController extends Controller
             ->orderBy('last_search_at', 'desc')
             ->get();
 
-        $mapsConfigured = !empty(env('GOOGLE_MAPS_API_KEY')) && env('GOOGLE_MAPS_API_KEY') !== 'your_key_here';
+        $mapsKey = config('services.google.maps_key');
+        $mapsConfigured = ! empty($mapsKey) && $mapsKey !== 'your_key_here';
 
         return view('admin.capture', compact('queries', 'mapsConfigured'));
     }
