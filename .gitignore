@@ -34,4 +34,5 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /bootstrap/cache/*.php
+/storage/skills-cinematograficas/*.zip
 maxleadpro.zip
