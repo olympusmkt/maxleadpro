@@ -711,6 +711,55 @@
                 "interativo",
                 "9-blocos"
             ]
+        },
+        {
+            "slug": "estilo-motionsites",
+            "name": "Estilo 05 · MotionSites 3D Bento",
+            "skill": "motionsites-web-builder",
+            "category": "Estilos Oficiais · Playbook Intrínseco",
+            "badge": "Estilo Oficial · 05",
+            "description": "Obsidian com malha luminosa, cards Bento com tilt 3D no mouse, abas interativas para Solução/Serviços, glassmorphism e funil completo de 9 blocos por setor.",
+            "best_for": "Empresas modernas, tech, contabilidade, advocacia empresarial, estética e clínicas premium",
+            "accent": "#3B82F6",
+            "surface": "#050711",
+            "icon": "fa-cubes",
+            "base": "phantom-x9",
+            "style": "motionsites",
+            "theme": "dark",
+            "font": "sans",
+            "blade": "skill-models/estilo-motionsites.blade.php",
+            "tags": [
+                "estilo-oficial",
+                "playbook",
+                "motionsites",
+                "3d",
+                "bento",
+                "9-blocos"
+            ]
+        },
+        {
+            "slug": "estilo-gsap",
+            "name": "Estilo 06 · GSAP ScrollTrigger",
+            "skill": "gsap-animacoes",
+            "category": "Estilos Oficiais · Playbook Intrínseco",
+            "badge": "Estilo Oficial · 06",
+            "description": "GSAP 3 + ScrollTrigger real: entrada cinética de hero, trilha horizontal pinada para Solução, linha SVG desenhada no scroll em Autoridade, reveals escalonados e 9 blocos por setor.",
+            "best_for": "Coreografia de scroll de alto impacto para marcas exigentes em qualquer setor",
+            "accent": "#D4B475",
+            "surface": "#0B0D0C",
+            "icon": "fa-bolt",
+            "base": "template-cinematic",
+            "style": "gsap",
+            "theme": "dark",
+            "font": "sans",
+            "blade": "skill-models/estilo-gsap.blade.php",
+            "tags": [
+                "estilo-oficial",
+                "playbook",
+                "gsap",
+                "scrolltrigger",
+                "9-blocos"
+            ]
         }
     ]
 }

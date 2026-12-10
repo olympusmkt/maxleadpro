@@ -5,13 +5,16 @@
 @section('header_subtitle', 'Escolha um modelo, gere páginas para um ou vários leads e acompanhe a fila manual e o acervo por setor.')
 
 @section('header_actions')
+    <a href="{{ route('admin.ai-studio.models-compare', ['cols' => 2]) }}" class="btn btn-primary btn-sm">
+        <i class="fas fa-columns"></i> Comparar lado a lado
+    </a>
     <a href="{{ route('admin.templates') }}" class="btn btn-secondary btn-sm">
         <i class="fas fa-layer-group"></i> Biblioteca
     </a>
     <a href="{{ route('admin.page-generator.generated') }}" class="btn btn-secondary btn-sm">
         <i class="fas fa-globe"></i> Páginas Geradas
     </a>
-    <a href="{{ route('admin.ai-studio') }}" class="btn btn-primary btn-sm">
+    <a href="{{ route('admin.ai-studio') }}" class="btn btn-secondary btn-sm">
         <i class="fas fa-wand-magic-sparkles"></i> AI Studio
     </a>
 @endsection
@@ -259,35 +262,65 @@
                     </div>
                 </div>
 
+                @php
+                    $officialOrder = [
+                        'estilo-editorial',
+                        'estilo-cinematografico',
+                        'estilo-scroll-craft',
+                        'estilo-mouse-scrub',
+                        'estilo-motionsites',
+                        'estilo-gsap',
+                    ];
+                    $orderedTemplates = [];
+                    foreach ($officialOrder as $oSlug) {
+                        if (isset($templates[$oSlug])) {
+                            $orderedTemplates[$oSlug] = $templates[$oSlug] + ['studio_group' => 'official'];
+                        }
+                    }
+                    foreach ($templates as $tSlug => $tMeta) {
+                        if (! isset($orderedTemplates[$tSlug]) && ! empty($tMeta['custom'])) {
+                            $orderedTemplates[$tSlug] = $tMeta + ['studio_group' => 'custom'];
+                        }
+                    }
+                    foreach ($templates as $tSlug => $tMeta) {
+                        if (! isset($orderedTemplates[$tSlug])) {
+                            $orderedTemplates[$tSlug] = $tMeta + ['studio_group' => 'legacy'];
+                        }
+                    }
+                    $officialCount = count(array_filter($orderedTemplates, fn ($t) => ($t['studio_group'] ?? '') === 'official'));
+                    $customCount = count(array_filter($orderedTemplates, fn ($t) => ($t['studio_group'] ?? '') === 'custom'));
+                    $legacyCount = count(array_filter($orderedTemplates, fn ($t) => ($t['studio_group'] ?? '') === 'legacy'));
+                    $defaultSlug = $officialCount > 0 ? array_key_first($orderedTemplates) : array_key_first($templates);
+                @endphp
+
                 <div class="studio-card-body">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.6rem;">
                         <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted);">
-                            1. Escolha o modelo
+                            1. Escolha o estilo visual
                         </div>
                         <div id="selectedTemplateLabel" style="font-size:0.74rem; color:var(--text-secondary);"></div>
                     </div>
 
-                    <div class="tpl-filters">
-                        <button type="button" class="tpl-filter active" onclick="filterTemplates('all', this)">Todos ({{ count($templates) }})</button>
-                        <button type="button" class="tpl-filter" onclick="filterTemplates('ready', this)">Prontos ({{ count($templates) - $stats['custom_templates'] }})</button>
-                        <button type="button" class="tpl-filter" onclick="filterTemplates('custom', this)">Personalizados ({{ $stats['custom_templates'] }})</button>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.6rem; flex-wrap:wrap; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.02); border-radius:9px; padding:0.48rem 0.7rem; margin-bottom:0.7rem;">
+                        <div style="font-size:0.72rem; color:var(--text-secondary);">
+                            <strong style="color:#FAF6F0;">Padrão Oficial</strong>
+                            · Playbook 14 Setores · Funil 9 Blocos · Compliance · 0 tokens
+                        </div>
+                        <a href="{{ route('admin.ai-studio.models-compare', ['cols' => 2]) }}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-columns"></i> Comparar lado a lado
+                        </a>
                     </div>
 
-                    @if(isset($templates['template-cinematic']))
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.6rem; flex-wrap:wrap; border:1px solid rgba(224,162,62,0.45); background:rgba(224,162,62,0.07); border-radius:10px; padding:0.55rem 0.7rem; margin-bottom:0.65rem;">
-                            <div style="font-size:0.74rem; color:var(--text-secondary);">
-                                <strong style="color:#F2CE8E;"><i class="fas fa-film"></i> Novo: Premium Cinematográfico</strong>
-                                · frames na rolagem + vídeo local/IA
-                            </div>
-                            <button type="button" class="btn btn-primary btn-sm" onclick="selectTemplate('template-cinematic', document.querySelector('#templateGrid .tpl-card[data-slug=\'template-cinematic\']'))">
-                                Selecionar modelo
-                            </button>
-                        </div>
-                    @endif
+                    <div class="tpl-filters">
+                        <button type="button" class="tpl-filter active" data-filter="official" onclick="filterTemplates('official', this)">6 Estilos Oficiais ({{ $officialCount }})</button>
+                        <button type="button" class="tpl-filter" data-filter="custom" onclick="filterTemplates('custom', this)">Personalizados ({{ $customCount }})</button>
+                        <button type="button" class="tpl-filter" data-filter="legacy" onclick="filterTemplates('legacy', this)">Legados ({{ $legacyCount }})</button>
+                    </div>
 
                     <div class="tpl-grid" id="templateGrid">
-                        @foreach($templates as $slug => $tpl)
-                            <div class="tpl-card {{ $loop->first ? 'active' : '' }}" data-slug="{{ $slug }}" data-name="{{ $tpl['name'] }}" data-kind="{{ !empty($tpl['custom']) ? 'custom' : 'ready' }}" style="--tpl-accent: {{ $tpl['accent'] ?? '#C8794A' }};" onclick="selectTemplate('{{ $slug }}', this)">
+                        @foreach($orderedTemplates as $slug => $tpl)
+                            @php $group = $tpl['studio_group'] ?? 'legacy'; @endphp
+                            <div class="tpl-card {{ $slug === $defaultSlug ? 'active' : '' }}" data-slug="{{ $slug }}" data-name="{{ $tpl['name'] }}" data-kind="{{ $group }}" style="--tpl-accent: {{ $tpl['accent'] ?? '#C8794A' }}; {{ $group !== 'official' ? 'display:none;' : '' }}" onclick="selectTemplate('{{ $slug }}', this)">
                                 <div class="tpl-top">
                                     <div class="tpl-icon"><i class="fas {{ $tpl['icon'] ?? 'fa-layer-group' }}"></i></div>
                                     <div style="display:flex; gap:0.25rem; align-items:center;">
@@ -313,7 +346,7 @@
                         <form id="generateForm" method="POST" action="{{ route('admin.page-generator.batchSniff') }}" onsubmit="return submitGenerate(event)">
                             @csrf
                             <input type="hidden" name="lead_id" id="selectedLeadIds" value="">
-                            <input type="hidden" name="template_name" id="formTemplate" value="{{ array_key_first($templates) }}">
+                            <input type="hidden" name="template_name" id="formTemplate" value="{{ $defaultSlug }}">
 
                             <div style="display:flex; align-items:center; justify-content:space-between; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.6rem;">
                                 <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted);">
@@ -401,7 +434,7 @@
                     <div class="url-pane" id="paneUrl" style="margin-top:1.35rem;">
                         <form id="urlForm" method="POST" action="{{ route('admin.page-generator.sniffUrl') }}" onsubmit="return submitUrl(event)">
                             @csrf
-                            <input type="hidden" name="template_name" id="urlTemplate" value="{{ array_key_first($templates) }}">
+                            <input type="hidden" name="template_name" id="urlTemplate" value="{{ $defaultSlug }}">
                             <div class="form-group">
                                 <label class="form-label">URL do site do cliente *</label>
                                 <input type="text" name="manual_url" class="form-control" placeholder="https://site-do-cliente.com.br" required>
@@ -599,8 +632,8 @@
 @section('scripts')
 <script>
     const STUDIO = {
-        template: @json(array_key_first($templates)),
-        templateName: @json($templates[array_key_first($templates)]['name'] ?? 'Modelo'),
+        template: @json($defaultSlug ?? array_key_first($templates)),
+        templateName: @json($orderedTemplates[$defaultSlug]['name'] ?? ($templates[array_key_first($templates)]['name'] ?? 'Modelo')),
         presetTemplate: @json($presetTemplate),
         mockupUrl: @json(route('admin.page-generator.mockup', 'SLUG')),
     };
@@ -731,7 +764,11 @@
         const preset = STUDIO.presetTemplate
             ? document.querySelector(`#templateGrid .tpl-card[data-slug="${STUDIO.presetTemplate}"]`)
             : null;
-        const first = preset || document.querySelector('#templateGrid .tpl-card');
+        if (preset && preset.dataset.kind && preset.dataset.kind !== 'official') {
+            const tab = document.querySelector(`.tpl-filter[data-filter="${preset.dataset.kind}"]`);
+            if (tab) filterTemplates(preset.dataset.kind, tab);
+        }
+        const first = preset || document.querySelector('#templateGrid .tpl-card[data-kind="official"]') || document.querySelector('#templateGrid .tpl-card');
         if (first) selectTemplate(first.dataset.slug, first);
         filterLeads();
         syncSelected();

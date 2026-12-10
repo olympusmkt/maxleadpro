@@ -324,6 +324,8 @@ class SkillModelStudioTest extends TestCase
         $this->assertArrayHasKey('estilo-cinematografico', $catalog);
         $this->assertArrayHasKey('estilo-scroll-craft', $catalog);
         $this->assertArrayHasKey('estilo-mouse-scrub', $catalog);
+        $this->assertArrayHasKey('estilo-motionsites', $catalog);
+        $this->assertArrayHasKey('estilo-gsap', $catalog);
 
         // Garante que PlaybookSectionBuilder lê serviços reais do Sniffer (SERVICO_CARD_*)
         $built = app(\App\Services\Ai\PlaybookSectionBuilder::class)->build([
@@ -346,6 +348,8 @@ class SkillModelStudioTest extends TestCase
             'estilo-cinematografico' => 'ESTILO CINEMATOGRÁFICO',
             'estilo-scroll-craft' => 'ESTILO SCROLL CRAFT',
             'estilo-mouse-scrub' => 'ESTILO MOUSE-SCRUB',
+            'estilo-motionsites' => 'ESTILO MOTIONSITES 3D BENTO',
+            'estilo-gsap' => 'ESTILO GSAP 3 + SCROLLTRIGGER',
         ];
 
         foreach ($styles as $slug => $marker) {
@@ -396,6 +400,92 @@ class SkillModelStudioTest extends TestCase
                 ->assertSee('Portfólio Selecionado')
                 ->assertSee('Formulário de Briefing')
                 ->assertSee('CAU');
+
+            // 5. Saúde: 9 blocos + Convênios + Mapa e Localização + CRM/RQE
+            $this->get('/admin/page-generator/mockup/'.$slug.'?sector=saude')
+                ->assertOk()
+                ->assertSee('data-sector="saude"', false)
+                ->assertSee('data-section-type="insurances_convenios"', false)
+                ->assertSee('data-section-type="map_location"', false)
+                ->assertSee('CRM');
         }
+
+        // Vitrine Unificada (/admin/ai-studio/models-compare): 6 estilos oficiais + dropdown de setores + gaveta intacta
+        $this->get('/admin/ai-studio/models-compare?sector=psicologia')
+            ->assertOk()
+            ->assertSee('6 Estilos Oficiais')
+            ->assertSee('shSectorSelect')
+            ->assertSee('estilo-editorial')
+            ->assertSee('estilo-cinematografico')
+            ->assertSee('estilo-scroll-craft')
+            ->assertSee('estilo-mouse-scrub')
+            ->assertSee('estilo-motionsites')
+            ->assertSee('estilo-gsap')
+            ->assertSee('Modelos anteriores mantidos intactos');
+
+        // Biblioteca (/admin/templates): destaque dos 6 Estilos Oficiais + skills intrínsecas
+        $this->get('/admin/templates')
+            ->assertOk()
+            ->assertSee('6 Estilos Oficiais')
+            ->assertSee('Playbook 14 Setores')
+            ->assertSee('Funil 9 Blocos')
+            ->assertSee('estilo-editorial')
+            ->assertSee('estilo-gsap');
+    }
+
+    public function test_all_six_official_styles_render_cleanly_across_all_fourteen_sectors_and_side_by_side_compare(): void
+    {
+        $this->actingAs($this->adminUser());
+
+        $officialStyles = [
+            'estilo-editorial',
+            'estilo-cinematografico',
+            'estilo-scroll-craft',
+            'estilo-mouse-scrub',
+            'estilo-motionsites',
+            'estilo-gsap',
+        ];
+
+        $sectors = app(\App\Services\Ai\PlaybookSectionBuilder::class)->sectors();
+        $this->assertCount(14, $sectors);
+
+        foreach ($officialStyles as $styleSlug) {
+            foreach ($sectors as $sector) {
+                $sectorSlug = $sector['slug'];
+                $response = $this->get('/admin/page-generator/mockup/'.$styleSlug.'?sector='.$sectorSlug);
+                $response->assertOk()
+                    ->assertSee('data-sector="'.$sectorSlug.'"', false)
+                    ->assertSee('data-section-type="hero"', false)
+                    ->assertSee('data-section-type="dor"', false)
+                    ->assertSee('data-section-type="influenciar_dor"', false)
+                    ->assertSee('data-section-type="services_grid"', false)
+                    ->assertSee('data-section-type="faq_accordion"', false)
+                    ->assertSee('data-section-type="footer"', false)
+                    ->assertSee('pbWaFloat');
+
+                $html = (string) $response->getContent();
+                $this->assertTrue(
+                    str_contains($html, 'data-section-type="final_cta"')
+                    || str_contains($html, 'data-section-type="map_location"')
+                    || str_contains($html, 'data-section-type="briefing_form"')
+                    || str_contains($html, 'data-section-type="owner_capture"'),
+                    "Closing CTA section missing for {$styleSlug} x {$sectorSlug}"
+                );
+            }
+        }
+
+        // Vitrine lado a lado com modos 2x, 3x, Foco 1x1 e viewport sincronizado
+        $this->get('/admin/ai-studio/models-compare?cols=3&vp=mobile&sector=odontologia&styles=estilo-editorial,estilo-cinematografico,estilo-gsap')
+            ->assertOk()
+            ->assertSee('data-cols="3"', false)
+            ->assertSee('shViewportSeg')
+            ->assertSee('shColsSeg')
+            ->assertSee('shStyleBar');
+
+        // Estúdio de páginas destaca os 6 Estilos Oficiais por padrão
+        $this->get('/admin/page-generator')
+            ->assertOk()
+            ->assertSee('6 Estilos Oficiais')
+            ->assertSee('Comparar lado a lado');
     }
 }

@@ -47,7 +47,7 @@
 - **Critério de aceite:**
   - Ambos renderizam 200 OK com os 9 blocos em múltiplos setores + PHPUnit verde.
 
-### [ ] Etapa 3 — Estilos 5 e 6 (MotionSites 3D Bento & GSAP ScrollTrigger)
+### [x] Etapa 3 — Estilos 5 e 6 (MotionSites 3D Bento & GSAP ScrollTrigger)
 - **Escopo:**
   - Criar `resources/views/gerador-template/skill-models/estilo-motionsites.blade.php` (obsidian + malha luminosa, cards Bento com tilt 3D no mouse, abas interativas para Solução/Serviços, glassmorphism, 9 blocos completos + extras por setor).
   - Criar `resources/views/gerador-template/skill-models/estilo-gsap.blade.php` (GSAP 3 + ScrollTrigger real: entrada cinética de hero, trilha horizontal pinada para Solução, linha SVG desenhada no scroll em Autoridade/Processo, reveals escalonados, `prefers-reduced-motion`, 9 blocos completos + extras por setor).
@@ -55,7 +55,7 @@
 - **Critério de aceite:**
   - Ambos renderizam 200 OK com os 9 blocos em múltiplos setores + PHPUnit verde.
 
-### [ ] Etapa 4 — Vitrine Unificada Limpa + Integração Final + QA
+### [x] Etapa 4 — Vitrine Unificada Limpa + Integração Final + QA
 - **Escopo:**
   - Limpar `/admin/ai-studio/models-compare` para ser a vitrine oficial única: **1 dropdown de Setor (14 setores)** + **6 abas dos Estilos Oficiais** + preview em escala real (Desktop / Tablet / Mobile) + botão **Usar no Estúdio** / **Abrir no AI Studio** / **Duplicar** + gaveta discreta com os modelos anteriores intactos.
   - Atualizar `/admin/templates` para destacar os **6 Estilos Oficiais** no topo e sinalizar as skills intrínsecas sem poluição.

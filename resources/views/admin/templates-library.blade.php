@@ -2,102 +2,623 @@
 
 @section('title', 'Biblioteca de Modelos')
 @section('header_title', 'Biblioteca de Modelos')
-@section('header_subtitle', 'Modelos prontos e personalizados criados a partir do seu histórico. Reaproveite, adapte e gere páginas sem gastar novos prompts.')
 
 @section('header_actions')
-    <a href="{{ route('admin.ai-studio.models-compare') }}" class="btn btn-secondary btn-sm"><i class="fas fa-film"></i> Comparar Skills</a>
-    <a href="{{ route('admin.page-generator') }}" class="btn btn-secondary btn-sm"><i class="fas fa-wand-magic-sparkles"></i> Estúdio de Páginas</a>
-    <a href="{{ route('admin.ai-studio') }}" class="btn btn-primary btn-sm"><i class="fas fa-robot"></i> AI Studio</a>
+    <div style="display:flex; gap:6px; align-items:center;">
+        <a href="{{ route('admin.ai-studio.models-compare', ['cols' => 2]) }}" class="btn btn-primary btn-sm" id="libTopCompareLink">
+            <i class="fas fa-columns"></i> Comparar lado a lado
+        </a>
+        <a href="{{ route('admin.page-generator') }}" class="btn btn-secondary btn-sm">
+            <i class="fas fa-wand-magic-sparkles"></i> Estúdio
+        </a>
+        <a href="{{ route('admin.ai-studio') }}" class="btn btn-secondary btn-sm">
+            <i class="fas fa-robot"></i> AI Studio
+        </a>
+    </div>
 @endsection
 
 @section('styles')
 <style>
-    .lib-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-    .lib-stat { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 1.1rem 1.2rem; display: flex; align-items: center; gap: 0.9rem; }
-    .lib-stat-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: var(--primary-soft); color: var(--primary); }
-    .lib-stat strong { display: block; font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
-    .lib-stat span { font-size: 0.76rem; color: var(--text-secondary); }
-    .lib-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
-    .lib-tab { border: 1px solid var(--border-color); background: rgba(255,255,255,0.02); color: var(--text-secondary); border-radius: 999px; padding: 0.45rem 0.9rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-    .lib-tab.active { background: var(--primary-soft); color: #FFF; border-color: rgba(200,121,74,0.5); }
-    .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
-    .lib-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.05rem; display: flex; flex-direction: column; position: relative; overflow: hidden; transition: var(--transition); }
-    .lib-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(300px 140px at 8% 0%, color-mix(in srgb, var(--card-accent, #C8794A) 18%, transparent), transparent 70%); opacity: 0.6; pointer-events: none; }
-    .lib-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--card-accent, #C8794A) 45%, var(--border-color)); }
-    .lib-card > * { position: relative; }
-    .lib-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
-    .lib-icon { width: 34px; height: 34px; border-radius: 9px; background: color-mix(in srgb, var(--card-accent, #C8794A) 16%, transparent); color: var(--card-accent, #C8794A); display: flex; align-items: center; justify-content: center; border: 1px solid color-mix(in srgb, var(--card-accent, #C8794A) 30%, transparent); }
-    .lib-badges { display: flex; gap: 0.25rem; flex-wrap: wrap; justify-content: flex-end; }
-    .lib-name { font-size: 0.9rem; font-weight: 800; margin-top: 0.6rem; color: var(--text-primary); line-height: 1.25; }
-    .lib-cat { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; margin-top: 0.15rem; }
-    .lib-desc { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.5; margin-top: 0.5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 50px; }
-    .lib-meta { font-size: 0.68rem; color: var(--text-muted); margin-top: 0.55rem; }
-    .lib-vars { display: flex; gap: 0.25rem; flex-wrap: wrap; margin-top: 0.55rem; max-height: 54px; overflow: hidden; }
-    .lib-var { font-size: 0.6rem; padding: 0.1rem 0.38rem; border-radius: 999px; border: 1px solid var(--border-color); color: var(--text-muted); background: rgba(255,255,255,0.02); }
-    .lib-actions { display: flex; gap: 0.35rem; margin-top: auto; padding-top: 0.75rem; flex-wrap: wrap; }
-    .lib-empty { border: 1px dashed var(--border-color); border-radius: 14px; padding: 2rem; text-align: center; color: var(--text-muted); font-size: 0.82rem; grid-column: 1 / -1; }
-    .lib-skills-wrap { display: flex; flex-direction: column; gap: 1.4rem; margin-bottom: 1.5rem; }
-    .lib-family-block { background: rgba(255,255,255,0.015); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.15rem; }
-    .lib-family-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.9rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border-color); }
-    .lib-family-title { font-size: 0.84rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
-    .lib-family-meta { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
-    .lib-skill-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.95rem; }
-    .lib-skill-pill { font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); background: rgba(255,255,255,0.025); border: 1px solid var(--border-color); border-radius: 999px; padding: 0.24rem 0.65rem; display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; transition: var(--transition); }
-    .lib-skill-pill:hover, .lib-skill-pill.active { background: var(--primary-soft); color: #FFF; border-color: rgba(200,121,74,0.5); }
-    .lib-skill-pill code { font-size: 0.64rem; opacity: 0.75; }
-    @media (max-width: 640px) { .lib-grid { grid-template-columns: 1fr; } }
+    /* Cabeçalho compacto e limpo */
+    .main-content {
+        padding: 0.75rem 1.4rem 2rem !important;
+    }
+    .topbar {
+        padding: 0 0 0.65rem !important;
+        margin-bottom: 0.9rem !important;
+        align-items: center !important;
+    }
+    .topbar-left {
+        padding-left: 0 !important;
+        gap: 0.15rem !important;
+    }
+    .topbar-left::before,
+    .topbar-kicker,
+    .page-subtitle {
+        display: none !important;
+    }
+    .page-title {
+        font-size: 1.25rem !important;
+        line-height: 1.15 !important;
+    }
+
+    /* Faixa discreta de métricas + seletor de setor único */
+    .lib-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 0.55rem 0.85rem;
+        margin-bottom: 1rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 10px;
+    }
+    .lib-kpi-strip {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        font-size: 0.74rem;
+        color: rgba(235, 228, 218, 0.62);
+    }
+    .lib-kpi-strip strong {
+        color: #FAF6F0;
+        font-weight: 700;
+        margin-right: 3px;
+    }
+    .lib-kpi-sep {
+        color: rgba(255, 255, 255, 0.16);
+    }
+    .lib-sector-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0.28rem 0.65rem;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.03);
+    }
+    .lib-sector-control label {
+        font-size: 0.71rem;
+        font-weight: 600;
+        color: rgba(235, 228, 218, 0.58);
+        margin: 0;
+        white-space: nowrap;
+    }
+    .lib-sector-control select {
+        background: transparent;
+        border: 0;
+        color: #FAF6F0;
+        font-size: 0.75rem;
+        font-weight: 600;
+        outline: none;
+        cursor: pointer;
+    }
+    .lib-sector-control select option {
+        background: #141416;
+        color: #FAF6F0;
+    }
+
+    /* Seção principal: 6 Estilos Oficiais */
+    .lib-official-section {
+        margin-bottom: 1.5rem;
+    }
+    .lib-section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 0.75rem;
+    }
+    .lib-section-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: #FAF6F0;
+        letter-spacing: -0.01em;
+    }
+    .lib-intrinsic-line {
+        font-size: 0.72rem;
+        color: rgba(235, 228, 218, 0.52);
+        margin-top: 0.2rem;
+    }
+    .lib-official-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.9rem;
+    }
+    @media (max-width: 1100px) {
+        .lib-official-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+        .lib-official-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Card oficial sóbrio com mini-preview real */
+    .lib-official-card {
+        background: #101012;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .lib-official-card:hover {
+        border-color: rgba(244, 238, 228, 0.26);
+        transform: translateY(-2px);
+    }
+    .lib-thumb-wrap {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        background: #08080A;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        overflow: hidden;
+    }
+    .lib-thumb-iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1280px;
+        height: 800px;
+        border: 0;
+        transform-origin: top left;
+        pointer-events: none;
+        background: #FFFFFF;
+    }
+    .lib-thumb-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+        padding: 0.5rem;
+        background: linear-gradient(180deg, transparent 60%, rgba(0, 0, 0, 0.55) 100%);
+        opacity: 0;
+        transition: opacity 0.16s ease;
+    }
+    .lib-official-card:hover .lib-thumb-overlay {
+        opacity: 1;
+    }
+    .lib-official-body {
+        padding: 0.85rem 0.95rem 0.9rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        flex: 1;
+    }
+    .lib-official-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .lib-official-name {
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #FAF6F0;
+        line-height: 1.25;
+    }
+    .lib-official-skill {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.64rem;
+        color: rgba(235, 228, 218, 0.45);
+        flex-shrink: 0;
+    }
+    .lib-official-desc {
+        font-size: 0.73rem;
+        color: rgba(235, 228, 218, 0.62);
+        line-height: 1.45;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 34px;
+    }
+    .lib-official-actions {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: auto;
+        padding-top: 0.5rem;
+    }
+
+    /* Botões sóbrios para cards */
+    .lib-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        height: 29px;
+        padding: 0 0.65rem;
+        border-radius: 7px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.03);
+        color: rgba(244, 238, 228, 0.82);
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .lib-btn:hover {
+        background: rgba(255, 255, 255, 0.09);
+        color: #FFFFFF;
+        border-color: rgba(255, 255, 255, 0.22);
+    }
+    .lib-btn-primary {
+        background: rgba(244, 238, 228, 0.12);
+        border-color: rgba(244, 238, 228, 0.26);
+        color: #FAF6F0;
+    }
+    .lib-btn-primary:hover {
+        background: #FAF6F0;
+        color: #111113;
+    }
+
+    /* Abas limpas do catálogo complementar */
+    .lib-nav-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-bottom: 0.7rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .lib-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+        padding: 3px;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .lib-tab {
+        border: 0;
+        background: transparent;
+        color: rgba(235, 228, 218, 0.58);
+        border-radius: 6px;
+        padding: 0.36rem 0.75rem;
+        font-size: 0.74rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    .lib-tab:hover {
+        color: #FAF6F0;
+    }
+    .lib-tab.active {
+        background: #FAF6F0;
+        color: #111113;
+    }
+
+    /* Grades secundárias (Prontos, Personalizados, Skills legadas) */
+    .lib-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+        gap: 0.85rem;
+    }
+    .lib-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.075);
+        border-radius: 11px;
+        padding: 0.9rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        transition: border-color 0.16s ease;
+    }
+    .lib-card:hover {
+        border-color: rgba(255, 255, 255, 0.18);
+    }
+    .lib-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .lib-card-name {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: #FAF6F0;
+        line-height: 1.25;
+    }
+    .lib-card-tag {
+        font-size: 0.62rem;
+        font-weight: 600;
+        color: rgba(235, 228, 218, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 5px;
+        padding: 0.12rem 0.4rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .lib-card-sub {
+        font-size: 0.68rem;
+        color: rgba(235, 228, 218, 0.45);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .lib-card-desc {
+        font-size: 0.73rem;
+        color: rgba(235, 228, 218, 0.62);
+        line-height: 1.45;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 34px;
+    }
+    .lib-vars {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        margin-top: 2px;
+        max-height: 44px;
+        overflow: hidden;
+    }
+    .lib-var {
+        font-size: 0.6rem;
+        padding: 0.08rem 0.36rem;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: rgba(235, 228, 218, 0.52);
+    }
+    .lib-actions {
+        display: flex;
+        gap: 5px;
+        margin-top: auto;
+        padding-top: 0.55rem;
+        flex-wrap: wrap;
+    }
+    .lib-empty {
+        border: 1px dashed rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        padding: 1.75rem;
+        text-align: center;
+        color: rgba(235, 228, 218, 0.52);
+        font-size: 0.8rem;
+        grid-column: 1 / -1;
+    }
+
+    /* Famílias de Skills Cinematográficas */
+    .lib-skills-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .lib-family-block {
+        background: rgba(255, 255, 255, 0.015);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 12px;
+        padding: 0.95rem 1rem;
+    }
+    .lib-family-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 0.7rem;
+        padding-bottom: 0.55rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .lib-family-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: rgba(244, 238, 228, 0.86);
+    }
+    .lib-family-meta {
+        font-size: 0.7rem;
+        color: rgba(235, 228, 218, 0.45);
+    }
+    .lib-skill-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-bottom: 0.8rem;
+    }
+    .lib-skill-pill {
+        font-size: 0.69rem;
+        font-weight: 600;
+        color: rgba(235, 228, 218, 0.6);
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 6px;
+        padding: 0.2rem 0.55rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .lib-skill-pill:hover,
+    .lib-skill-pill.active {
+        background: rgba(244, 238, 228, 0.11);
+        color: #FAF6F0;
+        border-color: rgba(244, 238, 228, 0.25);
+    }
+    .lib-skill-pill code {
+        font-size: 0.62rem;
+        opacity: 0.65;
+    }
 </style>
 @endsection
 
 @section('content')
-<div class="page-stack">
-    <div class="lib-stats">
-        <div class="lib-stat"><div class="lib-stat-icon" style="background:rgba(200,121,74,0.16); color:var(--accent);"><i class="fas fa-film"></i></div><div><strong>{{ $stats['skills'] }} · {{ $stats['skill_models'] }}</strong><span>Skills cinematográficas · Modelos</span></div></div>
-        <div class="lib-stat"><div class="lib-stat-icon"><i class="fas fa-layer-group"></i></div><div><strong>{{ $stats['builtin'] }}</strong><span>Modelos prontos</span></div></div>
-        <div class="lib-stat"><div class="lib-stat-icon" style="background:rgba(231,178,106,0.15); color:#EBC29F;"><i class="fas fa-bookmark"></i></div><div><strong>{{ $stats['custom'] }}</strong><span>Personalizados salvos</span></div></div>
-        <div class="lib-stat"><div class="lib-stat-icon" style="background:var(--success-soft); color:#B4D6B6;"><i class="fas fa-code-branch"></i></div><div><strong>{{ $stats['variables'] }}</strong><span>Variáveis novas mapeadas</span></div></div>
-        <div class="lib-stat"><div class="lib-stat-icon" style="background:var(--info-soft); color:#B9D2DE;"><i class="fas fa-images"></i></div><div><strong>{{ $stats['sectors'] }}</strong><span>Setores no acervo</span></div></div>
-    </div>
+@php
+    $officialSlugs = [
+        'estilo-editorial',
+        'estilo-cinematografico',
+        'estilo-scroll-craft',
+        'estilo-mouse-scrub',
+        'estilo-motionsites',
+        'estilo-gsap',
+    ];
+    $officialModels = [];
+    foreach ($officialSlugs as $oSlug) {
+        if (isset($skillModelsCatalog[$oSlug])) {
+            $officialModels[] = $skillModelsCatalog[$oSlug];
+        }
+    }
+    $legacySkillsModelsCount = max(0, ($stats['skill_models'] ?? 0) - count($officialModels));
+@endphp
 
-    <div class="lib-tabs" style="align-items:center; justify-content:space-between;">
-        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-            <button type="button" class="lib-tab active" data-filter="all" onclick="filterLibrary('all', this)">Todos ({{ $stats['skill_models'] + $stats['builtin'] + $stats['custom'] }})</button>
-            <button type="button" class="lib-tab" data-filter="skills" onclick="filterLibrary('skills', this)"><i class="fas fa-film" style="margin-right:4px;"></i> Skills Cinematográficas ({{ $stats['skills'] }} skills · {{ $stats['skill_models'] }} modelos)</button>
-            <button type="button" class="lib-tab" data-filter="ready" onclick="filterLibrary('ready', this)">Prontos ({{ $stats['builtin'] }})</button>
-            <button type="button" class="lib-tab" data-filter="custom" onclick="filterLibrary('custom', this)">Personalizados ({{ $stats['custom'] }})</button>
+<div class="page-stack" style="gap:0;">
+    {{-- Faixa única slim: métricas essenciais + seletor global de setor --}}
+    <div class="lib-topbar">
+        <div class="lib-kpi-strip">
+            <span><strong>{{ count($officialModels) }}</strong> Estilos Oficiais</span>
+            <span class="lib-kpi-sep">·</span>
+            <span><strong>{{ $stats['skills'] }}</strong> Skills ({{ $stats['skill_models'] }} modelos)</span>
+            <span class="lib-kpi-sep">·</span>
+            <span><strong>{{ $stats['builtin'] }}</strong> Prontos</span>
+            <span class="lib-kpi-sep">·</span>
+            <span><strong>{{ $stats['custom'] }}</strong> Personalizados</span>
+            <span class="lib-kpi-sep">·</span>
+            <span><strong>{{ $stats['sectors'] }}</strong> Setores</span>
         </div>
+
         @if(!empty($playbookSectors))
-            <div style="display:flex; align-items:center; gap:0.45rem;">
-                <label for="libSectorSelect" style="font-size:0.72rem; color:var(--text-secondary); font-weight:700;">Simular setor no Mockup:</label>
-                <select id="libSectorSelect" class="form-control" style="width:auto; min-width:190px; padding:0.32rem 0.65rem; font-size:0.75rem;" onchange="applyLibrarySector(this.value)">
+            <div class="lib-sector-control">
+                <label for="libSectorSelect">Setor:</label>
+                <select id="libSectorSelect" onchange="applyLibrarySector(this.value)">
                     @foreach($playbookSectors as $sec)
-                        <option value="{{ $sec['slug'] }}">{{ $sec['label'] }} ({{ $sec['sections_count'] }} seções)</option>
+                        <option value="{{ $sec['slug'] }}">
+                            {{ $sec['label'] }}@if(!empty($sec['council'])) ({{ $sec['council'] }})@endif
+                        </option>
                     @endforeach
                 </select>
             </div>
         @endif
     </div>
 
+    {{-- Destaque principal: 6 Estilos Oficiais --}}
+    @if(count($officialModels) > 0)
+        <section class="lib-official-section" id="officialStylesSection">
+            <div class="lib-section-head">
+                <div>
+                    <div class="lib-section-title">6 Estilos Oficiais</div>
+                    <div class="lib-intrinsic-line">
+                        Playbook 14 Setores · Funil 9 Blocos · Compliance OAB/CRO/CRP/CRM/CAU/CRECI · Responsivo &amp; Reduced Motion · 0 tokens
+                    </div>
+                </div>
+                <a href="{{ route('admin.ai-studio.models-compare', ['cols' => 2]) }}" class="lib-btn lib-btn-primary lib-compare-all-link">
+                    <i class="fas fa-columns"></i> Abrir Vitrine Lado a Lado
+                </a>
+            </div>
+
+            <div class="lib-official-grid">
+                @foreach($officialModels as $model)
+                    @php
+                        $mockupUrl = route('admin.page-generator.mockup', ['template_name' => $model['slug'], 'sector' => 'advocacia']);
+                        $compareUrl = route('admin.ai-studio.models-compare', ['style' => $model['slug'], 'cols' => 2, 'sector' => 'advocacia']);
+                    @endphp
+                    <article class="lib-official-card" data-kind="official" data-slug="{{ $model['slug'] }}">
+                        <div class="lib-thumb-wrap">
+                            <iframe class="lib-thumb-iframe"
+                                    src="{{ $mockupUrl }}"
+                                    data-base-mockup="{{ route('admin.page-generator.mockup', $model['slug']) }}"
+                                    title="Preview {{ $model['name'] }}"
+                                    loading="lazy"
+                                    tabindex="-1"></iframe>
+                            <div class="lib-thumb-overlay">
+                                <a href="{{ $compareUrl }}"
+                                   data-base-compare="{{ route('admin.ai-studio.models-compare', ['style' => $model['slug'], 'cols' => 2]) }}"
+                                   class="lib-btn lib-btn-primary lib-compare-link">
+                                    <i class="fas fa-columns"></i> Comparar lado a lado
+                                </a>
+                            </div>
+                        </div>
+                        <div class="lib-official-body">
+                            <div class="lib-official-top">
+                                <div class="lib-official-name">{{ $model['name'] }}</div>
+                                <span class="lib-official-skill">{{ $model['skill'] }}</span>
+                            </div>
+                            <div class="lib-official-desc">{{ $model['description'] }}</div>
+                            <div class="lib-official-actions">
+                                <a href="{{ $mockupUrl }}"
+                                   data-base-mockup="{{ route('admin.page-generator.mockup', $model['slug']) }}"
+                                   target="_blank"
+                                   class="lib-btn lib-mockup-link">
+                                    <i class="fas fa-eye"></i> Mockup
+                                </a>
+                                <a href="{{ $compareUrl }}"
+                                   data-base-compare="{{ route('admin.ai-studio.models-compare', ['style' => $model['slug'], 'cols' => 2]) }}"
+                                   class="lib-btn lib-compare-link"
+                                   title="Abrir este estilo lado a lado na Vitrine">
+                                    <i class="fas fa-columns"></i> Lado a lado
+                                </a>
+                                <a href="{{ route('admin.page-generator', ['template' => $model['slug']]) }}"
+                                   class="lib-btn lib-btn-primary"
+                                   style="flex:1;">
+                                    <i class="fas fa-bolt"></i> Usar
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    {{-- Navegação limpa do acervo complementar (sem duplicar os 6 Estilos Oficiais) --}}
+    <div class="lib-nav-bar">
+        <div class="lib-tabs" role="tablist" aria-label="Filtrar catálogo complementar">
+            <button type="button" class="lib-tab active" data-filter="skills" onclick="filterLibrary('skills', this)">
+                Skills Cinematográficas ({{ $legacySkillsModelsCount }})
+            </button>
+            <button type="button" class="lib-tab" data-filter="ready" onclick="filterLibrary('ready', this)">
+                Prontos ({{ $stats['builtin'] }})
+            </button>
+            <button type="button" class="lib-tab" data-filter="custom" onclick="filterLibrary('custom', this)">
+                Personalizados ({{ $stats['custom'] }})
+            </button>
+            <button type="button" class="lib-tab" data-filter="all" onclick="filterLibrary('all', this)">
+                Todos ({{ $legacySkillsModelsCount + $stats['builtin'] + $stats['custom'] }})
+            </button>
+        </div>
+    </div>
+
+    {{-- Aba 1: Skills Cinematográficas (modelos legados organizados por família, sem repetir os 6 oficiais) --}}
     <div class="lib-skills-wrap" id="skillsLibrarySection">
         @foreach($skillFamilies as $family)
+            @php
+                $familyModelsCount = 0;
+                foreach ($family['skills'] as $sk) {
+                    foreach ($sk['models'] as $md) {
+                        if (! in_array($md['slug'] ?? '', $officialSlugs, true)) {
+                            $familyModelsCount++;
+                        }
+                    }
+                }
+            @endphp
             <div class="lib-family-block" data-family="{{ $family['group'] }}">
                 <div class="lib-family-head">
-                    <div class="lib-family-title">
-                        <i class="fas fa-clapperboard"></i>
-                        <span>{{ $family['group'] }}</span>
-                    </div>
+                    <div class="lib-family-title">{{ $family['group'] }}</div>
                     <div class="lib-family-meta">
-                        {{ $family['skills_count'] }} {{ $family['skills_count'] === 1 ? 'skill' : 'skills' }} · {{ $family['models_count'] }} {{ $family['models_count'] === 1 ? 'modelo' : 'modelos' }}
+                        {{ $family['skills_count'] }} {{ $family['skills_count'] === 1 ? 'skill' : 'skills' }} · {{ $familyModelsCount }} {{ $familyModelsCount === 1 ? 'modelo' : 'modelos' }}
                     </div>
                 </div>
 
                 <div class="lib-skill-pills">
-                    <button type="button" class="lib-skill-pill active" onclick="filterFamilySkill(this, 'all')">Todas da família</button>
+                    <button type="button" class="lib-skill-pill active" onclick="filterFamilySkill(this, 'all')">Todas</button>
                     @foreach($family['skills'] as $skill)
+                        @php
+                            $nonOfficialCount = count(array_filter($skill['models'], fn ($m) => ! in_array($m['slug'] ?? '', $officialSlugs, true)));
+                        @endphp
                         <button type="button" class="lib-skill-pill" onclick="filterFamilySkill(this, '{{ $skill['id'] }}')" title="{{ $skill['description'] ?? '' }}">
                             <span>{{ $skill['name'] }}</span>
                             <code>{{ $skill['id'] }}</code>
-                            <span style="opacity:0.75;">({{ $skill['models_count'] }})</span>
+                            <span style="opacity:0.65;">({{ $nonOfficialCount }})</span>
                         </button>
                     @endforeach
                 </div>
@@ -105,21 +626,31 @@
                 <div class="lib-grid">
                     @foreach($family['skills'] as $skill)
                         @foreach($skill['models'] as $model)
-                            <div class="lib-card" data-kind="skills" data-skill="{{ $skill['id'] }}" style="--card-accent: {{ $model['accent'] ?? '#C8794A' }};">
-                                <div class="lib-top">
-                                    <div class="lib-icon"><i class="fas {{ $model['icon'] ?? 'fa-film' }}"></i></div>
-                                    <div class="lib-badges">
-                                        <span class="badge badge-primary" style="font-size:0.58rem;">{{ $skill['name'] }}</span>
-                                        <span class="badge badge-neutral" style="font-size:0.58rem;">{{ $skill['source'] ?? $skill['category'] ?? 'skill' }}</span>
-                                    </div>
+                            @continue(in_array($model['slug'] ?? '', $officialSlugs, true))
+                            <div class="lib-card" data-kind="skills" data-skill="{{ $skill['id'] }}">
+                                <div class="lib-card-head">
+                                    <div class="lib-card-name">{{ $model['name'] }}</div>
+                                    <span class="lib-card-tag">{{ $skill['name'] }}</span>
                                 </div>
-                                <div class="lib-name">{{ $model['name'] }}</div>
-                                <div class="lib-cat">{{ $skill['id'] }} · {{ $model['badge'] ?? $model['category'] ?? 'Skill Model' }}</div>
-                                <div class="lib-desc">{{ $model['description'] ?? ($skill['description'] ?? '') }}</div>
+                                <div class="lib-card-sub">{{ $skill['id'] }} · {{ $model['slug'] }}</div>
+                                <div class="lib-card-desc">{{ $model['description'] ?? ($skill['description'] ?? '') }}</div>
                                 <div class="lib-actions">
-                                    <a href="{{ route('admin.page-generator.mockup', ['template_name' => $model['slug'], 'sector' => 'advocacia']) }}" data-base-mockup="{{ route('admin.page-generator.mockup', $model['slug']) }}" target="_blank" class="btn btn-secondary btn-sm lib-mockup-link"><i class="fas fa-eye"></i> Mockup</a>
-                                    <a href="{{ route('admin.ai-studio', ['skill' => $skill['id'], 'model' => $model['slug']]) }}" class="btn btn-secondary btn-sm" title="Abrir no AI Studio com esta skill e modelo"><i class="fas fa-robot"></i> AI Studio</a>
-                                    <a href="{{ route('admin.page-generator', ['template' => $model['slug']]) }}" class="btn btn-primary btn-sm" style="flex:1; justify-content:center;"><i class="fas fa-bolt"></i> Usar</a>
+                                    <a href="{{ route('admin.page-generator.mockup', ['template_name' => $model['slug'], 'sector' => 'advocacia']) }}"
+                                       data-base-mockup="{{ route('admin.page-generator.mockup', $model['slug']) }}"
+                                       target="_blank"
+                                       class="lib-btn lib-mockup-link">
+                                        <i class="fas fa-eye"></i> Mockup
+                                    </a>
+                                    <a href="{{ route('admin.ai-studio', ['skill' => $skill['id'], 'model' => $model['slug']]) }}"
+                                       class="lib-btn"
+                                       title="Abrir no AI Studio">
+                                        <i class="fas fa-robot"></i>
+                                    </a>
+                                    <a href="{{ route('admin.page-generator', ['template' => $model['slug']]) }}"
+                                       class="lib-btn lib-btn-primary"
+                                       style="flex:1;">
+                                        <i class="fas fa-bolt"></i> Usar
+                                    </a>
                                 </div>
                             </div>
                         @endforeach
@@ -129,75 +660,68 @@
         @endforeach
     </div>
 
-    <div class="lib-grid" id="libraryGrid">
+    {{-- Abas 2 e 3: Prontos e Personalizados --}}
+    <div class="lib-grid" id="libraryGrid" style="display:none; margin-top:1rem;">
         @foreach($builtIn as $slug => $tpl)
-            <div class="lib-card" data-kind="ready" style="--card-accent: {{ $tpl['accent'] ?? '#C8794A' }};">
-                <div class="lib-top">
-                    <div class="lib-icon"><i class="fas {{ $tpl['icon'] ?? 'fa-layer-group' }}"></i></div>
-                    <div class="lib-badges">
-                        <span class="badge badge-neutral" style="font-size:0.58rem;">Pronto</span>
-                        <span class="badge badge-primary" style="font-size:0.58rem;">{{ $tpl['badge'] ?? 'Modelo' }}</span>
-                    </div>
+            <div class="lib-card" data-kind="ready">
+                <div class="lib-card-head">
+                    <div class="lib-card-name">{{ $tpl['name'] }}</div>
+                    <span class="lib-card-tag">Pronto</span>
                 </div>
-                <div class="lib-name">{{ $tpl['name'] }}</div>
-                <div class="lib-cat">{{ $tpl['category'] ?? 'Modelo' }}</div>
-                <div class="lib-desc">{{ $tpl['description'] ?? '' }}</div>
+                <div class="lib-card-sub">{{ $tpl['category'] ?? 'Modelo' }}</div>
+                <div class="lib-card-desc">{{ $tpl['description'] ?? '' }}</div>
                 <div class="lib-actions">
-                    <a href="{{ route('admin.page-generator.mockup', $slug) }}" target="_blank" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i> Mockup</a>
-                    <a href="{{ route('admin.page-generator', ['template' => $slug]) }}" class="btn btn-primary btn-sm" style="flex:1; justify-content:center;"><i class="fas fa-bolt"></i> Usar no Estúdio</a>
+                    <a href="{{ route('admin.page-generator.mockup', $slug) }}" target="_blank" class="lib-btn">
+                        <i class="fas fa-eye"></i> Mockup
+                    </a>
+                    <a href="{{ route('admin.page-generator', ['template' => $slug]) }}" class="lib-btn lib-btn-primary" style="flex:1;">
+                        <i class="fas fa-bolt"></i> Usar no Estúdio
+                    </a>
                 </div>
             </div>
         @endforeach
 
         @forelse($customTemplates as $custom)
             @php $vars = $customVariablesByTemplate[$custom->slug] ?? []; @endphp
-            <div class="lib-card" data-kind="custom" data-name="{{ $custom->name }}" style="--card-accent: {{ $custom->accent ?? '#D98E5F' }};">
-                <div class="lib-top">
-                    <div class="lib-icon"><i class="fas {{ $custom->icon ?: 'fa-bookmark' }}"></i></div>
-                    <div class="lib-badges">
-                        <span class="badge badge-success" style="font-size:0.58rem;">Personalizado</span>
-                        @if(count($vars) > 0)
-                            <span class="badge badge-info" style="font-size:0.58rem;">{{ count($vars) }} variáveis</span>
-                        @endif
-                    </div>
+            <div class="lib-card" data-kind="custom" data-name="{{ $custom->name }}">
+                <div class="lib-card-head">
+                    <div class="lib-card-name">{{ $custom->name }}</div>
+                    <span class="lib-card-tag">Personalizado</span>
                 </div>
-                <div class="lib-name">{{ $custom->name }}</div>
-                <div class="lib-cat">{{ $custom->category }} · base {{ $custom->base_template }}</div>
-                <div class="lib-desc">{{ $custom->description }}</div>
-                <div class="lib-meta"><i class="fas fa-clock"></i> {{ $custom->created_at?->format('d/m/Y H:i') }} · {{ $custom->badge }}</div>
+                <div class="lib-card-sub">{{ $custom->category }} · base {{ $custom->base_template }}</div>
+                <div class="lib-card-desc">{{ $custom->description }}</div>
 
                 @if(count($vars) > 0)
                     <div class="lib-vars" title="{{ implode(', ', array_keys($vars)) }}">
-                        @foreach(array_slice($vars, 0, 8) as $var)
+                        @foreach(array_slice($vars, 0, 6) as $var)
                             <span class="lib-var">{{ $var['label'] }}</span>
                         @endforeach
-                        @if(count($vars) > 8)
-                            <span class="lib-var">+{{ count($vars) - 8 }}</span>
+                        @if(count($vars) > 6)
+                            <span class="lib-var">+{{ count($vars) - 6 }}</span>
                         @endif
                     </div>
                 @endif
 
                 <div class="lib-actions">
-                    <a href="{{ route('admin.page-generator.mockup', $custom->slug) }}" target="_blank" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i></a>
-                    <a href="{{ route('admin.page-generator', ['template' => $custom->slug]) }}" class="btn btn-primary btn-sm" style="flex:1; justify-content:center;"><i class="fas fa-bolt"></i> Usar</a>
+                    <a href="{{ route('admin.page-generator.mockup', $custom->slug) }}" target="_blank" class="lib-btn" title="Mockup"><i class="fas fa-eye"></i></a>
+                    <a href="{{ route('admin.page-generator', ['template' => $custom->slug]) }}" class="lib-btn lib-btn-primary" style="flex:1;"><i class="fas fa-bolt"></i> Usar</a>
                     @if(auth()->user()->isAdmin())
-                        <button type="button" class="btn btn-secondary btn-sm" title="Duplicar para adaptar sem novo prompt"
+                        <button type="button" class="lib-btn" title="Duplicar para adaptar sem novo prompt"
                             onclick="openDuplicateModal({{ $custom->id }}, this.closest('.lib-card').dataset.name)">
                             <i class="fas fa-copy"></i>
                         </button>
                         <form method="POST" action="{{ route('admin.page-generator.templates.destroy', $custom) }}" style="margin:0;" onsubmit="return confirm('Excluir este modelo personalizado?');">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-danger btn-sm" title="Excluir"><i class="fas fa-trash"></i></button>
+                            <button type="submit" class="lib-btn" style="color:#F0B3A8;" title="Excluir"><i class="fas fa-trash"></i></button>
                         </form>
                     @endif
                 </div>
             </div>
         @empty
             <div class="lib-empty">
-                <i class="fas fa-bookmark" style="font-size:1.8rem; opacity:0.35; display:block; margin-bottom:0.6rem;"></i>
-                Nenhum modelo personalizado ainda. Edite uma página com o AI Studio, aprove e clique em <strong>Salvar como novo template</strong>.
-                <div style="margin-top:0.8rem;"><a href="{{ route('admin.ai-studio') }}" class="btn btn-primary btn-sm"><i class="fas fa-robot"></i> Abrir AI Studio</a></div>
+                Nenhum modelo personalizado salvo ainda. Edite uma página com o AI Studio e salve como novo template.
+                <div style="margin-top:0.75rem;"><a href="{{ route('admin.ai-studio') }}" class="lib-btn lib-btn-primary"><i class="fas fa-robot"></i> Abrir AI Studio</a></div>
             </div>
         @endforelse
     </div>
@@ -229,7 +753,17 @@
 @section('scripts')
 <script>
     const DUP_URL = @json(route('admin.templates.duplicate', 'TEMPLATE'));
+    const COMPARE_BASE_URL = @json(route('admin.ai-studio.models-compare', ['cols' => 2]));
     let duplicateId = null;
+
+    function scaleOfficialThumbs() {
+        document.querySelectorAll('.lib-thumb-wrap').forEach(wrap => {
+            const iframe = wrap.querySelector('.lib-thumb-iframe');
+            if (!iframe) return;
+            const scale = wrap.clientWidth / 1280;
+            iframe.style.transform = `scale(${scale.toFixed(4)})`;
+        });
+    }
 
     function filterLibrary(kind, btn) {
         document.querySelectorAll('.lib-tab').forEach(tab => tab.classList.toggle('active', tab === btn));
@@ -240,7 +774,7 @@
             skillsSection.style.display = (kind === 'all' || kind === 'skills') ? '' : 'none';
         }
         if (mainGrid) {
-            mainGrid.style.display = (kind === 'skills') ? 'none' : '';
+            mainGrid.style.display = (kind === 'skills') ? 'none' : 'grid';
         }
 
         document.querySelectorAll('#libraryGrid .lib-card').forEach(card => {
@@ -261,10 +795,30 @@
     }
 
     function applyLibrarySector(sectorSlug) {
+        const encoded = encodeURIComponent(sectorSlug);
+
         document.querySelectorAll('.lib-mockup-link').forEach(link => {
             const base = link.dataset.baseMockup;
             if (!base) return;
-            link.href = base + '?sector=' + encodeURIComponent(sectorSlug);
+            link.href = base + '?sector=' + encoded;
+        });
+
+        document.querySelectorAll('.lib-thumb-iframe').forEach(iframe => {
+            const base = iframe.dataset.baseMockup;
+            if (!base) return;
+            iframe.src = base + '?sector=' + encoded;
+        });
+
+        document.querySelectorAll('.lib-compare-link').forEach(link => {
+            const base = link.dataset.baseCompare;
+            if (!base) return;
+            const sep = base.includes('?') ? '&' : '?';
+            link.href = base + sep + 'sector=' + encoded;
+        });
+
+        const compareAll = COMPARE_BASE_URL + (COMPARE_BASE_URL.includes('?') ? '&' : '?') + 'sector=' + encoded;
+        document.querySelectorAll('.lib-compare-all-link, #libTopCompareLink').forEach(link => {
+            link.href = compareAll;
         });
     }
 
@@ -324,5 +878,8 @@
             button.innerHTML = '<i class="fas fa-copy"></i> Criar cópia';
         }
     }
+
+    window.addEventListener('resize', scaleOfficialThumbs);
+    document.addEventListener('DOMContentLoaded', scaleOfficialThumbs);
 </script>
 @endsection
