@@ -12,44 +12,36 @@
 
 @section('content')
 <div class="page-stack">
-    <!-- Financial KPIs -->
-    <div class="metric-strip" style="margin-bottom: 1.5rem;">
-        <div class="stat-card" style="border-color: rgba(134,176,138, 0.35);">
-            <div class="stat-icon" style="background: var(--success-soft); color: var(--success);"><i class="fas fa-sack-dollar"></i></div>
-            <div>
-                <div class="stat-value" style="color: var(--success); font-size: 1.35rem;">R$ {{ number_format($stats['mrr'], 2, ',', '.') }}</div>
-                <div class="stat-label">MRR Ativo</div>
+    @php
+        $nicheMax = (float) ($revenueByNiche->max('total') ?: 1);
+    @endphp
+
+    <section class="ledger-hero">
+        <div class="ledger-primary">
+            <span class="ledger-label">Receita recorrente mensal · MRR ativo</span>
+            <div class="ledger-value"><small>R$</small> {{ number_format((float) $stats['mrr'], 2, ',', '.') }}</div>
+            <div class="ledger-meta">
+                <div><span>Projeção anual</span><strong>R$ {{ number_format((float) $stats['arr'], 2, ',', '.') }}</strong></div>
+                <div><span>Ticket médio</span><strong>R$ {{ number_format((float) $stats['avg_ticket'], 2, ',', '.') }}</strong></div>
+                <div><span>Em proposta</span><strong style="color: var(--warning);">R$ {{ number_format((float) $stats['pipeline_value'], 2, ',', '.') }}</strong></div>
+                <div><span>Contratos ativos</span><strong>{{ $stats['active_contracts'] }}</strong></div>
             </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon" style="background: var(--primary-soft); color: var(--primary);"><i class="fas fa-chart-line"></i></div>
-            <div>
-                <div class="stat-value" style="font-size: 1.35rem;">R$ {{ number_format($stats['arr'], 2, ',', '.') }}</div>
-                <div class="stat-label">Projeção Anual (ARR)</div>
+
+        <div class="surface raised">
+            <span class="surface-kicker">Saúde da carteira</span>
+            <h3 style="font-family: var(--font-display); font-size: 1.65rem; font-weight: 400; margin: 0.4rem 0 0.6rem; line-height: 1.08;">
+                {{ $stats['pending_proposals'] }} propostas na mesa
+            </h3>
+            <p style="font-size: 0.76rem; color: var(--text-secondary); line-height: 1.6;">
+                Cada proposta enviada é receita em potencial. Gere a minuta, acompanhe a assinatura e converta em contrato ativo.
+            </p>
+            <div class="ledger-meta" style="margin-top: 1.1rem;">
+                <div><span>Ativos</span><strong style="color: var(--success);">{{ $stats['active_contracts'] }}</strong></div>
+                <div><span>Em proposta</span><strong style="color: var(--warning);">{{ $stats['pending_proposals'] }}</strong></div>
             </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon" style="background: var(--accent-soft); color: var(--accent);"><i class="fas fa-receipt"></i></div>
-            <div>
-                <div class="stat-value" style="font-size: 1.35rem;">R$ {{ number_format($stats['avg_ticket'], 2, ',', '.') }}</div>
-                <div class="stat-label">Ticket Médio</div>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon" style="background: var(--warning-soft); color: var(--warning);"><i class="fas fa-hourglass-half"></i></div>
-            <div>
-                <div class="stat-value" style="color: var(--warning); font-size: 1.35rem;">R$ {{ number_format($stats['pipeline_value'], 2, ',', '.') }}</div>
-                <div class="stat-label">Em Proposta ({{ $stats['pending_proposals'] }})</div>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon" style="background: var(--info-soft); color: var(--info);"><i class="fas fa-file-contract"></i></div>
-            <div>
-                <div class="stat-value">{{ $stats['active_contracts'] }}</div>
-                <div class="stat-label">Contratos Ativos</div>
-            </div>
-        </div>
-    </div>
+    </section>
 
     @if($errors->any())
         <div class="alert alert-danger">
@@ -61,27 +53,38 @@
 
     <!-- Revenue Chart + Contract List -->
     <div style="display: grid; grid-template-columns: 1fr 2.1fr; gap: 1.5rem; align-items: start;" class="fin-grid">
-        <div class="card surface glass">
-            <div class="card-head" style="margin-bottom: 1rem;">
+        <section class="surface">
+            <div class="surface-head">
                 <div>
-                    <h3 class="card-title"><i class="fas fa-chart-bar" style="color: var(--success);"></i> Ganhos por Nicho</h3>
-                    <p class="card-subtitle">Soma dos tickets contratados e em proposta.</p>
+                    <span class="surface-kicker">Distribuição</span>
+                    <h3>Ganhos por nicho</h3>
+                    <p class="surface-sub">Soma dos tickets contratados e em proposta.</p>
                 </div>
             </div>
             @if($revenueByNiche->isEmpty())
-                <p style="color: var(--text-secondary); font-size: 0.85rem;">Adicione tickets para visualizar o gráfico de distribuição por nicho.</p>
+                <div class="empty-panel">
+                    <i class="fas fa-chart-bar"></i>
+                    Adicione tickets para visualizar a distribuição por nicho.
+                </div>
             @else
-                <div style="height: 240px; position: relative;">
-                    <canvas id="nicheRevenueChart"></canvas>
+                <div class="ledger-bars">
+                    @foreach($revenueByNiche as $n)
+                        <div class="ledger-bar-row">
+                            <span title="{{ $n->niche ?: 'Geral' }}">{{ $n->niche ?: 'Geral' }}</span>
+                            <div class="ledger-bar-track"><i style="width: {{ max(4, (int) round(((float) $n->total / max(1, $nicheMax)) * 100)) }}%;"></i></div>
+                            <b>R$ {{ number_format((float) $n->total, 0, ',', '.') }}</b>
+                        </div>
+                    @endforeach
                 </div>
             @endif
-        </div>
+        </section>
 
-        <div class="card surface">
-            <div class="card-head">
+        <section class="surface">
+            <div class="surface-head">
                 <div>
-                    <h3 class="card-title"><i class="fas fa-file-invoice-dollar" style="color: var(--accent);"></i> Carteira de Contratos & Propostas</h3>
-                    <p class="card-subtitle">Gerencie valores, anexe PDFs assinados ou gere minutas prontas para impressão.</p>
+                    <span class="surface-kicker">Carteira</span>
+                    <h3>Contratos & propostas</h3>
+                    <p class="surface-sub">Gerencie valores, anexe PDFs assinados ou gere minutas prontas para impressão.</p>
                 </div>
                 <form method="GET" action="{{ route('admin.financial') }}" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
                     <input type="text" name="search" class="form-control" value="{{ $search }}" placeholder="Buscar cliente..." style="width: 170px;">
@@ -170,7 +173,7 @@
                     </table>
                 </div>
             @endif
-        </div>
+        </section>
     </div>
 
     <!-- Modal: Create / Edit Contract -->
@@ -238,7 +241,6 @@
 @endsection
 
 @section('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     function openNewContractModal() {
         document.getElementById('finModalTitle').innerHTML = '<i class="fas fa-file-signature" style="color:var(--primary);"></i> Novo Contrato / Proposta';
@@ -260,36 +262,5 @@
         document.getElementById('editContractNotes').value = lead.contract_notes || '';
         document.getElementById('financialModal').classList.add('open');
     }
-
-    @if($revenueByNiche->isNotEmpty())
-    document.addEventListener('DOMContentLoaded', function() {
-        if (window.Chart) {
-            Chart.defaults.font.family = "'Inter', sans-serif";
-            Chart.defaults.color = '#C6B8A8';
-        }
-        new Chart(document.getElementById('nicheRevenueChart').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: @json($revenueByNiche->pluck('niche')->map(fn($n) => $n ?: 'Geral')),
-                datasets: [{
-                    label: 'Receita (R$)',
-                    data: @json($revenueByNiche->pluck('total')->map(fn($v) => (float) $v)),
-                    backgroundColor: '#86B08A',
-                    borderRadius: 8
-                }]
-            },
-            options: {
-                indexAxis: 'y',
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    x: { ticks: { color: '#C6B8A8' }, grid: { color: 'rgba(198,184,168,0.08)' } },
-                    y: { ticks: { color: '#F6EFE4' }, grid: { display: false } }
-                }
-            }
-        });
-    });
-    @endif
 </script>
 @endsection

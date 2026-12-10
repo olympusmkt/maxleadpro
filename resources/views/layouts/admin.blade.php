@@ -33,13 +33,6 @@
         $firstName = explode(' ', trim($userName))[0] ?? 'Operador';
         $isAdmin = $user && method_exists($user, 'isAdmin') && $user->isAdmin();
 
-        $currentStep = 0;
-        if (request()->routeIs('admin.capture')) { $currentStep = 1; }
-        elseif (request()->routeIs('admin.leads')) { $currentStep = 2; }
-        elseif (request()->routeIs('admin.page-generator', 'admin.page-generator.generated', 'admin.templates', 'admin.images')) { $currentStep = 3; }
-        elseif (request()->routeIs('admin.prospecting', 'admin.prospecting.history', 'admin.messages')) { $currentStep = 4; }
-        elseif (request()->routeIs('admin.financial')) { $currentStep = 5; }
-
         $moduleKicker = match (true) {
             request()->routeIs('admin.dashboard') => 'Visão executiva',
             request()->routeIs('admin.capture') => 'Etapa 1 · Captação',
@@ -53,14 +46,6 @@
             request()->routeIs('admin.users') => 'Governança de acessos',
             default => 'Growth OS',
         };
-
-        $journeySteps = [
-            ['num' => 1, 'label' => 'Captar', 'route' => 'admin.capture'],
-            ['num' => 2, 'label' => 'Ranking & base', 'route' => 'admin.leads'],
-            ['num' => 3, 'label' => 'Gerar páginas', 'route' => 'admin.page-generator'],
-            ['num' => 4, 'label' => 'Prospectar', 'route' => 'admin.prospecting'],
-            ['num' => 5, 'label' => 'Contratos & ganhos', 'route' => 'admin.financial'],
-        ];
 
         $commandItems = [
             ['group' => 'Navegação', 'label' => 'Painel executivo', 'desc' => 'Visão geral e pulso da operação', 'icon' => 'fa-chart-pie', 'url' => route('admin.dashboard'), 'keywords' => 'painel dashboard inicio visao'],
@@ -333,9 +318,9 @@
                 <div class="topbar-left">
                     <div class="topbar-kicker">
                         <span class="kicker-dot"></span>
-                        Growth OS
-                        <span class="kicker-sep">/</span>
                         {{ $moduleKicker }}
+                        <span class="kicker-sep">/</span>
+                        {{ now()->locale('pt_BR')->translatedFormat('d \d\e M') }}
                     </div>
                     <div class="topbar-title-line">
                         <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar(true)" aria-label="Abrir menu">
@@ -390,42 +375,7 @@
                 </div>
             </header>
 
-            <div class="context-bar">
-                @if($currentStep > 0)
-                    <nav class="journey-rail" aria-label="Jornada do operador">
-                        @foreach($journeySteps as $step)
-                            <a href="{{ route($step['route']) }}" class="rail-step {{ $step['num'] < $currentStep ? 'done' : ($step['num'] === $currentStep ? 'active' : '') }}">
-                                <span class="rail-dot">{{ $step['num'] }}</span>
-                                <span class="rail-copy">
-                                    <span class="rail-label">{{ $step['label'] }}</span>
-                                    <span class="rail-meta">{{ $step['num'] < $currentStep ? 'Concluído' : ($step['num'] === $currentStep ? 'Etapa atual' : 'Próxima etapa') }}</span>
-                                </span>
-                            </a>
-                        @endforeach
-                    </nav>
-                    <div class="context-side">
-                        <a href="{{ route('admin.dashboard') }}" class="context-link">
-                            <i class="fas fa-chart-pie"></i> Visão geral
-                        </a>
-                        <a href="{{ route('admin.ai-studio') }}" class="context-link">
-                            <i class="fas fa-wand-magic-sparkles"></i> AI Studio
-                        </a>
-                    </div>
-                @else
-                    <div class="context-side" style="flex:1; justify-content:flex-start; padding:0.4rem 0.5rem;">
-                        <span class="topbar-kicker" style="padding:0 0.4rem;">Acesso rápido</span>
-                        <a href="{{ route('admin.capture') }}" class="context-link"><i class="fas fa-satellite-dish"></i> Captar</a>
-                        <a href="{{ route('admin.leads') }}" class="context-link"><i class="fas fa-ranking-star"></i> Base</a>
-                        <a href="{{ route('admin.page-generator') }}" class="context-link"><i class="fas fa-wand-magic-sparkles"></i> Gerar página</a>
-                        <a href="{{ route('admin.prospecting') }}" class="context-link"><i class="fas fa-columns"></i> Funil</a>
-                        <a href="{{ route('admin.financial') }}" class="context-link"><i class="fas fa-file-contract"></i> Receita</a>
-                    </div>
-                    <div class="context-side">
-                        <a href="{{ route('admin.training') }}" class="context-link"><i class="fas fa-graduation-cap"></i> Treinamento</a>
-                        <a href="{{ route('admin.ai-studio') }}" class="context-link"><i class="fas fa-wand-magic-sparkles"></i> AI Studio</a>
-                    </div>
-                @endif
-            </div>
+            <div class="context-bar" aria-hidden="true"></div>
 
             @if(session('success'))
                 <div class="alert alert-success">

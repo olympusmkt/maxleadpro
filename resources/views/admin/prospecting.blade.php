@@ -112,7 +112,7 @@
 
 @section('content')
 <div class="page-stack">
-    <div class="metric-strip" style="margin-bottom: 1.25rem;">
+    <div class="metric-strip">
         <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-users"></i></div>
             <div>
@@ -144,7 +144,7 @@
     </div>
 
     <!-- Filters Bar -->
-    <div class="card surface" style="padding: 0.9rem 1.15rem; margin-bottom: 1.25rem;">
+    <div class="surface" style="padding: 0.85rem 1.1rem;">
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
             <input type="text" id="searchFilter" class="form-control" placeholder="Filtrar empresa..." style="flex:1.5; min-width:180px;" oninput="filterKanbanCards()">
             <select id="nicheFilter" class="form-select" style="flex:1; min-width:150px;" onchange="filterKanbanCards()">

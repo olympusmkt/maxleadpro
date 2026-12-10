@@ -10,14 +10,50 @@
 
 @section('content')
 <div class="page-stack">
-    <div class="card surface">
-        @if($sessions->isEmpty())
-            <div style="text-align: center; padding: 3rem 1rem; color: var(--text-secondary);">
-                <i class="fas fa-clock-rotate-left" style="font-size: 2.2rem; opacity: 0.3; margin-bottom: 0.75rem; display: block;"></i>
-                Nenhuma sessão de busca registrada ainda.
+    @if($sessions->isEmpty())
+        <div class="logbook-empty">
+            <div class="logbook-empty-copy">
+                <span class="surface-kicker">Logbook · captação</span>
+                <h2>Nenhuma sessão registrada <em>ainda</em>.</h2>
+                <p>
+                    Toda varredura iniciada na Captação entra aqui com o termo pesquisado, o operador responsável,
+                    quantos leads foram salvos e quantas duplicatas foram descartadas. É o histórico auditável da base.
+                </p>
+                <a href="{{ route('admin.capture') }}" class="btn btn-primary">
+                    <i class="fas fa-satellite-dish"></i> Iniciar primeira captação
+                </a>
             </div>
-        @else
-            <div class="table-wrapper table-shell">
+            <div class="logbook-empty-side">
+                <div class="logbook-fact">
+                    <span class="method-num">01</span>
+                    <div><strong>Termo e sessão</strong><span>O nicho, a cidade e o identificador da rodada.</span></div>
+                </div>
+                <div class="logbook-fact">
+                    <span class="method-num">02</span>
+                    <div><strong>Operador</strong><span>Quem disparou a captação e quando.</span></div>
+                </div>
+                <div class="logbook-fact">
+                    <span class="method-num">03</span>
+                    <div><strong>Resultado</strong><span>Leads novos salvos e duplicatas filtradas.</span></div>
+                </div>
+                <div class="logbook-fact">
+                    <span class="method-num">04</span>
+                    <div><strong>Rastreabilidade</strong><span>Abra direto os leads daquela sessão.</span></div>
+                </div>
+            </div>
+        </div>
+    @else
+        <section class="surface flush">
+            <div class="surface-head" style="padding: 1.1rem 1.2rem 0.9rem; margin-bottom: 0;">
+                <div>
+                    <span class="surface-kicker">Logbook</span>
+                    <h3>Sessões de captação</h3>
+                    <p class="surface-sub">Cada rodada de varredura com o seu resultado auditável.</p>
+                </div>
+                <span class="badge badge-neutral">{{ $sessions->total() }} registro(s)</span>
+            </div>
+
+            <div class="table-wrapper table-shell" style="border:0; border-top:1px solid var(--hairline); border-radius:0;">
                 <table class="custom-table">
                     <thead>
                         <tr>
@@ -50,8 +86,8 @@
                     </tbody>
                 </table>
             </div>
-            <div class="pagination-container">{{ $sessions->links() }}</div>
-        @endif
-    </div>
+            <div class="pagination-container" style="padding: 0.85rem 1.2rem;">{{ $sessions->links() }}</div>
+        </section>
+    @endif
 </div>
 @endsection

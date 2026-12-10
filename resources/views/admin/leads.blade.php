@@ -68,8 +68,8 @@
         </div>
     </div>
 
-    <div class="page-stack">
-        <div class="page-stack">
+    <div class="leads-workspace">
+        <div class="leads-main">
             <section class="surface">
                 <div class="surface-head">
                     <div>
@@ -92,12 +92,12 @@
                         </div>
                     @endif
 
-                    <div class="toolbar-grid">
-                        <div class="toolbar-search">
+                    <div class="leads-filter-primary">
+                        <div class="toolbar-search" style="flex:2 1 260px;">
                             <label class="form-label">Busca global</label>
                             <input type="text" name="search" class="form-control" placeholder="Nome, e-mail, telefone, endereço, site ou nicho..." value="{{ $searchQuery }}">
                         </div>
-                        <div>
+                        <div style="flex:1 1 170px;">
                             <label class="form-label">Ordenar por</label>
                             <select name="sort" class="form-select">
                                 <option value="score_desc" {{ $sortFilter === 'score_desc' ? 'selected' : '' }}>Ranking · Maior score</option>
@@ -108,7 +108,7 @@
                                 <option value="name_asc" {{ $sortFilter === 'name_asc' ? 'selected' : '' }}>Nome A–Z</option>
                             </select>
                         </div>
-                        <div>
+                        <div style="flex:0 1 150px;">
                             <label class="form-label">Tier</label>
                             <select name="priority_tier" class="form-select">
                                 <option value="">Todos</option>
@@ -117,7 +117,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div>
+                        <div style="flex:0 1 180px;">
                             <label class="form-label">Consciência</label>
                             <select name="awareness_level" class="form-select">
                                 <option value="">Todos</option>
@@ -126,74 +126,82 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div>
-                            <label class="form-label">Nicho</label>
-                            <select name="niche" class="form-select">
-                                <option value="">Todos</option>
-                                @foreach($niches as $n)
-                                    <option value="{{ $n }}" {{ $nicheFilter == $n ? 'selected' : '' }}>{{ $n }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label">DDD</label>
-                            <select name="ddd" class="form-select">
-                                <option value="">Todos</option>
-                                @foreach($ddds as $d)
-                                    <option value="{{ $d }}" {{ $dddFilter == $d ? 'selected' : '' }}>({{ $d }})</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label">Presença digital</label>
-                            <select name="website_type" class="form-select">
-                                <option value="">Qualquer</option>
-                                <option value="no_or_generic" {{ $websiteTypeFilter === 'no_or_generic' ? 'selected' : '' }}>Sem site ou genérico</option>
-                                <option value="none" {{ $websiteTypeFilter === 'none' ? 'selected' : '' }}>Sem website</option>
-                                <option value="generic" {{ $websiteTypeFilter === 'generic' ? 'selected' : '' }}>Genérico</option>
-                                <option value="custom" {{ $websiteTypeFilter === 'custom' ? 'selected' : '' }}>Site próprio</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label">Status no funil</label>
-                            <select name="prospecting_status" class="form-select">
-                                <option value="">Todas</option>
-                                @foreach(['sem_contato'=>'Sem contato','contato_inicial'=>'Contato inicial','respondeu'=>'Respondeu','processando'=>'Processando','interesse'=>'Interesse','proposta_enviada'=>'Proposta enviada','fechado'=>'Fechado'] as $sk => $sl)
-                                    <option value="{{ $sk }}" {{ $statusFilter === $sk ? 'selected' : '' }}>{{ $sl }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label">Página gerada</label>
-                            <select name="has_page" class="form-select">
-                                <option value="">Indiferente</option>
-                                <option value="yes" {{ $hasPageFilter === 'yes' ? 'selected' : '' }}>Já possui LP</option>
-                                <option value="no" {{ $hasPageFilter === 'no' ? 'selected' : '' }}>Sem LP</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label">Contatos</label>
-                            <select name="contact_filter" class="form-select">
-                                <option value="">Qualquer</option>
-                                <option value="has_phone" {{ $contactFilter === 'has_phone' ? 'selected' : '' }}>Com telefone</option>
-                                <option value="has_email" {{ $contactFilter === 'has_email' ? 'selected' : '' }}>Com e-mail</option>
-                                <option value="both" {{ $contactFilter === 'both' ? 'selected' : '' }}>Telefone + e-mail</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label">Score mínimo</label>
-                            <input type="number" name="aqc_min" class="form-control" min="0" max="100" placeholder="0" value="{{ $aqcMinFilter }}">
-                        </div>
-                        <div>
-                            <label class="form-label">Score máximo</label>
-                            <input type="number" name="aqc_max" class="form-control" min="0" max="100" placeholder="100" value="{{ $aqcMaxFilter }}">
-                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm" style="flex:0 0 auto;">
+                            <i class="fas fa-filter"></i> Aplicar
+                        </button>
                     </div>
 
-                    <div class="toolbar-actions">
-                        <a href="{{ route('admin.leads') }}" class="btn btn-secondary btn-sm"><i class="fas fa-rotate-left"></i> Limpar filtros</a>
-                        <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-filter"></i> Aplicar filtros</button>
-                    </div>
+                    <details class="filter-more" {{ ($nicheFilter || $dddFilter || $websiteTypeFilter || $statusFilter || $hasPageFilter || $contactFilter || $aqcMinFilter || $aqcMaxFilter) ? 'open' : '' }}>
+                        <summary>Mais filtros <span>nicho · DDD · presença digital · funil · LP · contatos · score</span></summary>
+                        <div class="toolbar-grid" style="margin-top:0.85rem;">
+                            <div>
+                                <label class="form-label">Nicho</label>
+                                <select name="niche" class="form-select">
+                                    <option value="">Todos</option>
+                                    @foreach($niches as $n)
+                                        <option value="{{ $n }}" {{ $nicheFilter == $n ? 'selected' : '' }}>{{ $n }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">DDD</label>
+                                <select name="ddd" class="form-select">
+                                    <option value="">Todos</option>
+                                    @foreach($ddds as $d)
+                                        <option value="{{ $d }}" {{ $dddFilter == $d ? 'selected' : '' }}>({{ $d }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Presença digital</label>
+                                <select name="website_type" class="form-select">
+                                    <option value="">Qualquer</option>
+                                    <option value="no_or_generic" {{ $websiteTypeFilter === 'no_or_generic' ? 'selected' : '' }}>Sem site ou genérico</option>
+                                    <option value="none" {{ $websiteTypeFilter === 'none' ? 'selected' : '' }}>Sem website</option>
+                                    <option value="generic" {{ $websiteTypeFilter === 'generic' ? 'selected' : '' }}>Genérico</option>
+                                    <option value="custom" {{ $websiteTypeFilter === 'custom' ? 'selected' : '' }}>Site próprio</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Status no funil</label>
+                                <select name="prospecting_status" class="form-select">
+                                    <option value="">Todas</option>
+                                    @foreach(['sem_contato'=>'Sem contato','contato_inicial'=>'Contato inicial','respondeu'=>'Respondeu','processando'=>'Processando','interesse'=>'Interesse','proposta_enviada'=>'Proposta enviada','fechado'=>'Fechado'] as $sk => $sl)
+                                        <option value="{{ $sk }}" {{ $statusFilter === $sk ? 'selected' : '' }}>{{ $sl }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Página gerada</label>
+                                <select name="has_page" class="form-select">
+                                    <option value="">Indiferente</option>
+                                    <option value="yes" {{ $hasPageFilter === 'yes' ? 'selected' : '' }}>Já possui LP</option>
+                                    <option value="no" {{ $hasPageFilter === 'no' ? 'selected' : '' }}>Sem LP</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Contatos</label>
+                                <select name="contact_filter" class="form-select">
+                                    <option value="">Qualquer</option>
+                                    <option value="has_phone" {{ $contactFilter === 'has_phone' ? 'selected' : '' }}>Com telefone</option>
+                                    <option value="has_email" {{ $contactFilter === 'has_email' ? 'selected' : '' }}>Com e-mail</option>
+                                    <option value="both" {{ $contactFilter === 'both' ? 'selected' : '' }}>Telefone + e-mail</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Score mínimo</label>
+                                <input type="number" name="aqc_min" class="form-control" min="0" max="100" placeholder="0" value="{{ $aqcMinFilter }}">
+                            </div>
+                            <div>
+                                <label class="form-label">Score máximo</label>
+                                <input type="number" name="aqc_max" class="form-control" min="0" max="100" placeholder="100" value="{{ $aqcMaxFilter }}">
+                            </div>
+                        </div>
+                        <div class="toolbar-actions" style="margin-top:0.8rem;">
+                            <a href="{{ route('admin.leads') }}" class="btn btn-ghost btn-sm"><i class="fas fa-rotate-left"></i> Limpar filtros</a>
+                            <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-filter"></i> Aplicar filtros</button>
+                        </div>
+                    </details>
                 </form>
             </section>
 
@@ -300,7 +308,7 @@
             </section>
         </div>
 
-        <aside class="workspace-aside" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1rem;">
+        <aside class="leads-aside">
             <section class="surface" id="duplicatesPanel">
                 <div class="surface-head">
                     <div>
@@ -343,24 +351,16 @@
             <section class="surface">
                 <div class="surface-head">
                     <div>
-                        <span class="surface-kicker">Próximos passos</span>
-                        <h3>Operar a base</h3>
+                        <span class="surface-kicker">Transparência</span>
+                        <h3>Como o score nasce</h3>
                     </div>
                 </div>
-                <div class="list-stack">
-                    <a href="{{ route('admin.capture') }}" class="list-row">
-                        <div class="list-row-main"><strong>Captar mais leads</strong><span>Varredura por nicho e região</span></div>
-                        <i class="fas fa-arrow-right" style="color:var(--accent);"></i>
-                    </a>
-                    <a href="{{ route('admin.prospecting') }}" class="list-row">
-                        <div class="list-row-main"><strong>Abrir o funil</strong><span>Trabalhar os leads priorizados</span></div>
-                        <i class="fas fa-arrow-right" style="color:var(--accent);"></i>
-                    </a>
-                    <a href="{{ route('admin.page-generator') }}" class="list-row">
-                        <div class="list-row-main"><strong>Gerar uma página</strong><span>Criar presença digital para o lead</span></div>
-                        <i class="fas fa-arrow-right" style="color:var(--accent);"></i>
-                    </a>
-                </div>
+                <ul style="list-style:none; display:flex; flex-direction:column; gap:0.7rem; font-size:0.75rem; color:var(--text-secondary); line-height:1.5;">
+                    <li style="display:flex; gap:0.55rem;"><i class="fas fa-circle" style="font-size:0.32rem; color:var(--accent); margin-top:0.45rem;"></i><span>Presença digital fraca soma pontos: sem site ou site genérico é oportunidade.</span></li>
+                    <li style="display:flex; gap:0.55rem;"><i class="fas fa-circle" style="font-size:0.32rem; color:var(--accent); margin-top:0.45rem;"></i><span>Contato verificável soma pontos: telefone e e-mail válidos pesam na prioridade.</span></li>
+                    <li style="display:flex; gap:0.55rem;"><i class="fas fa-circle" style="font-size:0.32rem; color:var(--accent); margin-top:0.45rem;"></i><span>Avaliação e volume de reviews ajustam o AQC e a confiança do perfil.</span></li>
+                    <li style="display:flex; gap:0.55rem;"><i class="fas fa-circle" style="font-size:0.32rem; color:var(--accent); margin-top:0.45rem;"></i><span>Tier S e A entram na fila prioritária do funil automaticamente.</span></li>
+                </ul>
             </section>
         </aside>
     </div>

@@ -112,11 +112,8 @@
                     <a href="{{ route('admin.prospecting') }}" class="btn btn-primary">
                         <i class="fas fa-columns"></i> Trabalhar o funil
                     </a>
-                    <a href="{{ route('admin.capture') }}" class="btn btn-secondary">
+                    <a href="{{ route('admin.capture') }}" class="btn btn-ghost">
                         <i class="fas fa-satellite-dish"></i> Nova captação
-                    </a>
-                    <a href="{{ route('admin.page-generator') }}" class="btn btn-ghost">
-                        <i class="fas fa-wand-magic-sparkles"></i> Gerar página
                     </a>
                 </div>
             </div>
@@ -423,40 +420,23 @@
             </div>
         </section>
 
-        <!-- Quick actions -->
-        <section class="panel">
-            <div class="panel-head">
+        <section class="surface raised" style="padding: 1.5rem 1.7rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;">
                 <div>
-                    <h3 class="panel-title"><i class="fas fa-bolt"></i> Próximos movimentos</h3>
-                    <p class="panel-sub">Atalhos para as ações que mais movem a receita.</p>
+                    <span class="surface-kicker">O método</span>
+                    <h3 style="font-family: var(--font-display); font-size: 1.7rem; font-weight: 400; letter-spacing: -0.02em; margin-top: 0.35rem;">Um sistema, cinco movimentos.</h3>
                 </div>
-            </div>
-
-            <div class="quick-grid">
-                <a href="{{ route('admin.capture') }}" class="quick-card">
-                    <span class="quick-icon"><i class="fas fa-satellite-dish"></i></span>
-                    <strong>Captar novos leads</strong>
-                    <span>Varra um nicho, enriqueça contatos e alimente a base com score.</span>
-                    <i class="fas fa-arrow-right"></i>
-                </a>
-                <a href="{{ route('admin.page-generator') }}" class="quick-card">
-                    <span class="quick-icon"><i class="fas fa-wand-magic-sparkles"></i></span>
-                    <strong>Gerar presença digital</strong>
-                    <span>Crie uma prévia real do novo site do cliente em segundos.</span>
-                    <i class="fas fa-arrow-right"></i>
-                </a>
-                <a href="{{ route('admin.prospecting') }}" class="quick-card">
-                    <span class="quick-icon"><i class="fas fa-columns"></i></span>
-                    <strong>Trabalhar o funil</strong>
-                    <span>Abra o kanban, dispare a abordagem certa e avance as etapas.</span>
-                    <i class="fas fa-arrow-right"></i>
-                </a>
-                <a href="{{ route('admin.training') }}" class="quick-card">
-                    <span class="quick-icon"><i class="fas fa-graduation-cap"></i></span>
-                    <strong>Evoluir no treinamento</strong>
-                    <span>Ganhe XP, suba de patente e domine o método comercial.</span>
-                    <i class="fas fa-arrow-right"></i>
-                </a>
+                <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-secondary);">
+                    <span>Captar</span>
+                    <i class="fas fa-arrow-right" style="font-size: 0.55rem; color: var(--accent);"></i>
+                    <span>Ranquear</span>
+                    <i class="fas fa-arrow-right" style="font-size: 0.55rem; color: var(--accent);"></i>
+                    <span>Gerar presença</span>
+                    <i class="fas fa-arrow-right" style="font-size: 0.55rem; color: var(--accent);"></i>
+                    <span>Prospectar</span>
+                    <i class="fas fa-arrow-right" style="font-size: 0.55rem; color: var(--accent);"></i>
+                    <strong style="color: var(--accent);">Fechar</strong>
+                </div>
             </div>
         </section>
     </div>

@@ -2,11 +2,11 @@
 
 @section('title', 'Captação de Leads')
 @section('header_title', 'Captação de Leads')
-@section('header_subtitle', 'Etapa 1 da Jornada · Busque empresas reais, elimine duplicatas automaticamente e calcule Score + Nível de Consciência.')
+@section('header_subtitle', 'Varredura guiada no Google Places, deduplicação multi-chave e enriquecimento com Score + Nível de Consciência.')
 
 @section('header_actions')
-    <a href="{{ route('admin.leads') }}" class="btn btn-secondary btn-sm">
-        <i class="fas fa-ranking-star"></i> Ir para Ranking & Base
+    <a href="{{ route('admin.search-history') }}" class="btn btn-ghost btn-sm">
+        <i class="fas fa-clock-rotate-left"></i> Histórico de buscas
     </a>
 @endsection
 
@@ -15,141 +15,177 @@
     @if(!$mapsConfigured)
         <div class="alert alert-warning">
             <i class="fas fa-triangle-exclamation"></i>
-            <div><strong>Modo Demonstração (Mock):</strong> Nenhuma `GOOGLE_MAPS_API_KEY` configurada no `.env`. O sistema usará leads de exemplo para testes.</div>
+            <div><strong>Modo Demonstração (Mock):</strong> Nenhuma <code>GOOGLE_MAPS_API_KEY</code> configurada no <code>.env</code>. O sistema usará leads de exemplo para testes.</div>
         </div>
     @endif
 
-    <div class="split-workspace capture-grid">
-        <!-- Left: Real-time Extractor -->
-        <section class="surface glass">
-            <div class="card-head">
-                <div>
-                    <h3 class="card-title"><i class="fas fa-satellite-dish" style="color: var(--primary);"></i> Varredura em Tempo Real</h3>
-                    <p class="card-subtitle">Compatível com Google Places API (New) e Legacy · Deduplicação multi-chave ativa.</p>
-                </div>
-                <span class="badge badge-primary">Etapa 1 de 5</span>
-            </div>
+    <div class="capture-stage">
+        <section class="capture-console">
+            <div class="capture-radar" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 
-            <div id="setupContainer">
-                <div class="form-group">
-                    <label class="form-label" for="search_query">Termo de Pesquisa (Nicho + Cidade/Bairro) *</label>
+            <div class="capture-eyebrow">Radar de captação · Google Places API</div>
+            <h2 class="capture-title">Encontre as empresas que <em>importam</em>.</h2>
+            <p class="capture-sub">
+                Diga o nicho e a região. O radar varre os estabelecimentos reais, descarta o que já está na base,
+                extrai e-mail e devolve cada lead com Score, Tier e Nível de Consciência.
+            </p>
+
+            <div id="setupContainer" class="capture-form">
+                <div class="capture-field-main">
+                    <label class="capture-field-label" for="search_query">Nicho + cidade / bairro</label>
                     <input type="text" id="search_query" class="form-control" placeholder="Ex: clínicas odontológicas em Campinas, SP" required>
                 </div>
 
-                <div class="grid-2" style="gap: 0.85rem; margin-bottom: 1rem;">
+                <div class="capture-options">
                     <div>
-                        <label class="form-label" for="limit_results">Meta de Novos Leads</label>
+                        <label class="capture-field-label" for="limit_results">Meta de novos leads</label>
                         <select id="limit_results" class="form-select">
-                            <option value="5">5 novos leads</option>
-                            <option value="10">10 novos leads</option>
-                            <option value="20" selected>20 novos leads</option>
-                            <option value="50">50 novos leads</option>
-                            <option value="100">100 novos leads</option>
+                            <option value="5">5 leads</option>
+                            <option value="10">10 leads</option>
+                            <option value="20" selected>20 leads</option>
+                            <option value="50">50 leads</option>
+                            <option value="100">100 leads</option>
                         </select>
                     </div>
                     <div>
-                        <label class="form-label" for="delay_sec">Intervalo entre Processamentos</label>
+                        <label class="capture-field-label" for="delay_sec">Intervalo</label>
                         <select id="delay_sec" class="form-select">
-                            <option value="500">0.5s (Rápido)</option>
-                            <option value="1000" selected>1.0s (Recomendado)</option>
-                            <option value="2000">2.0s (Seguro)</option>
+                            <option value="500">0.5s · rápido</option>
+                            <option value="1000" selected>1.0s · recomendado</option>
+                            <option value="2000">2.0s · seguro</option>
                         </select>
                     </div>
-                </div>
-
-                <div class="grid-2" style="gap: 0.85rem; margin-bottom: 1.15rem;">
                     <div>
-                        <label class="form-label" for="search_location">Coordenadas (Opcional · Lat,Lng)</label>
+                        <label class="capture-field-label" for="search_location">Coordenadas (lat,lng)</label>
                         <input type="text" id="search_location" class="form-control" placeholder="-23.550520,-46.633308">
                     </div>
                     <div>
-                        <label class="form-label" for="search_radius">Raio em Metros (Opcional)</label>
+                        <label class="capture-field-label" for="search_radius">Raio (metros)</label>
                         <input type="number" id="search_radius" class="form-control" placeholder="5000" step="100">
                     </div>
                 </div>
 
-                <div class="alert alert-info" style="font-size: 0.82rem; margin-bottom: 1.15rem;">
-                    <i class="fas fa-shield-halved"></i>
-                    <span>Cada empresa encontrada passa por verificação de duplicata (Place ID, telefone, domínio e nome+DDD), extração de e-mail e cálculo automático de <strong>Score</strong> e <strong>Nível de Consciência</strong>.</span>
+                <div class="capture-launch">
+                    <button type="button" id="startExtractionBtn" class="btn btn-primary" onclick="startExtraction()">
+                        <i class="fas fa-play"></i> Iniciar varredura
+                    </button>
+                    <span class="capture-launch-note">
+                        <i class="fas fa-shield-halved"></i>
+                        Deduplicação por Place ID, telefone, domínio e nome + DDD
+                    </span>
                 </div>
-
-                <button type="button" id="startExtractionBtn" class="btn btn-primary" style="width: 100%; padding: 0.85rem;" onclick="startExtraction()">
-                    <i class="fas fa-play"></i> Iniciar Captação Guiada
-                </button>
             </div>
 
             <div id="progressContainer" style="display: none;">
-                <div id="radarAnimation" class="radar" style="margin-bottom: 1.25rem;"></div>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
-                    <span id="extractionStatusText" style="font-size: 0.88rem; font-weight: 700; color: var(--accent);">Inicializando...</span>
-                    <span id="extractionPercent" style="font-size: 0.92rem; font-weight: 800;">0%</span>
+                <div class="capture-progress-head">
+                    <div>
+                        <div class="capture-field-label">Varredura em andamento</div>
+                        <div id="radarAnimation" class="radar" style="width:48px; height:48px; margin:0.5rem 0;"></div>
+                        <div id="extractionStatusText" class="status">Inicializando...</div>
+                    </div>
+                    <div id="extractionPercent" class="pct">0%</div>
                 </div>
 
                 <div class="aqc-meter" style="height: 10px; margin-bottom: 1rem;">
                     <div id="extractionProgressBar" class="aqc-fill" style="width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent));"></div>
                 </div>
 
-                <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem;">
+                <div style="display: flex; gap: 0.75rem; justify-content: flex-start; flex-wrap: wrap; margin-bottom: 1rem;">
                     <span class="badge badge-success">Salvos: <strong id="liveSaved">0</strong></span>
                     <span class="badge badge-warning">Duplicatas: <strong id="liveDuplicates">0</strong></span>
                     <span class="badge badge-danger">Falhas: <strong id="liveErrors">0</strong></span>
                 </div>
 
-                <div id="logConsole" class="console-ui" style="height: 210px; overflow-y: auto; padding: 0.85rem; margin-bottom: 1rem;"></div>
+                <div id="logConsole" class="console-ui" style="height: 240px; overflow-y: auto; padding: 0.9rem; margin-bottom: 1rem;"></div>
 
                 <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
                     <button type="button" id="stopScanBtn" class="btn btn-danger btn-sm" style="flex:1;" onclick="stopExtraction()">
-                        <i class="fas fa-stop"></i> Interromper Varredura
+                        <i class="fas fa-stop"></i> Interromper varredura
                     </button>
                     <button type="button" id="closeConsoleBtn" class="btn btn-secondary" style="display:none; flex:1;" onclick="resetExtractionUI()">
-                        <i class="fas fa-rotate"></i> Nova Busca
+                        <i class="fas fa-rotate"></i> Nova busca
                     </button>
                     <a href="{{ route('admin.leads') }}" id="viewLeadsBtn" class="btn btn-primary" style="display:none; flex:1;">
-                        <i class="fas fa-arrow-right"></i> Avançar para Etapa 2 (Ranking)
+                        <i class="fas fa-arrow-right"></i> Abrir ranking da base
                     </a>
                 </div>
             </div>
         </section>
 
-        <!-- Right: Past Search Queries -->
-        <section class="surface">
-            <div class="card-head">
-                <div>
-                    <h3 class="card-title"><i class="fas fa-history" style="color: var(--accent);"></i> Pesquisas Recentes</h3>
-                    <p class="card-subtitle">Clique para filtrar ou continuar captando do mesmo nicho.</p>
+        <aside class="capture-side">
+            <section class="surface">
+                <div class="capture-log-head">
+                    <h3>Pesquisas recentes</h3>
+                    <span class="badge badge-neutral">{{ $queries->count() }}</span>
                 </div>
-            </div>
 
-            @if($queries->isEmpty())
-                <div class="empty-panel">
-                    <i class="fas fa-satellite-dish"></i>
-                    Nenhuma pesquisa realizada ainda.<br>
-                    Faça a primeira varredura para começar a alimentar a base.
-                </div>
-            @else
-                <div class="list-stack">
-                    @foreach($queries as $q)
-                        <div class="list-row">
-                            <div class="list-row-main">
-                                <a href="{{ route('admin.leads', ['query_filter' => $q->search_query]) }}" style="color:var(--text-primary);">
-                                    <strong>{{ $q->search_query }}</strong>
-                                </a>
-                                <span>{{ $q->count }} leads · {{ $q->phone_count }} fones · {{ $q->email_count }} e-mails</span>
+                @if($queries->isEmpty())
+                    <div class="empty-panel">
+                        <i class="fas fa-satellite-dish"></i>
+                        Nenhuma pesquisa ainda.<br>
+                        Faça a primeira varredura para começar a alimentar a base.
+                    </div>
+                @else
+                    <div class="log-list">
+                        @foreach($queries as $q)
+                            <div class="log-item">
+                                <div class="log-item-body">
+                                    <a href="{{ route('admin.leads', ['query_filter' => $q->search_query]) }}" title="{{ $q->search_query }}">{{ $q->search_query }}</a>
+                                    <span>{{ $q->count }} leads · {{ $q->phone_count }} fones · {{ $q->email_count }} e-mails</span>
+                                </div>
+                                <div class="log-item-actions">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="repeatSearch('{{ addslashes($q->search_query) }}')" title="Repetir busca">
+                                        <i class="fas fa-rotate-right"></i>
+                                    </button>
+                                    <form action="{{ route('admin.leads.destroy-query') }}" method="POST" class="secure-delete-form" style="margin:0;">
+                                        @csrf
+                                        <input type="hidden" name="query" value="{{ $q->search_query }}">
+                                        <button type="submit" class="btn btn-danger btn-sm" title="Remover pesquisa"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </div>
                             </div>
-                            <div class="list-row-side" style="display:flex; gap:0.35rem; align-items:center;">
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="repeatSearch('{{ addslashes($q->search_query) }}')">Repetir</button>
-                                <form action="{{ route('admin.leads.destroy-query') }}" method="POST" class="secure-delete-form" style="margin:0;">
-                                    @csrf
-                                    <input type="hidden" name="query" value="{{ $q->search_query }}">
-                                    <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
-                                </form>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
-        </section>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+
+            <section class="surface raised">
+                <span class="surface-kicker">Próximo movimento</span>
+                <h3 style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 400; margin: 0.35rem 0 0.5rem; line-height: 1.1;">
+                    A base cresceu. <em style="color: var(--accent);">Agora ranqueie.</em>
+                </h3>
+                <p style="font-size: 0.76rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1rem;">
+                    Cada lead capturado já entra com Score, Tier e Nível de Consciência calculados. Abra o ranking para decidir quem atacar primeiro.
+                </p>
+                <a href="{{ route('admin.leads') }}" class="btn btn-primary btn-sm" style="width:100%;">
+                    <i class="fas fa-ranking-star"></i> Abrir Ranking & Base
+                </a>
+            </section>
+        </aside>
+    </div>
+
+    <div class="capture-method">
+        <div class="method-step">
+            <span class="method-num">01</span>
+            <div class="method-copy">
+                <strong>Varredura cirúrgica</strong>
+                <span>Consulta o Google Places por nicho e região, página a página, até bater a meta.</span>
+            </div>
+        </div>
+        <div class="method-step">
+            <span class="method-num">02</span>
+            <div class="method-copy">
+                <strong>Enriquecimento automático</strong>
+                <span>Extrai telefone, site e e-mail, e descarta duplicatas por quatro chaves independentes.</span>
+            </div>
+        </div>
+        <div class="method-step">
+            <span class="method-num">03</span>
+            <div class="method-copy">
+                <strong>Score & consciência</strong>
+                <span>Classifica cada empresa por potencial comercial e maturidade digital antes de salvar.</span>
+            </div>
+        </div>
     </div>
 </div>
 @endsection
@@ -191,12 +227,15 @@
         radar.className = 'radar';
         radar.innerHTML = '';
         radar.removeAttribute('style');
-        radar.style.marginBottom = '1.25rem';
+        radar.style.width = '48px';
+        radar.style.height = '48px';
+        radar.style.margin = '0.5rem 0';
     }
 
     function repeatSearch(query) {
         document.getElementById('search_query').value = query;
         document.getElementById('search_query').focus();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     async function startExtraction() {
@@ -322,7 +361,7 @@
         document.getElementById('stopScanBtn').style.display = 'none';
         const radar = document.getElementById('radarAnimation');
         radar.className = '';
-        radar.style.cssText = 'width:84px; height:84px; border-radius:50%; background:var(--success); color:#0C150D; display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 1.25rem;';
+        radar.style.cssText = 'width:64px; height:64px; border-radius:50%; background:var(--success); color:#0C150D; display:flex; align-items:center; justify-content:center; font-size:1.6rem; margin:0.6rem 0;';
         radar.innerHTML = '<i class="fas fa-check"></i>';
         addLog(`=== CONCLUÍDO: ${saved} novos | ${duplicates} duplicatas | ${errors} falhas ===`, 'success');
         document.getElementById('closeConsoleBtn').style.display = 'inline-flex';

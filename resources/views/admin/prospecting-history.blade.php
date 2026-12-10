@@ -5,42 +5,78 @@
 @section('header_subtitle', 'Linha do tempo completa de contatos WhatsApp, mudanças de funil e movimentações contratuais.')
 
 @section('header_actions')
-    <a href="{{ route('admin.prospecting') }}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Voltar ao Kanban</a>
+    <a href="{{ route('admin.prospecting') }}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-left"></i> Voltar ao Kanban</a>
 @endsection
 
 @section('content')
 <div class="page-stack">
-    <div class="card surface">
-        @if($activities->isEmpty())
-            <div style="text-align: center; padding: 3rem 1rem; color: var(--text-secondary);">
-                Nenhuma movimentação registrada ainda.
+    @if($activities->isEmpty())
+        <div class="logbook-empty">
+            <div class="logbook-empty-copy">
+                <span class="surface-kicker">Logbook · prospecção</span>
+                <h2>Nenhuma movimentação <em>registrada</em>.</h2>
+                <p>
+                    Cada contato enviado, cada card movido no funil e cada contrato gerado vira um registro aqui.
+                    A linha do tempo é a memória comercial da operação.
+                </p>
+                <a href="{{ route('admin.prospecting') }}" class="btn btn-primary">
+                    <i class="fas fa-columns"></i> Abrir o Kanban
+                </a>
             </div>
-        @else
-            <div style="max-width: 820px; margin: 0 auto; border-left: 2px solid var(--border-strong); padding-left: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+            <div class="logbook-empty-side">
+                <div class="logbook-fact">
+                    <span class="method-num">01</span>
+                    <div><strong>Contatos</strong><span>Mensagens WhatsApp disparadas por lead.</span></div>
+                </div>
+                <div class="logbook-fact">
+                    <span class="method-num">02</span>
+                    <div><strong>Mudanças de fase</strong><span>Quando um card avança ou recua no funil.</span></div>
+                </div>
+                <div class="logbook-fact">
+                    <span class="method-num">03</span>
+                    <div><strong>Contratos</strong><span>Propostas criadas e minutas geradas.</span></div>
+                </div>
+            </div>
+        </div>
+    @else
+        <section class="surface">
+            <div class="surface-head">
+                <div>
+                    <span class="surface-kicker">Logbook</span>
+                    <h3>Linha do tempo da operação</h3>
+                    <p class="surface-sub">Exibindo {{ $activities->firstItem() }} a {{ $activities->lastItem() }} de {{ $activities->total() }} registros.</p>
+                </div>
+                <span class="badge badge-neutral">{{ $activities->total() }} eventos</span>
+            </div>
+
+            <div class="activity-timeline">
                 @foreach($activities as $act)
                     @php
-                        $dotColor = str_contains($act->description, 'WhatsApp') ? '#86B08A' : (str_contains($act->description, 'Financeira') ? '#E0A23E' : '#C8794A');
+                        $dotColor = str_contains($act->description, 'WhatsApp')
+                            ? 'var(--success)'
+                            : (str_contains($act->description, 'Financeira') || str_contains($act->description, 'Contrato')
+                                ? 'var(--warning)'
+                                : 'var(--primary)');
                     @endphp
-                    <div style="position: relative; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem 1.15rem;">
-                        <span style="position: absolute; left: -1.92rem; top: 1.15rem; width: 12px; height: 12px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--bg-main);"></span>
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.35rem;">
+                    <div class="activity-item" style="--dot: {{ $dotColor }};">
+                        <div class="activity-head">
                             @if($act->lead)
-                                <button type="button" onclick="openUnifiedPanel({{ $act->lead->id }})" style="background:none; border:none; padding:0; color:var(--text-primary); font-weight:700; font-size:0.95rem; cursor:pointer;">
+                                <button type="button" class="activity-lead" onclick="openUnifiedPanel({{ $act->lead->id }})">
                                     {{ $act->lead->name }}
                                 </button>
                             @else
-                                <span style="color:var(--danger); font-weight:700;">Lead Removido</span>
+                                <span style="color:var(--danger); font-weight:700;">Lead removido</span>
                             @endif
-                            <span style="font-size:0.76rem; color:var(--text-muted);">{{ $act->created_at->format('d/m/Y H:i') }} · {{ $act->created_at->diffForHumans() }}</span>
+                            <span class="activity-time">{{ $act->created_at->format('d/m/Y H:i') }} · {{ $act->created_at->diffForHumans() }}</span>
                         </div>
-                        <p style="font-size:0.88rem; color:var(--text-secondary); margin:0;">{{ $act->description }}</p>
+                        <p class="activity-desc">{{ $act->description }}</p>
                     </div>
                 @endforeach
             </div>
 
-            <div class="pagination-container" style="max-width: 820px; margin: 1.5rem auto 0;">
-                <div style="font-size: 0.84rem; color: var(--text-secondary);">
-                    Exibindo {{ $activities->firstItem() }} a {{ $activities->lastItem() }} de {{ $activities->total() }} registros
+            <div class="pagination-container" style="max-width: 900px; margin-top: 1.25rem;">
+                <div style="font-size: 0.78rem; color: var(--text-secondary);">
+                    Página {{ $activities->currentPage() }} de {{ $activities->lastPage() }}
                 </div>
                 <div style="display: flex; gap: 0.5rem;">
                     @if($activities->onFirstPage())
@@ -55,7 +91,7 @@
                     @endif
                 </div>
             </div>
-        @endif
-    </div>
+        </section>
+    @endif
 </div>
 @endsection
