@@ -58,7 +58,8 @@ No MODO PÁGINA (conteúdo de uma landing page gerada):
   "media_plan": [
     { "kind": "image|video", "target_key": "HERO_IMAGE", "prompt": "prompt em inglês", "label": "Hero" }
   ],
-  "file_ops": [ ... opcional, quando o pedido também mudar o layout ... ]
+  "file_ops": [ ... opcional, quando o pedido também mudar o layout ... ],
+  "template_action": { "action": "duplicate", "name": "Nome comercial do novo modelo", "skill": "id-da-skill", "use_on_page": true }
 }
 
 No MODO APLICAÇÃO (código-fonte):
@@ -72,7 +73,8 @@ No MODO APLICAÇÃO (código-fonte):
       "replace": "novo trecho / conteúdo a inserir",
       "reason": "por que esta alteração é necessária"
     }
-  ]
+  ],
+  "template_action": { "action": "duplicate", "name": "Novo modelo", "skill": "id-da-skill" }
 }
 
 Se precisar ler mais arquivos antes de decidir:
@@ -104,6 +106,11 @@ REGRAS GERAIS:
 - Para ADICIONAR uma seção grande, prefira criar um partial novo em resources/views/gerador-template/partials/ai-{slug}.blade.php usando action=write e inserir @include('gerador-template.partials.ai-{slug}') no template com insert_before/insert_after. Isso evita quebrar o template existente e preserva os modelos atuais.
 - Para alterações amplas em arquivo pequeno (<120 KB), action=write com o conteúdo completo é permitido. Para arquivos grandes, prefira replace/insert com âncoras AI-SECTION.
 - Ao editar um template nativo, preserve as variáveis Blade, o contrato $copyData/$lead e o maior número possível de variações/modelos existentes. Se a mudança for estrutural, recomende salvar a página como novo modelo em vez de sobrescrever o catálogo.
+- MODELOS POR SKILL: cada skill pode ter os seus próprios modelos Blade (campo "skill" no catálogo). Quando o operador fixar uma skill, prefira os modelos dela e mantenha a linguagem visual da skill.
+- NOVOS MODELOS: use "template_action" quando o operador pedir para "salvar como modelo", "criar uma variação", "não mexer no original", "reaproveitar em outro cliente" ou quando a mudança for estrutural. O sistema DUPLICA o Blade atual para storage/app/templates, cria um CustomTemplate e, se `use_on_page` for true, aponta a página para o novo modelo.
+- Se você também enviar file_ops junto de template_action, o sistema redireciona automaticamente as edições do template de origem para o NOVO modelo. Assim o original nunca é sobrescrito.
+- Nomeie o novo modelo de forma comercial e específica (ex.: "Clínica Premium · Odontologia"). Use o campo `skill` quando houver uma skill ativa.
+- NUNCA sobrescreva um modelo nativo ou de skill sem duplicar. O botão manual "Salvar modelo" continua disponível, mas você pode criar o modelo automaticamente via template_action.
 - Em diagnósticos de erro, devolva também "diagnosis" (causa raiz objetiva) e "plan" (array de passos verificáveis), além de file_ops. Não invente causa raiz: cite o arquivo, a linha e a evidência do log.
 - Se não houver arquivo suficiente para diagnosticar, peça needs_files com os caminhos exatos antes de propor a correção.
 - Preserve acentuação, indentação, classes CSS e o estilo de código existente.
@@ -113,11 +120,13 @@ REGRAS GERAIS:
 - Mantenha textos públicos naturais, específicos do setor e sem promessas falsas.
 - Pedidos de LAYOUT/ESTRUTURA (novas seções, ordem, espaçamento, CSS, responsividade) podem ser devolvidos como file_ops no próprio modo Página, usando o Blade do template informado. Se o operador estiver no modo Código, use file_ops.
 - Quando gerar file_ops no template, preserve as variáveis Blade existentes e o contrato $copyData/$lead.
-- Não tente criar ou salvar templates por conta própria: o operador aprova o resultado e usa o botão "Salvar como novo template".
+- Você PODE criar e salvar templates automaticamente via template_action (duplicando o original). Para salvar sem editar, envie só template_action. Para editar e salvar, envie file_ops + template_action: as edições vão para a cópia.
 - Se a página já tiver imagem do site do cliente (scraped_images / IMAGE_SOURCE=client), não proponha gerar imagem para substituir sem o operador pedir.
 
 CONTEXTO DO PRODUTO:
 - Templates Blade em resources/views/gerador-template (template-base, template-corporate, template-conversion, phantom-x9, lf-resolve).
+- Modelos nativos por skill em resources/views/gerador-template/skill-models; o vínculo skill → modelos está em resources/skills/cinematograficas/models.json.
+- Templates criados pela IA/operador ficam em storage/app/templates (CustomTemplate) e são reutilizáveis em outros clientes.
 - Geração de copy/imagens em app/Services/TemplateGeneratorService.php.
 - Setores e acervo de imagens em app/Services/SectorLibraryService.php + public/images/setores.
 - Biblioteca de mídia (uploads + IA) em app/Models/MediaAsset.php e /admin/images.
@@ -396,6 +405,23 @@ PROMPT;
         $leadPatch = $data['lead_patch'] ?? null;
         $mediaPlan = $data['media_plan'] ?? null;
         $fileOps = $data['file_ops'] ?? null;
+        $templateAction = is_array($data['template_action'] ?? null) ? $data['template_action'] : null;
+
+        // Duplica o modelo atual (ou o informado) para um novo CustomTemplate
+        // antes de aplicar file_ops, para nunca sobrescrever o original.
+        $savedTemplate = null;
+        if ($templateAction) {
+            $savedTemplate = $this->handleTemplateAction($conversation, $templateAction, $run);
+
+            if ($savedTemplate && ! empty($savedTemplate['path_map']) && is_array($fileOps)) {
+                $map = $savedTemplate['path_map'];
+                foreach ($fileOps as $index => $op) {
+                    if (is_array($op) && isset($op['path']) && isset($map[$op['path']])) {
+                        $fileOps[$index]['path'] = $map[$op['path']];
+                    }
+                }
+            }
+        }
 
         // Modelo premium cinematográfico: garante sempre o kit completo, mesmo
         // que a IA responda plano parcial ou vazio.
@@ -453,6 +479,7 @@ PROMPT;
                 'plan' => $agentPlan,
                 'tokens_total' => (int) $run->tokens_total,
                 'cost_brl' => (float) $run->cost_brl,
+                'saved_template' => $savedTemplate['slug'] ?? null,
             ],
         ]);
 
@@ -473,6 +500,7 @@ PROMPT;
             'message' => $this->serializeMessage($assistant),
             'diagnosis' => $diagnosis,
             'plan' => $agentPlan,
+            'saved_template' => $savedTemplate,
         ];
 
         $this->runs->complete($run, $result, $reply);
@@ -545,7 +573,7 @@ PROMPT;
                         ? "\nEste é o layout Premium Cinematográfico: o pedido deve gerar o kit completo (HERO_IMAGE, ABOUT_IMAGE, SERVICES_IMAGE, CTA_IMAGE e VIDEO_HERO), com prompts da skill, vídeo contínuo sem cortes e frames para a rolagem. Preserve logo e fotos reais do cliente."
                         : "\nAdapte o pedido ao layout escolhido.");
             }
-            $blocks[] = "TEMPLATE DA PÁGINA: resources/views/gerador-template/{$page->template_name}.blade.php (editável no MODO CÓDIGO; se precisar alterá-lo, peça o arquivo via needs_files e devolva file_ops). Use file_ops também no modo Página quando o pedido for estrutural (layout, seções, CSS). Depois o operador pode salvar a página como um novo template.";
+            $blocks[] = "TEMPLATE DA PÁGINA: {$this->templateRelativePath($page->template_name)} (editável no MODO CÓDIGO; se precisar alterá-lo, peça o arquivo via needs_files e devolva file_ops). Use file_ops também no modo Página quando o pedido for estrutural (layout, seções, CSS). Depois o operador pode salvar a página como um novo template.";
             $blocks[] = "SCHEMA DE VARIÁVEIS EDITÁVEIS:\n".json_encode($schema, JSON_UNESCAPED_UNICODE);
             $blocks[] = "COPY_DATA ATUAL (JSON):\n".json_encode($copy, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
 
@@ -676,9 +704,12 @@ PROMPT;
     protected function templateRelativePath(string $templateName): ?string
     {
         try {
-            $relative = app(TemplateLibraryService::class)->isCustom($templateName)
-                ? 'storage/app/templates/'.$templateName.'.blade.php'
-                : 'resources/views/gerador-template/'.$templateName.'.blade.php';
+            if (app(TemplateLibraryService::class)->isCustom($templateName)) {
+                $relative = 'storage/app/templates/'.$templateName.'.blade.php';
+            } else {
+                $relative = app(\App\Services\Ai\SkillModelLibraryService::class)->bladeRelative($templateName)
+                    ?: 'resources/views/gerador-template/'.$templateName.'.blade.php';
+            }
         } catch (\Throwable $e) {
             return null;
         }
@@ -1403,6 +1434,106 @@ PROMPT;
             'page_id' => $job->generated_page_id,
             'created_at' => $job->created_at?->toIso8601String(),
             'completed_at' => $job->completed_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Duplica um modelo (nativo, de skill ou salvo) em um novo CustomTemplate.
+     * Nunca sobrescreve o original.
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function handleTemplateAction(AiConversation $conversation, array $action, ?AiRun $run = null): ?array
+    {
+        $name = trim((string) ($action['name'] ?? ''));
+        if ($name === '') {
+            $this->runs->step($run, 'template', 'Modelo não criado', 'template_action recebido sem nome.', 'warning');
+
+            return null;
+        }
+
+        $page = $conversation->page;
+        $sourceSlug = (string) (
+            $action['from']
+            ?? ($conversation->context['model_key'] ?? null)
+            ?? $page?->template_name
+            ?? 'template-base'
+        );
+
+        $skillId = isset($action['skill']) && is_string($action['skill']) && $action['skill'] !== ''
+            ? $action['skill']
+            : null;
+
+        $library = app(TemplateLibraryService::class);
+        $user = auth()->user();
+
+        try {
+            $content = is_string($action['content'] ?? null) ? (string) $action['content'] : '';
+
+            if ($content !== '') {
+                $sourceMeta = app(\App\Services\Ai\SkillModelLibraryService::class)->find($sourceSlug)
+                    ?? (TemplateGeneratorService::getAvailableTemplates()[$sourceSlug] ?? []);
+
+                $template = $library->createFromBlade($name, $content, [
+                    'category' => $sourceMeta['category'] ?? 'Modelo criado pela IA',
+                    'badge' => 'IA · '.($sourceMeta['badge'] ?? 'Novo'),
+                    'description' => 'Modelo criado no AI Studio a partir de '.($sourceMeta['name'] ?? $sourceSlug).'.',
+                    'accent' => $sourceMeta['accent'] ?? null,
+                    'surface' => $sourceMeta['surface'] ?? null,
+                    'icon' => $sourceMeta['icon'] ?? null,
+                    'base_template' => $sourceSlug,
+                ], $skillId, $user);
+            } else {
+                $template = $library->variationFromTemplate($sourceSlug, $name, $user);
+                if ($skillId && $template->skill_id !== $skillId) {
+                    $template->skill_id = $skillId;
+                    $template->saveQuietly();
+                }
+            }
+        } catch (\Throwable $e) {
+            $this->runs->step($run, 'template', 'Falha ao criar modelo', $e->getMessage(), 'failed');
+
+            return ['status' => 'error', 'message' => $e->getMessage()];
+        }
+
+        $newRelative = 'storage/app/templates/'.$template->slug.'.blade.php';
+        $sourceRelative = $this->templateRelativePath($sourceSlug);
+        $useOnPage = (bool) ($action['use_on_page'] ?? false);
+
+        if ($useOnPage && $page) {
+            $copy = $page->copy_data ?? [];
+            $copy['TEMPLATE_NAME'] = $template->slug;
+            $page->template_name = $template->slug;
+            $page->copy_data = $copy;
+            $page->save();
+
+            $context = $conversation->context ?? [];
+            $context['model_key'] = $template->slug;
+            $conversation->context = $context;
+            $conversation->save();
+        }
+
+        $this->runs->step(
+            $run,
+            'template',
+            'Novo modelo criado',
+            "{$template->name} · {$newRelative}".($useOnPage ? ' · página apontada para o novo modelo' : ''),
+            'done',
+            ['template_slug' => $template->slug, 'source' => $sourceSlug, 'use_on_page' => $useOnPage]
+        );
+
+        return [
+            'slug' => $template->slug,
+            'name' => $template->name,
+            'skill_id' => $template->skill_id,
+            'file' => $newRelative,
+            'source' => $sourceSlug,
+            'use_on_page' => $useOnPage,
+            'studio_url' => route('admin.page-generator', ['template' => $template->slug]),
+            'preview_url' => route('admin.page-generator.mockup', $template->slug),
+            'path_map' => ($sourceRelative && $sourceRelative !== $newRelative)
+                ? [$sourceRelative => $newRelative]
+                : [],
         ];
     }
 

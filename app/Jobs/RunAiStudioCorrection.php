@@ -33,6 +33,7 @@ class RunAiStudioCorrection implements ShouldQueue
             return;
         }
 
+        $previousUser = auth()->user();
         $user = $run->user_id ? User::find($run->user_id) : null;
         if ($user) {
             if ($run->tenant_id) {
@@ -49,7 +50,11 @@ class RunAiStudioCorrection implements ShouldQueue
             $runs->fail($run, $e);
             throw $e;
         } finally {
-            auth()->forgetGuards();
+            if ($previousUser) {
+                auth()->setUser($previousUser);
+            } else {
+                auth()->forgetGuards();
+            }
         }
     }
 

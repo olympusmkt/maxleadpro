@@ -20,6 +20,7 @@ use App\Services\Ai\LocalVideoService;
 use App\Services\Ai\MediaGenerationService;
 use App\Services\Ai\MediaProfileService;
 use App\Services\Ai\SkillLibraryService;
+use App\Services\Ai\SkillModelLibraryService;
 use App\Services\Ai\SnifferGapService;
 use App\Services\SectorLibraryService;
 use App\Services\TemplateGeneratorService;
@@ -81,6 +82,12 @@ class AiStudioController extends Controller
                 $website = 'https://'.ltrim($website, '/');
             }
 
+            $templateFile = $isCustom
+                ? (is_file(storage_path('app/templates/'.$p->template_name.'.blade.php'))
+                    ? 'storage/app/templates/'.$p->template_name.'.blade.php'
+                    : null)
+                : ($meta['file'] ?? 'resources/views/gerador-template/'.$p->template_name.'.blade.php');
+
             return [
                 'id' => $p->id,
                 'name' => $p->lead->name ?? ('Lead #'.$p->lead_id),
@@ -91,11 +98,8 @@ class AiStudioController extends Controller
                 'accent' => $meta['accent'] ?? '#C8794A',
                 'is_custom' => $isCustom,
                 'base_template' => $meta['base_template'] ?? $p->template_name,
-                'template_file' => $isCustom
-                    ? (is_file(storage_path('app/templates/'.$p->template_name.'.blade.php'))
-                        ? 'storage/app/templates/'.$p->template_name.'.blade.php'
-                        : null)
-                    : 'resources/views/gerador-template/'.$p->template_name.'.blade.php',
+                'template_file' => $templateFile,
+                'skill' => $meta['skill'] ?? null,
                 'sector' => SectorLibraryService::slug($p->lead->niche ?? ''),
                 'url' => route('admin.page-generator.preview', $p->id),
                 'gap_count' => count($gapReport['missing']),
@@ -111,6 +115,8 @@ class AiStudioController extends Controller
             'templates' => $templates,
             'sectorCatalog' => $sectorCatalog,
             'skills' => $this->skills->catalog(),
+            'skillModels' => app(SkillModelLibraryService::class)->allBySkill(),
+            'skillModelCatalog' => app(SkillModelLibraryService::class)->catalog(),
             'mediaStatus' => $this->media->status(),
             'projectMap' => $this->studio->projectMap(),
             'defaultFiles' => $defaultFiles,
@@ -215,6 +221,22 @@ class AiStudioController extends Controller
                 $validated['model_key'] ?? null,
                 $validated['video_key'] ?? null
             );
+
+            // Em ambiente síncrono (testes/desenvolvimento sem worker) o job já
+            // executou; devolvemos o resultado completo para facilitar o uso.
+            if (config('queue.default') === 'sync') {
+                $finished = $run->fresh(['steps']);
+                $result = is_array($finished->result) ? $finished->result : [];
+
+                return response()->json(array_merge($result, [
+                    'status' => 'success',
+                    'queued' => false,
+                    'conversation_id' => $conversation->id,
+                    'mode' => $conversation->mode,
+                    'run_id' => $finished->id,
+                    'run' => $this->runs->serializeRun($finished, false),
+                ]));
+            }
 
             return response()->json([
                 'status' => 'success',
@@ -355,6 +377,48 @@ class AiStudioController extends Controller
                 'template' => [
                     'slug' => $template->slug,
                     'name' => $template->name,
+                    'studio_url' => route('admin.page-generator', ['template' => $template->slug]),
+                    'preview_url' => route('admin.page-generator.mockup', $template->slug),
+                ],
+            ]);
+        } catch (Throwable $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function createSkillModel(Request $request)
+    {
+        $this->ensureAdmin($request);
+
+        $validated = $request->validate([
+            'source' => 'required|string|max:120',
+            'name' => 'required|string|min:3|max:120',
+            'skill' => 'nullable|string|max:80',
+        ]);
+
+        try {
+            $template = $this->library->variationFromTemplate(
+                $validated['source'],
+                $validated['name'],
+                $request->user()
+            );
+
+            $skillId = $validated['skill'] ?: null;
+            if ($skillId && $template->skill_id !== $skillId) {
+                $template->skill_id = $skillId;
+                $template->saveQuietly();
+            }
+
+            $meta = app(SkillModelLibraryService::class)->find($validated['source']);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Modelo '{$template->name}' criado a partir de ".($meta['name'] ?? $validated['source']).'.',
+                'template' => [
+                    'slug' => $template->slug,
+                    'name' => $template->name,
+                    'skill_id' => $template->skill_id,
+                    'file' => 'storage/app/templates/'.$template->slug.'.blade.php',
                     'studio_url' => route('admin.page-generator', ['template' => $template->slug]),
                     'preview_url' => route('admin.page-generator.mockup', $template->slug),
                 ],
@@ -816,6 +880,9 @@ class AiStudioController extends Controller
         $page->save();
 
         $isCustom = is_file(storage_path('app/templates/'.$key.'.blade.php'));
+        $templateFile = $isCustom
+            ? 'storage/app/templates/'.$key.'.blade.php'
+            : ($templates[$key]['file'] ?? 'resources/views/gerador-template/'.$key.'.blade.php');
 
         return response()->json([
             'status' => 'success',
@@ -823,9 +890,7 @@ class AiStudioController extends Controller
             'media_note' => $mediaNote,
             'template' => $key,
             'template_name' => $templates[$key]['name'] ?? $key,
-            'template_file' => $isCustom
-                ? 'storage/app/templates/'.$key.'.blade.php'
-                : 'resources/views/gerador-template/'.$key.'.blade.php',
+            'template_file' => $templateFile,
             'page_url' => route('admin.page-generator.preview', $page->id),
         ]);
     }

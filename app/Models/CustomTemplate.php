@@ -20,6 +20,7 @@ class CustomTemplate extends Model
         'surface',
         'icon',
         'base_template',
+        'skill_id',
         'blade_path',
         'default_copy',
         'custom_variables',

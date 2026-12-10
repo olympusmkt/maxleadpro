@@ -488,6 +488,79 @@
         .ai-sidebar { position: static; }
         .ai-thread { height: 55vh; }
     }
+
+    /* ---------- Skill picker & modelos por skill ---------- */
+    .ai-skill-picker { display: flex; flex-direction: column; gap: 0.6rem; }
+    .ai-skill-picker-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    .ai-skill-picker-head strong { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
+    .ai-skill-search {
+        width: 100%; height: 34px; border-radius: 8px; border: 1px solid var(--border-color);
+        background: rgba(9,7,5,0.5); color: var(--text-primary); padding: 0 0.6rem; font-size: 0.72rem;
+    }
+    .ai-skill-groups { display: flex; flex-direction: column; gap: 0.7rem; max-height: 360px; overflow-y: auto; padding-right: 2px; }
+    .ai-skill-group-title { font-size: 0.54rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.28rem; }
+    .ai-skill-card {
+        display: flex; gap: 0.55rem; align-items: flex-start; width: 100%; text-align: left;
+        padding: 0.55rem 0.6rem; border-radius: 11px; border: 1px solid var(--border-color);
+        background: rgba(246,239,228,0.02); cursor: pointer; transition: var(--transition);
+    }
+    .ai-skill-card:hover { border-color: rgba(231,178,106,0.35); background: rgba(200,121,74,0.06); }
+    .ai-skill-card.active { border-color: rgba(200,121,74,0.6); background: rgba(200,121,74,0.12); box-shadow: inset 0 0 0 1px rgba(200,121,74,0.12); }
+    .ai-skill-card-icon {
+        width: 28px; height: 28px; flex: 0 0 28px; display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 8px; background: rgba(200,121,74,0.12); color: var(--accent); font-size: 0.72rem;
+    }
+    .ai-skill-card-copy { min-width: 0; flex: 1; }
+    .ai-skill-card-copy strong { display: block; font-size: 0.74rem; color: var(--text-primary); line-height: 1.25; }
+    .ai-skill-card-copy span { display: block; font-size: 0.62rem; color: var(--text-muted); line-height: 1.4; margin-top: 0.1rem; }
+    .ai-skill-card-meta { display: flex; gap: 0.25rem; flex-wrap: wrap; margin-top: 0.28rem; }
+    .ai-skill-card-meta em {
+        font-style: normal; font-size: 0.5rem; letter-spacing: 0.06em; text-transform: uppercase;
+        padding: 0.1rem 0.35rem; border-radius: 999px; border: 1px solid var(--border-color); color: var(--text-muted);
+    }
+    .ai-skill-card-check { color: var(--accent); font-size: 0.7rem; opacity: 0; margin-top: 0.2rem; }
+    .ai-skill-card.active .ai-skill-card-check { opacity: 1; }
+    .ai-skill-models { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.1rem; }
+    .ai-skill-model {
+        display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.5rem; border-radius: 999px;
+        border: 1px solid var(--border-color); background: rgba(246,239,228,0.03); color: var(--text-secondary);
+        font-size: 0.62rem; cursor: pointer; transition: var(--transition);
+    }
+    .ai-skill-model:hover { color: var(--text-primary); border-color: rgba(231,178,106,0.4); }
+    .ai-skill-model.active { background: var(--primary-soft); border-color: rgba(200,121,74,0.55); color: #FFF9F0; }
+    .ai-skill-model i { font-size: 0.55rem; color: var(--accent); }
+    .ai-skill-empty { font-size: 0.66rem; color: var(--text-muted); line-height: 1.5; }
+    .ai-model-group-label {
+        grid-column: 1 / -1; font-size: 0.54rem; letter-spacing: 0.16em; text-transform: uppercase;
+        color: var(--accent); display: flex; align-items: center; gap: 0.5rem; margin: 0.2rem 0 0.1rem;
+    }
+    .ai-model-group-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border-color), transparent); }
+    .ai-model-option[data-skill] .ai-model-option-cat { color: var(--accent); }
+    .ai-saved-model {
+        display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.8rem; border-radius: 12px;
+        border: 1px solid rgba(134,176,138,0.35); background: rgba(134,176,138,0.08); margin-top: 0.6rem;
+    }
+    .ai-saved-model i { color: var(--success); }
+    .ai-saved-model strong { display: block; font-size: 0.78rem; color: var(--text-primary); }
+    .ai-saved-model span { display: block; font-size: 0.65rem; color: var(--text-secondary); }
+    .ai-composer-skills {
+        display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;
+        padding: 0.55rem 0.9rem 0.1rem; border-bottom: 1px solid var(--border-color);
+    }
+    .ai-composer-skill {
+        display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.45rem;
+        border-radius: 999px; border: 1px solid rgba(200,121,74,0.35); background: rgba(200,121,74,0.10);
+        color: var(--accent); font-size: 0.56rem; letter-spacing: 0.04em;
+    }
+    .ai-composer-skill i { font-size: 0.5rem; }
+    .ai-composer-model {
+        display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.45rem;
+        border-radius: 999px; border: 1px solid var(--border-color); background: rgba(246,239,228,0.03);
+        color: var(--text-secondary); font-size: 0.56rem;
+    }
+    .ai-composer-model i { color: var(--accent); font-size: 0.5rem; }
 </style>
 @endsection
 
@@ -564,6 +637,8 @@
                                 data-name="{{ $tpl['name'] }}"
                                 data-badge="{{ $tpl['badge'] ?? '' }}"
                                 data-description="{{ $tpl['description'] ?? '' }}"
+                                data-skill="{{ $tpl['skill'] ?? '' }}"
+                                data-custom="{{ !empty($tpl['custom']) ? '1' : '0' }}"
                                 data-cinematic="{{ $key === 'template-cinematic' ? '1' : '0' }}">
                                 {{ $tpl['name'] }}{{ !empty($tpl['badge']) ? ' · '.$tpl['badge'] : '' }}
                             </option>
@@ -613,11 +688,26 @@
                     <div class="ai-files" id="fileList"></div>
                 </details>
 
-                <details class="rail-details" id="skillsSection">
-                    <summary><i class="fas fa-book-open"></i> Skills de criação <span id="skillCount" class="rail-count">0</span></summary>
-                    <p class="rail-hint">Opcional: fixe uma skill para orientar mídia, copy e layout.</p>
-                    <div class="ai-skills" id="skillList"></div>
-                </details>
+                <div class="rail-section" id="skillsSection">
+                    <div class="ai-skill-picker">
+                        <div class="ai-skill-picker-head">
+                            <strong><i class="fas fa-book-open" style="color:var(--accent);"></i> Skill de criação</strong>
+                            <span class="rail-count" id="skillCount">0</span>
+                        </div>
+                        <input type="text" id="skillFilter" class="ai-skill-search" placeholder="Buscar skill..." oninput="renderSkills(this.value)" autocomplete="off">
+                        <p class="rail-hint" style="margin:0;">Fixe uma skill para filtrar os modelos e orientar copy, layout e mídia.</p>
+                        <div id="skillModelsBox" style="display:none;">
+                            <span class="rail-label" style="display:block; margin:0.15rem 0 0.35rem;">Modelos desta skill</span>
+                            <div class="ai-skill-models" id="skillModelChips"></div>
+                            @if($isAdmin)
+                                <button type="button" class="btn btn-secondary btn-sm" style="width:100%; justify-content:center; margin-top:0.45rem;" id="skillCreateModelBtn" onclick="createModelFromSkill()">
+                                    <i class="fas fa-clone"></i> Gerar novo modelo da skill
+                                </button>
+                            @endif
+                        </div>
+                        <div class="ai-skill-groups" id="skillList"></div>
+                    </div>
+                </div>
 
                 <details class="rail-details" id="gapsSection">
                     <summary><i class="fas fa-circle-exclamation"></i> Dados faltantes <span id="gapScore" class="rail-count">—</span></summary>
@@ -689,6 +779,7 @@
                 </div>
 
                 <div class="ai-composer">
+                    <div class="ai-composer-skills" id="aiComposerSkills"></div>
                     <textarea id="aiPrompt" placeholder="Descreva o que precisa ajustar..." onkeydown="composerKeydown(event)"></textarea>
                     <div class="ai-composer-bar">
                         <div class="composer-hint">
@@ -766,15 +857,15 @@
                     $isCustom = !empty($tpl['custom']);
                     $file = $isCustom
                         ? 'storage/app/templates/'.$key.'.blade.php'
-                        : 'resources/views/gerador-template/'.$key.'.blade.php';
+                        : ($tpl['file'] ?? 'resources/views/gerador-template/'.$key.'.blade.php');
                 @endphp
-                <article class="ai-model-hub-card" data-model="{{ $key }}">
+                <article class="ai-model-hub-card" data-model="{{ $key }}" data-skill="{{ $tpl['skill'] ?? '' }}">
                     <div class="ai-model-hub-icon" style="color: {{ $tpl['accent'] ?? '#C8794A' }}; background: color-mix(in srgb, {{ $tpl['accent'] ?? '#C8794A' }} 14%, transparent); border-color: color-mix(in srgb, {{ $tpl['accent'] ?? '#C8794A' }} 30%, transparent);">
                         <i class="fas {{ $tpl['icon'] ?? 'fa-layer-group' }}"></i>
                     </div>
                     <div class="ai-model-hub-copy">
                         <strong>{{ $tpl['name'] ?? $key }}</strong>
-                        <span>{{ $tpl['category'] ?? 'Modelo' }} · {{ $isCustom ? 'Personalizado' : 'Nativo' }}@if(!empty($tpl['badge'])) · {{ $tpl['badge'] }}@endif</span>
+                        <span>{{ $tpl['category'] ?? 'Modelo' }} · {{ $isCustom ? 'Personalizado' : (!empty($tpl['skill_model']) ? 'Skill' : 'Nativo') }}@if(!empty($tpl['badge'])) · {{ $tpl['badge'] }}@endif</span>
                         <p>{{ \Illuminate\Support\Str::limit($tpl['description'] ?? 'Sem descrição.', 140) }}</p>
                         <code>{{ $file }}</code>
                     </div>
@@ -942,15 +1033,27 @@
                 $modelOptions = ['template-cinematic' => $modelOptions['template-cinematic']] + $modelOptions;
             }
         @endphp
-        <div class="ai-model-grid">
+        <div class="ai-model-modal-bar" style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.65rem; flex-wrap:wrap;">
+            <input type="text" id="modelModalFilter" class="form-control" placeholder="Filtrar por nome, skill ou categoria..." style="flex:1; min-width:200px;" oninput="renderModelModal()" autocomplete="off">
+            <label style="display:inline-flex; align-items:center; gap:0.35rem; font-size:0.68rem; color:var(--text-secondary); white-space:nowrap;">
+                <input type="checkbox" id="modelModalAll" onchange="renderModelModal()"> Todos os modelos
+            </label>
+        </div>
+        <div class="ai-model-grid" id="modelModalGrid">
             @foreach($modelOptions as $key => $tpl)
-                <button type="button" class="ai-model-option {{ $key === 'template-cinematic' ? 'is-new' : '' }}" data-model-key="{{ $key }}" onclick="chooseModel('{{ $key }}')">
+                <button type="button" class="ai-model-option {{ $key === 'template-cinematic' ? 'is-new' : '' }}" data-model-key="{{ $key }}" data-skill="{{ $tpl['skill'] ?? '' }}" data-custom="{{ !empty($tpl['custom']) ? '1' : '0' }}" data-name="{{ $tpl['name'] ?? $key }}" data-category="{{ $tpl['category'] ?? 'Modelo' }}" onclick="chooseModel('{{ $key }}')">
                     <div class="ai-model-option-icon"><i class="fas {{ $tpl['icon'] ?? 'fa-layer-group' }}"></i></div>
                     <div class="ai-model-option-body">
                         <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
                             <strong>{{ $tpl['name'] }}</strong>
                             @if($key === 'template-cinematic')
                                 <span class="badge badge-warning" style="font-size:0.56rem;">Novo · Frames</span>
+                            @endif
+                            @if(!empty($tpl['skill']))
+                                <span class="badge badge-neutral" style="font-size:0.52rem;">{{ $tpl['skill'] }}</span>
+                            @endif
+                            @if(!empty($tpl['custom']))
+                                <span class="badge badge-success" style="font-size:0.52rem;">Personalizado</span>
                             @endif
                         </div>
                         <div class="ai-model-option-cat">{{ $tpl['category'] ?? 'Modelo' }}@if(!empty($tpl['badge'])) · {{ $tpl['badge'] }}@endif</div>
@@ -1041,6 +1144,9 @@
         pages: @json($pageOptions),
         skillsCatalog: @json($skills),
         skills: @json(data_get($selected, 'context.skills', [])),
+        skillModels: @json($skillModels ?? []),
+        skillModelCatalog: @json($skillModelCatalog ?? []),
+        modelModalAll: false,
         mediaStatus: @json($mediaStatus),
         model: @json($selected?->template_name ?? 'template-base'),
         videoOptions: @json($videoOptions),
@@ -1058,6 +1164,7 @@
             diagnosticStart: @json(route('admin.ai-studio.diagnostics.start')),
             manual: @json(route('admin.ai-studio.proposals.manual', 'PROP')),
             variation: @json(route('admin.ai-studio.templates.variation')),
+            skillModel: @json(route('admin.ai-studio.skills.model')),
             duplicateTemplate: @json(route('admin.templates.duplicate', 'TEMPLATE')),
             conversation: @json(route('admin.ai-studio.conversation', 'CONV')),
             destroy: @json(route('admin.ai-studio.conversation.destroy', 'CONV')),
@@ -1240,6 +1347,12 @@
         if (Array.isArray(data.skills)) {
             AI.skills = data.skills;
             renderSkills();
+            renderSkillModels();
+            renderModelOptions();
+        }
+        if (data.saved_template) {
+            renderSavedTemplate(data.saved_template);
+            updateTemplatesAfterSave(data.saved_template);
         }
         if (data.gaps) {
             AI.gaps = data.gaps;
@@ -1681,10 +1794,14 @@
         document.querySelectorAll('.ai-model-option').forEach(el => {
             el.classList.toggle('active', el.dataset.modelKey === AI.model);
         });
+
+        renderSkillModels();
+        renderComposerSkills();
     }
 
     function openModelModal() {
         setModel(document.getElementById('modelSelect')?.value || AI.model);
+        renderModelModal();
         document.getElementById('modelModal')?.classList.add('open');
     }
 
@@ -1864,36 +1981,82 @@
         return AI.pages.find(p => p.id === AI.pageId) || null;
     }
 
-    function renderSkills() {
+    function skillModelsFor(skillId) {
+        return (AI.skillModels && AI.skillModels[skillId]) ? AI.skillModels[skillId].slice() : [];
+    }
+
+    function activeSkillModelKeys() {
+        const keys = [];
+        (AI.skills || []).forEach(id => {
+            skillModelsFor(id).forEach(key => {
+                if (AI.templates[key] && !keys.includes(key)) keys.push(key);
+            });
+        });
+        return keys;
+    }
+
+    function renderSkills(filter = '') {
         const wrap = document.getElementById('skillList');
         if (!wrap) return;
+
+        const term = String(filter || '').trim().toLowerCase();
+        const skills = (AI.skillsCatalog || []).filter(skill => {
+            if (!term) return true;
+            const haystack = `${skill.name} ${skill.description} ${(skill.tags || []).join(' ')} ${skill.group}`.toLowerCase();
+            return haystack.includes(term);
+        });
+
         wrap.innerHTML = '';
         const groups = {};
-        (AI.skillsCatalog || []).forEach(skill => {
+        skills.forEach(skill => {
             const group = skill.group || 'Geral';
             (groups[group] = groups[group] || []).push(skill);
         });
+
         Object.keys(groups).forEach(groupName => {
             const groupEl = document.createElement('div');
             groupEl.className = 'ai-skill-group';
+
             const label = document.createElement('div');
-            label.className = 'ai-skill-group-label';
+            label.className = 'ai-skill-group-title';
             label.textContent = groupName;
             groupEl.appendChild(label);
-            const row = document.createElement('div');
-            row.className = 'ai-skill-row';
+
+            const list = document.createElement('div');
+            list.style.display = 'flex';
+            list.style.flexDirection = 'column';
+            list.style.gap = '0.35rem';
+
             groups[groupName].forEach(skill => {
+                const active = AI.skills.includes(skill.id);
+                const models = skillModelsFor(skill.id);
+                const caps = (skill.capabilities || []).slice(0, 3)
+                    .map(cap => `<em>${escapeHtml(cap)}</em>`)
+                    .join('');
+                const modelTag = models.length
+                    ? `<em style="color:var(--accent); border-color:rgba(200,121,74,0.35);">${models.length} modelo${models.length > 1 ? 's' : ''}</em>`
+                    : '';
+
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'ai-skill' + (AI.skills.includes(skill.id) ? ' active' : '');
-                btn.title = (skill.description || '') + (skill.when_to_use ? '\n\nQuando usar: ' + skill.when_to_use : '') + (skill.origin ? '\n\nFonte: ' + skill.origin : '');
-                btn.innerHTML = `<i class="fas ${skill.icon || 'fa-book-open'}"></i> ${escapeHtml(skill.name)}`;
+                btn.className = 'ai-skill-card' + (active ? ' active' : '');
+                btn.title = (skill.description || '') + (skill.when_to_use ? '\n\nQuando usar: ' + skill.when_to_use : '');
+                btn.innerHTML = `
+                    <span class="ai-skill-card-icon"><i class="fas ${skill.icon || 'fa-book-open'}"></i></span>
+                    <span class="ai-skill-card-copy">
+                        <strong>${escapeHtml(skill.name)}</strong>
+                        <span>${escapeHtml((skill.description || '').slice(0, 96))}</span>
+                        <span class="ai-skill-card-meta">${caps}${modelTag}</span>
+                    </span>
+                    <i class="fas fa-check ai-skill-card-check"></i>`;
                 btn.onclick = () => toggleSkill(skill.id);
-                row.appendChild(btn);
+                list.appendChild(btn);
             });
-            groupEl.appendChild(row);
+
+            groupEl.appendChild(list);
             wrap.appendChild(groupEl);
         });
+
         const count = document.getElementById('skillCount');
         if (count) count.textContent = AI.skills.length ? String(AI.skills.length) : '0';
     }
@@ -1902,9 +2065,312 @@
         if (AI.skills.includes(id)) {
             AI.skills = AI.skills.filter(item => item !== id);
         } else {
+            if (AI.skills.length >= 4) {
+                toast('Máximo de 4 skills por conversa.', 'warning');
+                return;
+            }
             AI.skills.push(id);
         }
-        renderSkills();
+
+        renderSkills(document.getElementById('skillFilter')?.value || '');
+
+        const skillKeys = activeSkillModelKeys();
+        if (skillKeys.length && !skillKeys.includes(AI.model)) {
+            AI.model = skillKeys[0];
+        }
+
+        renderSkillModels();
+        renderModelOptions();
+    }
+
+    function renderSkillModels() {
+        const box = document.getElementById('skillModelsBox');
+        const wrap = document.getElementById('skillModelChips');
+        if (!box || !wrap) return;
+
+        const keys = activeSkillModelKeys();
+        if (!keys.length) {
+            box.style.display = 'none';
+            wrap.innerHTML = '';
+            return;
+        }
+
+        box.style.display = '';
+        wrap.innerHTML = '';
+        keys.forEach(key => {
+            const meta = AI.templates[key] || {};
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ai-skill-model' + (AI.model === key ? ' active' : '');
+            btn.innerHTML = `<i class="fas ${meta.icon || 'fa-layer-group'}"></i> ${escapeHtml(meta.name || key)}`;
+            btn.onclick = () => chooseModel(key);
+            wrap.appendChild(btn);
+        });
+    }
+
+    function renderComposerSkills() {
+        const box = document.getElementById('aiComposerSkills');
+        if (!box) return;
+
+        const parts = [];
+        (AI.skills || []).forEach(id => {
+            const skill = (AI.skillsCatalog || []).find(item => item.id === id);
+            if (skill) {
+                parts.push(`<span class="ai-composer-skill"><i class="fas ${skill.icon || 'fa-book-open'}"></i>${escapeHtml(skill.name)}</span>`);
+            }
+        });
+
+        const meta = AI.templates[AI.model] || {};
+        if (AI.model) {
+            parts.push(`<span class="ai-composer-model"><i class="fas ${meta.icon || 'fa-layer-group'}"></i>${escapeHtml(meta.name || AI.model)}</span>`);
+        }
+
+        box.innerHTML = parts.join('');
+        box.style.display = parts.length ? '' : 'none';
+    }
+
+    function renderModelOptions() {
+        const select = document.getElementById('modelSelect');
+        if (!select) return;
+
+        const skillKeys = activeSkillModelKeys();
+        const allKeys = Object.keys(AI.templates || {});
+        const current = AI.model || select.value;
+
+        const groups = [];
+        if (skillKeys.length) {
+            groups.push({ label: 'Modelos da skill', keys: skillKeys });
+            const others = allKeys.filter(key => !skillKeys.includes(key));
+            if (others.length) groups.push({ label: 'Outros modelos', keys: others });
+        } else {
+            groups.push({ label: 'Todos os modelos', keys: allKeys });
+        }
+
+        select.innerHTML = '';
+        groups.forEach(group => {
+            if (!group.keys.length) return;
+            const optgroup = document.createElement('optgroup');
+            optgroup.label = group.label;
+            group.keys.forEach(key => {
+                const meta = AI.templates[key] || {};
+                const option = document.createElement('option');
+                option.value = key;
+                option.dataset.name = meta.name || key;
+                option.dataset.badge = meta.badge || '';
+                option.dataset.description = meta.description || '';
+                option.dataset.skill = meta.skill || '';
+                option.dataset.custom = meta.custom ? '1' : '0';
+                option.dataset.cinematic = key === 'template-cinematic' ? '1' : '0';
+                option.textContent = (meta.name || key) + (meta.badge ? ' · ' + meta.badge : '');
+                optgroup.appendChild(option);
+            });
+            select.appendChild(optgroup);
+        });
+
+        const keys = Array.from(select.options).map(option => option.value);
+        if (keys.includes(current)) select.value = current;
+        else if (keys.length) select.value = keys[0];
+
+        setModel(select.value, false);
+        renderModelModal();
+    }
+
+    function renderModelModal() {
+        const grid = document.getElementById('modelModalGrid');
+        if (!grid) return;
+
+        const term = (document.getElementById('modelModalFilter')?.value || '').trim().toLowerCase();
+        const showAll = !!document.getElementById('modelModalAll')?.checked;
+        const skillKeys = activeSkillModelKeys();
+        const allKeys = Object.keys(AI.templates || {});
+
+        let skillMatches = skillKeys;
+        let otherKeys = allKeys.filter(key => !skillKeys.includes(key));
+
+        const matches = (key) => {
+            if (!term) return true;
+            const meta = AI.templates[key] || {};
+            return `${meta.name} ${meta.category} ${meta.description} ${meta.skill}`.toLowerCase().includes(term);
+        };
+
+        skillMatches = skillMatches.filter(matches);
+        otherKeys = otherKeys.filter(matches);
+
+        grid.innerHTML = '';
+
+        const addLabel = (text) => {
+            const label = document.createElement('div');
+            label.className = 'ai-model-group-label';
+            label.textContent = text;
+            grid.appendChild(label);
+        };
+
+        const addCards = (keys) => {
+            keys.forEach(key => {
+                const meta = AI.templates[key] || {};
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'ai-model-option' + (AI.model === key ? ' active' : '');
+                card.dataset.modelKey = key;
+                card.dataset.skill = meta.skill || '';
+                card.innerHTML = `
+                    <div class="ai-model-option-icon"><i class="fas ${meta.icon || 'fa-layer-group'}"></i></div>
+                    <div class="ai-model-option-body">
+                        <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                            <strong>${escapeHtml(meta.name || key)}</strong>
+                            ${meta.skill ? `<span class="badge badge-neutral" style="font-size:0.52rem;">${escapeHtml(meta.skill)}</span>` : ''}
+                            ${meta.custom ? `<span class="badge badge-success" style="font-size:0.52rem;">Personalizado</span>` : ''}
+                        </div>
+                        <div class="ai-model-option-cat">${escapeHtml(meta.category || 'Modelo')}${meta.badge ? ' · ' + escapeHtml(meta.badge) : ''}</div>
+                        <p>${escapeHtml(meta.description || '')}</p>
+                    </div>
+                    <span class="ai-model-option-check"><i class="fas fa-check"></i></span>`;
+                card.onclick = () => chooseModel(key);
+                grid.appendChild(card);
+            });
+        };
+
+        if (skillMatches.length) {
+            addLabel('Modelos da skill');
+            addCards(skillMatches);
+        }
+
+        if (showAll || !skillKeys.length) {
+            if (skillMatches.length && otherKeys.length) addLabel('Outros modelos');
+            addCards(otherKeys);
+        }
+
+        if (!grid.children.length) {
+            grid.innerHTML = '<div class="ai-empty" style="grid-column:1/-1;">Nenhum modelo encontrado. Marque “Todos os modelos” ou limpe o filtro.</div>';
+        }
+    }
+
+    function updateTemplatesAfterSave(saved) {
+        if (!saved || !saved.slug) return;
+
+        const sourceMeta = AI.templates[saved.source] || {};
+        const meta = {
+            slug: saved.slug,
+            name: saved.name || saved.slug,
+            category: sourceMeta.category || 'Modelo salvo',
+            badge: 'IA · Novo',
+            description: 'Modelo criado automaticamente a partir de ' + (sourceMeta.name || saved.source || 'um modelo existente') + '.',
+            accent: sourceMeta.accent || '#C8794A',
+            surface: sourceMeta.surface || '#0B0907',
+            icon: sourceMeta.icon || 'fa-wand-sparkles',
+            custom: true,
+            skill: saved.skill_id || null,
+            skill_model: false,
+            base_template: saved.source || 'template-base',
+            file: saved.file,
+        };
+
+        AI.templates[saved.slug] = meta;
+        if (!AI.skillModelCatalog) AI.skillModelCatalog = {};
+        AI.skillModelCatalog[saved.slug] = meta;
+
+        if (saved.skill_id) {
+            if (!AI.skillModels[saved.skill_id]) AI.skillModels[saved.skill_id] = [];
+            if (!AI.skillModels[saved.skill_id].includes(saved.slug)) AI.skillModels[saved.skill_id].push(saved.slug);
+        }
+
+        if (saved.use_on_page && AI.pageId) {
+            const page = AI.pages.find(p => p.id === AI.pageId);
+            if (page) {
+                page.template = saved.slug;
+                page.template_name = saved.name;
+                page.template_file = saved.file;
+                page.base_template = saved.source;
+            }
+            AI.model = saved.slug;
+        }
+
+        renderSkills(document.getElementById('skillFilter')?.value || '');
+        renderSkillModels();
+        renderModelOptions();
+    }
+
+    function renderSavedTemplate(saved) {
+        if (!saved || !saved.slug) return;
+
+        const tray = document.getElementById('aiProposals');
+        if (!tray) return;
+
+        const card = document.createElement('div');
+        card.className = 'ai-saved-model';
+        card.innerHTML = `
+            <i class="fas fa-clone"></i>
+            <div style="flex:1; min-width:0;">
+                <strong>Novo modelo salvo: ${escapeHtml(saved.name || saved.slug)}</strong>
+                <span>${saved.use_on_page ? 'A página já usa este modelo. ' : ''}Reutilizável em outros clientes · <code style="font-size:0.62rem;">${escapeHtml(saved.file || '')}</code></span>
+            </div>
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="editModelWithAi('${escapeHtml(saved.slug)}')"><i class="fas fa-code"></i> Editar</button>
+                <a href="${escapeHtml(saved.preview_url || '#')}" target="_blank" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i> Preview</a>
+            </div>`;
+        tray.prepend(card);
+
+        toast(`Modelo '${saved.name || saved.slug}' salvo automaticamente.`, 'success');
+    }
+
+    async function createModelFromSkill() {
+        if (!AI.isAdmin) {
+            toast('Somente administradores podem gerar modelos.', 'error');
+            return;
+        }
+
+        const skillId = (AI.skills || [])[0];
+        if (!skillId) {
+            toast('Escolha uma skill primeiro.', 'warning');
+            return;
+        }
+
+        const keys = skillModelsFor(skillId);
+        const source = (AI.model && keys.includes(AI.model)) ? AI.model : (keys[0] || AI.model || 'template-base');
+        const meta = AI.templates[source] || {};
+        const suggested = (meta.name || 'Modelo') + ' · Novo';
+
+        const name = window.prompt('Nome do novo modelo (será salvo como template reutilizável):', suggested);
+        if (!name) return;
+
+        try {
+            const response = await apiFetch(AI.routes.skillModel, {
+                method: 'POST',
+                body: JSON.stringify({ source, name, skill: skillId }),
+            });
+            const data = await response.json();
+            if (data.status !== 'success') throw new Error(data.message || 'Falha ao criar modelo.');
+
+            const saved = data.template;
+            const newMeta = {
+                slug: saved.slug,
+                name: saved.name,
+                category: meta.category || 'Modelo salvo',
+                badge: 'Novo · IA',
+                description: 'Criado a partir de ' + (meta.name || source) + ' e pronto para reutilizar em outros clientes.',
+                accent: meta.accent || '#C8794A',
+                surface: meta.surface || '#0B0907',
+                icon: meta.icon || 'fa-layer-group',
+                custom: true,
+                skill: skillId,
+                skill_model: false,
+                base_template: source,
+                file: saved.file,
+            };
+
+            AI.templates[saved.slug] = newMeta;
+            AI.skillModelCatalog[saved.slug] = newMeta;
+            if (!AI.skillModels[skillId]) AI.skillModels[skillId] = [];
+            if (!AI.skillModels[skillId].includes(saved.slug)) AI.skillModels[skillId].push(saved.slug);
+
+            renderSkills(document.getElementById('skillFilter')?.value || '');
+            renderSkillModels();
+            renderModelOptions();
+            setModel(saved.slug);
+            toast(`Modelo '${saved.name}' criado e salvo.`, 'success');
+        } catch (error) {
+            toast(error.message, 'error');
+        }
     }
 
     async function loadGaps() {
@@ -2648,6 +3114,8 @@
             AI.skills = conv.skills || [];
             AI.gaps = conv.gaps || null;
             renderSkills();
+            renderSkillModels();
+            renderModelOptions();
             if (AI.gaps) renderGaps(AI.gaps);
 
             setMode(AI.mode);
@@ -2852,6 +3320,8 @@
         }
         renderFiles();
         renderSkills();
+        renderSkillModels();
+        renderModelOptions();
         loadGaps();
         loadKit();
         updateEmptyState();

@@ -120,6 +120,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('/ai-studio/diagnostics', [AiStudioController::class, 'diagnostics'])->name('ai-studio.diagnostics');
     Route::post('/ai-studio/diagnostics', [AiStudioController::class, 'startDiagnostic'])->name('ai-studio.diagnostics.start');
     Route::post('/ai-studio/templates/variation', [AiStudioController::class, 'createTemplateVariation'])->name('ai-studio.templates.variation');
+    Route::post('/ai-studio/skills/model', [AiStudioController::class, 'createSkillModel'])->name('ai-studio.skills.model');
     Route::post('/ai-studio/proposals/{proposal}/manual', [AiStudioController::class, 'manualCorrect'])->name('ai-studio.proposals.manual');
     Route::get('/ai-studio/conversation/{conversation}', [AiStudioController::class, 'conversation'])->name('ai-studio.conversation');
     Route::delete('/ai-studio/conversation/{conversation}', [AiStudioController::class, 'destroyConversation'])->name('ai-studio.conversation.destroy');

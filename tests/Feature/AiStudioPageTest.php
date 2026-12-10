@@ -60,7 +60,7 @@ class AiStudioPageTest extends TestCase
         $response->assertSee('Modelo do site');
         $response->assertSee('Premium Cinematográfico');
         $response->assertSee('Gere o kit cinematográfico desta página');
-        $response->assertSee('Ver site antigo');
+        $response->assertSee('Site antigo');
         $response->assertSee('antigo.exemplo.com.br');
         $response->assertSee('Vídeo da abertura');
         $response->assertSee('videoModelSelect');

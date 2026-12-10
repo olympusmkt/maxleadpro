@@ -293,6 +293,11 @@ class PageGeneratorController extends Controller
             return view()->file($customPath, $data);
         }
 
+        $skillModel = app(\App\Services\Ai\SkillModelLibraryService::class)->find($templateName);
+        if ($skillModel && view()->exists($skillModel['view'])) {
+            return view($skillModel['view'], $data);
+        }
+
         return view('gerador-template.'.$templateName, $data);
     }
 
@@ -819,9 +824,15 @@ class PageGeneratorController extends Controller
             return $templateName;
         }
 
-        $available = TemplateGeneratorService::builtInTemplates();
-        if (isset($available[$templateName]) && view()->exists('gerador-template.'.$templateName)) {
-            return $templateName;
+        $available = TemplateGeneratorService::getAvailableTemplates();
+        if (isset($available[$templateName])) {
+            if (view()->exists('gerador-template.'.$templateName)) {
+                return $templateName;
+            }
+            $skillModel = app(\App\Services\Ai\SkillModelLibraryService::class)->find($templateName);
+            if ($skillModel && view()->exists($skillModel['view'])) {
+                return $templateName;
+            }
         }
 
         return 'template-base';

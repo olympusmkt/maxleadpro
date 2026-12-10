@@ -119,6 +119,7 @@ class TemplateLibraryService
                 'icon' => $template->icon ?: 'fa-layer-group',
                 'custom' => true,
                 'base_template' => $template->base_template,
+                'skill_id' => $template->skill_id,
                 'created_by' => $template->created_by,
                 'custom_variables' => $template->custom_variables ?? [],
                 'custom_variables_count' => count($template->custom_variables ?? []),
@@ -189,7 +190,7 @@ class TemplateLibraryService
         }
 
         $baseTemplate = (string) ($data['base_template'] ?? $page->template_name);
-        $builtIns = TemplateGeneratorService::builtInTemplates();
+        $builtIns = TemplateGeneratorService::getAvailableTemplates();
         $baseMeta = $builtIns[$baseTemplate] ?? ($this->catalog()[$baseTemplate] ?? null);
 
         if (! $baseMeta) {
@@ -238,6 +239,7 @@ class TemplateLibraryService
             'surface' => $this->validColor($data['surface'] ?? null) ?: ($baseMeta['surface'] ?? '#0B0F1A'),
             'icon' => trim((string) ($data['icon'] ?? '')) ?: ($baseMeta['icon'] ?? 'fa-layer-group'),
             'base_template' => $baseTemplate,
+            'skill_id' => $baseMeta['skill'] ?? $baseMeta['skill_id'] ?? null,
             'blade_path' => $relativeBlade,
             'default_copy' => $blueprint ?: null,
             'custom_variables' => $customVariables ?: null,
@@ -298,6 +300,7 @@ class TemplateLibraryService
             'surface' => $template->surface,
             'icon' => $template->icon,
             'base_template' => $template->base_template,
+            'skill_id' => $template->skill_id,
             'blade_path' => $relativeBlade,
             'default_copy' => $template->default_copy,
             'custom_variables' => $template->custom_variables,
@@ -316,7 +319,7 @@ class TemplateLibraryService
             throw new RuntimeException('Informe um nome para a variação.');
         }
 
-        $catalog = $this->catalog();
+        $catalog = TemplateGeneratorService::getAvailableTemplates();
         $meta = $catalog[$sourceSlug] ?? null;
         if (! $meta) {
             throw new RuntimeException('Modelo de origem não encontrado: '.$sourceSlug);
@@ -345,7 +348,49 @@ class TemplateLibraryService
             'accent' => $meta['accent'] ?? '#C8794A',
             'surface' => $meta['surface'] ?? '#0B0907',
             'icon' => $meta['icon'] ?? 'fa-layer-group',
-            'base_template' => $meta['base_template'] ?? $sourceSlug,
+            'base_template' => $sourceSlug,
+            'skill_id' => $meta['skill'] ?? $meta['skill_id'] ?? null,
+            'blade_path' => $relativeBlade,
+            'default_copy' => null,
+            'custom_variables' => $customVariables ?: null,
+            'created_by' => $user?->id,
+        ]);
+    }
+
+    /**
+     * Cria um novo template salvo a partir de um Blade completo (gerado pela
+     * IA ou materializado de uma skill), sem tocar no modelo de origem.
+     */
+    public function createFromBlade(string $name, string $blade, array $meta = [], ?string $skillId = null, ?User $user = null): CustomTemplate
+    {
+        $name = trim($name);
+        if ($name === '') {
+            throw new RuntimeException('Informe um nome para o novo template.');
+        }
+
+        if (trim($blade) === '') {
+            throw new RuntimeException('O Blade do novo template está vazio.');
+        }
+
+        $slug = $this->uniqueSlug($name);
+        $relativeBlade = 'templates/'.$slug.'.blade.php';
+        $absoluteBlade = storage_path('app/'.$relativeBlade);
+        File::ensureDirectoryExists(dirname($absoluteBlade));
+        File::put($absoluteBlade, $blade);
+
+        $customVariables = $this->extractCustomVariables($blade, []);
+
+        return CustomTemplate::create([
+            'slug' => $slug,
+            'name' => $name,
+            'category' => trim((string) ($meta['category'] ?? '')) ?: 'Template gerado pela IA',
+            'badge' => trim((string) ($meta['badge'] ?? '')) ?: 'IA',
+            'description' => trim((string) ($meta['description'] ?? '')) ?: 'Template criado no AI Studio.',
+            'accent' => $this->validColor($meta['accent'] ?? null) ?: '#C8794A',
+            'surface' => $this->validColor($meta['surface'] ?? null) ?: '#0B0907',
+            'icon' => trim((string) ($meta['icon'] ?? '')) ?: 'fa-wand-sparkles',
+            'base_template' => trim((string) ($meta['base_template'] ?? '')) ?: 'template-base',
+            'skill_id' => $skillId ?: ($meta['skill_id'] ?? null),
             'blade_path' => $relativeBlade,
             'default_copy' => null,
             'custom_variables' => $customVariables ?: null,
@@ -594,6 +639,15 @@ class TemplateLibraryService
             return $this->bladePath($baseTemplate);
         }
 
+        try {
+            $skillModel = app(\App\Services\Ai\SkillModelLibraryService::class)->sourcePath($baseTemplate);
+            if ($skillModel) {
+                return $skillModel;
+            }
+        } catch (\Throwable $e) {
+            // segue para os templates nativos
+        }
+
         $path = resource_path('views/gerador-template/'.$baseTemplate.'.blade.php');
 
         return is_file($path) ? $path : null;
@@ -605,7 +659,14 @@ class TemplateLibraryService
         $slug = $base;
         $i = 2;
 
-        while (CustomTemplate::withoutGlobalScopes()->where('slug', $slug)->exists()) {
+        $reserved = [];
+        try {
+            $reserved = array_keys(app(\App\Services\Ai\SkillModelLibraryService::class)->catalog());
+        } catch (\Throwable $e) {
+            $reserved = [];
+        }
+
+        while (CustomTemplate::withoutGlobalScopes()->where('slug', $slug)->exists() || in_array($slug, $reserved, true)) {
             $slug = $base.'-'.$i;
             $i++;
         }

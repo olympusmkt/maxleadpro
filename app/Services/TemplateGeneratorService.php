@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Lead;
 use App\Services\Ai\SkillLibraryService;
+use App\Services\Ai\SkillModelLibraryService;
 use Illuminate\Support\Str;
 
 class TemplateGeneratorService
@@ -16,12 +17,18 @@ class TemplateGeneratorService
         $builtIn = self::builtInTemplates();
 
         try {
+            $skillModels = app(SkillModelLibraryService::class)->catalog();
+        } catch (\Throwable $e) {
+            $skillModels = [];
+        }
+
+        try {
             $custom = app(TemplateLibraryService::class)->catalog();
         } catch (\Throwable $e) {
             $custom = [];
         }
 
-        return array_merge($builtIn, $custom);
+        return array_merge($builtIn, $skillModels, $custom);
     }
 
     /**

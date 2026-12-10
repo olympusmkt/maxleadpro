@@ -38,6 +38,7 @@ class RunAiStudioChat implements ShouldQueue
             return;
         }
 
+        $previousUser = auth()->user();
         $user = $run->user_id ? User::find($run->user_id) : null;
         if ($user) {
             if ($run->tenant_id) {
@@ -68,7 +69,13 @@ class RunAiStudioChat implements ShouldQueue
             $runs->fail($run, $e);
             throw $e;
         } finally {
-            auth()->forgetGuards();
+            // Em execução síncrona (sync) preserva o usuário autenticado da
+            // requisição; no worker limpa o guard para não vazar contexto.
+            if ($previousUser) {
+                auth()->setUser($previousUser);
+            } else {
+                auth()->forgetGuards();
+            }
         }
     }
 
