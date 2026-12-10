@@ -343,7 +343,11 @@
     .ai-model-hub-copy strong { display: block; font-size: 0.8rem; color: var(--text-primary); }
     .ai-model-hub-copy > span { display: block; font-size: 0.6rem; color: var(--text-muted); margin-top: 2px; }
     .ai-model-hub-copy p { font-size: 0.66rem; color: var(--text-secondary); line-height: 1.5; margin-top: 0.35rem; min-height: 2.9em; }
-    .ai-model-hub-copy code { display: block; margin-top: 0.3rem; word-break: break-all; }
+    .ai-model-hub-copy code {
+        display: block; margin-top: 0.3rem; font-family: var(--font-mono);
+        font-size: 0.54rem; color: var(--text-muted); background: transparent;
+        padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .ai-model-hub-actions { display: flex; align-items: center; gap: 0.3rem; margin-top: auto; padding-top: 0.35rem; border-top: 1px solid var(--border-color); }
     .ai-model-hub-actions .btn { padding: 0.32rem 0.55rem; font-size: 0.64rem; }
 
@@ -357,6 +361,128 @@
         .ai-split-2 { grid-template-columns: 1fr; }
     }
 
+    /* ------------------------------------------------------------------
+       Studio workspace — layout enxuto do AI Studio
+       ------------------------------------------------------------------ */
+    .studio { display: flex; flex-direction: column; gap: 0.7rem; }
+    .studio-nav {
+        display: flex; align-items: center; gap: 0.3rem; padding: 0.35rem;
+        border: 1px solid var(--border-color); border-radius: 14px;
+        background: rgba(22,17,13,0.72); overflow-x: auto;
+    }
+    .studio-nav-spacer { flex: 1; }
+    .studio-new-chat { margin-left: auto; white-space: nowrap; }
+
+    .studio-workspace {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        height: calc(100vh - 310px);
+        min-height: 580px;
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        background: linear-gradient(165deg, rgba(23,18,13,0.96), rgba(14,11,8,0.98));
+        overflow: hidden;
+    }
+    .studio-rail {
+        display: flex; flex-direction: column; min-width: 0;
+        padding: 0.9rem 0.9rem 1rem;
+        border-right: 1px solid var(--border-color);
+        overflow-y: auto;
+        background: rgba(17,13,10,0.55);
+    }
+    .rail-section { padding: 0.7rem 0; border-bottom: 1px solid rgba(235,216,192,0.08); }
+    .rail-section:first-child { padding-top: 0; }
+    .rail-label {
+        display: flex; align-items: center; gap: 0.35rem;
+        font-size: 0.58rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 0.14em; color: var(--text-muted); margin-bottom: 0.45rem;
+    }
+    .rail-label i { color: var(--accent); }
+    .rail-hint { font-size: 0.62rem; line-height: 1.5; color: var(--text-muted); margin-top: 0.4rem; }
+    .rail-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
+    .rail-actions .btn { padding: 0.32rem 0.55rem; font-size: 0.64rem; }
+    .rail-details { border-bottom: 1px solid rgba(235,216,192,0.08); padding: 0.55rem 0; }
+    .rail-details:last-child { border-bottom: none; }
+    .rail-details summary {
+        list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.45rem;
+        font-size: 0.72rem; font-weight: 600; color: var(--text-secondary);
+    }
+    .rail-details summary::-webkit-details-marker { display: none; }
+    .rail-details summary i { color: var(--accent); font-size: 0.66rem; }
+    .rail-details[open] summary { color: var(--text-primary); }
+    .rail-count {
+        margin-left: auto; font-size: 0.56rem; font-weight: 700;
+        color: var(--text-muted); background: rgba(246,239,228,0.06);
+        border-radius: 999px; padding: 1px 6px;
+    }
+    .rail-details .ai-files, .rail-details .ai-skills, .rail-details .ai-gaps { margin-top: 0.5rem; }
+    .rail-details .ai-files { max-height: 210px; }
+    .rail-details .ai-skills { max-height: 230px; }
+    .rail-details .ai-gaps { max-height: 210px; }
+
+    .studio-main {
+        display: flex; flex-direction: column; min-width: 0; min-height: 0;
+        background: rgba(11,9,7,0.35);
+    }
+    .studio-thread-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .studio-main .ai-thread {
+        flex: 1; height: auto; min-height: 0; overflow-y: auto;
+        padding: 1.1rem 1.2rem 0.5rem;
+    }
+    .studio-main .ai-empty { margin: auto; }
+    .studio-main .ai-empty h3 {
+        font-family: var(--font-display); font-size: 1.4rem; font-weight: 400;
+        color: var(--text-primary); margin-bottom: 0.4rem;
+    }
+    .studio-main .ai-empty p { font-size: 0.8rem; line-height: 1.6; }
+    .studio-main .ai-run-panel { margin: 0.5rem 1rem 0.5rem; flex-shrink: 0; }
+    .studio-main .ai-run-steps { max-height: 170px; }
+    .ai-proposals-tray {
+        flex-shrink: 0; max-height: 220px; overflow-y: auto;
+        padding: 0 1rem 0.35rem;
+        display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .ai-proposals-tray:empty { display: none; }
+    .studio-main .ai-composer { flex-shrink: 0; background: rgba(17,13,10,0.85); }
+    .composer-hint { display: flex; flex-direction: column; gap: 0.15rem; }
+    .composer-hint #aiModeHint { font-size: 0.64rem; color: var(--text-muted); }
+    .studio-main .ai-busy { margin-bottom: 0; }
+
+    .studio-view-head {
+        display: flex; align-items: flex-start; justify-content: space-between;
+        gap: 1rem; flex-wrap: wrap; margin-bottom: 0.9rem;
+    }
+    .studio-view-head h3 {
+        font-family: var(--font-display); font-size: 1.75rem; font-weight: 400;
+        color: var(--text-primary); line-height: 1.1; margin-top: 0.1rem;
+    }
+    .studio-view-head p { font-size: 0.76rem; line-height: 1.55; color: var(--text-secondary); max-width: 760px; margin-top: 0.2rem; }
+    .studio-view-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .studio-split { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,0.9fr); gap: 0.8rem; align-items: start; }
+    .studio-panel {
+        border: 1px solid var(--border-color); border-radius: 16px; padding: 1rem;
+        background: linear-gradient(165deg, rgba(29,22,17,0.9), rgba(17,13,10,0.96));
+        min-width: 0;
+    }
+    .studio-panel-head {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 0.6rem; margin-bottom: 0.7rem;
+    }
+    .studio-panel-head h4 {
+        font-family: var(--font-display); font-size: 1.15rem; font-weight: 400;
+        color: var(--text-primary); display: flex; align-items: center; gap: 0.4rem;
+    }
+    .studio-panel-head h4 i { color: var(--accent); font-size: 0.75rem; }
+    .studio .ai-model-catalog { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+    .studio .ai-log-list, .studio .ai-error-list, .studio .ai-diagnostic-result { max-height: 460px; }
+
+    @media (max-width: 1100px) {
+        .studio-workspace { grid-template-columns: 1fr; height: auto; min-height: 0; }
+        .studio-rail { border-right: none; border-bottom: 1px solid var(--border-color); max-height: 420px; }
+        .studio-main { min-height: 620px; }
+        .studio-split { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 1024px) {
         .ai-shell { grid-template-columns: 1fr; }
         .ai-sidebar { position: static; }
@@ -366,272 +492,227 @@
 @endsection
 
 @section('content')
-<div class="ai-hub">
-    <nav class="ai-hub-tabs" aria-label="Áreas do AI Studio">
+<div class="studio">
+    <nav class="studio-nav" aria-label="Áreas do AI Studio">
         <button type="button" class="ai-hub-tab active" data-hub="chat" onclick="setHub('chat')">
-            <i class="fas fa-comments"></i> Chat & edição
+            <i class="fas fa-comments"></i><span>Assistente</span>
         </button>
         @if($isAdmin)
             <button type="button" class="ai-hub-tab" data-hub="diagnostics" onclick="setHub('diagnostics')">
-                <i class="fas fa-stethoscope"></i> Diagnóstico
+                <i class="fas fa-stethoscope"></i><span>Diagnóstico</span>
             </button>
         @endif
         <button type="button" class="ai-hub-tab" data-hub="models" onclick="setHub('models')">
-            <i class="fas fa-layer-group"></i> Modelos
+            <i class="fas fa-layer-group"></i><span>Modelos</span>
         </button>
         <button type="button" class="ai-hub-tab" data-hub="logs" onclick="setHub('logs')">
-            <i class="fas fa-chart-line"></i> Logs & custos
+            <i class="fas fa-chart-line"></i><span>Logs & custos</span>
         </button>
-        @if($isAdmin)
-            <button type="button" class="ai-hub-tab" data-hub="settings" onclick="openAiSettings()">
-                <i class="fas fa-gear"></i> Configuração
-            </button>
-        @endif
+        <span class="studio-nav-spacer"></span>
+        <button type="button" class="btn btn-ghost btn-sm studio-new-chat" onclick="newConversation()">
+            <i class="fas fa-plus"></i> Nova conversa
+        </button>
     </nav>
 
     <div id="hubPaneChat" class="ai-hub-pane active">
-<div class="ai-shell">
-    <aside class="ai-sidebar">
-        <div class="ai-side-section">
-            <span class="ai-label">O que você quer editar?</span>
-            <div class="ai-mode-switch">
-                <button type="button" class="ai-mode-btn active" id="modePage" onclick="setMode('page')">
-                    <i class="fas fa-file-lines"></i> Conteúdo
-                </button>
-                <button type="button" class="ai-mode-btn" id="modeApp" onclick="setMode('app')" {{ $isAdmin ? '' : 'disabled title="Somente administradores"' }}>
-                    <i class="fas fa-code"></i> Código
-                </button>
-            </div>
-            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:0.45rem; line-height:1.45;">
-                Conteúdo: textos, cores, imagens e serviços da página. Código: templates, serviços e views do app.
-            </div>
-        </div>
-
-        <div class="ai-side-section" id="modelSection">
-            <span class="ai-label">Modelo do site</span>
-            <select id="modelSelect" class="form-select" style="font-size:0.8rem;" onchange="setModel(this.value)">
-                @foreach($templates as $key => $tpl)
-                    <option value="{{ $key }}"
-                        data-name="{{ $tpl['name'] }}"
-                        data-badge="{{ $tpl['badge'] ?? '' }}"
-                        data-description="{{ $tpl['description'] ?? '' }}"
-                        data-cinematic="{{ $key === 'template-cinematic' ? '1' : '0' }}">
-                        {{ $tpl['name'] }}{{ !empty($tpl['badge']) ? ' · '.$tpl['badge'] : '' }}
-                    </option>
-                @endforeach
-            </select>
-            <div class="ai-model-card" id="modelInfo" style="margin-top:0.45rem;"></div>
-            <div style="display:flex; gap:0.35rem; margin-top:0.4rem;">
-                <button type="button" class="btn btn-primary btn-sm" style="flex:1; justify-content:center;" onclick="setModel('template-cinematic')">
-                    <i class="fas fa-film"></i> Premium
-                </button>
-                <button type="button" class="btn btn-secondary btn-sm" style="flex:1; justify-content:center;" onclick="openModelModal()">
-                    <i class="fas fa-layer-group"></i> Modelos
-                </button>
-            </div>
-            @if($isAdmin)
-                <button type="button" class="btn btn-secondary btn-sm" id="applyModelBtn" style="width:100%; justify-content:center; margin-top:0.4rem;" onclick="applyModel()">
-                    <i class="fas fa-wand-magic-sparkles"></i> Aplicar modelo nesta página
-                </button>
-            @endif
-
-            <div id="cinePromptBox" class="ai-cine-prompt" style="display:none;">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem; margin-bottom:0.35rem;">
-                    <strong style="font-size:0.7rem; color:#F2CE8E;"><i class="fas fa-film"></i> Prompt do kit cinematográfico</strong>
-                    <button type="button" class="btn btn-secondary btn-sm" style="padding:0.18rem 0.45rem; font-size:0.62rem;" onclick="copyCinePrompt()">
-                        <i class="fas fa-copy"></i> Copiar
-                    </button>
-                </div>
-                <div id="cinePromptText" class="ai-cine-prompt-text"></div>
-                <button type="button" class="btn btn-primary btn-sm" style="width:100%; justify-content:center; margin-top:0.4rem;" onclick="useCinePrompt()">
-                    <i class="fas fa-paper-plane"></i> Usar no chat
-                </button>
-                <div style="font-size:0.62rem; color:var(--text-muted); margin-top:0.35rem; line-height:1.4;">
-                    O modelo escolhido e o perfil econômico já vão no contexto. Não precisa adicionar mais nada ao prompt.
-                </div>
-            </div>
-        </div>
-
-        <div class="ai-side-section" id="videoSection">
-            <span class="ai-label">Vídeo da abertura</span>
-            <select id="videoModelSelect" class="form-select" style="font-size:0.8rem;" onchange="setVideoModel(this.value)">
-                @foreach($videoOptions as $option)
-                    <option value="{{ $option['key'] }}" {{ $option['key'] === $defaultVideoKey ? 'selected' : '' }}>
-                        {{ $option['label'] }} · R$ {{ number_format((float) $option['estimated_cost_brl'], 2, ',', '.') }}
-                    </option>
-                @endforeach
-            </select>
-            <div class="ai-model-card" id="videoModelInfo" style="margin-top:0.45rem;"></div>
-            <button type="button" class="btn btn-secondary btn-sm" style="width:100%; justify-content:center; margin-top:0.4rem;" onclick="openVideoModal()">
-                <i class="fas fa-video"></i> Ver modelos e custos
-            </button>
-            <div style="font-size:0.62rem; color:var(--text-muted); margin-top:0.35rem; line-height:1.4;">
-                Vale para o próximo kit gerado. Imagens continuam no FLUX Klein; o custo mostrado é de 1 vídeo curto.
-            </div>
-        </div>
-
-        <div class="ai-side-section" id="pageSelectorSection">
-            <span class="ai-label">Página alvo</span>
-            <select id="pageSelect" class="form-select" style="font-size:0.8rem;" onchange="setPage(this.value)">
-                <option value="">Selecione uma página...</option>
-                @foreach($pages as $p)
-                    <option value="{{ $p->id }}">{{ $p->lead->name ?? 'Lead #' . $p->lead_id }} · {{ $templates[$p->template_name]['name'] ?? $p->template_name }}</option>
-                @endforeach
-            </select>
-            <a id="pagePreviewLink" href="#" target="_blank" class="btn btn-ghost btn-sm" style="display:none; width:100%; margin-top:0.5rem; justify-content:center;">
-                <i class="fas fa-up-right-from-square"></i> Abrir preview
-            </a>
-            <a id="oldSiteLink" href="#" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="display:none; width:100%; margin-top:0.35rem; justify-content:center;" title="Abrir o site anterior do cliente">
-                <i class="fas fa-clock-rotate-left"></i> Ver site antigo
-            </a>
-            @if($isAdmin)
-                <button type="button" id="editTemplateBtn" class="btn btn-secondary btn-sm" style="display:none; width:100%; margin-top:0.35rem; justify-content:center;" onclick="editTemplateFile()">
-                    <i class="fas fa-code"></i> Editar template com IA
-                </button>
-                <button type="button" id="saveTemplateBtn" class="btn btn-secondary btn-sm" style="display:none; width:100%; margin-top:0.35rem; justify-content:center;" onclick="saveCurrentPageAsTemplate()">
-                    <i class="fas fa-bookmark"></i> Salvar como novo template
-                </button>
-            @endif
-        </div>
-
-        <div class="ai-side-section" id="filesSection" style="display:none;">
-            <span class="ai-label">Arquivos de contexto</span>
-            <input type="text" id="fileFilter" class="form-control" placeholder="Filtrar arquivos..." style="font-size:0.76rem; padding:0.42rem 0.6rem; margin-bottom:0.4rem;" oninput="renderFiles()">
-            <div class="ai-files" id="fileList"></div>
-            <div style="font-size:0.68rem; color:var(--text-muted); margin-top:0.4rem;" id="fileCount"></div>
-        </div>
-
-        <div class="ai-side-section">
-            <span class="ai-label">Imagens por setor</span>
-            <div class="ai-sectors">
-                @foreach($sectorCatalog as $s)
-                    <span class="ai-sector {{ $s['image_count'] > 0 ? 'has-img' : '' }}" title="{{ $s['slug'] }} · {{ $s['image_count'] }}/4 imagens">
-                        {{ $s['label'] }} · {{ $s['image_count'] }}
-                    </span>
-                @endforeach
-            </div>
-        </div>
-
-        <div class="ai-side-section" id="skillsSection">
-            <span class="ai-label">Skills de criação</span>
-            <div class="ai-skills" id="skillList"></div>
-            <div style="font-size:0.68rem; color:var(--text-muted); margin-top:0.4rem;" id="skillCount"></div>
-        </div>
-
-        <div class="ai-side-section" id="gapsSection">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
-                <span class="ai-label" style="margin:0;">Dados faltantes</span>
-                <span class="badge badge-neutral" id="gapScore" style="font-size:0.62rem;">—</span>
-            </div>
-            <div class="ai-gaps" id="gapList">
-                <div style="font-size:0.72rem; color:var(--text-muted);">Selecione uma página para ver o que o sniffer não extraiu.</div>
-            </div>
-            <div style="display:flex; gap:0.35rem; margin-top:0.5rem;">
-                <button type="button" class="btn btn-secondary btn-sm" style="flex:1; justify-content:center;" onclick="openGapModal()" id="gapFillBtn" disabled>
-                    <i class="fas fa-pen-to-square"></i> Preencher
-                </button>
-                <button type="button" class="btn btn-secondary btn-sm" style="flex:1; justify-content:center;" onclick="askAboutGaps()" id="gapAskBtn" disabled>
-                    <i class="fas fa-comments"></i> Perguntar
-                </button>
-            </div>
-        </div>
-
-        <div class="ai-side-section" id="kitSection">
-            <span class="ai-label">Kit de mídia do setor</span>
-            <div id="kitInfo" style="font-size:0.72rem; color:var(--text-muted);">Selecione uma página.</div>
-            <div style="font-size:0.64rem; color:var(--text-muted); margin-top:0.3rem; line-height:1.4;">
-                Fotos reais do time/ambiente do cliente são preservadas; o hero pode ser trocado pelo kit.
-            </div>
-            <div style="display:flex; gap:0.35rem; margin-top:0.5rem;">
-                <button type="button" class="btn btn-primary btn-sm" style="flex:1; justify-content:center;" onclick="applyKitPage()" id="kitApplyBtn" disabled>
-                    <i class="fas fa-box-open"></i> Reutilizar (R$ 0)
-                </button>
-                <button type="button" class="btn btn-secondary btn-sm" style="flex:1; justify-content:center;" onclick="saveKitPage()" id="kitSaveBtn" disabled>
-                    <i class="fas fa-bookmark"></i> Salvar kit
-                </button>
-            </div>
-        </div>
-
-        <div class="ai-side-section">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
-                <span class="ai-label" style="margin:0;">Conversas</span>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="newConversation()" style="padding:0.2rem 0.4rem; font-size:0.68rem;">
-                    <i class="fas fa-plus"></i> Nova
-                </button>
-            </div>
-            <div class="ai-conv-list" id="conversationList" style="margin-top:0.45rem;">
-                @forelse($conversations as $conv)
-                    <div class="ai-conv" data-conv="{{ $conv->id }}" onclick="loadConversation({{ $conv->id }})">
-                        <span class="ai-conv-title">
-                            <i class="fas {{ $conv->mode === 'app' ? 'fa-code' : 'fa-file-lines' }}" style="opacity:0.6; margin-right:4px;"></i>
-                            {{ $conv->title ?: 'Conversa #' . $conv->id }}
-                        </span>
-                        <i class="fas fa-chevron-right" style="font-size:0.6rem; opacity:0.4;"></i>
+        <div class="studio-workspace">
+            <aside class="studio-rail">
+                <div class="rail-section">
+                    <span class="rail-label">Modo de edição</span>
+                    <div class="ai-mode-switch">
+                        <button type="button" class="ai-mode-btn active" id="modePage" onclick="setMode('page')">
+                            <i class="fas fa-file-lines"></i> Conteúdo
+                        </button>
+                        <button type="button" class="ai-mode-btn" id="modeApp" onclick="setMode('app')" {{ $isAdmin ? '' : 'disabled title="Somente administradores"' }}>
+                            <i class="fas fa-code"></i> Código
+                        </button>
                     </div>
-                @empty
-                    <div style="font-size:0.74rem; color:var(--text-muted);">Nenhuma conversa ainda.</div>
-                @endforelse
-            </div>
-        </div>
-    </aside>
-
-    <section class="ai-main">
-        <div class="ai-thread" id="aiThread">
-            <div class="ai-empty" id="aiEmpty">
-                <div class="ai-empty-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
-                <h3 style="margin-bottom:0.4rem; font-size:1.05rem;">Digite o que precisa ajustar</h3>
-                <p style="color:var(--text-secondary); font-size:0.82rem; line-height:1.55;">
-                    Descreva a alteração em português. No modo <strong>Conteúdo</strong>, eu reescrevo textos, trocos imagens, cores e serviços da página selecionada. No modo <strong>Código</strong>, eu edito os arquivos do projeto e mostro o diff para você aprovar.
-                </p>
-                <div class="ai-chips" style="justify-content:center; margin-top:0.9rem;">
-                    <button type="button" class="ai-chip" onclick="useSuggestion(this)">Aplique o playbook do setor nesta página (copy, processo, FAQ e registro real)</button>
-                    <button type="button" class="ai-chip" onclick="useSuggestion(this)">Deixe o hero mais persuasivo e específico para o setor</button>
-                    <button type="button" class="ai-chip" onclick="useSuggestion(this)">Troque as imagens pelas do setor e ajuste os textos</button>
-                    <button type="button" class="ai-chip" onclick="useSuggestion(this)">Revise ortografia, acentuação e clareza de toda a página</button>
+                    <p class="rail-hint">Conteúdo edita a página. Código edita Blade, serviços e views.</p>
                 </div>
-            </div>
-        </div>
 
-        <div id="aiRunPanel" class="ai-run-panel" style="display:none;">
-            <div class="ai-run-head">
-                <span class="ai-label" style="margin:0;"><i class="fas fa-route" style="color:var(--accent);"></i> Execução do agente</span>
-                <span id="aiRunStatus" class="badge badge-info">aguardando</span>
-                <span id="aiRunCost" class="badge badge-neutral">R$ 0,0000</span>
-                <span id="aiRunElapsed" class="ai-run-elapsed">0s</span>
-            </div>
-            <div id="aiRunSteps" class="ai-run-steps"></div>
-        </div>
-
-        <div id="aiProposals" style="padding: 0 1.15rem; display:flex; flex-direction:column; gap:0.75rem;"></div>
-
-        <div class="ai-composer">
-            <textarea id="aiPrompt" placeholder="Ex.: Aplique o playbook do setor nesta página: hero, serviços, processo, FAQ, paleta e registro real, sem inventar provas." onkeydown="composerKeydown(event)"></textarea>
-            <div class="ai-composer-bar">
-                <div style="display:flex; align-items:center; gap:0.6rem;">
-                    <span class="ai-busy" id="aiBusy"><span class="ai-dot"></span> Executando agente...</span>
-                    <span style="font-size:0.68rem; color:var(--text-muted);" id="aiModeHint">Modo conteúdo · a alteração é aplicada e pode ser desfeita.</span>
+                <div class="rail-section" id="pageSelectorSection">
+                    <span class="rail-label">Página alvo</span>
+                    <select id="pageSelect" class="form-select" onchange="setPage(this.value)">
+                        <option value="">Selecione uma página...</option>
+                        @foreach($pageOptions as $page)
+                            <option value="{{ $page['id'] }}">{{ $page['name'] }} · {{ $page['template_name'] }}</option>
+                        @endforeach
+                    </select>
+                    <div class="rail-actions">
+                        <a href="#" id="pagePreviewLink" target="_blank" class="btn btn-ghost btn-sm" style="display:none;">
+                            <i class="fas fa-arrow-up-right-from-square"></i> Preview
+                        </a>
+                        <a href="#" id="oldSiteLink" target="_blank" class="btn btn-ghost btn-sm" style="display:none;">
+                            <i class="fas fa-globe"></i> Site antigo
+                        </a>
+                    </div>
+                    <div class="rail-actions">
+                        <button type="button" class="btn btn-secondary btn-sm" id="editTemplateBtn" style="display:none;" onclick="editTemplateFile()">
+                            <i class="fas fa-code"></i> Editar template
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="saveTemplateBtn" style="display:none;" onclick="saveCurrentPageAsTemplate()">
+                            <i class="fas fa-bookmark"></i> Salvar modelo
+                        </button>
+                    </div>
                 </div>
-                <div style="display:flex; gap:0.4rem;">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="newConversation()" title="Limpar conversa"><i class="fas fa-eraser"></i></button>
-                    <button type="button" class="btn btn-primary btn-sm" id="aiSendBtn" onclick="sendPrompt()">
-                        <i class="fas fa-paper-plane"></i> Enviar
+
+                <div class="rail-section" id="modelSection">
+                    <span class="rail-label">Modelo do site</span>
+                    <select id="modelSelect" class="form-select" onchange="setModel(this.value)">
+                        @foreach($templates as $key => $tpl)
+                            <option value="{{ $key }}"
+                                data-name="{{ $tpl['name'] }}"
+                                data-badge="{{ $tpl['badge'] ?? '' }}"
+                                data-description="{{ $tpl['description'] ?? '' }}"
+                                data-cinematic="{{ $key === 'template-cinematic' ? '1' : '0' }}">
+                                {{ $tpl['name'] }}{{ !empty($tpl['badge']) ? ' · '.$tpl['badge'] : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <div class="ai-model-card" id="modelInfo"></div>
+                    <div class="rail-actions">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openModelModal()">
+                            <i class="fas fa-layer-group"></i> Catálogo
+                        </button>
+                        @if($isAdmin)
+                            <button type="button" class="btn btn-primary btn-sm" id="applyModelBtn" onclick="applyModel()">
+                                <i class="fas fa-check"></i> Aplicar
+                            </button>
+                        @endif
+                    </div>
+                    <div id="cinePromptBox" class="ai-cine-prompt" style="display:none;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem; margin-bottom:0.35rem;">
+                            <strong style="font-size:0.68rem; color:#F2CE8E;"><i class="fas fa-film"></i> Prompt cinematográfico</strong>
+                            <button type="button" class="btn btn-secondary btn-sm" style="padding:0.16rem 0.4rem; font-size:0.6rem;" onclick="copyCinePrompt()">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <div id="cinePromptText" class="ai-cine-prompt-text"></div>
+                        <button type="button" class="btn btn-primary btn-sm" style="width:100%; justify-content:center; margin-top:0.4rem;" onclick="useCinePrompt()">
+                            <i class="fas fa-paper-plane"></i> Usar no chat
+                        </button>
+                    </div>
+                </div>
+
+                <details class="rail-details" id="videoSection">
+                    <summary><i class="fas fa-film"></i> Mídia da abertura</summary>
+                    <select id="videoModelSelect" class="form-select" onchange="setVideoModel(this.value)">
+                        @foreach($videoOptions as $option)
+                            <option value="{{ $option['key'] }}">{{ $option['label'] }} — R$ {{ number_format((float) ($option['estimated_cost_brl'] ?? 0), 2, ',', '.') }}</option>
+                        @endforeach
+                    </select>
+                    <div class="ai-model-card" id="videoModelInfo" style="margin-top:0.45rem;"></div>
+                    <button type="button" class="btn btn-secondary btn-sm" style="width:100%; justify-content:center; margin-top:0.45rem;" onclick="openVideoModal()">
+                        <i class="fas fa-circle-info"></i> Ver modelos e custos
                     </button>
+                </details>
+
+                <details class="rail-details" id="filesSection" style="display:none;">
+                    <summary><i class="fas fa-code"></i> Arquivos no contexto <span id="fileCount" class="rail-count">0</span></summary>
+                    <input type="text" id="fileFilter" class="form-control" placeholder="Filtrar arquivos..." oninput="renderFiles()" style="margin-bottom:0.45rem;">
+                    <div class="ai-files" id="fileList"></div>
+                </details>
+
+                <details class="rail-details" id="skillsSection">
+                    <summary><i class="fas fa-book-open"></i> Skills de criação <span id="skillCount" class="rail-count">0</span></summary>
+                    <p class="rail-hint">Opcional: fixe uma skill para orientar mídia, copy e layout.</p>
+                    <div class="ai-skills" id="skillList"></div>
+                </details>
+
+                <details class="rail-details" id="gapsSection">
+                    <summary><i class="fas fa-circle-exclamation"></i> Dados faltantes <span id="gapScore" class="rail-count">—</span></summary>
+                    <div class="ai-gaps" id="gapList"></div>
+                    <div class="rail-actions">
+                        <button type="button" class="btn btn-secondary btn-sm" id="gapFillBtn" onclick="openGapModal()" disabled>
+                            <i class="fas fa-pen"></i> Preencher
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="gapAskBtn" onclick="askAboutGaps()" disabled>
+                            <i class="fas fa-comment-dots"></i> Perguntar
+                        </button>
+                    </div>
+                </details>
+
+                <details class="rail-details" id="kitSection">
+                    <summary><i class="fas fa-box-open"></i> Kit de mídia do setor</summary>
+                    <div id="kitInfo" style="font-size:0.68rem; color:var(--text-muted); line-height:1.5;">Selecione uma página.</div>
+                    <div class="rail-actions">
+                        <button type="button" class="btn btn-primary btn-sm" id="kitApplyBtn" onclick="applyKitPage()" disabled>
+                            <i class="fas fa-box-open"></i> Reutilizar (R$ 0)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="kitSaveBtn" onclick="saveKitPage()" disabled>
+                            <i class="fas fa-floppy-disk"></i> Salvar kit
+                        </button>
+                    </div>
+                </details>
+
+                <details class="rail-details">
+                    <summary><i class="fas fa-clock-rotate-left"></i> Histórico de conversas</summary>
+                    <div class="ai-conv-list" id="conversationList" style="margin-top:0.45rem;">
+                        @forelse($conversations as $conv)
+                            <div class="ai-conv" data-conv="{{ $conv->id }}" onclick="loadConversation({{ $conv->id }})">
+                                <span class="ai-conv-title">{{ $conv->title ?: 'Conversa #'.$conv->id }}</span>
+                                <span class="badge badge-neutral" style="font-size:0.52rem;">{{ $conv->mode === 'app' ? 'Código' : 'Conteúdo' }}</span>
+                            </div>
+                        @empty
+                            <div class="rail-hint">Nenhuma conversa ainda.</div>
+                        @endforelse
+                    </div>
+                </details>
+            </aside>
+
+            <main class="studio-main">
+                <div class="studio-thread-wrap">
+                    <div class="ai-thread" id="aiThread">
+                        <div class="ai-empty" id="aiEmpty">
+                            <div class="ai-empty-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
+                            <h3>O que você quer resolver?</h3>
+                            <p>Peça uma alteração de conteúdo, uma correção de código ou um diagnóstico. Eu mostro as etapas, o diff e o custo antes de aplicar.</p>
+                            <div class="ai-chips" style="justify-content:center; margin-top:0.9rem;">
+                                <button type="button" class="ai-chip" onclick="useSuggestion(this)">Aplique o playbook do setor nesta página</button>
+                                <button type="button" class="ai-chip" onclick="useSuggestion(this)">Revise ortografia e clareza mantendo o tamanho</button>
+                                <button type="button" class="ai-chip" onclick="useSuggestion(this)">Analise o template e proponha melhorias de layout</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="aiRunPanel" class="ai-run-panel" style="display:none;">
+                        <div class="ai-run-head">
+                            <span class="rail-label" style="margin:0;"><i class="fas fa-route" style="color:var(--accent);"></i> Execução</span>
+                            <span id="aiRunStatus" class="badge badge-info">aguardando</span>
+                            <span id="aiRunCost" class="badge badge-neutral">R$ 0,0000</span>
+                            <span id="aiRunElapsed" class="ai-run-elapsed">0s</span>
+                        </div>
+                        <div id="aiRunSteps" class="ai-run-steps"></div>
+                    </div>
+
+                    <div id="aiProposals" class="ai-proposals-tray"></div>
                 </div>
-            </div>
+
+                <div class="ai-composer">
+                    <textarea id="aiPrompt" placeholder="Descreva o que precisa ajustar..." onkeydown="composerKeydown(event)"></textarea>
+                    <div class="ai-composer-bar">
+                        <div class="composer-hint">
+                            <span class="ai-busy" id="aiBusy"><span class="ai-dot"></span> Executando agente...</span>
+                            <span id="aiModeHint">Modo conteúdo · alteração aplicada e reversível.</span>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" id="aiSendBtn" onclick="sendPrompt()">
+                            <i class="fas fa-paper-plane"></i> Enviar
+                        </button>
+                    </div>
+                </div>
+            </main>
         </div>
-    </section>
-</div>
-    </div><!-- /hubPaneChat -->
+    </div>
 
     @if($isAdmin)
     <div id="hubPaneDiagnostics" class="ai-hub-pane">
-        <div class="ai-hub-head">
+        <div class="studio-view-head">
             <div>
-                <span class="ai-label">Saúde & erros</span>
-                <h3 class="ai-hub-title">Diagnóstico do sistema</h3>
-                <p class="ai-hub-sub">Verifica banco, storage, chaves, fila, ffmpeg, lint e os erros recentes do Laravel. A IA devolve causa raiz, plano e diff de correção.</p>
+                <span class="rail-label">Saúde & erros</span>
+                <h3>Diagnóstico do sistema</h3>
+                <p>Verifica banco, storage, chaves, fila, ffmpeg, lint e erros recentes. A IA devolve causa raiz, plano e diff.</p>
             </div>
-            <div class="ai-hub-actions">
+            <div class="studio-view-actions">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="loadDiagnostics()">
                     <i class="fas fa-rotate"></i> Atualizar
                 </button>
@@ -645,9 +726,9 @@
             <div class="ai-empty">Abra a aba para carregar a saúde do sistema.</div>
         </div>
 
-        <div class="ai-split-2">
-            <div class="ai-panel">
-                <div class="ai-panel-head">
+        <div class="studio-split">
+            <div class="studio-panel">
+                <div class="studio-panel-head">
                     <h4><i class="fas fa-bug"></i> Erros recentes</h4>
                     <span id="aiErrorCount" class="badge badge-neutral">0</span>
                 </div>
@@ -655,9 +736,8 @@
                     <div class="ai-empty">Nenhum erro carregado ainda.</div>
                 </div>
             </div>
-
-            <div class="ai-panel">
-                <div class="ai-panel-head">
+            <div class="studio-panel">
+                <div class="studio-panel-head">
                     <h4><i class="fas fa-wand-magic-sparkles"></i> Resultado do diagnóstico</h4>
                 </div>
                 <div id="aiDiagnosticResult" class="ai-diagnostic-result">
@@ -666,15 +746,14 @@
             </div>
         </div>
     </div>
-
     @endif
 
     <div id="hubPaneModels" class="ai-hub-pane">
-        <div class="ai-hub-head">
+        <div class="studio-view-head">
             <div>
-                <span class="ai-label">Catálogo de modelos</span>
-                <h3 class="ai-hub-title">Modelos & variações</h3>
-                <p class="ai-hub-sub">Edite com IA, crie variações sem sobrescrever o original e mantenha o maior catálogo possível de layouts aprovados.</p>
+                <span class="rail-label">Catálogo</span>
+                <h3>Modelos & variações</h3>
+                <p>Edite com IA e crie variações sem sobrescrever o original. O modelo escolhido no Assistente é o que será aplicado à página.</p>
             </div>
             <a href="{{ route('admin.page-generator.generated') }}" class="btn btn-secondary btn-sm">
                 <i class="fas fa-globe"></i> Páginas geradas
@@ -696,14 +775,14 @@
                     <div class="ai-model-hub-copy">
                         <strong>{{ $tpl['name'] ?? $key }}</strong>
                         <span>{{ $tpl['category'] ?? 'Modelo' }} · {{ $isCustom ? 'Personalizado' : 'Nativo' }}@if(!empty($tpl['badge'])) · {{ $tpl['badge'] }}@endif</span>
-                        <p>{{ \Illuminate\Support\Str::limit($tpl['description'] ?? 'Sem descrição.', 150) }}</p>
-                        <code style="font-size:0.6rem; color:var(--text-muted);">{{ $file }}</code>
+                        <p>{{ \Illuminate\Support\Str::limit($tpl['description'] ?? 'Sem descrição.', 140) }}</p>
+                        <code>{{ $file }}</code>
                     </div>
                     <div class="ai-model-hub-actions">
                         <button type="button" class="btn btn-secondary btn-sm" onclick="editModelWithAi('{{ $key }}')">
                             <i class="fas fa-code"></i> Editar
                         </button>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="createVariation('{{ $key }}', @json($tpl['name'] ?? $key))">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="createVariation('{{ $key }}')">
                             <i class="fas fa-clone"></i> Variação
                         </button>
                         <a href="{{ route('admin.page-generator.mockup', $key) }}" target="_blank" class="btn btn-ghost btn-sm" title="Abrir preview">
@@ -716,11 +795,11 @@
     </div>
 
     <div id="hubPaneLogs" class="ai-hub-pane">
-        <div class="ai-hub-head">
+        <div class="studio-view-head">
             <div>
-                <span class="ai-label">Auditoria & custos</span>
-                <h3 class="ai-hub-title">Logs & custos</h3>
-                <p class="ai-hub-sub">Cada execução registra etapas, arquivos, tokens, duração e custo estimado. Use para acompanhar consumo e investigar falhas.</p>
+                <span class="rail-label">Auditoria & custos</span>
+                <h3>Logs & custos</h3>
+                <p>Cada execução registra etapas, arquivos, tokens, duração e custo estimado. Use para acompanhar consumo e investigar falhas.</p>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" onclick="loadRuns()">
                 <i class="fas fa-rotate"></i> Atualizar
@@ -731,9 +810,9 @@
             <div class="ai-empty">Abra a aba para carregar o histórico.</div>
         </div>
 
-        <div class="ai-split-2">
-            <div class="ai-panel">
-                <div class="ai-panel-head">
+        <div class="studio-split">
+            <div class="studio-panel">
+                <div class="studio-panel-head">
                     <h4><i class="fas fa-microchip"></i> Execuções de IA</h4>
                     <span id="aiRunCount" class="badge badge-neutral">0</span>
                 </div>
@@ -741,9 +820,8 @@
                     <div class="ai-empty">Nenhuma execução carregada ainda.</div>
                 </div>
             </div>
-
-            <div class="ai-panel">
-                <div class="ai-panel-head">
+            <div class="studio-panel">
+                <div class="studio-panel-head">
                     <h4><i class="fas fa-photo-film"></i> Mídia gerada</h4>
                 </div>
                 <div id="aiMediaLogList" class="ai-log-list">
@@ -752,7 +830,7 @@
             </div>
         </div>
     </div>
-</div><!-- /ai-hub -->
+</div>
 
 @if($isAdmin)
 <div id="aiSettingsModal" class="modal-overlay" onclick="if(event.target === this) this.classList.remove('open')">
@@ -1443,7 +1521,8 @@
             toast('Somente administradores podem criar variações.', 'error');
             return;
         }
-        const newName = window.prompt('Nome da nova variação (o modelo original será preservado):', `${name} · Variação`);
+        const baseName = name || (AI.templates[source] && AI.templates[source].name) || source;
+        const newName = window.prompt('Nome da nova variação (o modelo original será preservado):', `${baseName} · Variação`);
         if (!newName) return;
 
         try {
@@ -1463,7 +1542,7 @@
                     <div class="ai-model-hub-copy">
                         <strong>${escapeHtml(data.template.name)}</strong>
                         <span>Variação IA · Personalizado</span>
-                        <p>Variação criada a partir de ${escapeHtml(name)}. O modelo original foi preservado.</p>
+                        <p>Variação criada a partir de ${escapeHtml(baseName)}. O modelo original foi preservado.</p>
                         <code style="font-size:0.6rem; color:var(--text-muted);">storage/app/templates/${escapeHtml(data.template.slug)}.blade.php</code>
                     </div>
                     <div class="ai-model-hub-actions">
@@ -1816,9 +1895,7 @@
             wrap.appendChild(groupEl);
         });
         const count = document.getElementById('skillCount');
-        if (count) count.textContent = AI.skills.length
-            ? `${AI.skills.length} skill(s) fixada(s) nesta conversa`
-            : 'Opcional: fixe uma skill para orientar mídia, copy e layout.';
+        if (count) count.textContent = AI.skills.length ? String(AI.skills.length) : '0';
     }
 
     function toggleSkill(id) {
