@@ -663,6 +663,54 @@
                 "noir",
                 "9-blocos"
             ]
+        },
+        {
+            "slug": "estilo-scroll-craft",
+            "name": "Estilo 03 · Scroll Craft Dimensional",
+            "skill": "scroll-craft",
+            "category": "Estilos Oficiais · Playbook Intrínseco",
+            "badge": "Estilo Oficial · 03",
+            "description": "Hero multi-plano com parallax, palco split-screen sticky que atualiza conforme o scroll em Dor/Solução, rail vertical lateral e funil completo de 9 blocos por setor.",
+            "best_for": "Scrollytelling consultivo, advocacia, saúde, arquitetura e serviços especializados",
+            "accent": "#1E3A5F",
+            "surface": "#F2F5F9",
+            "icon": "fa-scroll",
+            "base": "template-base",
+            "style": "scroll-craft",
+            "theme": "light",
+            "font": "serif",
+            "blade": "skill-models/estilo-scroll-craft.blade.php",
+            "tags": [
+                "estilo-oficial",
+                "playbook",
+                "scroll-craft",
+                "sticky",
+                "9-blocos"
+            ]
+        },
+        {
+            "slug": "estilo-mouse-scrub",
+            "name": "Estilo 04 · Mouse-Scrub Interativo",
+            "skill": "cinematic-scrub-landing",
+            "category": "Estilos Oficiais · Playbook Intrínseco",
+            "badge": "Estilo Oficial · 04",
+            "description": "Backdrop fixo guiado pelo cursor X/Y com feixe de luz e timecode + bandas narrativas opacas de cores fortemente contrastantes cobrindo os 9 blocos do setor.",
+            "best_for": "Campanhas visuais, estética, imóveis, marcas autorais e impacto interativo",
+            "accent": "#E05A5A",
+            "surface": "#0A080C",
+            "icon": "fa-hand-pointer",
+            "base": "template-cinematic",
+            "style": "scrub",
+            "theme": "dark",
+            "font": "serif",
+            "blade": "skill-models/estilo-mouse-scrub.blade.php",
+            "tags": [
+                "estilo-oficial",
+                "playbook",
+                "mouse-scrub",
+                "interativo",
+                "9-blocos"
+            ]
         }
     ]
 }

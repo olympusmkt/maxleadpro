@@ -322,6 +322,8 @@ class SkillModelStudioTest extends TestCase
         $catalog = app(SkillModelLibraryService::class)->catalog();
         $this->assertArrayHasKey('estilo-editorial', $catalog);
         $this->assertArrayHasKey('estilo-cinematografico', $catalog);
+        $this->assertArrayHasKey('estilo-scroll-craft', $catalog);
+        $this->assertArrayHasKey('estilo-mouse-scrub', $catalog);
 
         // Garante que PlaybookSectionBuilder lê serviços reais do Sniffer (SERVICO_CARD_*)
         $built = app(\App\Services\Ai\PlaybookSectionBuilder::class)->build([
@@ -342,6 +344,8 @@ class SkillModelStudioTest extends TestCase
         $styles = [
             'estilo-editorial' => 'ESTILO EDITORIAL',
             'estilo-cinematografico' => 'ESTILO CINEMATOGRÁFICO',
+            'estilo-scroll-craft' => 'ESTILO SCROLL CRAFT',
+            'estilo-mouse-scrub' => 'ESTILO MOUSE-SCRUB',
         ];
 
         foreach ($styles as $slug => $marker) {

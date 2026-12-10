@@ -39,7 +39,7 @@
   - Ambos renderizam 200 OK com os 9 blocos em Advocacia, Psicologia (sem depoimentos), Imóveis (com vitrine/captação) e Arquitetura (com portfólio/briefing).
   - PHPUnit verde (`SkillModelStudioTest`).
 
-### [ ] Etapa 2 — Estilos 3 e 4 (Scroll Craft Dimensional & Mouse-Scrub Interativo)
+### [x] Etapa 2 — Estilos 3 e 4 (Scroll Craft Dimensional & Mouse-Scrub Interativo)
 - **Escopo:**
   - Criar `resources/views/gerador-template/skill-models/estilo-scroll-craft.blade.php` (hero multi-plano parallax, palco split-screen sticky que atualiza conforme o scroll nos blocos de Dor/Solução, rail vertical lateral, 9 blocos completos + extras por setor).
   - Criar `resources/views/gerador-template/skill-models/estilo-mouse-scrub.blade.php` (backdrop fixo guiado pelo cursor X/Y com feixe de luz e timecode + bandas narrativas opacas de cores fortemente contrastantes cobrindo os 9 blocos + extras por setor).
