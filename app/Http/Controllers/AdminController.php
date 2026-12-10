@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\GeneratedPage;
 use App\Models\Lead;
+use App\Models\LeadActivity;
 use App\Models\LeadAudit;
 use App\Models\MessageTemplate;
 use App\Models\SearchSession;
@@ -121,13 +122,19 @@ class AdminController extends Controller
 
         $awarenessMeta = LeadIntelligenceService::AWARENESS_META;
 
+        $recentActivities = LeadActivity::with('lead')
+            ->orderByDesc('created_at')
+            ->limit(8)
+            ->get();
+
         return view('admin.dashboard', compact(
             'stats',
             'queries',
             'topRankedLeads',
             'recentPages',
             'availableModels',
-            'awarenessMeta'
+            'awarenessMeta',
+            'recentActivities'
         ));
     }
 

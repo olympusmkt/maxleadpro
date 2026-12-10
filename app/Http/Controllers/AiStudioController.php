@@ -79,7 +79,7 @@ class AiStudioController extends Controller
                 'website' => $website !== '' ? $website : null,
                 'template' => $p->template_name,
                 'template_name' => $meta['name'] ?? $p->template_name,
-                'accent' => $meta['accent'] ?? '#7C5CFF',
+                'accent' => $meta['accent'] ?? '#C8794A',
                 'is_custom' => $isCustom,
                 'base_template' => $meta['base_template'] ?? $p->template_name,
                 'template_file' => $isCustom

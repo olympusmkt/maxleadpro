@@ -4,7 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#0B0907">
     <title>MaxLeadPro — @yield('title', 'Painel Administrativo')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/custom-admin.css') }}?v={{ filemtime(public_path('css/custom-admin.css')) }}">
     @yield('styles')
@@ -22,250 +26,406 @@
         <div style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 0.4rem;">Aguarde alguns instantes enquanto estruturamos os dados.</div>
     </div>
 
+    @php
+        $routeName = request()->route()?->getName() ?? '';
+        $user = auth()->user();
+        $userName = $user->name ?? 'Operador';
+        $firstName = explode(' ', trim($userName))[0] ?? 'Operador';
+        $isAdmin = $user && method_exists($user, 'isAdmin') && $user->isAdmin();
+
+        $currentStep = 0;
+        if (request()->routeIs('admin.capture')) { $currentStep = 1; }
+        elseif (request()->routeIs('admin.leads')) { $currentStep = 2; }
+        elseif (request()->routeIs('admin.page-generator', 'admin.page-generator.generated', 'admin.templates', 'admin.images')) { $currentStep = 3; }
+        elseif (request()->routeIs('admin.prospecting', 'admin.prospecting.history', 'admin.messages')) { $currentStep = 4; }
+        elseif (request()->routeIs('admin.financial')) { $currentStep = 5; }
+
+        $moduleKicker = match (true) {
+            request()->routeIs('admin.dashboard') => 'Visão executiva',
+            request()->routeIs('admin.capture') => 'Etapa 1 · Captação',
+            request()->routeIs('admin.leads') => 'Etapa 2 · Ranking & base',
+            request()->routeIs('admin.page-generator', 'admin.page-generator.generated', 'admin.templates', 'admin.images') => 'Etapa 3 · Presença digital',
+            request()->routeIs('admin.prospecting', 'admin.prospecting.history', 'admin.messages') => 'Etapa 4 · Prospecção',
+            request()->routeIs('admin.financial') => 'Etapa 5 · Receita',
+            request()->routeIs('admin.training') => 'Academia comercial',
+            request()->routeIs('admin.ai-studio') => 'Inteligência aplicada',
+            request()->routeIs('admin.search-history') => 'Auditoria de buscas',
+            request()->routeIs('admin.users') => 'Governança de acessos',
+            default => 'Growth OS',
+        };
+
+        $journeySteps = [
+            ['num' => 1, 'label' => 'Captar', 'route' => 'admin.capture'],
+            ['num' => 2, 'label' => 'Ranking & base', 'route' => 'admin.leads'],
+            ['num' => 3, 'label' => 'Gerar páginas', 'route' => 'admin.page-generator'],
+            ['num' => 4, 'label' => 'Prospectar', 'route' => 'admin.prospecting'],
+            ['num' => 5, 'label' => 'Contratos & ganhos', 'route' => 'admin.financial'],
+        ];
+
+        $commandItems = [
+            ['group' => 'Navegação', 'label' => 'Painel executivo', 'desc' => 'Visão geral e pulso da operação', 'icon' => 'fa-chart-pie', 'url' => route('admin.dashboard'), 'keywords' => 'painel dashboard inicio visao'],
+            ['group' => 'Navegação', 'label' => 'Treinamento', 'desc' => 'Academia comercial gamificada', 'icon' => 'fa-graduation-cap', 'url' => route('admin.training'), 'keywords' => 'treinamento curso academia xp'],
+            ['group' => 'Navegação', 'label' => 'Captação de leads', 'desc' => 'Varredura e enriquecimento por nicho', 'icon' => 'fa-satellite-dish', 'url' => route('admin.capture'), 'keywords' => 'captar captacao leads google places'],
+            ['group' => 'Navegação', 'label' => 'Ranking & base', 'desc' => 'Score, tier, filtros e deduplicação', 'icon' => 'fa-ranking-star', 'url' => route('admin.leads'), 'keywords' => 'leads base ranking score tier filtros'],
+            ['group' => 'Navegação', 'label' => 'Estúdio de páginas', 'desc' => 'Criar páginas para um ou vários leads', 'icon' => 'fa-wand-magic-sparkles', 'url' => route('admin.page-generator'), 'keywords' => 'gerar pagina site landing lp'],
+            ['group' => 'Navegação', 'label' => 'Páginas geradas', 'desc' => 'Biblioteca de páginas e previews', 'icon' => 'fa-globe', 'url' => route('admin.page-generator.generated'), 'keywords' => 'paginas geradas preview lp'],
+            ['group' => 'Navegação', 'label' => 'Biblioteca de modelos', 'desc' => 'Modelos prontos e personalizados', 'icon' => 'fa-layer-group', 'url' => route('admin.templates'), 'keywords' => 'templates modelos lp'],
+            ['group' => 'Navegação', 'label' => 'Biblioteca de imagens', 'desc' => 'Acervo por setor e banco geral', 'icon' => 'fa-images', 'url' => route('admin.images'), 'keywords' => 'imagens fotos acervo setores'],
+            ['group' => 'Navegação', 'label' => 'AI Studio', 'desc' => 'Edição da aplicação e páginas por prompt', 'icon' => 'fa-wand-magic-sparkles', 'url' => route('admin.ai-studio'), 'keywords' => 'ia ai studio prompt editar codigo'],
+            ['group' => 'Navegação', 'label' => 'Funil & prospecção', 'desc' => 'Kanban, cadência e WhatsApp', 'icon' => 'fa-columns', 'url' => route('admin.prospecting'), 'keywords' => 'funil kanban prospeccao whatsapp'],
+            ['group' => 'Navegação', 'label' => 'Templates WhatsApp', 'desc' => 'Copy, spintax e variações', 'icon' => 'fa-comment-dots', 'url' => route('admin.messages'), 'keywords' => 'mensagens whatsapp templates spintax'],
+            ['group' => 'Navegação', 'label' => 'Contratos & ganhos', 'desc' => 'MRR, ARR, propostas e minutas', 'icon' => 'fa-file-contract', 'url' => route('admin.financial'), 'keywords' => 'contratos financeiro mrr arr receita'],
+            ['group' => 'Navegação', 'label' => 'Histórico de buscas', 'desc' => 'Sessões e rastreabilidade da captação', 'icon' => 'fa-clock-rotate-left', 'url' => route('admin.search-history'), 'keywords' => 'historico buscas sessoes auditoria'],
+
+            ['group' => 'Ações rápidas', 'label' => 'Nova captação', 'desc' => 'Abrir a varredura guiada', 'icon' => 'fa-satellite-dish', 'url' => route('admin.capture'), 'keywords' => 'nova captacao captar'],
+            ['group' => 'Ações rápidas', 'label' => 'Gerar uma página', 'desc' => 'Entrar no estúdio de páginas', 'icon' => 'fa-bolt', 'url' => route('admin.page-generator'), 'keywords' => 'gerar pagina lp'],
+            ['group' => 'Ações rápidas', 'label' => 'Abrir o kanban', 'desc' => 'Trabalhar o funil agora', 'icon' => 'fa-columns', 'url' => route('admin.prospecting'), 'keywords' => 'kanban funil prospectar'],
+            ['group' => 'Ações rápidas', 'label' => 'Novo contrato', 'desc' => 'Ir para contratos e ganhos', 'icon' => 'fa-file-signature', 'url' => route('admin.financial'), 'keywords' => 'novo contrato proposta minuta'],
+            ['group' => 'Ações rápidas', 'label' => 'Exportar leads em CSV', 'desc' => 'Baixar a base com os filtros atuais', 'icon' => 'fa-file-csv', 'url' => route('admin.leads.export'), 'keywords' => 'exportar csv leads baixar'],
+            ['group' => 'Ações rápidas', 'label' => 'Abrir página inicial', 'desc' => 'Voltar para a landing pública', 'icon' => 'fa-house', 'url' => route('home'), 'keywords' => 'home landing site inicial'],
+        ];
+
+        if ($isAdmin) {
+            $commandItems[] = ['group' => 'Navegação', 'label' => 'Operadores & acessos', 'desc' => 'Usuários, permissões e governança', 'icon' => 'fa-users-gear', 'url' => route('admin.users'), 'keywords' => 'usuarios operadores acessos admin'];
+        }
+    @endphp
+
     <div class="admin-layout">
         <!-- Sidebar Navigation -->
         <aside class="sidebar" id="adminSidebar">
-            <a href="{{ route('admin.dashboard') }}" class="logo-container">
-                <div class="logo-icon">
-                    <i class="fas fa-bolt" style="color: #FFFFFF; font-size: 1rem;"></i>
+            <div class="sidebar-brand">
+                <a href="{{ route('admin.dashboard') }}" class="logo-container">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 20V6l8 7 8-7v14" />
+                        </svg>
+                    </div>
+                    <div class="logo-copy">
+                        <span class="logo-text">MaxLead<span>Pro</span></span>
+                        <div class="brand-tag">Growth OS 2.0</div>
+                    </div>
+                </a>
+                <button type="button" class="sidebar-collapse-btn" onclick="toggleSidebarCollapse()" aria-label="Recolher menu lateral" title="Recolher menu">
+                    <i class="fas fa-angles-left"></i>
+                </button>
+            </div>
+
+            @if($user && $user->tenants->count() > 0)
+                <div class="workspace-card">
+                    <div class="workspace-label"><i class="fas fa-building"></i> Agência ativa</div>
+                    <form action="{{ route('admin.tenant.switch', $user->current_tenant_id ?? 1) }}" method="POST" id="tenant-switch-form">
+                        @csrf
+                        <select onchange="document.getElementById('tenant-switch-form').action = '{{ route('admin.tenant.switch', 'TENANT_ID') }}'.replace('TENANT_ID', this.value); document.getElementById('tenant-switch-form').submit();" class="workspace-select">
+                            @foreach($user->tenants as $tenant)
+                                <option value="{{ $tenant->id }}" {{ $user->current_tenant_id == $tenant->id ? 'selected' : '' }}>
+                                    {{ $tenant->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </form>
                 </div>
-                <div>
-                    <span class="logo-text">MaxLead<span>Pro</span></span>
-                    <div style="font-size: 0.68rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.04em;">GROWTH OS 2.0</div>
-                </div>
+            @endif
+
+            <button type="button" class="command-trigger" onclick="openCommandPalette()" title="Busca global (Ctrl+K)">
+                <i class="fas fa-magnifying-glass"></i>
+                <span>Buscar ou ir para...</span>
+                <kbd>Ctrl K</kbd>
+            </button>
+
+            <a href="{{ route('admin.capture') }}" class="sidebar-cta" title="Nova captação">
+                <i class="fas fa-satellite-dish"></i>
+                <span>Nova captação</span>
+                <i class="fas fa-arrow-right"></i>
             </a>
 
-            @if(auth()->check() && auth()->user()->tenants->count() > 0)
-            <div style="padding: 0.65rem 0.5rem 0.9rem; border-bottom: 1px solid var(--border-color); margin-bottom: 0.25rem;">
-                <label style="font-size: 0.68rem; color: var(--text-muted); display: block; margin-bottom: 0.35rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.08em;">Agência Ativa</label>
-                <form action="{{ route('admin.tenant.switch', auth()->user()->current_tenant_id ?? 1) }}" method="POST" id="tenant-switch-form">
-                    @csrf
-                    <select onchange="document.getElementById('tenant-switch-form').action = '{{ route('admin.tenant.switch', 'TENANT_ID') }}'.replace('TENANT_ID', this.value); document.getElementById('tenant-switch-form').submit();" class="form-select" style="padding: 0.48rem 0.7rem; font-size: 0.84rem;">
-                        @foreach(auth()->user()->tenants as $tenant)
-                            <option value="{{ $tenant->id }}" {{ auth()->user()->current_tenant_id == $tenant->id ? 'selected' : '' }}>
-                                {{ $tenant->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </form>
-            </div>
-            @endif
+            <nav class="sidebar-nav" aria-label="Navegação principal">
+                <div class="nav-group">
+                    <div class="nav-group-label">Visão geral</div>
 
-            <ul class="nav-menu" style="flex-grow: 1;">
-                <li class="nav-section-label">Visão Executiva</li>
-                <li class="nav-item {{ Request::routeIs('admin.dashboard') ? 'active' : '' }}">
-                    <a href="{{ route('admin.dashboard') }}">
-                        <i class="fas fa-chart-pie"></i>
-                        <span>Painel Geral</span>
+                    <a href="{{ route('admin.dashboard') }}" title="Painel executivo" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                        <span class="nav-icon"><i class="fas fa-chart-pie"></i></span>
+                        <span class="nav-copy">
+                            <span class="nav-label">Painel executivo</span>
+                            <span class="nav-meta">Pulso da operação</span>
+                        </span>
                     </a>
-                </li>
-                <li class="nav-item {{ Request::routeIs('admin.training') ? 'active' : '' }}">
-                    <a href="{{ route('admin.training') }}" style="background: {{ Request::routeIs('admin.training') ? '' : 'linear-gradient(90deg, rgba(34,211,238,0.12), rgba(124,92,255,0.08))' }}; border-color: {{ Request::routeIs('admin.training') ? '' : 'rgba(34,211,238,0.28)' }}; color: #F8FAFC; font-weight: 700;">
-                        <i class="fas fa-graduation-cap" style="color: var(--accent);"></i>
-                        <span>Treinamento &gt;</span>
-                        <span class="nav-pill-count" style="background: var(--accent-soft); color: var(--accent);">1.0</span>
+
+                    <a href="{{ route('admin.training') }}" title="Treinamento" class="nav-link {{ request()->routeIs('admin.training') ? 'active' : '' }}">
+                        <span class="nav-icon"><i class="fas fa-graduation-cap"></i></span>
+                        <span class="nav-copy">
+                            <span class="nav-label">Treinamento</span>
+                            <span class="nav-meta">Academia comercial</span>
+                        </span>
+                        <span class="nav-badge">1.0</span>
                     </a>
-                </li>
+                </div>
 
-                <li class="nav-section-label">Jornada Guiada do Operador</li>
+                <div class="nav-group">
+                    <div class="nav-group-label">Operação</div>
 
-                <li class="nav-item {{ Request::routeIs('admin.capture') ? 'active' : '' }}">
-                    <a href="{{ route('admin.capture') }}">
-                        <span class="nav-step-num">1</span>
-                        <span>Captação de Leads</span>
+                    <a href="{{ route('admin.capture') }}" title="Captação de leads" class="nav-link {{ request()->routeIs('admin.capture') ? 'active' : '' }}">
+                        <span class="nav-icon nav-icon-step">1</span>
+                        <span class="nav-copy">
+                            <span class="nav-label">Captação de leads</span>
+                            <span class="nav-meta">Varredura & enriquecimento</span>
+                        </span>
                     </a>
-                </li>
 
-                <li class="nav-item {{ Request::routeIs('admin.leads') ? 'active' : '' }}">
-                    <a href="{{ route('admin.leads') }}">
-                        <span class="nav-step-num">2</span>
-                        <span>Ranking & Base</span>
+                    <a href="{{ route('admin.leads') }}" title="Ranking & base" class="nav-link {{ request()->routeIs('admin.leads') ? 'active' : '' }}">
+                        <span class="nav-icon nav-icon-step">2</span>
+                        <span class="nav-copy">
+                            <span class="nav-label">Ranking & base</span>
+                            <span class="nav-meta">Score, tier & filtros</span>
+                        </span>
                         @if(isset($navCounters['leads']))
-                            <span class="nav-pill-count">{{ $navCounters['leads'] }}</span>
+                            <span class="nav-badge">{{ $navCounters['leads'] }}</span>
                         @endif
                     </a>
-                </li>
 
-                <li class="nav-item {{ Request::routeIs('admin.page-generator') ? 'active' : '' }}">
-                    <a href="{{ route('admin.page-generator') }}">
-                        <span class="nav-step-num">3</span>
-                        <span>Estúdio de Páginas</span>
+                    <a href="{{ route('admin.page-generator') }}" title="Estúdio de páginas" class="nav-link {{ request()->routeIs('admin.page-generator') ? 'active' : '' }}">
+                        <span class="nav-icon nav-icon-step">3</span>
+                        <span class="nav-copy">
+                            <span class="nav-label">Estúdio de páginas</span>
+                            <span class="nav-meta">Presença digital em segundos</span>
+                        </span>
                         @if(isset($navCounters['pending_queue']) && $navCounters['pending_queue'] > 0)
-                            <span class="nav-pill-count">{{ $navCounters['pending_queue'] }}</span>
+                            <span class="nav-badge">{{ $navCounters['pending_queue'] }}</span>
                         @endif
                     </a>
-                </li>
 
-                <li class="nav-item {{ Request::routeIs('admin.page-generator.generated') ? 'active' : '' }}">
-                    <a href="{{ route('admin.page-generator.generated') }}">
-                        <i class="fas fa-globe"></i>
-                        <span>Páginas Geradas</span>
+                    <a href="{{ route('admin.page-generator.generated') }}" title="Páginas geradas" class="nav-link {{ request()->routeIs('admin.page-generator.generated') ? 'active' : '' }}">
+                        <span class="nav-icon"><i class="fas fa-globe"></i></span>
+                        <span class="nav-copy">
+                            <span class="nav-label">Páginas geradas</span>
+                            <span class="nav-meta">Biblioteca de LPs</span>
+                        </span>
                         @if(isset($navCounters['pages']))
-                            <span class="nav-pill-count">{{ $navCounters['pages'] }}</span>
+                            <span class="nav-badge">{{ $navCounters['pages'] }}</span>
                         @endif
                     </a>
-                </li>
 
-                <li class="nav-item {{ Request::routeIs('admin.templates') ? 'active' : '' }}">
-                    <a href="{{ route('admin.templates') }}">
-                        <i class="fas fa-layer-group"></i>
-                        <span>Biblioteca de Modelos</span>
-                        <span class="nav-pill-count" style="background: var(--primary-soft); color: var(--accent);">{{ count(\App\Services\TemplateGeneratorService::getAvailableTemplates()) }}</span>
+                    <a href="{{ route('admin.templates') }}" title="Biblioteca de modelos" class="nav-link {{ request()->routeIs('admin.templates') ? 'active' : '' }}">
+                        <span class="nav-icon"><i class="fas fa-layer-group"></i></span>
+                        <span class="nav-copy">
+                            <span class="nav-label">Biblioteca de modelos</span>
+                            <span class="nav-meta">Prontos & personalizados</span>
+                        </span>
+                        <span class="nav-badge">{{ count(\App\Services\TemplateGeneratorService::getAvailableTemplates()) }}</span>
                     </a>
-                </li>
 
-                <li class="nav-item {{ Request::routeIs('admin.images') ? 'active' : '' }}">
-                    <a href="{{ route('admin.images') }}">
-                        <i class="fas fa-images"></i>
-                        <span>Biblioteca de Imagens</span>
+                    <a href="{{ route('admin.images') }}" title="Biblioteca de imagens" class="nav-link {{ request()->routeIs('admin.images') ? 'active' : '' }}">
+                        <span class="nav-icon"><i class="fas fa-images"></i></span>
+                        <span class="nav-copy">
+                            <span class="nav-label">Biblioteca de imagens</span>
+                            <span class="nav-meta">Acervo por setor</span>
+                        </span>
                     </a>
-                </li>
+                </div>
 
-                <li class="nav-item {{ Request::routeIs('admin.ai-studio') ? 'active' : '' }}">
-                    <a href="{{ route('admin.ai-studio') }}" style="background: {{ Request::routeIs('admin.ai-studio') ? '' : 'linear-gradient(90deg, rgba(124,92,255,0.16), rgba(34,211,238,0.06))' }}; border-color: {{ Request::routeIs('admin.ai-studio') ? '' : 'rgba(124,92,255,0.32)' }}; color: #F8FAFC; font-weight: 700;">
-                        <i class="fas fa-wand-magic-sparkles" style="color: var(--accent);"></i>
-                        <span>AI Studio</span>
-                        <span class="nav-pill-count" style="background: var(--primary-soft); color: var(--accent);">IA</span>
+                <div class="nav-group">
+                    <div class="nav-group-label">Inteligência & receita</div>
+
+                    <a href="{{ route('admin.ai-studio') }}" title="AI Studio" class="nav-link {{ request()->routeIs('admin.ai-studio*') ? 'active' : '' }}">
+                        <span class="nav-icon"><i class="fas fa-wand-magic-sparkles"></i></span>
+                        <span class="nav-copy">
+                            <span class="nav-label">AI Studio</span>
+                            <span class="nav-meta">Edição por prompt</span>
+                        </span>
+                        <span class="nav-badge nav-badge-ai">IA</span>
                     </a>
-                </li>
 
-                <li class="nav-item {{ Request::routeIs('admin.prospecting') || Request::routeIs('admin.prospecting.history') ? 'active' : '' }}">
-                    <a href="{{ route('admin.prospecting') }}">
-                        <span class="nav-step-num">4</span>
-                        <span>Funil & Prospecção</span>
+                    <a href="{{ route('admin.prospecting') }}" title="Funil & prospecção" class="nav-link {{ request()->routeIs('admin.prospecting*') ? 'active' : '' }}">
+                        <span class="nav-icon nav-icon-step">4</span>
+                        <span class="nav-copy">
+                            <span class="nav-label">Funil & prospecção</span>
+                            <span class="nav-meta">Kanban, cadência & WhatsApp</span>
+                        </span>
                     </a>
-                </li>
 
-                <li class="nav-item {{ Request::routeIs('admin.messages') ? 'active' : '' }}">
-                    <a href="{{ route('admin.messages') }}">
-                        <i class="fab fa-whatsapp"></i>
-                        <span>Templates WhatsApp</span>
+                    <a href="{{ route('admin.messages') }}" title="Templates WhatsApp" class="nav-link {{ request()->routeIs('admin.messages') ? 'active' : '' }}">
+                        <span class="nav-icon"><i class="fab fa-whatsapp"></i></span>
+                        <span class="nav-copy">
+                            <span class="nav-label">Templates WhatsApp</span>
+                            <span class="nav-meta">Copy & spintax</span>
+                        </span>
                     </a>
-                </li>
 
-                <li class="nav-item {{ Request::routeIs('admin.financial') ? 'active' : '' }}">
-                    <a href="{{ route('admin.financial') }}">
-                        <span class="nav-step-num">5</span>
-                        <span>Contratos & Ganhos</span>
+                    <a href="{{ route('admin.financial') }}" title="Contratos & ganhos" class="nav-link {{ request()->routeIs('admin.financial') ? 'active' : '' }}">
+                        <span class="nav-icon nav-icon-step">5</span>
+                        <span class="nav-copy">
+                            <span class="nav-label">Contratos & ganhos</span>
+                            <span class="nav-meta">MRR, ARR & minutas</span>
+                        </span>
                         @if(isset($navCounters['active_contracts']) && $navCounters['active_contracts'] > 0)
-                            <span class="nav-pill-count">{{ $navCounters['active_contracts'] }}</span>
+                            <span class="nav-badge">{{ $navCounters['active_contracts'] }}</span>
                         @endif
                     </a>
-                </li>
-
-                <li class="nav-section-label">Auditoria & Controle</li>
-                <li class="nav-item {{ Request::routeIs('admin.search-history') ? 'active' : '' }}">
-                    <a href="{{ route('admin.search-history') }}">
-                        <i class="fas fa-clock-rotate-left"></i>
-                        <span>Histórico de Buscas</span>
-                    </a>
-                </li>
-
-                @if(auth()->check() && auth()->user()->isAdmin())
-                <li class="nav-item {{ Request::routeIs('admin.users') ? 'active' : '' }}">
-                    <a href="{{ route('admin.users') }}">
-                        <i class="fas fa-users-gear"></i>
-                        <span>Operadores & Acessos</span>
-                    </a>
-                </li>
-                @endif
-            </ul>
-
-            <!-- Dynamic Quick Filters: Nichos -->
-            @if(isset($sidebarNicheCounts) && $sidebarNicheCounts->isNotEmpty())
-                <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
-                    <div class="nav-section-label" style="margin-top: 0;">Filtro Rápido · Nichos</div>
-                    <ul class="nav-links" style="gap: 0.15rem;">
-                        @foreach($sidebarNicheCounts as $nc)
-                            <li class="nav-item">
-                                <a href="{{ route('admin.leads', ['niche' => $nc->niche]) }}" style="padding: 0.42rem 0.75rem; font-size: 0.8rem; justify-content: space-between; {{ request('niche') === $nc->niche ? 'color:#FFF; background:var(--primary-soft);' : '' }}">
-                                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ $nc->niche }}</span>
-                                    <span class="nav-pill-count">{{ $nc->total }}</span>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
                 </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-label">Sistema</div>
+
+                    <a href="{{ route('admin.search-history') }}" title="Histórico de buscas" class="nav-link {{ request()->routeIs('admin.search-history') ? 'active' : '' }}">
+                        <span class="nav-icon"><i class="fas fa-clock-rotate-left"></i></span>
+                        <span class="nav-copy">
+                            <span class="nav-label">Histórico de buscas</span>
+                            <span class="nav-meta">Auditoria da captação</span>
+                        </span>
+                    </a>
+
+                    @if($isAdmin)
+                        <a href="{{ route('admin.users') }}" title="Operadores & acessos" class="nav-link {{ request()->routeIs('admin.users') ? 'active' : '' }}">
+                            <span class="nav-icon"><i class="fas fa-users-gear"></i></span>
+                            <span class="nav-copy">
+                                <span class="nav-label">Operadores & acessos</span>
+                                <span class="nav-meta">Governança</span>
+                            </span>
+                        </a>
+                    @endif
+                </div>
+            </nav>
+
+            @if((isset($sidebarNicheCounts) && $sidebarNicheCounts->isNotEmpty()) || (isset($sidebarDDDs) && $sidebarDDDs->isNotEmpty()))
+                <details class="sidebar-details">
+                    <summary><i class="fas fa-filter"></i> Atalhos da base</summary>
+                    @if(isset($sidebarNicheCounts) && $sidebarNicheCounts->isNotEmpty())
+                        <div class="sidebar-link-list">
+                            @foreach($sidebarNicheCounts as $nc)
+                                <a href="{{ route('admin.leads', ['niche' => $nc->niche]) }}" class="sidebar-chip">{{ $nc->niche }} · {{ $nc->total }}</a>
+                            @endforeach
+                        </div>
+                    @endif
+                    @if(isset($sidebarDDDs) && $sidebarDDDs->isNotEmpty())
+                        <div class="sidebar-link-list">
+                            @foreach($sidebarDDDs as $d)
+                                <a href="{{ route('admin.leads', ['ddd' => $d]) }}" class="sidebar-chip">({{ $d }})</a>
+                            @endforeach
+                        </div>
+                    @endif
+                </details>
             @endif
 
-            <!-- Dynamic Quick Filters: DDDs -->
-            @if(isset($sidebarDDDs) && $sidebarDDDs->isNotEmpty())
-                <div style="margin-top: 0.9rem;">
-                    <div class="nav-section-label" style="margin-top: 0;">Filtro Rápido · DDDs</div>
-                    <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0 0.65rem;">
-                        @foreach($sidebarDDDs as $d)
-                            <a href="{{ route('admin.leads', ['ddd' => $d]) }}" style="font-size: 0.74rem; font-weight: 700; padding: 0.22rem 0.55rem; border-radius: 6px; background: {{ request('ddd') == $d ? 'var(--primary)' : 'rgba(255,255,255,0.05)' }}; color: {{ request('ddd') == $d ? '#FFF' : 'var(--text-secondary)' }}; border: 1px solid var(--border-color);">
-                                ({{ $d }})
-                            </a>
-                        @endforeach
+            <div class="sidebar-foot">
+                <div class="sidebar-status">
+                    <span class="status-dot"></span>
+                    <span>Operação online</span>
+                    <span class="status-meta">{{ $navCounters['leads'] ?? 0 }} leads</span>
+                </div>
+                <div class="user-card">
+                    <span class="user-avatar">{{ mb_strtoupper(mb_substr($userName, 0, 1)) }}</span>
+                    <div class="user-card-copy">
+                        <strong>{{ $userName }}</strong>
+                        <span>{{ $isAdmin ? 'Administrador' : 'Operador' }}</span>
                     </div>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="user-card-menu" title="Sair da conta" aria-label="Sair da conta">
+                            <i class="fas fa-arrow-right-from-bracket"></i>
+                        </button>
+                    </form>
                 </div>
-            @endif
-
-            <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 0.45rem;">
-                <form method="POST" action="{{ route('logout') }}" style="width: 100%;">
-                    @csrf
-                    <button type="submit" class="btn btn-secondary btn-sm" style="width: 100%; color: #FCA5A5; border-color: rgba(239, 68, 68, 0.25); background: rgba(239, 68, 68, 0.08);">
-                        <i class="fas fa-right-from-bracket"></i> Sair da Conta
-                    </button>
-                </form>
-                <a href="{{ route('home') }}" class="btn btn-ghost btn-sm" style="width: 100%;">
-                    <i class="fas fa-house"></i> Página Inicial
-                </a>
             </div>
         </aside>
 
         <!-- Main Workspace -->
         <main class="main-content">
-            <header class="top-header">
-                <div class="top-header-left">
-                    <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar(true)" aria-label="Abrir Menu">
-                        <i class="fas fa-bars"></i>
-                    </button>
-                    <div>
-                        <h1 class="page-title">@yield('header_title', 'Painel Administrativo')</h1>
-                        @hasSection('header_subtitle')
-                            <p class="page-subtitle">@yield('header_subtitle')</p>
-                        @endif
+            <header class="topbar">
+                <div class="topbar-left">
+                    <div class="topbar-kicker">
+                        <span class="kicker-dot"></span>
+                        Growth OS
+                        <span class="kicker-sep">/</span>
+                        {{ $moduleKicker }}
                     </div>
+                    <div class="topbar-title-line">
+                        <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar(true)" aria-label="Abrir menu">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <h1 class="page-title">@yield('header_title', 'Painel administrativo')</h1>
+                    </div>
+                    @hasSection('header_subtitle')
+                        <p class="page-subtitle">@yield('header_subtitle')</p>
+                    @endif
                 </div>
 
-                <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                <div class="topbar-actions">
+                    <button type="button" class="topbar-search" onclick="openCommandPalette()" title="Busca global (Ctrl+K)">
+                        <i class="fas fa-magnifying-glass"></i>
+                        <span>Buscar</span>
+                        <kbd>Ctrl K</kbd>
+                    </button>
+
+                    <span class="status-chip">
+                        <span class="status-dot"></span>
+                        Base: {{ $navCounters['leads'] ?? 0 }}
+                    </span>
+
                     @yield('header_actions')
-                    <div class="user-chip">
-                        <span class="user-avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name ?? 'A', 0, 1)) }}</span>
-                        <div style="line-height: 1.2;">
-                            <div style="font-weight: 700; font-size: 0.82rem; color: var(--text-primary);">{{ auth()->user()->name ?? 'Operador' }}</div>
-                            <div style="font-size: 0.7rem; color: var(--accent);">{{ auth()->user()->isAdmin() ? 'Administrador' : 'Operador' }}</div>
+
+                    <div class="user-menu">
+                        <button type="button" class="user-menu-trigger" onclick="toggleUserMenu(event)" aria-label="Menu do usuário">
+                            <span class="user-avatar">{{ mb_strtoupper(mb_substr($userName, 0, 1)) }}</span>
+                            <span class="user-menu-copy">
+                                <strong>{{ $firstName }}</strong>
+                                <span>{{ $isAdmin ? 'Administrador' : 'Operador' }}</span>
+                            </span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+
+                        <div class="user-menu-pop" id="userMenuPop">
+                            <a href="{{ route('home') }}">
+                                <i class="fas fa-house"></i> Página inicial
+                            </a>
+                            <a href="{{ route('admin.training') }}">
+                                <i class="fas fa-graduation-cap"></i> Treinamento
+                            </a>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="danger-item">
+                                    <i class="fas fa-arrow-right-from-bracket"></i> Sair da conta
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>
             </header>
 
-            <!-- Guided 5-Step Journey Stepper -->
-            @php
-                $journeySteps = [
-                    ['num' => 1, 'label' => 'Captar', 'route' => 'admin.capture', 'active' => Request::routeIs('admin.capture') || Request::routeIs('admin.search-history')],
-                    ['num' => 2, 'label' => 'Ranking & Base', 'route' => 'admin.leads', 'active' => Request::routeIs('admin.leads')],
-                    ['num' => 3, 'label' => 'Gerar Páginas', 'route' => 'admin.page-generator', 'active' => Request::routeIs('admin.page-generator*')],
-                    ['num' => 4, 'label' => 'Prospectar', 'route' => 'admin.prospecting', 'active' => Request::routeIs('admin.prospecting*') || Request::routeIs('admin.messages')],
-                    ['num' => 5, 'label' => 'Contratos & Ganhos', 'route' => 'admin.financial', 'active' => Request::routeIs('admin.financial')],
-                ];
-            @endphp
-            <nav class="journey-stepper" aria-label="Jornada Guiada do Operador">
-                <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); padding-right: 0.35rem; white-space: nowrap;">
-                    <i class="fas fa-route" style="color: var(--accent); margin-right: 4px;"></i> Fluxo:
-                </span>
-                @foreach($journeySteps as $idx => $step)
-                    <a href="{{ route($step['route']) }}" class="journey-step {{ $step['active'] ? 'active' : '' }}">
-                        <span class="step-dot">{{ $step['num'] }}</span>
-                        <span>{{ $step['label'] }}</span>
-                    </a>
-                    @if(!$loop->last)
-                        <i class="fas fa-chevron-right journey-arrow"></i>
-                    @endif
-                @endforeach
-            </nav>
+            <div class="context-bar">
+                @if($currentStep > 0)
+                    <nav class="journey-rail" aria-label="Jornada do operador">
+                        @foreach($journeySteps as $step)
+                            <a href="{{ route($step['route']) }}" class="rail-step {{ $step['num'] < $currentStep ? 'done' : ($step['num'] === $currentStep ? 'active' : '') }}">
+                                <span class="rail-dot">{{ $step['num'] }}</span>
+                                <span class="rail-copy">
+                                    <span class="rail-label">{{ $step['label'] }}</span>
+                                    <span class="rail-meta">{{ $step['num'] < $currentStep ? 'Concluído' : ($step['num'] === $currentStep ? 'Etapa atual' : 'Próxima etapa') }}</span>
+                                </span>
+                            </a>
+                        @endforeach
+                    </nav>
+                    <div class="context-side">
+                        <a href="{{ route('admin.dashboard') }}" class="context-link">
+                            <i class="fas fa-chart-pie"></i> Visão geral
+                        </a>
+                        <a href="{{ route('admin.ai-studio') }}" class="context-link">
+                            <i class="fas fa-wand-magic-sparkles"></i> AI Studio
+                        </a>
+                    </div>
+                @else
+                    <div class="context-side" style="flex:1; justify-content:flex-start; padding:0.4rem 0.5rem;">
+                        <span class="topbar-kicker" style="padding:0 0.4rem;">Acesso rápido</span>
+                        <a href="{{ route('admin.capture') }}" class="context-link"><i class="fas fa-satellite-dish"></i> Captar</a>
+                        <a href="{{ route('admin.leads') }}" class="context-link"><i class="fas fa-ranking-star"></i> Base</a>
+                        <a href="{{ route('admin.page-generator') }}" class="context-link"><i class="fas fa-wand-magic-sparkles"></i> Gerar página</a>
+                        <a href="{{ route('admin.prospecting') }}" class="context-link"><i class="fas fa-columns"></i> Funil</a>
+                        <a href="{{ route('admin.financial') }}" class="context-link"><i class="fas fa-file-contract"></i> Receita</a>
+                    </div>
+                    <div class="context-side">
+                        <a href="{{ route('admin.training') }}" class="context-link"><i class="fas fa-graduation-cap"></i> Treinamento</a>
+                        <a href="{{ route('admin.ai-studio') }}" class="context-link"><i class="fas fa-wand-magic-sparkles"></i> AI Studio</a>
+                    </div>
+                @endif
+            </div>
 
             @if(session('success'))
                 <div class="alert alert-success">
@@ -291,9 +451,27 @@
     <!-- Global Toast Container -->
     <div id="toastContainer" class="toast-container"></div>
 
+    <!-- Command Palette -->
+    <div class="command-overlay" id="commandOverlay" onclick="if(event.target === this) closeCommandPalette()">
+        <div class="command-panel" role="dialog" aria-modal="true" aria-label="Busca global">
+            <div class="command-input-wrap">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="text" id="commandInput" class="command-input" placeholder="Ir para um módulo ou executar uma ação..." autocomplete="off" spellcheck="false">
+                <kbd>ESC</kbd>
+            </div>
+            <div class="command-results" id="commandResults"></div>
+            <div class="command-foot">
+                <span><kbd>↑</kbd> <kbd>↓</kbd> navegar</span>
+                <span><kbd>Enter</kbd> abrir</span>
+                <span><kbd>Esc</kbd> fechar</span>
+                <span style="margin-left:auto;">{{ count($commandItems) }} comandos</span>
+            </div>
+        </div>
+    </div>
+
     <!-- Secure Deletion Modal -->
     <div id="secureDeleteModal" class="modal-overlay" onclick="if(event.target === this) closeSecureDeleteModal()">
-        <div class="modal-box" style="max-width: 420px; border-color: rgba(239, 68, 68, 0.5); text-align: center;">
+        <div class="modal-box" style="max-width: 420px; border-color: rgba(216, 107, 90, 0.5); text-align: center;">
             <h3 class="modal-title text-red" style="margin-bottom: 0.65rem;"><i class="fas fa-triangle-exclamation"></i> Confirmação de Exclusão</h3>
             <p class="modal-desc">Esta ação remove o registro permanentemente. Digite o código abaixo para confirmar:</p>
             <div id="deleteCodeDisplay" class="modal-code-display">0000</div>
@@ -307,10 +485,163 @@
     </div>
 
     <script>
+        const COMMANDS = @json($commandItems);
+
         function toggleMobileSidebar(open) {
             document.getElementById('adminSidebar').classList.toggle('open', open);
             document.getElementById('sidebarBackdrop').classList.toggle('open', open);
         }
+
+        function toggleSidebarCollapse() {
+            document.body.classList.toggle('sidebar-collapsed');
+            try {
+                localStorage.setItem('mlp-sidebar-collapsed', document.body.classList.contains('sidebar-collapsed') ? '1' : '0');
+            } catch (e) {}
+        }
+
+        function toggleUserMenu(event) {
+            if (event) event.stopPropagation();
+            document.getElementById('userMenuPop').classList.toggle('open');
+        }
+
+        let commandFiltered = [];
+        let commandIndex = 0;
+
+        function openCommandPalette() {
+            const overlay = document.getElementById('commandOverlay');
+            const input = document.getElementById('commandInput');
+            overlay.classList.add('open');
+            input.value = '';
+            commandIndex = 0;
+            renderCommands('');
+            setTimeout(() => input.focus(), 30);
+        }
+
+        function closeCommandPalette() {
+            document.getElementById('commandOverlay').classList.remove('open');
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+            }[char]));
+        }
+
+        function renderCommands(query) {
+            const term = String(query || '').trim().toLowerCase();
+            commandFiltered = COMMANDS.filter((item) => {
+                const haystack = `${item.label} ${item.desc} ${item.keywords} ${item.group}`.toLowerCase();
+                return !term || term.split(/\s+/).every((word) => haystack.includes(word));
+            });
+
+            const container = document.getElementById('commandResults');
+            if (!commandFiltered.length) {
+                container.innerHTML = '<div class="command-empty"><i class="fas fa-magnifying-glass"></i>Nenhum comando encontrado.<br>Tente "captar", "página", "funil" ou "contrato".</div>';
+                return;
+            }
+
+            const groups = [];
+            commandFiltered.forEach((item, index) => {
+                let group = groups.find((entry) => entry.name === item.group);
+                if (!group) {
+                    group = { name: item.group, items: [] };
+                    groups.push(group);
+                }
+                group.items.push({ ...item, index });
+            });
+
+            container.innerHTML = groups.map((group) => `
+                <div class="command-group-label">${escapeHtml(group.name)}</div>
+                ${group.items.map((item) => `
+                    <button type="button" class="command-item ${item.index === commandIndex ? 'active' : ''}" data-command-index="${item.index}">
+                        <span class="command-item-icon"><i class="fas ${escapeHtml(item.icon)}"></i></span>
+                        <span class="command-item-copy">
+                            <strong>${escapeHtml(item.label)}</strong>
+                            <span>${escapeHtml(item.desc)}</span>
+                        </span>
+                        <i class="fas fa-arrow-right command-item-arrow"></i>
+                    </button>
+                `).join('')}
+            `).join('');
+
+            container.querySelectorAll('[data-command-index]').forEach((button) => {
+                button.addEventListener('click', () => executeCommand(Number(button.dataset.commandIndex)));
+            });
+        }
+
+        function updateCommandActive() {
+            const items = document.querySelectorAll('.command-item');
+            items.forEach((item) => {
+                item.classList.toggle('active', Number(item.dataset.commandIndex) === commandIndex);
+            });
+            const active = document.querySelector('.command-item.active');
+            if (active) active.scrollIntoView({ block: 'nearest' });
+        }
+
+        function executeCommand(index) {
+            const item = commandFiltered[index];
+            if (item && item.url) {
+                window.location.href = item.url;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            try {
+                if (localStorage.getItem('mlp-sidebar-collapsed') === '1' && window.innerWidth > 1024) {
+                    document.body.classList.add('sidebar-collapsed');
+                }
+            } catch (e) {}
+
+            const input = document.getElementById('commandInput');
+            input.addEventListener('input', function (event) {
+                commandIndex = 0;
+                renderCommands(event.target.value);
+            });
+
+            document.addEventListener('keydown', function (event) {
+                const overlay = document.getElementById('commandOverlay');
+                const isOpen = overlay.classList.contains('open');
+
+                if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                    event.preventDefault();
+                    isOpen ? closeCommandPalette() : openCommandPalette();
+                    return;
+                }
+
+                if (!isOpen) return;
+
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    closeCommandPalette();
+                } else if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    commandIndex = Math.min(commandIndex + 1, commandFiltered.length - 1);
+                    updateCommandActive();
+                } else if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    commandIndex = Math.max(commandIndex - 1, 0);
+                    updateCommandActive();
+                } else if (event.key === 'Enter') {
+                    event.preventDefault();
+                    executeCommand(commandIndex);
+                }
+            });
+
+            document.addEventListener('click', function (event) {
+                document.getElementById('userMenuPop').classList.remove('open');
+            });
+
+            document.getElementById('userMenuPop').addEventListener('click', function (event) {
+                event.stopPropagation();
+            });
+
+            document.querySelectorAll('.secure-delete-form').forEach((form) => {
+                form.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    openSecureDeleteModal(this);
+                });
+            });
+        });
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
@@ -366,28 +697,21 @@
         }
 
         document.getElementById('confirmDeleteBtn').addEventListener('click', submitSecureDelete);
-        document.getElementById('deleteCodeInput').addEventListener('keydown', function(e) {
+        document.getElementById('deleteCodeInput').addEventListener('keydown', function (e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 submitSecureDelete();
             }
         });
 
-        document.addEventListener('keydown', function(e) {
+        document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
                 closeSecureDeleteModal();
                 toggleMobileSidebar(false);
+                closeCommandPalette();
+                document.getElementById('userMenuPop').classList.remove('open');
                 if (typeof closeUnifiedPanel === 'function') closeUnifiedPanel();
             }
-        });
-
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('.secure-delete-form').forEach(form => {
-                form.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    openSecureDeleteModal(this);
-                });
-            });
         });
     </script>
     @yield('scripts')

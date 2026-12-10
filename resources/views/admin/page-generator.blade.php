@@ -52,7 +52,7 @@
         border: 0; background: transparent; color: var(--text-secondary); padding: 0.42rem 0.85rem;
         border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;
     }
-    .builder-tab.active { background: var(--primary-soft); color: #FFF; box-shadow: inset 0 0 0 1px rgba(124,92,255,0.35); }
+    .builder-tab.active { background: var(--primary-soft); color: #FFF; box-shadow: inset 0 0 0 1px rgba(200,121,74,0.35); }
 
     .tpl-grid {
         display: grid;
@@ -74,20 +74,20 @@
     .tpl-card::before {
         content: '';
         position: absolute; inset: 0;
-        background: radial-gradient(350px 150px at 10% 0%, color-mix(in srgb, var(--tpl-accent, #7C5CFF) 22%, transparent), transparent 70%);
+        background: radial-gradient(350px 150px at 10% 0%, color-mix(in srgb, var(--tpl-accent, #C8794A) 22%, transparent), transparent 70%);
         opacity: 0.55;
         pointer-events: none;
     }
-    .tpl-card:hover { border-color: color-mix(in srgb, var(--tpl-accent, #7C5CFF) 55%, var(--border-color)); transform: translateY(-2px); }
-    .tpl-card.active { border-color: var(--tpl-accent, #7C5CFF); box-shadow: 0 0 0 1px var(--tpl-accent, #7C5CFF), 0 18px 40px -28px var(--tpl-accent, #7C5CFF); background: color-mix(in srgb, var(--tpl-accent, #7C5CFF) 8%, var(--bg-card)); }
+    .tpl-card:hover { border-color: color-mix(in srgb, var(--tpl-accent, #C8794A) 55%, var(--border-color)); transform: translateY(-2px); }
+    .tpl-card.active { border-color: var(--tpl-accent, #C8794A); box-shadow: 0 0 0 1px var(--tpl-accent, #C8794A), 0 18px 40px -28px var(--tpl-accent, #C8794A); background: color-mix(in srgb, var(--tpl-accent, #C8794A) 8%, var(--bg-card)); }
     .tpl-filters { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
     .tpl-filter { border: 1px solid var(--border-color); background: rgba(255,255,255,0.02); color: var(--text-secondary); border-radius: 999px; padding: 0.3rem 0.7rem; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
-    .tpl-filter.active { background: var(--primary-soft); color: #FFF; border-color: rgba(124,92,255,0.5); }
+    .tpl-filter.active { background: var(--primary-soft); color: #FFF; border-color: rgba(200,121,74,0.5); }
     .tpl-top { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 0.4rem; }
     .tpl-icon {
         width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
-        background: color-mix(in srgb, var(--tpl-accent, #7C5CFF) 16%, transparent);
-        color: var(--tpl-accent, #7C5CFF); border: 1px solid color-mix(in srgb, var(--tpl-accent, #7C5CFF) 32%, transparent);
+        background: color-mix(in srgb, var(--tpl-accent, #C8794A) 16%, transparent);
+        color: var(--tpl-accent, #C8794A); border: 1px solid color-mix(in srgb, var(--tpl-accent, #C8794A) 32%, transparent);
         font-size: 0.9rem;
     }
     .tpl-name { position: relative; font-weight: 800; font-size: 0.85rem; color: var(--text-primary); margin-top: 0.55rem; line-height: 1.25; }
@@ -110,8 +110,8 @@
         padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--border-color); cursor: pointer; transition: background 0.18s ease;
     }
     .lead-row:last-child { border-bottom: 0; }
-    .lead-row:hover { background: rgba(124,92,255,0.07); }
-    .lead-row.checked { background: rgba(124,92,255,0.1); }
+    .lead-row:hover { background: rgba(200,121,74,0.07); }
+    .lead-row.checked { background: rgba(200,121,74,0.1); }
     .lead-row input[type="checkbox"] { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
     .lead-name { font-size: 0.82rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .lead-meta { font-size: 0.7rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
@@ -123,7 +123,7 @@
     .action-bar {
         display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
         margin-top: 1rem; padding: 0.85rem 1rem; border: 1px solid var(--border-color); border-radius: 11px;
-        background: linear-gradient(90deg, rgba(124,92,255,0.1), rgba(34,211,238,0.04));
+        background: linear-gradient(90deg, rgba(200,121,74,0.1), rgba(231,178,106,0.04));
     }
     .action-bar-info { font-size: 0.8rem; color: var(--text-secondary); }
     .action-bar-info strong { color: var(--text-primary); }
@@ -136,9 +136,9 @@
 
     .recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.85rem; }
     .recent-card { border: 1px solid var(--border-color); border-radius: 11px; overflow: hidden; background: rgba(255,255,255,0.02); }
-    .recent-cover { height: 96px; background: #0B0F18; position: relative; overflow: hidden; }
+    .recent-cover { height: 96px; background: #140F0B; position: relative; overflow: hidden; }
     .recent-cover img { width: 100%; height: 100%; object-fit: cover; }
-    .recent-cover .tpl-pill { position: absolute; top: 7px; left: 7px; font-size: 0.62rem; background: rgba(9,11,16,0.82); border: 1px solid rgba(255,255,255,0.12); color: #E2E8F0; border-radius: 999px; padding: 0.12rem 0.45rem; }
+    .recent-cover .tpl-pill { position: absolute; top: 7px; left: 7px; font-size: 0.62rem; background: rgba(11,9,7,0.82); border: 1px solid rgba(255,255,255,0.12); color: #F6EFE4; border-radius: 999px; padding: 0.12rem 0.45rem; }
     .recent-body { padding: 0.7rem 0.8rem; }
     .recent-name { font-size: 0.82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .recent-meta { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -155,7 +155,7 @@
     .side-item .side-actions { display: flex; gap: 0.3rem; flex-shrink: 0; }
     .side-empty { font-size: 0.76rem; color: var(--text-muted); padding: 0.4rem 0.1rem; }
     .sector-row { display: flex; align-items: center; gap: 0.55rem; font-size: 0.74rem; color: var(--text-secondary); padding: 0.3rem 0; }
-    .sector-bar { flex: 1; height: 5px; border-radius: 99px; background: rgba(148,163,184,0.16); overflow: hidden; }
+    .sector-bar { flex: 1; height: 5px; border-radius: 99px; background: rgba(198,184,168,0.16); overflow: hidden; }
     .sector-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--primary), var(--accent)); }
 
     @media (max-width: 1100px) {
@@ -198,7 +198,7 @@
             </div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon" style="background:var(--success-soft); color:#6EE7B7;"><i class="fas fa-bolt"></i></div>
+            <div class="stat-icon" style="background:var(--success-soft); color:#B4D6B6;"><i class="fas fa-bolt"></i></div>
             <div>
                 <div class="stat-value">{{ number_format($stats['ready'], 0, ',', '.') }}</div>
                 <div class="stat-label">Prontos para gerar</div>
@@ -206,7 +206,7 @@
             </div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon" style="background:var(--warning-soft); color:#FCD34D;"><i class="fas fa-clock"></i></div>
+            <div class="stat-icon" style="background:var(--warning-soft); color:#F2CE8E;"><i class="fas fa-clock"></i></div>
             <div>
                 <div class="stat-value">{{ number_format($stats['queued'], 0, ',', '.') }}</div>
                 <div class="stat-label">Fila manual</div>
@@ -214,7 +214,7 @@
             </div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon" style="background:var(--info-soft); color:#7DD3FC;"><i class="fas fa-globe"></i></div>
+            <div class="stat-icon" style="background:var(--info-soft); color:#B9D2DE;"><i class="fas fa-globe"></i></div>
             <div>
                 <div class="stat-value">{{ number_format($stats['pages'], 0, ',', '.') }}</div>
                 <div class="stat-label">Páginas geradas</div>
@@ -222,7 +222,7 @@
             </div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon" style="background:rgba(236,72,153,0.15); color:#F9A8D4;"><i class="fas fa-bookmark"></i></div>
+            <div class="stat-icon" style="background:rgba(231,178,106,0.15); color:#EBC29F;"><i class="fas fa-bookmark"></i></div>
             <div>
                 <div class="stat-value">{{ number_format($stats['custom_templates'], 0, ',', '.') }}</div>
                 <div class="stat-label">Templates salvos</div>
@@ -230,7 +230,7 @@
             </div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon" style="background:rgba(20,184,166,0.15); color:#5EEAD4;"><i class="fas fa-images"></i></div>
+            <div class="stat-icon" style="background:rgba(143,174,191,0.15); color:#B9D2DE;"><i class="fas fa-images"></i></div>
             <div>
                 <div class="stat-value">{{ $stats['sectors'] }}</div>
                 <div class="stat-label">Setores mapeados</div>
@@ -272,9 +272,9 @@
                     </div>
 
                     @if(isset($templates['template-cinematic']))
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.6rem; flex-wrap:wrap; border:1px solid rgba(245,158,11,0.45); background:rgba(245,158,11,0.07); border-radius:10px; padding:0.55rem 0.7rem; margin-bottom:0.65rem;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.6rem; flex-wrap:wrap; border:1px solid rgba(224,162,62,0.45); background:rgba(224,162,62,0.07); border-radius:10px; padding:0.55rem 0.7rem; margin-bottom:0.65rem;">
                             <div style="font-size:0.74rem; color:var(--text-secondary);">
-                                <strong style="color:#FCD34D;"><i class="fas fa-film"></i> Novo: Premium Cinematográfico</strong>
+                                <strong style="color:#F2CE8E;"><i class="fas fa-film"></i> Novo: Premium Cinematográfico</strong>
                                 · frames na rolagem + vídeo local/IA
                             </div>
                             <button type="button" class="btn btn-primary btn-sm" onclick="selectTemplate('template-cinematic', document.querySelector('#templateGrid .tpl-card[data-slug=\'template-cinematic\']'))">
@@ -285,7 +285,7 @@
 
                     <div class="tpl-grid" id="templateGrid">
                         @foreach($templates as $slug => $tpl)
-                            <div class="tpl-card {{ $loop->first ? 'active' : '' }}" data-slug="{{ $slug }}" data-name="{{ $tpl['name'] }}" data-kind="{{ !empty($tpl['custom']) ? 'custom' : 'ready' }}" style="--tpl-accent: {{ $tpl['accent'] ?? '#7C5CFF' }};" onclick="selectTemplate('{{ $slug }}', this)">
+                            <div class="tpl-card {{ $loop->first ? 'active' : '' }}" data-slug="{{ $slug }}" data-name="{{ $tpl['name'] }}" data-kind="{{ !empty($tpl['custom']) ? 'custom' : 'ready' }}" style="--tpl-accent: {{ $tpl['accent'] ?? '#C8794A' }};" onclick="selectTemplate('{{ $slug }}', this)">
                                 <div class="tpl-top">
                                     <div class="tpl-icon"><i class="fas {{ $tpl['icon'] ?? 'fa-layer-group' }}"></i></div>
                                     <div style="display:flex; gap:0.25rem; align-items:center;">
@@ -363,7 +363,7 @@
                                                 <span class="badge badge-info" style="font-size:0.6rem;">{{ $lead->generated_pages_count }} pág.</span>
                                             @endif
                                             @if($lead->rating > 0)
-                                                <span style="font-size:0.66rem; color:#FCD34D; white-space:nowrap;"><i class="fas fa-star"></i> {{ number_format((float) $lead->rating, 1, ',', '') }}</span>
+                                                <span style="font-size:0.66rem; color:#F2CE8E; white-space:nowrap;"><i class="fas fa-star"></i> {{ number_format((float) $lead->rating, 1, ',', '') }}</span>
                                             @endif
                                             <span class="lead-score" title="Score de perfil">S{{ (int) $lead->profile_score }}</span>
                                         </div>
@@ -615,7 +615,7 @@
         document.querySelectorAll('#templateGrid .tpl-card').forEach(card => card.classList.toggle('active', card.dataset.slug === slug));
         document.getElementById('formTemplate').value = slug;
         document.getElementById('urlTemplate').value = slug;
-        document.getElementById('selectedTemplateLabel').innerHTML = '<i class="fas fa-check-circle" style="color:#6EE7B7;"></i> ' + escapeStudio(STUDIO.templateName);
+        document.getElementById('selectedTemplateLabel').innerHTML = '<i class="fas fa-check-circle" style="color:#B4D6B6;"></i> ' + escapeStudio(STUDIO.templateName);
         document.getElementById('selectedTemplateHint').textContent = 'Modelo: ' + STUDIO.templateName;
         checkSelectionState();
     }

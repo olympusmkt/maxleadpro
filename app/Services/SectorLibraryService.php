@@ -249,7 +249,7 @@ class SectorLibraryService
             ],
             'consultoria' => [
                 'label' => 'Consultoria & Negócios',
-                'accent' => '#7C5CFF',
+                'accent' => '#C8794A',
                 'icon' => 'fa-briefcase',
                 'keywords' => ['consultoria', 'consultor', 'consultora', 'gestao', 'estrategia', 'negocios', 'financeira', 'financas', 'mentoria', 'coaching', 'credito', 'rating'],
                 'hero_tag' => 'Consultoria Estratégica & Resultados',
@@ -321,7 +321,7 @@ class SectorLibraryService
             ],
             'educacao' => [
                 'label' => 'Educação & Cursos',
-                'accent' => '#F59E0B',
+                'accent' => '#E0A23E',
                 'icon' => 'fa-graduation-cap',
                 'keywords' => ['escola', 'curso', 'educacao', 'ensino', 'professor', 'treinamento', 'preparatorio', 'faculdade', 'idiomas', 'reforco', 'mentoria educacional'],
                 'hero_tag' => 'Educação & Desenvolvimento',

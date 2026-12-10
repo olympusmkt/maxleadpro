@@ -8,12 +8,12 @@ use Illuminate\Support\Collection;
 class TrainingCurriculumService
 {
     public const RANKS = [
-        ['name' => 'Recruta Digital', 'min_xp' => 0, 'color' => '#94A3B8', 'icon' => 'fa-seedling'],
-        ['name' => 'Hunter de Leads', 'min_xp' => 450, 'color' => '#38BDF8', 'icon' => 'fa-crosshairs'],
-        ['name' => 'Estrategista Visual', 'min_xp' => 1100, 'color' => '#22D3EE', 'icon' => 'fa-wand-magic-sparkles'],
-        ['name' => 'Closer de Alta Conversão', 'min_xp' => 1900, 'color' => '#7C5CFF', 'icon' => 'fa-bolt'],
-        ['name' => 'Especialista Growth', 'min_xp' => 2600, 'color' => '#F59E0B', 'icon' => 'fa-crown'],
-        ['name' => 'Mestre Insano 1.0', 'min_xp' => 3100, 'color' => '#10B981', 'icon' => 'fa-trophy'],
+        ['name' => 'Recruta Digital', 'min_xp' => 0, 'color' => '#9D8D7D', 'icon' => 'fa-seedling'],
+        ['name' => 'Hunter de Leads', 'min_xp' => 450, 'color' => '#8FAEBF', 'icon' => 'fa-crosshairs'],
+        ['name' => 'Estrategista Visual', 'min_xp' => 1100, 'color' => '#E7B26A', 'icon' => 'fa-wand-magic-sparkles'],
+        ['name' => 'Closer de Alta Conversão', 'min_xp' => 1900, 'color' => '#C8794A', 'icon' => 'fa-bolt'],
+        ['name' => 'Especialista Growth', 'min_xp' => 2600, 'color' => '#E0A23E', 'icon' => 'fa-crown'],
+        ['name' => 'Mestre Insano 1.0', 'min_xp' => 3100, 'color' => '#86B08A', 'icon' => 'fa-trophy'],
     ];
 
     /**
@@ -28,7 +28,7 @@ class TrainingCurriculumService
                 'title' => 'Fundamentos do Marketing Aplicado às Vendas',
                 'subtitle' => 'Psicologia comercial, temperatura de leads (frio/morno/quente) e os 5 Níveis de Consciência.',
                 'icon' => 'fa-brain',
-                'color' => '#7C5CFF',
+                'color' => '#C8794A',
                 'steps' => [
                     [
                         'slug' => 'm1-ecossistema-insano',
@@ -158,7 +158,7 @@ class TrainingCurriculumService
                 'title' => 'Captação Cirúrgica, Ranking & Deduplicação',
                 'subtitle' => 'Domine as Etapas 1 e 2 da plataforma para alimentar o funil só com ouro.',
                 'icon' => 'fa-crosshairs',
-                'color' => '#38BDF8',
+                'color' => '#8FAEBF',
                 'steps' => [
                     [
                         'slug' => 'm2-captacao-cirurgica',
@@ -287,7 +287,7 @@ class TrainingCurriculumService
                 'title' => 'O Efeito "Test-Drive Visual" (Estúdio de Páginas)',
                 'subtitle' => 'Como usar o Sniffer e os 3 modelos responsivos para encantar o cliente antes da proposta.',
                 'icon' => 'fa-wand-magic-sparkles',
-                'color' => '#22D3EE',
+                'color' => '#E7B26A',
                 'steps' => [
                     [
                         'slug' => 'm3-psicologia-test-drive',
@@ -416,7 +416,7 @@ class TrainingCurriculumService
                 'title' => 'Prospecção, WhatsApp Spintax & Cadência no Kanban',
                 'subtitle' => 'Como sair do "visualizou e não respondeu" para reuniões agendadas todos os dias.',
                 'icon' => 'fa-comments-dollar',
-                'color' => '#10B981',
+                'color' => '#86B08A',
                 'steps' => [
                     [
                         'slug' => 'm4-abordagem-fria',
@@ -543,7 +543,7 @@ class TrainingCurriculumService
                 'title' => 'Posicionamento de Produtos & Quebra de Objeções',
                 'subtitle' => 'Como vender cada serviço da agência e contornar todas as objeções com maestria.',
                 'icon' => 'fa-shield-halved',
-                'color' => '#F59E0B',
+                'color' => '#E0A23E',
                 'steps' => [
                     [
                         'slug' => 'm5-produtos-servicos',
@@ -1017,7 +1017,7 @@ class TrainingCurriculumService
                 'title' => 'Primeiro Passo',
                 'desc' => 'Concluiu a primeira etapa da jornada.',
                 'icon' => 'fa-flag-checkered',
-                'color' => '#38BDF8',
+                'color' => '#8FAEBF',
                 'unlocked' => $completedCount >= 1,
             ],
             [
@@ -1025,7 +1025,7 @@ class TrainingCurriculumService
                 'title' => 'Fluxo Perfeito',
                 'desc' => 'Completou 5+ passos sem clicar em "Voltar".',
                 'icon' => 'fa-bolt',
-                'color' => '#22D3EE',
+                'color' => '#E7B26A',
                 'unlocked' => $perfectFlowSteps >= 5,
             ],
             [
@@ -1033,7 +1033,7 @@ class TrainingCurriculumService
                 'title' => 'Assertividade Elite',
                 'desc' => 'Manteve ≥ 90% de acertos em 6+ quizzes.',
                 'icon' => 'fa-bullseye',
-                'color' => '#10B981',
+                'color' => '#86B08A',
                 'unlocked' => $quizAnswered->count() >= 6 && $assertivenessPct >= 90,
             ],
             [
@@ -1041,7 +1041,7 @@ class TrainingCurriculumService
                 'title' => 'Mestre do Sniffer',
                 'desc' => 'Dominou 100% do Módulo 3 (Estúdio de Páginas).',
                 'icon' => 'fa-wand-magic-sparkles',
-                'color' => '#7C5CFF',
+                'color' => '#C8794A',
                 'unlocked' => $m3Done,
             ],
             [
@@ -1049,7 +1049,7 @@ class TrainingCurriculumService
                 'title' => 'Quebrador de Objeções',
                 'desc' => 'Dominou 100% do Módulo 5 (Playbook Comercial).',
                 'icon' => 'fa-shield-halved',
-                'color' => '#F59E0B',
+                'color' => '#E0A23E',
                 'unlocked' => $m5Done,
             ],
             [

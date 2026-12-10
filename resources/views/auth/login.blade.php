@@ -1,6 +1,9 @@
 <x-guest-layout>
-    <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-bottom: 0.5rem;">Bem-vindo de volta</h2>
-    <p style="color: var(--text-secondary); text-align: center; margin-bottom: 2rem; font-size: 0.95rem;">Faça login para acessar o painel administrativo.</p>
+    <div style="text-align: center; margin-bottom: 1.75rem;">
+        <span class="auth-eyebrow" style="justify-content: center; margin-bottom: 0.75rem;">Acesso ao painel</span>
+        <h2 style="font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; color: var(--text-primary); line-height: 1.05; margin-bottom: 0.55rem;">Bem-vindo de volta</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">Entre para retomar sua operação comercial.</p>
+    </div>
 
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" style="color: var(--success); text-align: center; margin-bottom: 1rem;" />

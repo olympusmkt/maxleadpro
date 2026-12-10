@@ -43,7 +43,7 @@
         border-radius: 9px; padding: 0.55rem 0.5rem; font-size: 0.76rem; font-weight: 700; cursor: pointer;
         display: flex; align-items: center; justify-content: center; gap: 0.35rem; transition: var(--transition);
     }
-    .ai-mode-btn.active { background: var(--primary-soft); border-color: rgba(124,92,255,0.5); color: #FFF; }
+    .ai-mode-btn.active { background: var(--primary-soft); border-color: rgba(200,121,74,0.5); color: #FFF; }
     .ai-mode-btn i { font-size: 0.8rem; }
 
     .ai-thread {
@@ -61,43 +61,43 @@
     .ai-empty-icon {
         width: 58px; height: 58px; border-radius: 16px; margin: 0 auto 0.9rem;
         display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
-        background: linear-gradient(135deg, rgba(124,92,255,0.35), rgba(34,211,238,0.18));
-        border: 1px solid rgba(124,92,255,0.35); color: #EDE9FE;
+        background: linear-gradient(135deg, rgba(200,121,74,0.35), rgba(231,178,106,0.18));
+        border: 1px solid rgba(200,121,74,0.35); color: #F6E9DB;
     }
     .ai-bubble { display: flex; gap: 0.65rem; align-items: flex-start; }
     .ai-bubble.user { flex-direction: row-reverse; }
     .ai-avatar {
         width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
         display: flex; align-items: center; justify-content: center; font-size: 0.72rem;
-        background: rgba(148,163,184,0.14); color: var(--text-secondary); border: 1px solid var(--border-color);
+        background: rgba(198,184,168,0.14); color: var(--text-secondary); border: 1px solid var(--border-color);
     }
-    .ai-bubble.user .ai-avatar { background: var(--primary-soft); color: #DDD6FE; border-color: rgba(124,92,255,0.3); }
+    .ai-bubble.user .ai-avatar { background: var(--primary-soft); color: #F0D6BF; border-color: rgba(200,121,74,0.3); }
     .ai-text {
         max-width: 86%; padding: 0.7rem 0.9rem; border-radius: 12px; font-size: 0.86rem; line-height: 1.55;
         background: rgba(255,255,255,0.035); border: 1px solid var(--border-color); color: var(--text-primary);
         white-space: normal; word-break: break-word;
     }
-    .ai-bubble.user .ai-text { background: rgba(124,92,255,0.12); border-color: rgba(124,92,255,0.24); }
+    .ai-bubble.user .ai-text { background: rgba(200,121,74,0.12); border-color: rgba(200,121,74,0.24); }
     .ai-text pre { background: rgba(0,0,0,0.35); border-radius: 8px; padding: 0.6rem; overflow-x: auto; font-size: 0.74rem; margin: 0.4rem 0; }
     .ai-text code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
     .ai-proposal {
-        border: 1px solid rgba(124,92,255,0.35); border-radius: 12px; overflow: hidden; background: rgba(124,92,255,0.05);
+        border: 1px solid rgba(200,121,74,0.35); border-radius: 12px; overflow: hidden; background: rgba(200,121,74,0.05);
     }
     .ai-proposal-head {
         display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
-        padding: 0.6rem 0.8rem; background: rgba(124,92,255,0.1); border-bottom: 1px solid rgba(124,92,255,0.2);
+        padding: 0.6rem 0.8rem; background: rgba(200,121,74,0.1); border-bottom: 1px solid rgba(200,121,74,0.2);
         font-size: 0.78rem;
     }
     .ai-proposal-diff {
         max-height: 260px; overflow: auto; margin: 0; padding: 0.7rem 0.85rem;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; line-height: 1.5;
-        background: #070A12; color: #CBD5E1; white-space: pre-wrap; word-break: break-word;
+        background: #0A0705; color: #D6C9BA; white-space: pre-wrap; word-break: break-word;
     }
-    .ai-proposal-diff .d-add { color: #4ADE80; }
-    .ai-proposal-diff .d-del { color: #F87171; }
-    .ai-proposal-diff .d-head { color: #93C5FD; font-weight: 700; }
-    .ai-proposal-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; padding: 0.6rem 0.8rem; border-top: 1px solid rgba(124,92,255,0.18); }
+    .ai-proposal-diff .d-add { color: #9BC79E; }
+    .ai-proposal-diff .d-del { color: #E2988C; }
+    .ai-proposal-diff .d-head { color: #B9D2DE; font-weight: 700; }
+    .ai-proposal-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; padding: 0.6rem 0.8rem; border-top: 1px solid rgba(200,121,74,0.18); }
 
     .ai-composer { border-top: 1px solid var(--border-color); padding: 0.85rem 1rem 1rem; background: var(--bg-surface); }
     .ai-composer textarea {
@@ -106,21 +106,21 @@
         border: 1px solid var(--border-color); border-radius: 10px; padding: 0.7rem 0.85rem;
         font-size: 0.86rem; line-height: 1.5; outline: none;
     }
-    .ai-composer textarea:focus { border-color: rgba(124,92,255,0.55); box-shadow: 0 0 0 3px rgba(124,92,255,0.12); }
+    .ai-composer textarea:focus { border-color: rgba(200,121,74,0.55); box-shadow: 0 0 0 3px rgba(200,121,74,0.12); }
     .ai-composer-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.55rem; flex-wrap: wrap; }
     .ai-chips { display: flex; gap: 0.35rem; flex-wrap: wrap; }
     .ai-chip {
         border: 1px dashed var(--border-color); background: transparent; color: var(--text-secondary);
         border-radius: 999px; padding: 0.25rem 0.6rem; font-size: 0.7rem; cursor: pointer;
     }
-    .ai-chip:hover { color: #FFF; border-color: rgba(124,92,255,0.5); }
+    .ai-chip:hover { color: #FFF; border-color: rgba(200,121,74,0.5); }
     .ai-conv-list { max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.3rem; }
     .ai-conv {
         display: flex; align-items: center; gap: 0.45rem; justify-content: space-between;
         padding: 0.42rem 0.55rem; border-radius: 8px; font-size: 0.76rem; color: var(--text-secondary);
         border: 1px solid transparent; cursor: pointer;
     }
-    .ai-conv:hover, .ai-conv.active { background: rgba(124,92,255,0.1); border-color: rgba(124,92,255,0.28); color: #FFF; }
+    .ai-conv:hover, .ai-conv.active { background: rgba(200,121,74,0.1); border-color: rgba(200,121,74,0.28); color: #FFF; }
     .ai-conv-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ai-files { max-height: 210px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 9px; padding: 0.4rem; }
     .ai-file {
@@ -136,7 +136,7 @@
         font-size: 0.67rem; padding: 0.18rem 0.45rem; border-radius: 999px; border: 1px solid var(--border-color);
         color: var(--text-secondary); background: rgba(255,255,255,0.02);
     }
-    .ai-sector.has-img { border-color: rgba(34,197,94,0.4); color: #86EFAC; background: rgba(34,197,94,0.07); }
+    .ai-sector.has-img { border-color: rgba(134,176,138,0.4); color: #B4D6B6; background: rgba(134,176,138,0.07); }
     .ai-busy { display: none; align-items: center; gap: 0.5rem; font-size: 0.76rem; color: var(--accent); }
     .ai-busy.on { display: inline-flex; }
     .ai-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: aiPulse 1s infinite alternate; }
@@ -152,8 +152,8 @@
         border: 1px solid var(--border-color); color: var(--text-secondary); background: rgba(255,255,255,0.02);
         transition: var(--transition);
     }
-    .ai-skill:hover { color: #FFF; border-color: rgba(124,92,255,0.45); }
-    .ai-skill.active { background: rgba(124,92,255,0.16); border-color: rgba(124,92,255,0.55); color: #EDE9FE; }
+    .ai-skill:hover { color: #FFF; border-color: rgba(200,121,74,0.45); }
+    .ai-skill.active { background: rgba(200,121,74,0.16); border-color: rgba(200,121,74,0.55); color: #F6E9DB; }
     .ai-skill i { font-size: 0.68rem; }
     .ai-gaps { display: flex; flex-direction: column; gap: 0.25rem; max-height: 220px; overflow-y: auto; }
     .ai-gap {
@@ -163,13 +163,13 @@
     }
     .ai-gap:hover { background: rgba(255,255,255,0.04); color: #FFF; }
     .ai-gap .prio { font-size: 0.56rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 1px 5px; border-radius: 4px; }
-    .ai-gap .prio.critical { background: rgba(239,68,68,0.14); color: #FCA5A5; }
-    .ai-gap .prio.recommended { background: rgba(245,158,11,0.12); color: #FCD34D; }
-    .ai-gap .prio.optional { background: rgba(148,163,184,0.12); color: #CBD5E1; }
+    .ai-gap .prio.critical { background: rgba(216,107,90,0.14); color: #F0B3A8; }
+    .ai-gap .prio.recommended { background: rgba(224,162,62,0.12); color: #F2CE8E; }
+    .ai-gap .prio.optional { background: rgba(198,184,168,0.12); color: #D6C9BA; }
 
     .ai-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.55rem; padding: 0.7rem 0.8rem; }
-    .ai-media-card { border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: #070A12; }
-    .ai-media-card img, .ai-media-card video { width: 100%; height: 104px; object-fit: cover; display: block; background: #0B0F18; }
+    .ai-media-card { border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; background: #0A0705; }
+    .ai-media-card img, .ai-media-card video { width: 100%; height: 104px; object-fit: cover; display: block; background: #140F0B; }
     .ai-media-body { padding: 0.42rem 0.5rem; font-size: 0.68rem; color: var(--text-secondary); }
     .ai-media-body strong { display: block; color: var(--text-primary); font-size: 0.7rem; }
     .ai-media-actions { display: flex; gap: 0.25rem; padding: 0 0.5rem 0.5rem; flex-wrap: wrap; }
@@ -184,28 +184,28 @@
         font-size: 0.64rem; border: 1px solid var(--border-color); background: transparent; color: var(--text-secondary);
         border-radius: 999px; padding: 0.18rem 0.45rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;
     }
-    .ai-model-pill:hover { color: #FFF; border-color: rgba(124,92,255,0.5); }
+    .ai-model-pill:hover { color: #FFF; border-color: rgba(200,121,74,0.5); }
     .ai-model-pill a { color: var(--accent); }
     .ai-key-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.3rem 0.4rem; border-radius: 7px; font-size: 0.7rem; color: var(--text-secondary); }
     .ai-key-row:hover { background: rgba(255,255,255,0.03); }
-    .ai-key-row .ok { color: #86EFAC; }
+    .ai-key-row .ok { color: #B4D6B6; }
     .ai-key-row .off { color: var(--text-muted); }
     .ai-model-card { border: 1px solid var(--border-color); border-radius: 9px; padding: 0.5rem 0.6rem; background: rgba(255,255,255,0.02); font-size: 0.7rem; color: var(--text-secondary); line-height: 1.45; }
     .ai-model-card strong { color: var(--text-primary); display: block; font-size: 0.76rem; }
     .ai-model-card .badge { font-size: 0.58rem; margin-left: 0.3rem; }
-    .ai-cine-prompt { margin-top: 0.55rem; border: 1px dashed rgba(245,158,11,0.5); background: rgba(245,158,11,0.06); border-radius: 9px; padding: 0.55rem 0.65rem; }
-    .ai-cine-prompt-text { font-size: 0.72rem; line-height: 1.45; color: #FDE68A; background: rgba(0,0,0,0.25); border-radius: 6px; padding: 0.45rem 0.55rem; }
+    .ai-cine-prompt { margin-top: 0.55rem; border: 1px dashed rgba(224,162,62,0.5); background: rgba(224,162,62,0.06); border-radius: 9px; padding: 0.55rem 0.65rem; }
+    .ai-cine-prompt-text { font-size: 0.72rem; line-height: 1.45; color: #F2CE8E; background: rgba(0,0,0,0.25); border-radius: 6px; padding: 0.45rem 0.55rem; }
     .ai-model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.6rem; max-height: 68vh; overflow-y: auto; padding-right: 0.2rem; }
     .ai-model-option {
         display: flex; align-items: flex-start; gap: 0.6rem; text-align: left; width: 100%;
         border: 1px solid var(--border-color); border-radius: 11px; padding: 0.7rem 0.75rem;
         background: rgba(255,255,255,0.02); color: var(--text-secondary); cursor: pointer; transition: var(--transition);
     }
-    .ai-model-option:hover { border-color: rgba(124,92,255,0.45); background: rgba(124,92,255,0.06); }
-    .ai-model-option.is-new { border-color: rgba(245,158,11,0.55); background: rgba(245,158,11,0.06); }
-    .ai-model-option.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(124,92,255,0.18); }
-    .ai-model-option-icon { width: 34px; height: 34px; flex-shrink: 0; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: rgba(124,92,255,0.14); color: #C4B5FD; }
-    .ai-model-option.is-new .ai-model-option-icon { background: rgba(245,158,11,0.16); color: #FCD34D; }
+    .ai-model-option:hover { border-color: rgba(200,121,74,0.45); background: rgba(200,121,74,0.06); }
+    .ai-model-option.is-new { border-color: rgba(224,162,62,0.55); background: rgba(224,162,62,0.06); }
+    .ai-model-option.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(200,121,74,0.18); }
+    .ai-model-option-icon { width: 34px; height: 34px; flex-shrink: 0; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: rgba(200,121,74,0.14); color: #EEC3A4; }
+    .ai-model-option.is-new .ai-model-option-icon { background: rgba(224,162,62,0.16); color: #F2CE8E; }
     .ai-model-option-body { min-width: 0; flex: 1; }
     .ai-model-option-body strong { color: var(--text-primary); font-size: 0.8rem; }
     .ai-model-option-cat { font-size: 0.62rem; color: var(--text-muted); margin-top: 1px; }
@@ -269,7 +269,7 @@
 
             <div id="cinePromptBox" class="ai-cine-prompt" style="display:none;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem; margin-bottom:0.35rem;">
-                    <strong style="font-size:0.7rem; color:#FCD34D;"><i class="fas fa-film"></i> Prompt do kit cinematográfico</strong>
+                    <strong style="font-size:0.7rem; color:#F2CE8E;"><i class="fas fa-film"></i> Prompt do kit cinematográfico</strong>
                     <button type="button" class="btn btn-secondary btn-sm" style="padding:0.18rem 0.45rem; font-size:0.62rem;" onclick="copyCinePrompt()">
                         <i class="fas fa-copy"></i> Copiar
                     </button>
@@ -452,7 +452,7 @@
             <button type="button" class="modal-close" onclick="document.getElementById('aiSettingsModal').classList.remove('open')"><i class="fas fa-times"></i></button>
         </div>
                 <form id="aiSettingsForm" onsubmit="saveAiSettings(event)">
-            <div class="ai-setting-block" style="border-color: rgba(124,92,255,0.45); background: rgba(124,92,255,0.05);">
+            <div class="ai-setting-block" style="border-color: rgba(200,121,74,0.45); background: rgba(200,121,74,0.05);">
                 <div class="ai-setting-title"><i class="fas fa-comment-dots"></i> DeepSeek — chat</div>
                 <div class="form-group" style="margin-bottom:0.5rem;">
                     <label class="form-label">Chave da API DeepSeek</label>
@@ -474,7 +474,7 @@
                 </div>
             </div>
 
-            <div class="ai-setting-block" style="border-color: rgba(34,211,238,0.35); background: rgba(34,211,238,0.04);">
+            <div class="ai-setting-block" style="border-color: rgba(231,178,106,0.35); background: rgba(231,178,106,0.04);">
                 <div class="ai-setting-title"><i class="fas fa-photo-film"></i> OpenRouter — imagens e vídeos</div>
                 <div class="form-group" style="margin-bottom:0.5rem;">
                     <label class="form-label">Chave da API OpenRouter</label>
@@ -496,7 +496,7 @@
                     <div style="font-size:0.68rem; color:var(--text-muted); margin-top:0.25rem;">
                         Perfil padrão: <strong>{{ $mediaStatus['default_profile'] ?? 'economy' }}</strong>
                         · teto R$ {{ number_format($mediaStatus['budget_brl'] ?? 0.30, 2, ',', '.') }}
-                        · ffmpeg: <span style="color:{{ !empty($mediaStatus['ffmpeg']) ? '#86EFAC' : '#FCA5A5' }}">{{ !empty($mediaStatus['ffmpeg']) ? 'ok' : 'ausente' }}</span>
+                        · ffmpeg: <span style="color:{{ !empty($mediaStatus['ffmpeg']) ? '#B4D6B6' : '#F0B3A8' }}">{{ !empty($mediaStatus['ffmpeg']) ? 'ok' : 'ausente' }}</span>
                     </div>
                 </div>
             </div>
@@ -808,7 +808,7 @@
                 ${option.mode === 'ai' ? `<span class="badge badge-secondary">${escapeHtml(option.resolution)} · ${Number(option.duration || 0)}s</span>` : ''}
                 </strong>
                 <span>${escapeHtml(option.description || '')}</span>
-                <span style="color:#FCD34D; font-weight:700; font-size:0.7rem;">${escapeHtml(price)}</span>`;
+                <span style="color:#F2CE8E; font-weight:700; font-size:0.7rem;">${escapeHtml(price)}</span>`;
         }
 
         document.querySelectorAll('.ai-model-option[data-video-key]').forEach(el => {
@@ -1023,7 +1023,7 @@
             if (fillBtn) fillBtn.disabled = !(data.gaps.missing || []).length;
             if (askBtn) askBtn.disabled = !(data.gaps.missing || []).length;
         } catch (error) {
-            list.innerHTML = `<div style="font-size:0.72rem; color:#FCA5A5;">${escapeHtml(error.message)}</div>`;
+            list.innerHTML = `<div style="font-size:0.72rem; color:#F0B3A8;">${escapeHtml(error.message)}</div>`;
         }
     }
 
@@ -1032,7 +1032,7 @@
         if (!list) return;
         const missing = report.missing || [];
         if (!missing.length) {
-            list.innerHTML = '<div style="font-size:0.72rem; color:#86EFAC;"><i class="fas fa-circle-check"></i> Nenhum dado crítico faltando.</div>';
+            list.innerHTML = '<div style="font-size:0.72rem; color:#B4D6B6;"><i class="fas fa-circle-check"></i> Nenhum dado crítico faltando.</div>';
             return;
         }
         list.innerHTML = '';
@@ -1080,7 +1080,7 @@
             if (AI.kit) {
                 info.innerHTML = `<strong style="color:var(--text-primary);">${escapeHtml(AI.kit.name)}</strong><br>
                     setor ${escapeHtml(AI.kit.sector_slug)} · estilo ${escapeHtml(AI.kit.style_key)}<br>
-                    <span style="color:#86EFAC;">reutilizar = R$ 0,00</span>`;
+                    <span style="color:#B4D6B6;">reutilizar = R$ 0,00</span>`;
                 if (applyBtn) applyBtn.disabled = false;
             } else {
                 info.innerHTML = 'Nenhum kit aprovado para este setor.<br>Gere a mídia e clique em <strong>Salvar kit</strong> para reutilizar depois.';
@@ -1167,7 +1167,7 @@
                 input.placeholder = gap.type === 'images' ? 'Uma URL por linha' : '';
             } else {
                 input.type = gap.type === 'email' ? 'email' : (gap.type === 'url' ? 'text' : 'text');
-                input.placeholder = gap.type === 'phone' ? '(11) 99999-9999' : (gap.type === 'color' ? '#7C5CFF' : '');
+                input.placeholder = gap.type === 'phone' ? '(11) 99999-9999' : (gap.type === 'color' ? '#C8794A' : '');
             }
             input.className = 'form-control';
             input.dataset.gapKey = gap.key;
@@ -1413,7 +1413,7 @@
                 </div>
                 ${proposal.diff ? `<pre class="ai-proposal-diff">${diffHtml(proposal.diff)}</pre>` : ''}
                 ${mediaJobsHtml(proposal)}
-                ${proposal.error ? `<div style="padding:0.5rem 0.8rem; color:#FCA5A5; font-size:0.74rem;">${escapeHtml(proposal.error)}</div>` : ''}
+                ${proposal.error ? `<div style="padding:0.5rem 0.8rem; color:#F0B3A8; font-size:0.74rem;">${escapeHtml(proposal.error)}</div>` : ''}
                 <div class="ai-proposal-actions"></div>
             `;
 
@@ -1480,7 +1480,7 @@
                 ? (job.kind === 'video'
                     ? `<video src="${escapeHtml(job.url)}" muted playsinline controls></video>`
                     : `<a href="${escapeHtml(job.url)}" target="_blank"><img src="${escapeHtml(job.url)}" alt="${escapeHtml(job.label || 'Mídia IA')}"></a>`)
-                : `<div style="height:104px; display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:0.7rem; background:#0B0F18;">
+                : `<div style="height:104px; display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:0.7rem; background:#140F0B;">
                         <i class="fas ${job.status === 'failed' ? 'fa-triangle-exclamation' : 'fa-hourglass-half'}" style="font-size:1.1rem;"></i>
                    </div>`;
 
@@ -1501,7 +1501,7 @@
                     ${job.target_key ? `<div style="font-size:0.62rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(job.target_key)}</div>` : ''}
                     ${job.model ? `<div style="font-size:0.6rem; color:var(--text-muted); margin-top:1px;">${escapeHtml(job.model)}</div>` : ''}
                     ${job.cost ? `<div style="font-size:0.6rem; color:var(--text-muted); margin-top:1px;">custo: US$ ${Number(job.cost).toFixed(2)}</div>` : ''}
-                    ${job.error ? `<div style="color:#FCA5A5; font-size:0.62rem; margin-top:2px;">${escapeHtml(job.error)}</div>` : ''}
+                    ${job.error ? `<div style="color:#F0B3A8; font-size:0.62rem; margin-top:2px;">${escapeHtml(job.error)}</div>` : ''}
                 </div>
                 <div class="ai-media-actions">
                     ${action}
@@ -1873,10 +1873,10 @@
             const response = await apiFetch(AI.routes.test, { method: 'POST' });
             const data = await response.json();
             target.innerHTML = data.status === 'success'
-                ? `<span style="color:#86EFAC;">✓ ${escapeHtml(data.message)}</span>`
-                : `<span style="color:#FCA5A5;">✗ ${escapeHtml(data.message)}</span>`;
+                ? `<span style="color:#B4D6B6;">✓ ${escapeHtml(data.message)}</span>`
+                : `<span style="color:#F0B3A8;">✗ ${escapeHtml(data.message)}</span>`;
         } catch (error) {
-            target.innerHTML = `<span style="color:#FCA5A5;">✗ ${escapeHtml(error.message)}</span>`;
+            target.innerHTML = `<span style="color:#F0B3A8;">✗ ${escapeHtml(error.message)}</span>`;
         }
     }
 
@@ -1887,10 +1887,10 @@
             const response = await apiFetch(AI.routes.testMedia, { method: 'POST' });
             const data = await response.json();
             target.innerHTML = data.status === 'success'
-                ? `<span style="color:#86EFAC;">✓ ${escapeHtml(data.message)}</span>`
-                : `<span style="color:#FCA5A5;">✗ ${escapeHtml(data.message)}</span>`;
+                ? `<span style="color:#B4D6B6;">✓ ${escapeHtml(data.message)}</span>`
+                : `<span style="color:#F0B3A8;">✗ ${escapeHtml(data.message)}</span>`;
         } catch (error) {
-            target.innerHTML = `<span style="color:#FCA5A5;">✗ ${escapeHtml(error.message)}</span>`;
+            target.innerHTML = `<span style="color:#F0B3A8;">✗ ${escapeHtml(error.message)}</span>`;
         }
     }
 

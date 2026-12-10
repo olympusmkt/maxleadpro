@@ -37,7 +37,7 @@
     .mock-phone-bg {
         min-height: 210px;
         padding: 1rem;
-        background: #0D1418;
+        background: #0F0B08;
     }
     .mock-bubble {
         background: #005C4B;
@@ -49,12 +49,28 @@
         white-space: pre-wrap;
         word-break: break-word;
     }
+    .msg-layout,
+    .msg-layout > *,
+    .tpl-box,
+    .tpl-box form {
+        min-width: 0;
+        max-width: 100%;
+    }
     .tpl-box {
         background: var(--bg-input);
         border: 1px solid var(--border-color);
         border-radius: 12px;
         padding: 1rem;
         margin-bottom: 0.85rem;
+        overflow: hidden;
+    }
+    .tpl-box textarea.form-control {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 </style>
 @endsection

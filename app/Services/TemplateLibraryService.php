@@ -114,7 +114,7 @@ class TemplateLibraryService
                 'category' => $template->category ?: 'Template Salvo',
                 'badge' => $template->badge ?: 'Aprovado',
                 'description' => $template->description ?: 'Template salvo a partir de uma página aprovada.',
-                'accent' => $template->accent ?: '#7C5CFF',
+                'accent' => $template->accent ?: '#C8794A',
                 'surface' => $template->surface ?: '#0B0F1A',
                 'icon' => $template->icon ?: 'fa-layer-group',
                 'custom' => true,
@@ -234,7 +234,7 @@ class TemplateLibraryService
             'badge' => trim((string) ($data['badge'] ?? '')) ?: 'Aprovado',
             'description' => trim((string) ($data['description'] ?? ''))
                 ?: 'Template aprovado a partir de '.($page->lead->name ?? 'uma página').'.',
-            'accent' => $this->validColor($data['accent'] ?? null) ?: ($baseMeta['accent'] ?? '#7C5CFF'),
+            'accent' => $this->validColor($data['accent'] ?? null) ?: ($baseMeta['accent'] ?? '#C8794A'),
             'surface' => $this->validColor($data['surface'] ?? null) ?: ($baseMeta['surface'] ?? '#0B0F1A'),
             'icon' => trim((string) ($data['icon'] ?? '')) ?: ($baseMeta['icon'] ?? 'fa-layer-group'),
             'base_template' => $baseTemplate,

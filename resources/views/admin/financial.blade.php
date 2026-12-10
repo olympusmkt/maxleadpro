@@ -13,7 +13,7 @@
 @section('content')
     <!-- Financial KPIs -->
     <div class="grid-5" style="margin-bottom: 1.5rem;">
-        <div class="stat-card" style="border-color: rgba(16, 185, 129, 0.35);">
+        <div class="stat-card" style="border-color: rgba(134,176,138, 0.35);">
             <div class="stat-icon" style="background: var(--success-soft); color: var(--success);"><i class="fas fa-sack-dollar"></i></div>
             <div>
                 <div class="stat-value" style="color: var(--success); font-size: 1.35rem;">R$ {{ number_format($stats['mrr'], 2, ',', '.') }}</div>
@@ -261,6 +261,10 @@
 
     @if($revenueByNiche->isNotEmpty())
     document.addEventListener('DOMContentLoaded', function() {
+        if (window.Chart) {
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#C6B8A8';
+        }
         new Chart(document.getElementById('nicheRevenueChart').getContext('2d'), {
             type: 'bar',
             data: {
@@ -268,7 +272,7 @@
                 datasets: [{
                     label: 'Receita (R$)',
                     data: @json($revenueByNiche->pluck('total')->map(fn($v) => (float) $v)),
-                    backgroundColor: '#10B981',
+                    backgroundColor: '#86B08A',
                     borderRadius: 8
                 }]
             },
@@ -278,8 +282,8 @@
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
-                    y: { ticks: { color: '#F8FAFC' }, grid: { display: false } }
+                    x: { ticks: { color: '#C6B8A8' }, grid: { color: 'rgba(198,184,168,0.08)' } },
+                    y: { ticks: { color: '#F6EFE4' }, grid: { display: false } }
                 }
             }
         });

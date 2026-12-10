@@ -42,7 +42,7 @@
             <div class="grid-2" style="gap:0.75rem;">
                 <div class="form-group">
                     <label class="form-label">Cor de destaque</label>
-                    <input type="color" id="saveTemplateAccent" class="form-control" style="height:40px; padding:4px;" value="#7C5CFF">
+                    <input type="color" id="saveTemplateAccent" class="form-control" style="height:40px; padding:4px;" value="#C8794A">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Ícone (Font Awesome)</label>
@@ -86,7 +86,7 @@
         document.getElementById('saveTemplateCategory').value = '';
         document.getElementById('saveTemplateBadge').value = 'Aprovado';
         document.getElementById('saveTemplateDescription').value = 'Template aprovado a partir da página de ' + (pageName || 'um cliente') + '.';
-        document.getElementById('saveTemplateAccent').value = /^#[0-9a-fA-F]{6}$/.test(accent || '') ? accent : '#7C5CFF';
+        document.getElementById('saveTemplateAccent').value = /^#[0-9a-fA-F]{6}$/.test(accent || '') ? accent : '#C8794A';
         document.getElementById('saveTemplateIcon').value = 'fa-layer-group';
         document.getElementById('saveTemplateIncludeCopy').checked = true;
         document.getElementById('saveTemplateUseOnPage').checked = true;
@@ -115,7 +115,7 @@
 
         if (!payload.name) {
             result.style.display = 'block';
-            result.innerHTML = '<span style="color:#FCA5A5;">Informe um nome para o template.</span>';
+            result.innerHTML = '<span style="color:#F0B3A8;">Informe um nome para o template.</span>';
             return;
         }
 
@@ -137,7 +137,7 @@
 
             if (data.status === 'success') {
                 result.style.display = 'block';
-                result.innerHTML = `<div style="color:#86EFAC; font-weight:700; margin-bottom:0.35rem;">✓ ${data.message}${data.template?.used_on_page ? ' Esta página agora usa o novo template.' : ''}</div>
+                result.innerHTML = `<div style="color:#B4D6B6; font-weight:700; margin-bottom:0.35rem;">✓ ${data.message}${data.template?.used_on_page ? ' Esta página agora usa o novo template.' : ''}</div>
                     <a href="${data.preview_url}" target="_blank" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i> Ver mockup</a>
                     <a href="${SAVE_TEMPLATE_LIBRARY_URL}" class="btn btn-secondary btn-sm"><i class="fas fa-layer-group"></i> Biblioteca</a>
                     <a href="${data.studio_url}" class="btn btn-primary btn-sm"><i class="fas fa-wand-magic-sparkles"></i> Ir ao Estúdio</a>`;
@@ -146,11 +146,11 @@
             } else {
                 const validation = data.errors ? Object.values(data.errors).flat().join(' ') : '';
                 result.style.display = 'block';
-                result.innerHTML = `<span style="color:#FCA5A5;">${data.message || validation || 'Falha ao salvar o template.'}</span>`;
+                result.innerHTML = `<span style="color:#F0B3A8;">${data.message || validation || 'Falha ao salvar o template.'}</span>`;
             }
         } catch (error) {
             result.style.display = 'block';
-            result.innerHTML = `<span style="color:#FCA5A5;">Erro ao salvar: ${error.message}</span>`;
+            result.innerHTML = `<span style="color:#F0B3A8;">Erro ao salvar: ${error.message}</span>`;
         } finally {
             button.disabled = false;
             button.innerHTML = '<i class="fas fa-bookmark"></i> Salvar Template';

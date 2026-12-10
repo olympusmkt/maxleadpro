@@ -18,7 +18,7 @@
             <div style="max-width: 820px; margin: 0 auto; border-left: 2px solid var(--border-strong); padding-left: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
                 @foreach($activities as $act)
                     @php
-                        $dotColor = str_contains($act->description, 'WhatsApp') ? '#22C55E' : (str_contains($act->description, 'Financeira') ? '#F59E0B' : '#7C5CFF');
+                        $dotColor = str_contains($act->description, 'WhatsApp') ? '#86B08A' : (str_contains($act->description, 'Financeira') ? '#E0A23E' : '#C8794A');
                     @endphp
                     <div style="position: relative; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem 1.15rem;">
                         <span style="position: absolute; left: -1.92rem; top: 1.15rem; width: 12px; height: 12px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--bg-main);"></span>

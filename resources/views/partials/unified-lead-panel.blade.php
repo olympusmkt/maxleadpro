@@ -3,7 +3,7 @@
     .unified-panel-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(5, 7, 12, 0.72);
+        background: rgba(6,5,4, 0.72);
         backdrop-filter: blur(5px);
         z-index: 1040;
         display: none;
@@ -17,7 +17,7 @@
         width: 100%;
         max-width: 600px;
         height: 100vh;
-        background: var(--bg-surface, #0F131D);
+        background: var(--bg-surface, #110D0A);
         z-index: 1050;
         display: flex;
         flex-direction: column;
@@ -34,12 +34,12 @@
         justify-content: space-between;
         align-items: flex-start;
         gap: 1rem;
-        background: rgba(9, 11, 16, 0.6);
+        background: rgba(11,9,7, 0.6);
     }
     .up-tabs {
         display: flex;
         border-bottom: 1px solid var(--border-color);
-        background: rgba(9, 11, 16, 0.35);
+        background: rgba(11,9,7, 0.35);
     }
     .up-tab {
         flex: 1;
@@ -55,7 +55,7 @@
         transition: all 0.2s;
     }
     .up-tab:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.03); }
-    .up-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: rgba(124, 92, 255, 0.08); }
+    .up-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: rgba(200,121,74, 0.08); }
     .up-body { flex: 1; overflow-y: auto; padding: 1.35rem 1.5rem; }
     .up-tab-pane { display: none; }
     .up-tab-pane.active { display: block; }
@@ -170,7 +170,7 @@
             </div>
 
             <div id="up-preview-container" style="display:none; margin-top:1rem; border:1px solid var(--border-strong); border-radius:12px; overflow:hidden; height:420px; background:#FFF;">
-                <div style="background:#111520; padding:0.45rem 0.75rem; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color);">
+                <div style="background:#1A1410; padding:0.45rem 0.75rem; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color);">
                     <span style="font-size:0.76rem; color:var(--text-secondary);"><i class="fas fa-eye"></i> Preview Ao Vivo</span>
                     <div style="display:flex; gap:0.5rem;">
                         <a id="up-preview-ext" href="#" target="_blank" class="btn btn-secondary btn-sm" style="padding:0.2rem 0.55rem; font-size:0.72rem;"><i class="fas fa-up-right-from-square"></i></a>
@@ -262,8 +262,8 @@
     function populateUnifiedPanel(lead) {
         currentUnifiedLead = lead;
 
-        const tierMeta = lead.tier_meta || { color: '#94A3B8', bg: 'rgba(148,163,184,0.16)' };
-        const awMeta = lead.awareness_meta || { label: 'Inconsciente', color: '#EF4444', bg: 'rgba(239,68,68,0.16)', desc: '', action: '' };
+        const tierMeta = lead.tier_meta || { color: '#C6B8A8', bg: 'rgba(198,184,168,0.16)' };
+        const awMeta = lead.awareness_meta || { label: 'Inconsciente', color: '#D86B5A', bg: 'rgba(216,107,90,0.16)', desc: '', action: '' };
 
         const tierEl = document.getElementById('up-lead-tier');
         tierEl.innerText = lead.priority_tier || 'C';
@@ -282,10 +282,10 @@
 
         const bd = lead.score_breakdown || {};
         const metrics = [
-            { label: 'Completude', val: bd.completeness ?? 0, max: bd.completeness_max ?? 45, color: '#38BDF8' },
-            { label: 'Oportunidade Digital', val: bd.digital_opportunity ?? 0, max: bd.digital_opportunity_max ?? 30, color: '#7C5CFF' },
-            { label: 'Reputação', val: bd.reputation ?? 0, max: bd.reputation_max ?? 15, color: '#F59E0B' },
-            { label: 'Engajamento', val: bd.engagement ?? 0, max: bd.engagement_max ?? 10, color: '#10B981' },
+            { label: 'Completude', val: bd.completeness ?? 0, max: bd.completeness_max ?? 45, color: '#8FAEBF' },
+            { label: 'Oportunidade Digital', val: bd.digital_opportunity ?? 0, max: bd.digital_opportunity_max ?? 30, color: '#C8794A' },
+            { label: 'Reputação', val: bd.reputation ?? 0, max: bd.reputation_max ?? 15, color: '#E0A23E' },
+            { label: 'Engajamento', val: bd.engagement ?? 0, max: bd.engagement_max ?? 10, color: '#86B08A' },
         ];
         document.getElementById('up-score-breakdown').innerHTML = metrics.map(m => {
             const pct = m.max > 0 ? Math.round((m.val / m.max) * 100) : 0;

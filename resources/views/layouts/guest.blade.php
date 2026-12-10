@@ -4,51 +4,72 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#0B0907">
 
-    <title>{{ config('app.name', 'MaxLeadPro') }} - Login</title>
-    <link rel="stylesheet" href="{{ asset('css/custom-admin.css') }}">
-    <style>
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg-main);
-        }
-        .guest-container {
-            width: 100%;
-            max-width: 450px;
-            padding: 2rem;
-            z-index: 10;
-        }
-        .logo-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            text-decoration: none;
-            margin-bottom: 2rem;
-        }
-    </style>
+    <title>{{ config('app.name', 'MaxLeadPro') }} - Acesso</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="{{ asset('css/custom-admin.css') }}?v={{ filemtime(public_path('css/custom-admin.css')) }}">
 </head>
-<body>
+<body class="auth-body">
     <div class="radial-bg"></div>
 
-    <div class="guest-container">
-        <a href="/" class="logo-container">
-            <div class="logo-icon" style="width: 48px; height: 48px;">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="width: 32px; height: 32px; color: white;">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.3 16.2L12 18.5l-3.3-2.3m6.6-4.6L12 13.9l-3.3-2.3M12 3.75l7.5 5.25L12 14.25 4.5 9 12 3.75z" />
-                </svg>
-            </div>
-            <span class="logo-text" style="font-size: 2rem;">MaxLead<span>Pro</span></span>
-        </a>
+    <div class="auth-shell">
+        <aside class="auth-brand">
+            <a href="{{ route('home') }}" class="logo-container" style="margin-bottom: 0; padding: 0;">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 20V6l8 7 8-7v14" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="logo-text">MaxLead<span>Pro</span></span>
+                    <div class="brand-tag">Growth OS 2.0</div>
+                </div>
+            </a>
 
-        <div class="card" style="padding: 2.5rem 2rem;">
-            {{ $slot }}
-        </div>
+            <div class="auth-brand-copy">
+                <span class="auth-eyebrow">Inteligência de mercado aplicada</span>
+                <h1>Prospecção com <em>intenção</em>.<br>Fechamento com método.</h1>
+                <p>
+                    Um único sistema para captar, qualificar, gerar presença digital e conduzir
+                    cada oportunidade até o contrato. Menos achismo. Mais receita previsível.
+                </p>
+
+                <ul class="auth-points">
+                    <li><i class="fas fa-circle"></i> Score, tier e nível de consciência em tempo real</li>
+                    <li><i class="fas fa-circle"></i> Páginas de alta conversão geradas a partir do lead</li>
+                    <li><i class="fas fa-circle"></i> Funil, cadência e minuta de contrato no mesmo lugar</li>
+                </ul>
+            </div>
+
+            <div class="auth-foot">
+                &copy; {{ date('Y') }} MaxLeadPro · Growth OS · Dados tratados com sigilo e LGPD.
+            </div>
+        </aside>
+
+        <main class="auth-panel">
+            <div class="auth-panel-inner">
+                <a href="{{ route('home') }}" class="auth-mobile-brand logo-container" style="padding: 0; margin-bottom: 1.5rem;">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 20V6l8 7 8-7v14" />
+                        </svg>
+                    </div>
+                    <span class="logo-text">MaxLead<span>Pro</span></span>
+                </a>
+
+                <div class="auth-card">
+                    {{ $slot }}
+                </div>
+
+                <p class="auth-legal">
+                    Ambiente seguro · Acesso monitorado<br>
+                    Ao entrar, você concorda com os termos de uso e a política de privacidade.
+                </p>
+            </div>
+        </main>
     </div>
 </body>
 </html>

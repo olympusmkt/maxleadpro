@@ -39,7 +39,7 @@ class ImageLibraryController extends Controller
         $sectorData = $sectorCatalog->firstWhere('slug', $selectedSector) ?? [
             'slug' => $selectedSector,
             'label' => Str::headline(str_replace('-', ' ', $selectedSector)),
-            'accent' => '#7C5CFF',
+            'accent' => '#C8794A',
             'icon' => 'fa-image',
             'image_count' => 0,
             'uploaded_count' => 0,

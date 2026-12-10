@@ -4,20 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contrato — {{ $lead->name }} | {{ $agencyName }}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; background: #0F131D; color: #0F172A; padding: 32px 16px; line-height: 1.65; }
-        .toolbar { max-width: 820px; margin: 0 auto 20px; display: flex; justify-content: space-between; align-items: center; color: #F8FAFC; }
-        .btn { padding: 10px 20px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; }
-        .btn-print { background: #7C5CFF; color: #FFFFFF; }
-        .sheet { max-width: 820px; margin: 0 auto; background: #FFFFFF; border-radius: 14px; padding: 56px 52px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
-        h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.6rem; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 6px; }
-        .meta { color: #475569; font-size: 0.88rem; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 2px solid #0F172A; }
-        h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1rem; margin: 24px 0 8px; color: #0F172A; text-transform: uppercase; letter-spacing: 0.03em; }
+        body { font-family: 'Inter', sans-serif; background: #0B0907; color: #0F172A; padding: 32px 16px; line-height: 1.65; }
+        .toolbar { max-width: 820px; margin: 0 auto 20px; display: flex; justify-content: space-between; align-items: center; color: #F6EFE4; }
+        .btn { padding: 10px 20px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; }
+        .btn-print { background: #C8794A; color: #1A120C; }
+        .sheet { max-width: 820px; margin: 0 auto; background: #FFFDF9; border-radius: 14px; padding: 56px 52px; box-shadow: 0 28px 70px rgba(0,0,0,0.55); }
+        h1 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 1.9rem; letter-spacing: -0.01em; margin-bottom: 6px; }
+        .meta { color: #6F6256; font-size: 0.88rem; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 2px solid #1A1410; }
+        h2 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 1.15rem; margin: 24px 0 8px; color: #1A1410; letter-spacing: 0.01em; }
         p { font-size: 0.94rem; color: #1E293B; margin-bottom: 10px; text-align: justify; }
-        .summary-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 16px; margin: 20px 0; }
-        .summary-box span { display: block; font-size: 0.74rem; color: #64748B; text-transform: uppercase; font-weight: 700; }
+        .summary-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; background: #F6EFE4; border: 1px solid #E2E8F0; border-radius: 10px; padding: 16px; margin: 20px 0; }
+        .summary-box span { display: block; font-size: 0.74rem; color: #6F6256; text-transform: uppercase; font-weight: 700; }
         .summary-box strong { font-size: 1.15rem; color: #0F172A; }
         .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 64px; }
         .sig-line { border-top: 1px solid #0F172A; padding-top: 10px; text-align: center; font-size: 0.85rem; }

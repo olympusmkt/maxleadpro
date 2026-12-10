@@ -37,13 +37,13 @@
         transition: var(--transition);
     }
     .page-card:hover {
-        border-color: rgba(124, 92, 255, 0.45);
+        border-color: rgba(200,121,74, 0.45);
         transform: translateY(-2px);
     }
     .page-card-cover {
         position: relative;
         aspect-ratio: 16 / 9;
-        background: #0B0F18;
+        background: #140F0B;
         overflow: hidden;
         border-bottom: 1px solid var(--border-color);
     }
@@ -63,7 +63,7 @@
     .preview-dock {
         display: none;
         flex-direction: column;
-        background: #06080D;
+        background: #090604;
         border: 1px solid var(--border-strong);
         border-radius: var(--radius);
         overflow: hidden;
@@ -87,7 +87,7 @@
         display: flex;
         justify-content: center;
         overflow: auto;
-        background-image: radial-gradient(rgba(148,163,184,0.14) 1px, transparent 1px);
+        background-image: radial-gradient(rgba(198,184,168,0.14) 1px, transparent 1px);
         background-size: 22px 22px;
     }
     .dock-frame {
@@ -258,8 +258,8 @@
                 @php
                     $copy = $page->copy_data ?? [];
                     $coverImg = $copy['HERO_IMAGE'] ?? ($copy['scraped_images'][1] ?? ($copy['scraped_images'][0] ?? null));
-                    $colors = $copy['scraped_colors'] ?? [$copy['PRIMARY_COLOR'] ?? '#7C5CFF'];
-                    $tplInfo = $templates[$page->template_name] ?? ['name' => $page->template_name, 'accent' => '#7C5CFF'];
+                    $colors = $copy['scraped_colors'] ?? [$copy['PRIMARY_COLOR'] ?? '#C8794A'];
+                    $tplInfo = $templates[$page->template_name] ?? ['name' => $page->template_name, 'accent' => '#C8794A'];
                     $previewUrl = route('admin.page-generator.preview', $page->id);
                     $imageSource = $copy['IMAGE_SOURCE'] ?? (str_starts_with((string) ($copy['HERO_IMAGE'] ?? ''), '/images/setores') ? 'sector' : 'client');
                     $clientImagesCount = (int) ($copy['CLIENT_IMAGES_COUNT'] ?? 0);
@@ -269,25 +269,25 @@
                         @if($coverImg)
                             <img src="{{ $coverImg }}" alt="{{ $page->lead->name ?? 'Preview' }}" onerror="this.style.display='none';">
                         @else
-                            <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background: linear-gradient(135deg, {{ $colors[0] ?? '#7C5CFF' }}33, #0F131D);">
+                            <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background: linear-gradient(135deg, {{ $colors[0] ?? '#C8794A' }}33, #110D0A);">
                                 <i class="fas fa-globe" style="font-size:2.5rem; color:var(--text-muted);"></i>
                             </div>
                         @endif
                         <div style="position:absolute; top:10px; left:10px; display:flex; gap:6px; flex-wrap:wrap; max-width:calc(100% - 20px);">
-                            <span class="badge badge-primary" style="background:rgba(9,11,16,0.85);">{{ $tplInfo['name'] }}</span>
-                            <span class="badge {{ $imageSource === 'client' ? 'badge-success' : ($imageSource === 'sector' ? 'badge-neutral' : 'badge-warning') }}" style="background:rgba(9,11,16,0.85); font-size:0.62rem;" title="Fonte das imagens da página">
+                            <span class="badge badge-primary" style="background:rgba(11,9,7,0.85);">{{ $tplInfo['name'] }}</span>
+                            <span class="badge {{ $imageSource === 'client' ? 'badge-success' : ($imageSource === 'sector' ? 'badge-neutral' : 'badge-warning') }}" style="background:rgba(11,9,7,0.85); font-size:0.62rem;" title="Fonte das imagens da página">
                                 <i class="fas {{ $imageSource === 'client' ? 'fa-image' : ($imageSource === 'sector' ? 'fa-images' : 'fa-pen-nib') }}"></i>
                                 {{ $imageSource === 'client' ? 'Imagens do site'.($clientImagesCount > 0 ? ' ('.$clientImagesCount.')' : '') : ($imageSource === 'sector' ? 'Imagens do setor' : 'Imagens escolhidas') }}
                             </span>
                             @php $gap = $gapCounts[$page->id] ?? null; @endphp
                             @if($gap && $gap['missing'] > 0)
-                                <span class="badge {{ $gap['critical'] > 0 ? 'badge-danger' : 'badge-warning' }}" style="background:rgba(9,11,16,0.85); font-size:0.62rem;" title="Dados que o sniffer não extraiu — complete no AI Studio">
+                                <span class="badge {{ $gap['critical'] > 0 ? 'badge-danger' : 'badge-warning' }}" style="background:rgba(11,9,7,0.85); font-size:0.62rem;" title="Dados que o sniffer não extraiu — complete no AI Studio">
                                     <i class="fas fa-clipboard-question"></i>
                                     {{ $gap['missing'] }} dado(s) faltando
                                 </span>
                             @endif
                         </div>
-                        <div style="position:absolute; bottom:10px; right:10px; display:flex; gap:4px; background:rgba(9,11,16,0.8); padding:4px 6px; border-radius:8px;">
+                        <div style="position:absolute; bottom:10px; right:10px; display:flex; gap:4px; background:rgba(11,9,7,0.8); padding:4px 6px; border-radius:8px;">
                             @foreach(array_slice($colors, 0, 3) as $hex)
                                 <span title="{{ $hex }}" style="width:14px; height:14px; border-radius:4px; background:{{ $hex }}; border:1px solid rgba(255,255,255,0.35);"></span>
                             @endforeach
@@ -323,7 +323,7 @@
                                 </a>
                             @endif
                             @if(auth()->user()->isAdmin())
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="openSaveTemplateModal({{ $page->id }}, @json($page->lead->name ?? 'Página'), @json($page->template_name), @json($tplInfo['accent'] ?? '#7C5CFF'))" title="Salvar esta página como novo template">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="openSaveTemplateModal({{ $page->id }}, @json($page->lead->name ?? 'Página'), @json($page->template_name), @json($tplInfo['accent'] ?? '#C8794A'))" title="Salvar esta página como novo template">
                                     <i class="fas fa-bookmark"></i>
                                 </button>
                             @endif
@@ -483,7 +483,7 @@
             const k = input.dataset.var;
             let val = copyObj[k] ?? '';
             if (input.type === 'color' && !/^#[0-9a-fA-F]{6}$/.test(val)) {
-                val = '#7C5CFF';
+                val = '#C8794A';
             }
             input.value = val;
         });
@@ -533,7 +533,7 @@
                 input.className = 'form-control';
                 input.name = `copy[${key}]`;
                 let value = copyObj[key] ?? meta.default ?? '';
-                if (meta.type === 'color' && !/^#[0-9a-fA-F]{6}$/.test(value)) value = '#7C5CFF';
+                if (meta.type === 'color' && !/^#[0-9a-fA-F]{6}$/.test(value)) value = '#C8794A';
                 input.value = value;
 
                 wrap.appendChild(label);

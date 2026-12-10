@@ -18,14 +18,14 @@
     .lib-stat span { font-size: 0.76rem; color: var(--text-secondary); }
     .lib-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
     .lib-tab { border: 1px solid var(--border-color); background: rgba(255,255,255,0.02); color: var(--text-secondary); border-radius: 999px; padding: 0.45rem 0.9rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-    .lib-tab.active { background: var(--primary-soft); color: #FFF; border-color: rgba(124,92,255,0.5); }
+    .lib-tab.active { background: var(--primary-soft); color: #FFF; border-color: rgba(200,121,74,0.5); }
     .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
     .lib-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.05rem; display: flex; flex-direction: column; position: relative; overflow: hidden; transition: var(--transition); }
-    .lib-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(300px 140px at 8% 0%, color-mix(in srgb, var(--card-accent, #7C5CFF) 18%, transparent), transparent 70%); opacity: 0.6; pointer-events: none; }
-    .lib-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--card-accent, #7C5CFF) 45%, var(--border-color)); }
+    .lib-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(300px 140px at 8% 0%, color-mix(in srgb, var(--card-accent, #C8794A) 18%, transparent), transparent 70%); opacity: 0.6; pointer-events: none; }
+    .lib-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--card-accent, #C8794A) 45%, var(--border-color)); }
     .lib-card > * { position: relative; }
     .lib-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
-    .lib-icon { width: 34px; height: 34px; border-radius: 9px; background: color-mix(in srgb, var(--card-accent, #7C5CFF) 16%, transparent); color: var(--card-accent, #7C5CFF); display: flex; align-items: center; justify-content: center; border: 1px solid color-mix(in srgb, var(--card-accent, #7C5CFF) 30%, transparent); }
+    .lib-icon { width: 34px; height: 34px; border-radius: 9px; background: color-mix(in srgb, var(--card-accent, #C8794A) 16%, transparent); color: var(--card-accent, #C8794A); display: flex; align-items: center; justify-content: center; border: 1px solid color-mix(in srgb, var(--card-accent, #C8794A) 30%, transparent); }
     .lib-badges { display: flex; gap: 0.25rem; flex-wrap: wrap; justify-content: flex-end; }
     .lib-name { font-size: 0.9rem; font-weight: 800; margin-top: 0.6rem; color: var(--text-primary); line-height: 1.25; }
     .lib-cat { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; margin-top: 0.15rem; }
@@ -42,9 +42,9 @@
 @section('content')
     <div class="lib-stats">
         <div class="lib-stat"><div class="lib-stat-icon"><i class="fas fa-layer-group"></i></div><div><strong>{{ $stats['builtin'] }}</strong><span>Modelos prontos</span></div></div>
-        <div class="lib-stat"><div class="lib-stat-icon" style="background:rgba(236,72,153,0.15); color:#F9A8D4;"><i class="fas fa-bookmark"></i></div><div><strong>{{ $stats['custom'] }}</strong><span>Personalizados salvos</span></div></div>
-        <div class="lib-stat"><div class="lib-stat-icon" style="background:var(--success-soft); color:#6EE7B7;"><i class="fas fa-code-branch"></i></div><div><strong>{{ $stats['variables'] }}</strong><span>Variáveis novas mapeadas</span></div></div>
-        <div class="lib-stat"><div class="lib-stat-icon" style="background:var(--info-soft); color:#7DD3FC;"><i class="fas fa-images"></i></div><div><strong>{{ $stats['sectors'] }}</strong><span>Setores no acervo</span></div></div>
+        <div class="lib-stat"><div class="lib-stat-icon" style="background:rgba(231,178,106,0.15); color:#EBC29F;"><i class="fas fa-bookmark"></i></div><div><strong>{{ $stats['custom'] }}</strong><span>Personalizados salvos</span></div></div>
+        <div class="lib-stat"><div class="lib-stat-icon" style="background:var(--success-soft); color:#B4D6B6;"><i class="fas fa-code-branch"></i></div><div><strong>{{ $stats['variables'] }}</strong><span>Variáveis novas mapeadas</span></div></div>
+        <div class="lib-stat"><div class="lib-stat-icon" style="background:var(--info-soft); color:#B9D2DE;"><i class="fas fa-images"></i></div><div><strong>{{ $stats['sectors'] }}</strong><span>Setores no acervo</span></div></div>
     </div>
 
     <div class="lib-tabs">
@@ -55,7 +55,7 @@
 
     <div class="lib-grid" id="libraryGrid">
         @foreach($builtIn as $slug => $tpl)
-            <div class="lib-card" data-kind="ready" style="--card-accent: {{ $tpl['accent'] ?? '#7C5CFF' }};">
+            <div class="lib-card" data-kind="ready" style="--card-accent: {{ $tpl['accent'] ?? '#C8794A' }};">
                 <div class="lib-top">
                     <div class="lib-icon"><i class="fas {{ $tpl['icon'] ?? 'fa-layer-group' }}"></i></div>
                     <div class="lib-badges">
@@ -75,7 +75,7 @@
 
         @forelse($customTemplates as $custom)
             @php $vars = $customVariablesByTemplate[$custom->slug] ?? []; @endphp
-            <div class="lib-card" data-kind="custom" data-name="{{ $custom->name }}" style="--card-accent: {{ $custom->accent ?? '#EC4899' }};">
+            <div class="lib-card" data-kind="custom" data-name="{{ $custom->name }}" style="--card-accent: {{ $custom->accent ?? '#D98E5F' }};">
                 <div class="lib-top">
                     <div class="lib-icon"><i class="fas {{ $custom->icon ?: 'fa-bookmark' }}"></i></div>
                     <div class="lib-badges">
@@ -180,7 +180,7 @@
 
         if (!name) {
             result.style.display = 'block';
-            result.innerHTML = '<span style="color:#FCA5A5;">Informe um nome.</span>';
+            result.innerHTML = '<span style="color:#F0B3A8;">Informe um nome.</span>';
             return;
         }
 
@@ -202,7 +202,7 @@
 
             if (data.status === 'success') {
                 result.style.display = 'block';
-                result.innerHTML = `<div style="color:#86EFAC; font-weight:700; margin-bottom:0.4rem;">✓ ${data.message}</div>
+                result.innerHTML = `<div style="color:#B4D6B6; font-weight:700; margin-bottom:0.4rem;">✓ ${data.message}</div>
                     <a href="${data.template.studio_url}" class="btn btn-primary btn-sm"><i class="fas fa-bolt"></i> Usar no Estúdio</a>
                     <a href="${data.template.preview_url}" target="_blank" class="btn btn-secondary btn-sm"><i class="fas fa-eye"></i> Mockup</a>`;
                 if (typeof showToast === 'function') showToast(data.message, 'success');
@@ -210,11 +210,11 @@
             } else {
                 const validation = data.errors ? Object.values(data.errors).flat().join(' ') : '';
                 result.style.display = 'block';
-                result.innerHTML = `<span style="color:#FCA5A5;">${data.message || validation || 'Falha ao criar cópia.'}</span>`;
+                result.innerHTML = `<span style="color:#F0B3A8;">${data.message || validation || 'Falha ao criar cópia.'}</span>`;
             }
         } catch (error) {
             result.style.display = 'block';
-            result.innerHTML = `<span style="color:#FCA5A5;">Erro: ${error.message}</span>`;
+            result.innerHTML = `<span style="color:#F0B3A8;">Erro: ${error.message}</span>`;
         } finally {
             button.disabled = false;
             button.innerHTML = '<i class="fas fa-copy"></i> Criar cópia';

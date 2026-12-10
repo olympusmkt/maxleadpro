@@ -66,7 +66,7 @@
 
     <!-- Duplicate Inspector Alert / Panel -->
     @if(!empty($duplicateGroups))
-        <div class="card" id="duplicatesPanel" style="border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.05);">
+        <div class="card" id="duplicatesPanel" style="border-color: rgba(224,162,62, 0.45); background: rgba(224,162,62, 0.05);">
             <div class="card-head" style="margin-bottom: 1rem;">
                 <div>
                     <h3 class="card-title" style="color: var(--warning);"><i class="fas fa-clone"></i> Duplicatas Detectadas ({{ count($duplicateGroups) }} grupos)</h3>
@@ -114,8 +114,8 @@
                 <p class="card-subtitle">Clique em qualquer linha para abrir o Painel Unificado com breakdown do score, páginas e contratos.</p>
             </div>
 
-            <div id="bulkActionsContainer" style="display: none; align-items: center; gap: 0.6rem; background: var(--danger-soft); border: 1px solid rgba(239,68,68,0.35); padding: 0.4rem 0.75rem; border-radius: 10px;">
-                <span id="bulkCount" style="font-weight: 700; color: #FCA5A5; font-size: 0.82rem;">0 selecionados</span>
+            <div id="bulkActionsContainer" style="display: none; align-items: center; gap: 0.6rem; background: var(--danger-soft); border: 1px solid rgba(216,107,90,0.35); padding: 0.4rem 0.75rem; border-radius: 10px;">
+                <span id="bulkCount" style="font-weight: 700; color: #F0B3A8; font-size: 0.82rem;">0 selecionados</span>
                 <button type="button" class="btn btn-danger btn-sm" onclick="executeBulkDelete()">
                     <i class="fas fa-trash"></i> Excluir Lote
                 </button>

@@ -38,7 +38,7 @@
     }
     .kanban-column.drag-over {
         border-color: var(--primary);
-        background: rgba(124, 92, 255, 0.08);
+        background: rgba(200,121,74, 0.08);
     }
     .column-header {
         display: flex;
@@ -77,13 +77,13 @@
         gap: 0.6rem;
     }
     .k-card:hover {
-        border-color: rgba(124, 92, 255, 0.45);
+        border-color: rgba(200,121,74, 0.45);
         background: var(--bg-card-hover);
     }
     .k-card.dragging { opacity: 0.45; border-style: dashed; border-color: var(--accent); }
     .btn-wa {
-        background: #22C55E;
-        color: #052E16;
+        background: #86B08A;
+        color: #0C150D;
         padding: 0.36rem 0.7rem;
         font-size: 0.74rem;
         border-radius: 8px;
@@ -168,13 +168,13 @@
     <!-- Kanban Board -->
     <div class="kanban-board" id="kanbanBoard">
         @foreach([
-            'sem_contato' => ['title' => 'Sem Contato', 'color' => '#94A3B8'],
-            'contato_inicial' => ['title' => 'Contato Inicial', 'color' => '#38BDF8'],
-            'respondeu' => ['title' => 'Respondeu', 'color' => '#F59E0B'],
-            'processando' => ['title' => 'Processando', 'color' => '#A855F7'],
-            'interesse' => ['title' => 'Interesse', 'color' => '#EC4899'],
-            'proposta_enviada' => ['title' => 'Proposta Enviada', 'color' => '#22D3EE'],
-            'fechado' => ['title' => 'Fechado', 'color' => '#10B981']
+            'sem_contato' => ['title' => 'Sem Contato', 'color' => '#9D8D7D'],
+            'contato_inicial' => ['title' => 'Contato Inicial', 'color' => '#B99C7E'],
+            'respondeu' => ['title' => 'Respondeu', 'color' => '#D0A56B'],
+            'processando' => ['title' => 'Processando', 'color' => '#DEA45C'],
+            'interesse' => ['title' => 'Interesse', 'color' => '#D98E5F'],
+            'proposta_enviada' => ['title' => 'Proposta Enviada', 'color' => '#C8794A'],
+            'fechado' => ['title' => 'Fechado', 'color' => '#86B08A']
         ] as $statusKey => $statusData)
             <div class="kanban-column" id="column-{{ $statusKey }}"
                  ondragover="event.preventDefault()"

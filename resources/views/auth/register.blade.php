@@ -1,6 +1,9 @@
 <x-guest-layout>
-    <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary); text-align: center; margin-bottom: 0.5rem;">Criar Nova Conta</h2>
-    <p style="color: var(--text-secondary); text-align: center; margin-bottom: 2rem; font-size: 0.95rem;">Junte-se ao MaxLeadPro para prospectar.</p>
+    <div style="text-align: center; margin-bottom: 1.75rem;">
+        <span class="auth-eyebrow" style="justify-content: center; margin-bottom: 0.75rem;">Comece agora</span>
+        <h2 style="font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; color: var(--text-primary); line-height: 1.05; margin-bottom: 0.55rem;">Criar nova conta</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">Monte sua máquina de prospecção em poucos minutos.</p>
+    </div>
 
     <form method="POST" action="{{ route('register') }}">
         @csrf

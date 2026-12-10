@@ -16,8 +16,8 @@
 @section('styles')
 <style>
     .training-hero {
-        background: linear-gradient(135deg, rgba(124, 92, 255, 0.22) 0%, rgba(19, 24, 38, 0.96) 55%, rgba(34, 211, 238, 0.14) 100%);
-        border: 1px solid rgba(124, 92, 255, 0.38);
+        background: linear-gradient(135deg, rgba(200,121,74, 0.22) 0%, rgba(26,20,15, 0.96) 55%, rgba(231,178,106, 0.14) 100%);
+        border: 1px solid rgba(200,121,74, 0.38);
         border-radius: var(--radius-lg);
         padding: 1.5rem 1.75rem;
         margin-bottom: 1.5rem;
@@ -37,7 +37,7 @@
         font-weight: 800;
         font-size: 0.82rem;
         border: 1px solid rgba(255,255,255,0.18);
-        background: rgba(9, 11, 16, 0.65);
+        background: rgba(11,9,7, 0.65);
     }
 
     .tr-tabs {
@@ -64,9 +64,9 @@
     }
     .tr-tab-btn:hover { color: #FFFFFF; border-color: var(--border-strong); }
     .tr-tab-btn.active {
-        background: var(--primary);
+        background: linear-gradient(145deg, var(--primary-hover), var(--primary));
         border-color: var(--primary);
-        color: #FFFFFF;
+        color: var(--primary-ink);
         box-shadow: 0 6px 20px -6px var(--primary-glow);
     }
     .tr-tab-pane { display: none; }
@@ -102,11 +102,11 @@
     .step-tile:hover {
         border-color: var(--primary);
         transform: translateY(-2px);
-        background: rgba(124, 92, 255, 0.08);
+        background: rgba(200,121,74, 0.08);
     }
     .step-tile.completed {
-        border-color: rgba(16, 185, 129, 0.45);
-        background: rgba(16, 185, 129, 0.05);
+        border-color: rgba(134,176,138, 0.45);
+        background: rgba(134,176,138, 0.05);
     }
 
     /* Badges Grid */
@@ -126,7 +126,7 @@
         transition: var(--transition);
     }
     .achievement-card.locked { opacity: 0.45; filter: grayscale(0.8); }
-    .achievement-card.unlocked { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.06); }
+    .achievement-card.unlocked { border-color: rgba(134,176,138, 0.45); background: rgba(134,176,138, 0.06); }
 
     /* Visual Guide Prints Grid */
     .guide-grid {
@@ -146,7 +146,7 @@
     .guide-shot {
         position: relative;
         aspect-ratio: 16 / 10;
-        background: #06080D;
+        background: #090604;
         overflow: hidden;
         border-bottom: 1px solid var(--border-color);
         cursor: zoom-in;
@@ -197,8 +197,8 @@
         flex-wrap: wrap;
     }
     .analogy-box {
-        background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(124, 92, 255, 0.1));
-        border: 1px solid rgba(34, 211, 238, 0.35);
+        background: linear-gradient(135deg, rgba(231,178,106, 0.12), rgba(200,121,74, 0.1));
+        border: 1px solid rgba(231,178,106, 0.35);
         border-radius: 14px;
         padding: 1.1rem 1.25rem;
     }
@@ -224,9 +224,9 @@
         gap: 0.7rem;
         transition: var(--transition);
     }
-    .quiz-option:hover { border-color: var(--primary); background: rgba(124, 92, 255, 0.1); }
-    .quiz-option.correct { border-color: var(--success); background: var(--success-soft); color: #ECFDF5; }
-    .quiz-option.wrong { border-color: var(--danger); background: var(--danger-soft); color: #FEF2F2; }
+    .quiz-option:hover { border-color: var(--primary); background: rgba(200,121,74, 0.1); }
+    .quiz-option.correct { border-color: var(--success); background: var(--success-soft); color: #EAF3EA; }
+    .quiz-option.wrong { border-color: var(--danger); background: var(--danger-soft); color: #F6E9DB; }
 
     /* Floating "Nova dúvida" CTA */
     .fab-question {
@@ -234,7 +234,7 @@
         right: 24px;
         bottom: 24px;
         z-index: 2600;
-        background: linear-gradient(135deg, #22D3EE, #7C5CFF);
+        background: linear-gradient(135deg, #E7B26A, #C8794A);
         color: #FFFFFF;
         border: none;
         border-radius: 999px;
@@ -246,12 +246,12 @@
         align-items: center;
         gap: 0.55rem;
         cursor: pointer;
-        box-shadow: 0 14px 35px rgba(124, 92, 255, 0.55);
+        box-shadow: 0 14px 35px rgba(200,121,74, 0.55);
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .fab-question:hover {
         transform: translateY(-3px) scale(1.02);
-        box-shadow: 0 18px 42px rgba(34, 211, 238, 0.5);
+        box-shadow: 0 18px 42px rgba(231,178,106, 0.5);
     }
 </style>
 @endsection
@@ -289,12 +289,12 @@
 
         <!-- Mini Gamification Metrics -->
         <div class="grid-2" style="gap: 0.75rem;">
-            <div style="background: rgba(9,11,16,0.65); border: 1px solid var(--border-color); border-radius: 14px; padding: 0.95rem;">
+            <div style="background: rgba(11,9,7,0.65); border: 1px solid var(--border-color); border-radius: 14px; padding: 0.95rem;">
                 <div style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Fluxo Perfeito (0 Voltas)</div>
                 <div id="kpiFlowPct" style="font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-top: 2px;">{{ $stats['flow_efficiency_pct'] }}%</div>
                 <div id="kpiBacktracks" style="font-size: 0.74rem; color: var(--text-secondary);">{{ $stats['total_backtracks'] }} clique(s) em Voltar</div>
             </div>
-            <div style="background: rgba(9,11,16,0.65); border: 1px solid var(--border-color); border-radius: 14px; padding: 0.95rem;">
+            <div style="background: rgba(11,9,7,0.65); border: 1px solid var(--border-color); border-radius: 14px; padding: 0.95rem;">
                 <div style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Próxima Patente</div>
                 <div id="kpiNextRank" style="font-size: 1.05rem; font-weight: 800; color: #FFFFFF; margin-top: 4px;">
                     {{ $stats['next_rank']['name'] ?? 'Patente Máxima!' }}
@@ -303,12 +303,12 @@
                     <div id="kpiRankBar" class="aqc-fill" style="width: {{ $stats['rank_progress_pct'] }}%; background: var(--warning);"></div>
                 </div>
             </div>
-            <div style="background: rgba(9,11,16,0.65); border: 1px solid var(--border-color); border-radius: 14px; padding: 0.95rem;">
+            <div style="background: rgba(11,9,7,0.65); border: 1px solid var(--border-color); border-radius: 14px; padding: 0.95rem;">
                 <div style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Conquistas</div>
                 <div id="kpiBadges" style="font-size: 1.45rem; font-weight: 800; color: var(--warning); margin-top: 2px;">{{ $stats['badges_unlocked'] }}/{{ count($stats['badges']) }}</div>
                 <div style="font-size: 0.74rem; color: var(--text-secondary);">Badges desbloqueadas</div>
             </div>
-            <div style="background: rgba(9,11,16,0.65); border: 1px solid var(--border-color); border-radius: 14px; padding: 0.95rem;">
+            <div style="background: rgba(11,9,7,0.65); border: 1px solid var(--border-color); border-radius: 14px; padding: 0.95rem;">
                 <div style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Dúvidas Registradas</div>
                 <div id="kpiQuestions" style="font-size: 1.45rem; font-weight: 800; color: var(--info); margin-top: 2px;">{{ $questions->count() }}</div>
                 <div style="font-size: 0.74rem; color: var(--text-secondary);">{{ $questions->where('status', 'aberta')->count() }} em aberto</div>
@@ -415,8 +415,8 @@
                 <div class="guide-card">
                     <div class="guide-shot" onclick="openLightbox('{{ asset($g['image']) }}', '{{ addslashes($g['title']) }}')">
                         <img src="{{ asset($g['image']) }}?v={{ file_exists(public_path($g['image'])) ? filemtime(public_path($g['image'])) : 1 }}" alt="{{ $g['title'] }}">
-                        <span class="badge badge-primary" style="position:absolute; top:10px; left:10px; background:rgba(9,11,16,0.88);">{{ $g['step_tag'] }}</span>
-                        <span class="badge badge-neutral" style="position:absolute; bottom:10px; right:10px; background:rgba(9,11,16,0.88);"><i class="fas fa-magnifying-glass-plus"></i> Ampliar</span>
+                        <span class="badge badge-primary" style="position:absolute; top:10px; left:10px; background:rgba(11,9,7,0.88);">{{ $g['step_tag'] }}</span>
+                        <span class="badge badge-neutral" style="position:absolute; bottom:10px; right:10px; background:rgba(11,9,7,0.88);"><i class="fas fa-magnifying-glass-plus"></i> Ampliar</span>
                     </div>
                     <div style="padding: 1.15rem; display:flex; flex-direction:column; gap:0.75rem; flex:1;">
                         <div>
@@ -433,7 +433,7 @@
                             </ol>
                         </div>
 
-                        <div style="font-size: 0.78rem; color: #6EE7B7; background: var(--success-soft); border: 1px solid rgba(16,185,129,0.3); padding: 0.65rem 0.8rem; border-radius: 10px;">
+                        <div style="font-size: 0.78rem; color: #B4D6B6; background: var(--success-soft); border: 1px solid rgba(134,176,138,0.3); padding: 0.65rem 0.8rem; border-radius: 10px;">
                             <strong><i class="fas fa-lightbulb"></i> Dica Insana:</strong> {{ $g['pro_tip'] }}
                         </div>
 
@@ -530,7 +530,7 @@
 
                 <div id="questionsListContainer" style="display:flex; flex-direction:column; gap:0.85rem;">
                     @forelse($questions as $q)
-                        <div style="background: var(--bg-input); border: 1px solid {{ $q->status === 'aberta' ? 'rgba(245,158,11,0.4)' : 'rgba(16,185,129,0.35)' }}; border-radius: 12px; padding: 1rem;">
+                        <div style="background: var(--bg-input); border: 1px solid {{ $q->status === 'aberta' ? 'rgba(224,162,62,0.4)' : 'rgba(134,176,138,0.35)' }}; border-radius: 12px; padding: 1rem;">
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.45rem;">
                                 <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
                                     <span class="badge {{ $q->status === 'aberta' ? 'badge-warning' : 'badge-success' }}">{{ ucfirst($q->status) }}</span>
@@ -545,7 +545,7 @@
                             <p style="font-size:0.88rem; color:var(--text-primary); margin-bottom:0.65rem;">{{ $q->question }}</p>
 
                             @if($q->answer)
-                                <div style="background: var(--success-soft); border-left: 3px solid var(--success); padding: 0.65rem 0.85rem; border-radius: 8px; font-size:0.84rem; color:#ECFDF5;">
+                                <div style="background: var(--success-soft); border-left: 3px solid var(--success); padding: 0.65rem 0.85rem; border-radius: 8px; font-size:0.84rem; color:#EAF3EA;">
                                     <strong>Resposta ({{ $q->answerer->name ?? 'Gestor' }}):</strong> {{ $q->answer }}
                                 </div>
                             @elseif(auth()->user()->isAdmin())
@@ -565,7 +565,7 @@
             <!-- Logs & Difficulties -->
             <div style="display:flex; flex-direction:column; gap:1.25rem;">
                 @if($difficulties->isNotEmpty())
-                    <div class="card" style="border-color: rgba(245,158,11,0.4); margin-bottom:0;">
+                    <div class="card" style="border-color: rgba(224,162,62,0.4); margin-bottom:0;">
                         <h3 class="card-title" style="color:var(--warning); margin-bottom:0.85rem;"><i class="fas fa-flag"></i> Dificuldades Sinalizadas ({{ $difficulties->count() }})</h3>
                         <div style="display:flex; flex-direction:column; gap:0.65rem;">
                             @foreach($difficulties as $d)
@@ -629,9 +629,9 @@
 
             <div class="player-body" id="pmBody">
                 <!-- Real Screen Print -->
-                <div style="flex-shrink: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-strong); background: #06080D; cursor: zoom-in; height: 220px; position: relative;" onclick="openLightbox(document.getElementById('pmScreenshot').src, document.getElementById('pmTitle').innerText)">
+                <div style="flex-shrink: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-strong); background: #090604; cursor: zoom-in; height: 220px; position: relative;" onclick="openLightbox(document.getElementById('pmScreenshot').src, document.getElementById('pmTitle').innerText)">
                     <img id="pmScreenshot" src="" alt="Print da tela" style="width:100%; height:100%; object-fit:cover; object-position:top center; display:block;">
-                    <span class="badge badge-neutral" style="position:absolute; bottom:10px; right:10px; background:rgba(9,11,16,0.88);"><i class="fas fa-magnifying-glass-plus"></i> Ampliar Print</span>
+                    <span class="badge badge-neutral" style="position:absolute; bottom:10px; right:10px; background:rgba(11,9,7,0.88);"><i class="fas fa-magnifying-glass-plus"></i> Ampliar Print</span>
                 </div>
 
                 <!-- Market Analogy -->
@@ -639,7 +639,7 @@
                     <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; letter-spacing:0.07em; color:var(--accent); margin-bottom:0.35rem;">
                         <i class="fas fa-lightbulb"></i> Analogia de Mercado · <span id="pmAnalogyMarket"></span>
                     </div>
-                    <p id="pmAnalogyText" style="font-size:0.9rem; color:#F8FAFC; margin:0;"></p>
+                    <p id="pmAnalogyText" style="font-size:0.9rem; color:#F6EFE4; margin:0;"></p>
                 </div>
 
                 <!-- Concepts & MaxLeadPro Walkthrough -->
@@ -662,7 +662,7 @@
                 <!-- Ready-to-Copy Commercial Script -->
                 <div class="script-box">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.5rem; flex-wrap:wrap;">
-                        <span style="font-size:0.76rem; font-weight:800; text-transform:uppercase; color:#4ADE80;">
+                        <span style="font-size:0.76rem; font-weight:800; text-transform:uppercase; color:#9BC79E;">
                             <i class="fab fa-whatsapp"></i> <span id="pmScriptTitle">Script Comercial</span>
                         </span>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="copyCurrentScript()">
@@ -673,7 +673,7 @@
                 </div>
 
                 <!-- Validation Quiz -->
-                <div style="background:var(--bg-surface); border:1px solid rgba(124,92,255,0.35); border-radius:14px; padding:1.15rem;">
+                <div style="background:var(--bg-surface); border:1px solid rgba(200,121,74,0.35); border-radius:14px; padding:1.15rem;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem; flex-wrap:wrap; gap:0.5rem;">
                         <span style="font-size:0.76rem; font-weight:800; text-transform:uppercase; color:var(--primary);">
                             <i class="fas fa-bullseye"></i> Validação de Assertividade (+50 XP 1ª tentativa)
@@ -694,8 +694,8 @@
                         <i class="fas fa-circle-question"></i> Registrar Nova Dúvida
                     </button>
                 </div>
-                <div id="pmDifficultyBox" style="display:none; background:var(--warning-soft); border:1px solid rgba(245,158,11,0.4); border-radius:12px; padding:0.85rem;">
-                    <label class="form-label" style="color:#FCD34D;">Descreva sua dificuldade (fica salva no log para o gestor te apoiar):</label>
+                <div id="pmDifficultyBox" style="display:none; background:var(--warning-soft); border:1px solid rgba(224,162,62,0.4); border-radius:12px; padding:0.85rem;">
+                    <label class="form-label" style="color:#F2CE8E;">Descreva sua dificuldade (fica salva no log para o gestor te apoiar):</label>
                     <div style="display:flex; gap:0.5rem;">
                         <input type="text" id="pmDifficultyInput" class="form-control" placeholder="Ex: Tive dúvida ao configurar o filtro ou quebrar a objeção...">
                         <button type="button" class="btn btn-warning btn-sm" onclick="submitDifficulty()">Registrar</button>
@@ -880,7 +880,7 @@
             document.getElementById(`quizOpt-${s.quiz.correct}`)?.classList.add('correct');
             feedback.style.display = 'block';
             feedback.style.background = 'var(--success-soft)';
-            feedback.style.color = '#6EE7B7';
+            feedback.style.color = '#B4D6B6';
             feedback.innerHTML = `<strong><i class="fas fa-circle-check"></i> Correto!</strong> ${s.quiz.explanation}`;
         } else {
             quizStatus.className = 'badge badge-neutral';
@@ -934,7 +934,7 @@
             badge.className = 'badge badge-success';
             badge.innerText = 'Validado ✓';
             fb.style.background = 'var(--success-soft)';
-            fb.style.color = '#6EE7B7';
+            fb.style.color = '#B4D6B6';
             fb.innerHTML = `<strong><i class="fas fa-circle-check"></i> Excelente!</strong> ${data.explanation}`;
             showToast('Resposta certa! Bônus de Assertividade garantido.', 'success');
         } else {
@@ -942,7 +942,7 @@
             badge.className = 'badge badge-danger';
             badge.innerText = 'Tente novamente';
             fb.style.background = 'var(--danger-soft)';
-            fb.style.color = '#FCA5A5';
+            fb.style.color = '#F0B3A8';
             fb.innerHTML = `<strong><i class="fas fa-circle-xmark"></i> Ainda não é essa!</strong> Releia os fundamentos acima e tente novamente.`;
         }
     }

@@ -164,7 +164,7 @@
     function addLog(text, type = 'info') {
         const line = document.createElement('div');
         line.style.marginBottom = '4px';
-        line.style.color = type === 'success' ? '#34D399' : type === 'error' ? '#F87171' : type === 'warning' ? '#FBBF24' : '#94A3B8';
+        line.style.color = type === 'success' ? '#86B08A' : type === 'error' ? '#E2988C' : type === 'warning' ? '#E0A23E' : '#C6B8A8';
         line.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
         logConsole.appendChild(line);
         logConsole.scrollTop = logConsole.scrollHeight;
@@ -322,7 +322,7 @@
         document.getElementById('stopScanBtn').style.display = 'none';
         const radar = document.getElementById('radarAnimation');
         radar.className = '';
-        radar.style.cssText = 'width:84px; height:84px; border-radius:50%; background:var(--success); color:#052E16; display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 1.25rem;';
+        radar.style.cssText = 'width:84px; height:84px; border-radius:50%; background:var(--success); color:#0C150D; display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 1.25rem;';
         radar.innerHTML = '<i class="fas fa-check"></i>';
         addLog(`=== CONCLUÍDO: ${saved} novos | ${duplicates} duplicatas | ${errors} falhas ===`, 'success');
         document.getElementById('closeConsoleBtn').style.display = 'inline-flex';
