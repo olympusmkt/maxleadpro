@@ -145,7 +145,7 @@ class AiRunLogger
     {
         $finishedAt = now();
         $duration = $run->started_at
-            ? max(0, $run->started_at->diffInMilliseconds($finishedAt))
+            ? (int) round(max(0, $run->started_at->diffInMilliseconds($finishedAt)))
             : (int) ($run->duration_ms ?? 0);
 
         $run->update([
@@ -179,7 +179,7 @@ class AiRunLogger
         $message = $error instanceof Throwable ? $error->getMessage() : (string) $error;
         $finishedAt = now();
         $duration = $run->started_at
-            ? max(0, $run->started_at->diffInMilliseconds($finishedAt))
+            ? (int) round(max(0, $run->started_at->diffInMilliseconds($finishedAt)))
             : (int) ($run->duration_ms ?? 0);
 
         $run->update([

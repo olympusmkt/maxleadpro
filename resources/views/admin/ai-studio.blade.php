@@ -311,11 +311,23 @@
     .ai-error-copy strong { display: block; font-size: 0.7rem; color: var(--text-primary); line-height: 1.4; word-break: break-word; }
     .ai-error-copy span { display: block; font-size: 0.6rem; color: var(--text-muted); margin-top: 2px; }
     .ai-error-copy small { display: block; font-family: var(--font-mono); font-size: 0.55rem; color: var(--text-muted); margin-top: 3px; word-break: break-all; }
-    .ai-diagnostic-result { display: flex; flex-direction: column; gap: 0.65rem; max-height: 520px; overflow-y: auto; }
-    .ai-diag-block { border: 1px solid var(--border-color); border-radius: 10px; padding: 0.7rem 0.75rem; background: rgba(11,9,7,0.35); }
-    .ai-diag-block strong { display: block; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 0.3rem; }
-    .ai-diag-block p { font-size: 0.7rem; color: var(--text-secondary); line-height: 1.55; white-space: pre-wrap; }
-    .ai-diag-block ol { margin: 0.2rem 0 0 1rem; padding: 0; font-size: 0.68rem; color: var(--text-secondary); line-height: 1.55; }
+    .ai-diagnostic-result { display: flex; flex-direction: column; gap: 0.75rem; max-height: 640px; overflow-y: auto; padding-right: 2px; }
+    .ai-diag-block { border: 1px solid var(--border-color); border-radius: 12px; padding: 0.85rem 0.95rem; background: rgba(11,9,7,0.42); }
+    .ai-diag-block.is-highlight { border-color: rgba(200,121,74,0.42); background: rgba(200,121,74,0.06); }
+    .ai-diag-block.is-error { border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.07); }
+    .ai-diag-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+    .ai-diag-block strong.ai-diag-label { display: block; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 0.45rem; }
+    .ai-diag-block p, .ai-diag-prose { font-size: 0.78rem; color: var(--text-primary); line-height: 1.62; margin: 0; word-break: break-word; }
+    .ai-diag-prose p { margin: 0 0 0.5rem; }
+    .ai-diag-prose p:last-child { margin-bottom: 0; }
+    .ai-diag-prose code, .ai-diag-list code { font-family: var(--font-mono); font-size: 0.7rem; padding: 0.08rem 0.34rem; border-radius: 5px; background: rgba(255,255,255,0.08); color: #F2CE8E; }
+    .ai-diag-hash { font-family: var(--font-mono); font-size: 0.66rem; padding: 0.06rem 0.32rem; border-radius: 4px; background: rgba(200,121,74,0.18); color: #F5D5B0; margin-right: 4px; }
+    .ai-diag-list { margin: 0.25rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.45rem; }
+    .ai-diag-list li { display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.76rem; color: var(--text-secondary); line-height: 1.55; padding: 0.45rem 0.55rem; border-radius: 8px; background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.05); }
+    .ai-diag-num { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700; color: var(--accent); background: rgba(200,121,74,0.14); border-radius: 5px; padding: 0.1rem 0.38rem; flex-shrink: 0; margin-top: 1px; }
+    .ai-diag-steps-details summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; }
+    .ai-diag-steps-details summary::-webkit-details-marker { display: none; }
+    .ai-diag-steps-details[open] summary { margin-bottom: 0.55rem; color: var(--accent); }
 
     .ai-log-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.55rem; margin-bottom: 0.85rem; }
     .ai-log-stat { border: 1px solid var(--border-color); border-radius: 12px; padding: 0.65rem 0.75rem; background: rgba(246,239,228,0.025); }
@@ -1271,6 +1283,60 @@
             : 'fa-clock';
     }
 
+    function formatInlineRich(raw) {
+        return escapeHtml(raw || '')
+            .replace(/\[([a-f0-9]{6,12})\]/gi, '<span class="ai-diag-hash">$1</span>')
+            .replace(/`([^`]+)`/g, '<code>$1</code>')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function formatDiagText(raw) {
+        const text = String(raw || '').trim();
+        if (!text) return '';
+
+        // Detecta listas numeradas inline como "1) ... 2) ... 3) ..."
+        const inlineNumbered = text.match(/(?:^|\s)\d+\)\s+/g);
+        if (inlineNumbered && inlineNumbered.length >= 2) {
+            const parts = text.split(/(?:^|\s)(?=\d+\)\s+)/).map(s => s.trim()).filter(Boolean);
+            const items = [];
+            const intro = [];
+            parts.forEach(part => {
+                const m = part.match(/^(\d+)\)\s+([\s\S]+)$/);
+                if (m) {
+                    items.push(`<li><span class="ai-diag-num">${m[1]}</span><span>${formatInlineRich(m[2])}</span></li>`);
+                } else {
+                    intro.push(`<p>${formatInlineRich(part)}</p>`);
+                }
+            });
+            return `${intro.join('')}<ol class="ai-diag-list">${items.join('')}</ol>`;
+        }
+
+        // Quebra por linhas/parágrafos
+        const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
+        const listItems = [];
+        const out = [];
+        const flushList = () => {
+            if (listItems.length) {
+                out.push(`<ol class="ai-diag-list">${listItems.join('')}</ol>`);
+                listItems.length = 0;
+            }
+        };
+
+        lines.forEach(line => {
+            const m = line.match(/^(?:(\d+)[\.\)]|[-•*])\s+(.+)$/);
+            if (m) {
+                const num = m[1] || '•';
+                listItems.push(`<li><span class="ai-diag-num">${escapeHtml(num)}</span><span>${formatInlineRich(m[2])}</span></li>`);
+            } else {
+                flushList();
+                out.push(`<p>${formatInlineRich(line)}</p>`);
+            }
+        });
+        flushList();
+
+        return `<div class="ai-diag-prose">${out.join('')}</div>`;
+    }
+
     function runStepsHtml(steps) {
         if (!Array.isArray(steps) || !steps.length) {
             return '<div class="ai-empty">Aguardando a primeira etapa do agente...</div>';
@@ -1280,7 +1346,7 @@
                 <span class="ai-run-step-icon"><i class="fas ${runStepIcon(step.status)}"></i></span>
                 <span class="ai-run-step-copy">
                     <strong>${escapeHtml(step.title)}</strong>
-                    ${step.detail ? `<span>${escapeHtml(step.detail)}</span>` : ''}
+                    ${step.detail ? `<div style="margin-top:3px;">${formatDiagText(step.detail)}</div>` : ''}
                 </span>
                 <span class="ai-run-step-duration">${step.duration_ms ? formatDuration(step.duration_ms) : ''}</span>
             </div>
@@ -1508,28 +1574,72 @@
             return;
         }
 
+        const statusLabels = {
+            queued: 'Na fila',
+            running: 'Analisando...',
+            completed: 'Concluído',
+            failed: 'Falhou',
+        };
+        const statusLabel = statusLabels[run.status] || run.status || 'Executando';
+        const isDone = run.status === 'completed' || run.status === 'failed';
+
         const blocks = [];
-        blocks.push(`<div class="ai-diag-block"><strong>Status</strong><p>${escapeHtml(run.status)} · ${formatTokens(run.tokens_total)} tokens · R$ ${formatMoney(run.cost_brl)} · ${formatDuration(run.duration_ms)}</p></div>`);
+        blocks.push(`
+            <div class="ai-diag-block">
+                <div class="ai-diag-head">
+                    <span class="badge ${statusBadgeClass(run.status)}">${escapeHtml(statusLabel)}</span>
+                    <span style="font-size:0.72rem; color:var(--text-secondary);">
+                        ${formatTokens(run.tokens_total)} tokens · R$ ${formatMoney(run.cost_brl)} · ${formatDuration(run.duration_ms)}
+                    </span>
+                </div>
+            </div>
+        `);
 
         const result = run.result || {};
+        if (result.reply) {
+            blocks.push(`<div class="ai-diag-block is-highlight"><strong class="ai-diag-label">Conclusão da IA</strong>${formatDiagText(result.reply)}</div>`);
+        }
         if (result.diagnosis) {
-            blocks.push(`<div class="ai-diag-block"><strong>Causa raiz</strong><p>${escapeHtml(result.diagnosis)}</p></div>`);
+            blocks.push(`<div class="ai-diag-block"><strong class="ai-diag-label">Causa raiz identificada</strong>${formatDiagText(result.diagnosis)}</div>`);
         }
         if (Array.isArray(result.plan) && result.plan.length) {
-            blocks.push(`<div class="ai-diag-block"><strong>Plano do agente</strong><ol>${result.plan.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol></div>`);
-        }
-        if (result.reply) {
-            blocks.push(`<div class="ai-diag-block"><strong>Resumo</strong><p>${escapeHtml(result.reply)}</p></div>`);
+            blocks.push(`
+                <div class="ai-diag-block">
+                    <strong class="ai-diag-label">Plano de ação (${result.plan.length} item${result.plan.length === 1 ? '' : 's'})</strong>
+                    <ol class="ai-diag-list">${result.plan.map((step, idx) => `<li><span class="ai-diag-num">${idx + 1}</span><span>${formatInlineRich(step)}</span></li>`).join('')}</ol>
+                </div>
+            `);
         }
         if (result.proposal) {
             AI.diagnosticProposals = AI.diagnosticProposals || {};
             AI.diagnosticProposals[run.id] = result.proposal;
-            blocks.push(`<div class="ai-diag-block"><strong>Proposta de correção</strong><p>${escapeHtml(result.proposal.summary || '')}</p><button type="button" class="btn btn-primary btn-sm" style="margin-top:0.45rem;" onclick="reviewDiagnosticProposal(${run.id})">Revisar no chat</button></div>`);
+            blocks.push(`
+                <div class="ai-diag-block is-highlight">
+                    <strong class="ai-diag-label">Proposta de correção pronta</strong>
+                    ${formatDiagText(result.proposal.summary || 'Correções validadas e prontas para revisão.')}
+                    <button type="button" class="btn btn-primary btn-sm" style="margin-top:0.6rem;" onclick="reviewDiagnosticProposal(${run.id})">
+                        <i class="fas fa-code-pull-request"></i> Revisar e aplicar no chat
+                    </button>
+                </div>
+            `);
         }
         if (run.error) {
-            blocks.push(`<div class="ai-diag-block"><strong>Erro da execução</strong><p>${escapeHtml(run.error)}</p></div>`);
+            blocks.push(`<div class="ai-diag-block is-error"><strong class="ai-diag-label" style="color:#F87171;">Erro da execução</strong>${formatDiagText(run.error)}</div>`);
         }
-        blocks.push(`<div class="ai-diag-block"><strong>Etapas</strong>${runStepsHtml(run.steps)}</div>`);
+
+        const stepCount = Array.isArray(run.steps) ? run.steps.length : 0;
+        blocks.push(`
+            <div class="ai-diag-block">
+                <details class="ai-diag-steps-details" ${isDone ? '' : 'open'}>
+                    <summary>
+                        <span>Etapas técnicas da execução (${stepCount})</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </summary>
+                    ${runStepsHtml(run.steps)}
+                </details>
+            </div>
+        `);
+
         target.innerHTML = blocks.join('');
     }
 
