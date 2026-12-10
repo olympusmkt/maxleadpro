@@ -167,14 +167,32 @@
             position: sticky; top: 92px;
             background: var(--sc-navy); color: #fff;
             border-radius: 28px; padding: 2.5rem 2.2rem;
-            min-height: 490px; display: flex; flex-direction: column; justify-content: space-between;
+            min-height: 510px; display: flex; flex-direction: column; justify-content: space-between;
             overflow: hidden; box-shadow: 0 30px 64px -28px rgba(15, 23, 42, 0.45);
         }
+        .sc-stage-media {
+            position: absolute; inset: 0; z-index: 0;
+            background-size: cover; background-position: center;
+            opacity: 0.28; transform: scale(1.06);
+            transition: opacity 0.45s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: saturate(0.85) contrast(1.08);
+        }
+        .sc-stage-media.is-swapping {
+            opacity: 0.08;
+            transform: scale(1.13);
+        }
         .sc-sticky-stage::before {
-            content: ''; position: absolute; inset: 0;
-            background: radial-gradient(420px 320px at 88% 12%, rgba(194,151,84,0.28), transparent 65%);
+            content: ''; position: absolute; inset: 0; z-index: 1;
+            background:
+                linear-gradient(180deg, rgba(15,23,42,0.72) 0%, rgba(15,23,42,0.88) 100%),
+                radial-gradient(420px 320px at 88% 12%, rgba(194,151,84,0.3), transparent 65%);
             pointer-events: none;
         }
+        .sc-reveal {
+            opacity: 0; transform: translateY(34px) scale(0.985);
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .sc-reveal.is-in { opacity: 1; transform: translateY(0) scale(1); }
         .sc-stage-top, .sc-stage-bot { position: relative; z-index: 2; }
         .sc-stage-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.62); }
         .sc-stage-num { font-family: 'Instrument Serif', serif; font-size: 5.2rem; line-height: 0.95; color: var(--sc-gold); margin-top: 0.35rem; }
@@ -423,6 +441,7 @@
             <section class="sc-story-band">
                 <div class="sc-wrap sc-story-grid">
                     <aside class="sc-sticky-stage" aria-live="polite">
+                        <div class="sc-stage-media" id="scStageMedia" style="background-image:url('{{ $heroImg ?: '' }}');"></div>
                         <div class="sc-stage-top">
                             <span class="sc-stage-kicker" id="scStageKicker">CAPÍTULO ATIVO NO SCROLL</span>
                             <div class="sc-stage-num" id="scStageNum">02</div>
@@ -435,6 +454,13 @@
                     </aside>
 
                     <div class="sc-chapters">
+                        @php
+                            $stageImages = array_values(array_filter([
+                                $heroImg,
+                                $aboutImg,
+                                $ctx['services_image'] ?: $heroImg,
+                            ]));
+                        @endphp
                         @foreach($storySections as $sIdx => $sec)
                             @php
                                 $numStr = str_pad((string) $sec['order'], 2, '0', STR_PAD_LEFT);
@@ -443,6 +469,7 @@
                                     'influenciar_dor' => 'CAPÍTULO '.$numStr.' · O CUSTO DE ADIAR',
                                     default => 'CAPÍTULO '.$numStr.' · A SOLUÇÃO EM DETALHES',
                                 };
+                                $chapterImg = $stageImages[$sIdx % max(count($stageImages), 1)] ?? $heroImg;
                             @endphp
                             <!-- AI-SECTION:{{ $sec['id'] }}:start -->
                             <article
@@ -456,6 +483,7 @@
                                 data-stage-kicker="{{ $kickerLabel }}"
                                 data-stage-title="{{ $sec['title'] }}"
                                 data-stage-desc="{{ $sec['description'] }}"
+                                data-stage-img="{{ $chapterImg }}"
                             >
                                 <span class="sc-kicker">{{ $kickerLabel }}</span>
                                 <h2>{{ $sec['title'] }}</h2>
@@ -824,13 +852,30 @@
             const sTitle = document.getElementById('scStageTitle');
             const sDesc = document.getElementById('scStageDesc');
             const sBar = document.getElementById('scStageBar');
+            const sMedia = document.getElementById('scStageMedia');
+            let lastStageIdx = -1;
+
+            // Reveals dimensionais nas seções pós-storytelling (5 a 9)
+            if (!reduced && 'IntersectionObserver' in window) {
+                const postSecs = document.querySelectorAll('.sc-sec .sc-wrap');
+                postSecs.forEach((el) => el.classList.add('sc-reveal'));
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-in');
+                            io.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.14 });
+                postSecs.forEach((el) => io.observe(el));
+            }
 
             const onScroll = () => {
                 const y = window.scrollY;
                 if (!reduced) {
-                    if (back) back.style.transform = `translateY(${Math.min(56, y * 0.1).toFixed(1)}px)`;
-                    if (orb) orb.style.transform = `translateY(${Math.min(72, y * 0.14).toFixed(1)}px)`;
-                    if (seal) seal.style.transform = `translateY(${Math.max(-34, y * -0.07).toFixed(1)}px)`;
+                    if (back) back.style.transform = `translate3d(0, ${Math.min(84, y * 0.14).toFixed(1)}px, 0) scale(${(1 + Math.min(0.06, y * 0.0001)).toFixed(3)})`;
+                    if (orb) orb.style.transform = `translate3d(${Math.min(24, y * 0.04).toFixed(1)}px, ${Math.min(104, y * 0.18).toFixed(1)}px, 0)`;
+                    if (seal) seal.style.transform = `translate3d(0, ${Math.max(-52, y * -0.11).toFixed(1)}px, 0)`;
                 }
 
                 if (chapters.length) {
@@ -840,12 +885,20 @@
                     });
                     chapters.forEach((ch, idx) => ch.classList.toggle('is-active', idx === activeIdx));
                     const active = chapters[activeIdx];
-                    if (active) {
+                    if (active && activeIdx !== lastStageIdx) {
+                        lastStageIdx = activeIdx;
                         if (sKicker) sKicker.textContent = active.dataset.stageKicker || '';
                         if (sNum) sNum.textContent = active.dataset.stageNum || '02';
                         if (sTitle) sTitle.textContent = active.dataset.stageTitle || '';
                         if (sDesc) sDesc.textContent = active.dataset.stageDesc || '';
                         if (sBar) sBar.style.width = Math.round(((activeIdx + 1) / chapters.length) * 100) + '%';
+                        if (sMedia && active.dataset.stageImg) {
+                            sMedia.classList.add('is-swapping');
+                            setTimeout(() => {
+                                sMedia.style.backgroundImage = `url('${active.dataset.stageImg}')`;
+                                sMedia.classList.remove('is-swapping');
+                            }, 140);
+                        }
                     }
                 }
 

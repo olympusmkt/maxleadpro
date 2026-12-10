@@ -88,16 +88,63 @@
         .mt-btn-ghost { background: var(--mt-panel); border-color: var(--mt-border); box-shadow: none; }
         .mt-btn-ghost:hover { border-color: var(--mt-cyan); box-shadow: none; }
 
-        /* 3D Tilt Glass Card */
+        /* 3D Tilt Glass Card + Specular Glare */
         .mt-card3d {
             background: var(--mt-panel); border: 1px solid var(--mt-border);
             border-radius: 24px; padding: clamp(1.6rem, 3vw, 2.3rem);
             backdrop-filter: blur(14px);
             position: relative; overflow: hidden;
             transform-style: preserve-3d;
-            transition: transform .16s ease-out, border-color .25s ease;
+            will-change: transform;
+            transition: transform .16s ease-out, border-color .25s ease, box-shadow .25s ease;
         }
-        .mt-card3d:hover { border-color: rgba(59, 130, 246, 0.55); }
+        .mt-card3d::after {
+            content: '';
+            position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(320px 320px at var(--gx, 50%) var(--gy, 50%), rgba(34, 211, 238, 0.16), transparent 65%);
+            opacity: 0;
+            transition: opacity .22s ease;
+        }
+        .mt-card3d:hover {
+            border-color: rgba(59, 130, 246, 0.62);
+            box-shadow: 0 24px 60px -28px rgba(34, 211, 238, 0.26);
+        }
+        .mt-card3d:hover::after { opacity: 1; }
+        .mt-card3d > * { position: relative; z-index: 1; }
+        .mt-reveal {
+            opacity: 0;
+            transform: perspective(1000px) translateY(28px) rotateX(4deg);
+            transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1), transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .mt-reveal.is-in {
+            opacity: 1;
+            transform: perspective(1000px) translateY(0) rotateX(0deg);
+        }
+
+        /* Kinetic Marquee Ticker */
+        .mt-ticker {
+            overflow: hidden;
+            border-top: 1px solid var(--mt-border);
+            border-bottom: 1px solid var(--mt-border);
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.75rem 0;
+            margin: 0.5rem 0 1.2rem;
+        }
+        .mt-ticker-track {
+            display: flex; gap: 2.2rem; width: max-content;
+            animation: mtMarquee 26s linear infinite;
+            font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+            color: rgba(148, 163, 184, 0.85);
+        }
+        .mt-ticker-track span { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; }
+        .mt-ticker-track strong { color: var(--mt-cyan); }
+        @keyframes mtMarquee {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .mt-ticker-track { animation: none; }
+        }
 
         /* 1. Hero Bento 3D */
         .mt-hero { padding: clamp(2.8rem, 5vw, 4.5rem) 0 2.5rem; }
@@ -284,7 +331,7 @@
                             <img src="{{ $heroImg }}" alt="{{ $brand }}">
                         @endif
                     </div>
-                    <div class="mt-telemetry">
+                    <div class="mt-telemetry mt-card3d" data-tilt>
                         <div class="mt-mono" style="color:var(--mt-cyan); margin-bottom:0.35rem;">COMPLIANCE · {{ $pbSector['council']['sigla'] ?: 'VERIFICADO' }}</div>
                         <strong style="font-size:1.1rem; display:block; margin-bottom:0.25rem;">{{ $councilBadge ?: $pbSector['label'] }}</strong>
                         <span style="font-size:0.82rem; color:var(--mt-muted); line-height:1.5; display:block;">{{ $address }}</span>
@@ -293,6 +340,19 @@
             </div>
         </section>
         <!-- AI-SECTION:hero:end -->
+
+        <div class="mt-ticker" aria-hidden="true">
+            <div class="mt-ticker-track">
+                @for($loopCopy = 0; $loopCopy < 2; $loopCopy++)
+                    <span><strong>✦</strong> {{ $brand }}</span>
+                    <span><strong>✦</strong> {{ $pbSector['label'] }}</span>
+                    @if($councilBadge)<span><strong>✦</strong> {{ $councilBadge }}</span>@endif
+                    @foreach($ctx['proof_highlights'] as $hl)
+                        <span><strong>{{ $hl['value'] }}</strong> {{ $hl['label'] }}</span>
+                    @endforeach
+                @endfor
+            </div>
+        </div>
 
         @foreach($pbSections as $sec)
             @continue($sec['type'] === 'hero')
@@ -682,15 +742,37 @@
         (function () {
             const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduced) return;
+
             document.querySelectorAll('[data-tilt]').forEach((card) => {
                 card.addEventListener('pointermove', (e) => {
                     const r = card.getBoundingClientRect();
-                    const x = (e.clientX - r.left) / Math.max(r.width, 1) - 0.5;
-                    const y = (e.clientY - r.top) / Math.max(r.height, 1) - 0.5;
-                    card.style.transform = `perspective(900px) rotateX(${(-y * 5.5).toFixed(2)}deg) rotateY(${(x * 5.5).toFixed(2)}deg)`;
+                    const px = (e.clientX - r.left) / Math.max(r.width, 1);
+                    const py = (e.clientY - r.top) / Math.max(r.height, 1);
+                    const x = px - 0.5;
+                    const y = py - 0.5;
+                    card.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+                    card.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+                    card.style.transform = `perspective(1050px) rotateX(${(-y * 8.5).toFixed(2)}deg) rotateY(${(x * 8.5).toFixed(2)}deg) translateY(-2px)`;
                 });
                 card.addEventListener('pointerleave', () => { card.style.transform = ''; });
             });
+
+            if ('IntersectionObserver' in window) {
+                const cards = document.querySelectorAll('.mt-sec .mt-card3d');
+                cards.forEach((el, idx) => {
+                    el.classList.add('mt-reveal');
+                    el.style.transitionDelay = ((idx % 3) * 75) + 'ms';
+                });
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-in');
+                            io.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+                cards.forEach((el) => io.observe(el));
+            }
         })();
     </script>
 </body>

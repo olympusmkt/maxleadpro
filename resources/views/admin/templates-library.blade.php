@@ -570,17 +570,17 @@
         </section>
     @endif
 
-    {{-- Navegação limpa do acervo complementar (sem duplicar os 6 Estilos Oficiais) --}}
+    {{-- Navegação limpa: Personalizados por padrão; legados ocultos sob demanda --}}
     <div class="lib-nav-bar">
         <div class="lib-tabs" role="tablist" aria-label="Filtrar catálogo complementar">
-            <button type="button" class="lib-tab active" data-filter="skills" onclick="filterLibrary('skills', this)">
-                Skills Cinematográficas ({{ $legacySkillsModelsCount }})
+            <button type="button" class="lib-tab active" data-filter="custom" onclick="filterLibrary('custom', this)">
+                Personalizados ({{ $stats['custom'] }})
+            </button>
+            <button type="button" class="lib-tab" data-filter="skills" onclick="filterLibrary('skills', this)">
+                Skills Cinematográficas · Legado ({{ $legacySkillsModelsCount }})
             </button>
             <button type="button" class="lib-tab" data-filter="ready" onclick="filterLibrary('ready', this)">
-                Prontos ({{ $stats['builtin'] }})
-            </button>
-            <button type="button" class="lib-tab" data-filter="custom" onclick="filterLibrary('custom', this)">
-                Personalizados ({{ $stats['custom'] }})
+                Prontos · Legado ({{ $stats['builtin'] }})
             </button>
             <button type="button" class="lib-tab" data-filter="all" onclick="filterLibrary('all', this)">
                 Todos ({{ $legacySkillsModelsCount + $stats['builtin'] + $stats['custom'] }})
@@ -588,8 +588,8 @@
         </div>
     </div>
 
-    {{-- Aba 1: Skills Cinematográficas (modelos legados organizados por família, sem repetir os 6 oficiais) --}}
-    <div class="lib-skills-wrap" id="skillsLibrarySection">
+    {{-- Aba Legado: Skills Cinematográficas (oculto por padrão, preservado intacto) --}}
+    <div class="lib-skills-wrap" id="skillsLibrarySection" style="display:none;">
         @foreach($skillFamilies as $family)
             @php
                 $familyModelsCount = 0;
@@ -660,10 +660,10 @@
         @endforeach
     </div>
 
-    {{-- Abas 2 e 3: Prontos e Personalizados --}}
-    <div class="lib-grid" id="libraryGrid" style="display:none; margin-top:1rem;">
+    {{-- Personalizados (visíveis por padrão) e Prontos legados (ocultos até clique) --}}
+    <div class="lib-grid" id="libraryGrid" style="display:grid; margin-top:1rem;">
         @foreach($builtIn as $slug => $tpl)
-            <div class="lib-card" data-kind="ready">
+            <div class="lib-card" data-kind="ready" style="display:none;">
                 <div class="lib-card-head">
                     <div class="lib-card-name">{{ $tpl['name'] }}</div>
                     <span class="lib-card-tag">Pronto</span>

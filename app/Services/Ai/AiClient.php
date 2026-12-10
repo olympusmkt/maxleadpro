@@ -104,7 +104,8 @@ class AiClient
         $request = Http::withToken($config['api_key'])
             ->acceptJson()
             ->timeout(150)
-            ->connectTimeout(20);
+            ->connectTimeout(20)
+            ->withOptions($this->httpOptions());
 
         if (str_contains($url, 'openrouter.ai')) {
             $request = $request->withHeaders([
@@ -176,7 +177,11 @@ class AiClient
         }
 
         try {
-            $response = Http::acceptJson()->timeout(150)->connectTimeout(20)->post($url, $payload);
+            $response = Http::acceptJson()
+                ->timeout(150)
+                ->connectTimeout(20)
+                ->withOptions($this->httpOptions())
+                ->post($url, $payload);
         } catch (ConnectionException $e) {
             throw new RuntimeException('Não foi possível conectar ao Google Gemini: '.$e->getMessage());
         }
@@ -232,7 +237,7 @@ class AiClient
             $response = Http::withHeaders([
                 'x-api-key' => $config['api_key'],
                 'anthropic-version' => '2023-06-01',
-            ])->acceptJson()->timeout(150)->connectTimeout(20)->post($url, $payload);
+            ])->acceptJson()->timeout(150)->connectTimeout(20)->withOptions($this->httpOptions())->post($url, $payload);
         } catch (ConnectionException $e) {
             throw new RuntimeException('Não foi possível conectar à Anthropic: '.$e->getMessage());
         }
@@ -312,5 +317,21 @@ class AiClient
         }
 
         return null;
+    }
+
+    /**
+     * Força IPv4 no cURL para evitar `cURL error 7` (ENETUNREACH) em containers Docker sem roteamento IPv6.
+     */
+    protected function httpOptions(): array
+    {
+        if (defined('CURLOPT_IPRESOLVE') && defined('CURL_IPRESOLVE_V4')) {
+            return [
+                'curl' => [
+                    CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
+                ],
+            ];
+        }
+
+        return [];
     }
 }

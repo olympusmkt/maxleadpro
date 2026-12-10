@@ -689,8 +689,15 @@ class MediaGenerationService
 
     protected function client(array $config)
     {
+        $options = [];
+        if (defined('CURLOPT_IPRESOLVE') && defined('CURL_IPRESOLVE_V4')) {
+            $options['curl'] = [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4];
+        }
+
         return Http::withToken($config['api_key'])
             ->acceptJson()
+            ->connectTimeout(20)
+            ->withOptions($options)
             ->withHeaders([
                 'HTTP-Referer' => (string) config('app.url', 'http://localhost'),
                 'X-Title' => 'MaxLead AI Studio',

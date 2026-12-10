@@ -15,8 +15,16 @@
     $councilBadge = $ctx['council_badge'];
     $heroImg = $ctx['hero_image'];
     $aboutImg = $ctx['about_image'] ?: $heroImg;
+    $servicesImg = $ctx['services_image'] ?: $aboutImg;
     $heroVideo = $ctx['hero_video_url'];
     $heroFrames = $ctx['hero_frames'];
+    $reelScenes = array_values(array_unique(array_filter(array_merge(
+        [$heroImg, $aboutImg, $servicesImg],
+        is_array($ctx['gallery_images'] ?? null) ? array_slice($ctx['gallery_images'], 0, 2) : []
+    ))));
+    if (count($reelScenes) < 2 && $heroImg) {
+        $reelScenes = [$heroImg, $heroImg];
+    }
     $totalScenes = max(count($pbSections), 1);
 @endphp
 <!DOCTYPE html>
@@ -56,13 +64,20 @@
         img { max-width: 100%; display: block; }
         .cn-wrap { max-width: 1220px; margin: 0 auto; padding: 0 clamp(1.25rem, 3.2vw, 2.5rem); }
 
-        /* Widescreen Letterbox Bars */
+        /* Widescreen Letterbox Bars (animadas no scroll) */
         .cn-bar-top, .cn-bar-bot {
-            position: fixed; left: 0; right: 0; height: 18px;
+            position: fixed; left: 0; right: 0; height: var(--cn-letterbox, 32px);
             background: #000; z-index: 65; pointer-events: none;
+            transition: height 0.2s ease-out;
         }
         .cn-bar-top { top: 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
         .cn-bar-bot { bottom: 0; border-top: 1px solid rgba(255,255,255,0.06); }
+        .cn-grain {
+            position: fixed; inset: 0; z-index: 60; pointer-events: none;
+            opacity: 0.045;
+            background-image: radial-gradient(rgba(255,255,255,0.45) 0.5px, transparent 0.5px);
+            background-size: 3px 3px;
+        }
 
         /* Floating Cinema Header */
         .cn-nav {
@@ -103,18 +118,40 @@
         .cn-btn-solid { background: var(--cn-gold); color: #050608; }
         .cn-btn-solid:hover { background: #DEC08B; border-color: #DEC08B; color: #050608; }
 
-        /* 1. PUV Hero — Scroll-Linked Film-Reel Opening */
-        .cn-reel-wrap { height: 175vh; position: relative; }
+        /* 1. PUV Hero — Scroll-Linked Multi-Scene Film-Reel Opening */
+        .cn-reel-wrap { height: 195vh; position: relative; }
         .cn-reel-sticky {
             position: sticky; top: 0; height: 100vh; overflow: hidden;
             display: flex; align-items: center; justify-content: center;
         }
-        .cn-reel-media, .cn-reel-video {
+        .cn-reel-media, .cn-reel-video, .cn-reel-scene {
             position: absolute; inset: 0; width: 100%; height: 100%;
             object-fit: cover; background-size: cover; background-position: center;
-            filter: brightness(0.36) contrast(1.12);
-            transform: scale(1.12);
-            will-change: transform, filter;
+            filter: brightness(0.36) contrast(1.14) saturate(0.92);
+            transform: scale(1.16);
+            will-change: transform, opacity, filter;
+        }
+        .cn-reel-scene {
+            opacity: 0;
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .cn-reel-scene.is-active {
+            opacity: 1;
+        }
+        .cn-reel-timecode {
+            display: inline-flex; align-items: center; gap: 8px;
+            margin-top: 0.75rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.66rem; letter-spacing: 0.2em; color: rgba(200, 164, 106, 0.8);
+        }
+        .cn-act-reveal {
+            opacity: 0;
+            transform: translateY(32px);
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .cn-act-reveal.is-in {
+            opacity: 1;
+            transform: translateY(0);
         }
         .cn-reel-vignette {
             position: absolute; inset: 0;
@@ -374,10 +411,13 @@
                 @elseif(!empty($heroFrames))
                     <img class="cn-reel-media" id="cnReelFrame" src="{{ $heroFrames[0] }}" alt="{{ $brand }}">
                 @else
-                    <div class="cn-reel-media" id="cnReelMedia" style="background-image:url('{{ $heroImg ?: '' }}'); background-color:#0B0D12;"></div>
+                    @foreach($reelScenes as $sIdx => $sceneUrl)
+                        <div class="cn-reel-scene {{ $sIdx === 0 ? 'is-active' : '' }}" data-reel-scene="{{ $sIdx }}" style="background-image:url('{{ $sceneUrl }}'); background-color:#0B0D12;"></div>
+                    @endforeach
                 @endif
+                <div class="cn-grain" aria-hidden="true"></div>
                 <div class="cn-reel-vignette" aria-hidden="true"></div>
-                <div class="cn-reel-content">
+                <div class="cn-reel-content" id="cnReelContent">
                     <span class="cn-kicker">ESTILO CINEMATOGRÁFICO · {{ mb_strtoupper($pbSector['label'], 'UTF-8') }} @if($councilBadge)· {{ $councilBadge }}@endif</span>
                     <h1>{{ $ctx['hero_title'] }}</h1>
                     <p>{{ $ctx['hero_subtitle'] }}</p>
@@ -394,6 +434,11 @@
                         @endforeach
                     </div>
                     <div class="cn-reel-progress" aria-hidden="true"><span id="cnReelBar"></span></div>
+                    <div class="cn-reel-timecode" aria-hidden="true">
+                        <span id="cnReelSceneLabel">CENA 01/{{ str_pad((string) max(count($reelScenes), 1), 2, '0', STR_PAD_LEFT) }}</span>
+                        <span>·</span>
+                        <span id="cnReelTc">00:00:00</span>
+                    </div>
                 </div>
             </div>
         </section>
@@ -738,28 +783,77 @@
             const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const media = document.getElementById('cnReelMedia');
             const frameImg = document.getElementById('cnReelFrame');
+            const scenes = Array.from(document.querySelectorAll('[data-reel-scene]'));
+            const content = document.getElementById('cnReelContent');
             const frames = @json($heroFrames);
             const bar = document.getElementById('cnReelBar');
+            const tc = document.getElementById('cnReelTc');
+            const sceneLbl = document.getElementById('cnReelSceneLabel');
             const hud = document.getElementById('cnSceneHud');
             const acts = document.querySelectorAll('[data-scene]');
 
+            // Revelação cinematográfica dos atos abaixo da dobra
+            const revealTargets = document.querySelectorAll('.cn-act .cn-wrap');
+            if (!reduced && 'IntersectionObserver' in window) {
+                revealTargets.forEach((el) => el.classList.add('cn-act-reveal'));
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-in');
+                            io.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+                revealTargets.forEach((el) => io.observe(el));
+            }
+
             const onScroll = () => {
-                const max = Math.max(window.innerHeight * 0.85, 1);
+                const max = Math.max(window.innerHeight * 0.95, 1);
                 const p = Math.min(1, Math.max(0, window.scrollY / max));
 
-                if (!reduced && media) {
-                    media.style.transform = `scale(${(1.12 - p * 0.1).toFixed(3)}) translateY(${(-p * 26).toFixed(1)}px)`;
-                    media.style.filter = `brightness(${(0.36 + p * 0.16).toFixed(2)}) contrast(1.12)`;
+                // Abertura anamórfica das barras letterbox no scroll
+                if (!reduced) {
+                    const lb = Math.round(32 - p * 18);
+                    document.documentElement.style.setProperty('--cn-letterbox', lb + 'px');
                 }
+
+                if (!reduced && media) {
+                    media.style.transform = `scale(${(1.16 - p * 0.12).toFixed(3)}) translateY(${(-p * 28).toFixed(1)}px)`;
+                    media.style.filter = `brightness(${(0.36 + p * 0.16).toFixed(2)}) contrast(1.14)`;
+                }
+
+                if (!reduced && scenes.length > 0) {
+                    const activeIdx = Math.min(scenes.length - 1, Math.floor(p * scenes.length));
+                    scenes.forEach((el, idx) => {
+                        el.classList.toggle('is-active', idx === activeIdx);
+                        const dir = idx % 2 === 0 ? 1 : -1;
+                        el.style.transform = `scale(${(1.18 - p * 0.14).toFixed(3)}) translate3d(${(dir * (p - 0.5) * 32).toFixed(1)}px, ${(-p * 24).toFixed(1)}px, 0)`;
+                    });
+                    if (sceneLbl) {
+                        const pad = (n) => String(n).padStart(2, '0');
+                        sceneLbl.textContent = `CENA ${pad(activeIdx + 1)}/${pad(scenes.length)}`;
+                    }
+                }
+
+                if (!reduced && content) {
+                    content.style.transform = `translateY(${(-p * 22).toFixed(1)}px)`;
+                }
+
                 if (!reduced && frameImg && Array.isArray(frames) && frames.length > 1) {
                     const idx = Math.min(frames.length - 1, Math.floor(p * frames.length));
                     if (frameImg.getAttribute('src') !== frames[idx]) {
                         frameImg.setAttribute('src', frames[idx]);
                     }
                 }
-                if (bar) {
-                    bar.style.width = Math.round(16 + p * 84) + '%';
+
+                if (bar) bar.style.width = Math.round(12 + p * 88) + '%';
+                if (tc) {
+                    const totalFrames = Math.round(p * 24 * 8);
+                    const secs = String(Math.floor(totalFrames / 24)).padStart(2, '0');
+                    const fr = String(totalFrames % 24).padStart(2, '0');
+                    tc.textContent = `00:${secs}:${fr}`;
                 }
+
                 if (hud && acts.length) {
                     let current = acts[0].dataset.scene;
                     acts.forEach((el) => {

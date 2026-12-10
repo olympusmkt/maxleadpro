@@ -15,7 +15,15 @@
     $councilBadge = $ctx['council_badge'];
     $heroImg = $ctx['hero_image'];
     $aboutImg = $ctx['about_image'] ?: $heroImg;
+    $servicesImg = $ctx['services_image'] ?: $aboutImg;
     $heroVideo = $ctx['hero_video_url'];
+    $scrubScenes = array_values(array_unique(array_filter(array_merge(
+        [$heroImg, $aboutImg, $servicesImg],
+        is_array($ctx['gallery_images'] ?? null) ? array_slice($ctx['gallery_images'], 0, 2) : []
+    ))));
+    if (count($scrubScenes) < 2 && $heroImg) {
+        $scrubScenes = [$heroImg, $heroImg];
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -47,21 +55,31 @@
         img { max-width: 100%; display: block; }
         .ms-wrap { max-width: 1140px; margin: 0 auto; padding: 0 clamp(1.25rem, 3.2vw, 2.5rem); }
 
-        /* Fixed Mouse-Scrub Backdrop */
+        /* Fixed Mouse-Scrub Multi-Scene Backdrop */
         .ms-backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-        .ms-bg-media {
-            position: absolute; inset: -6%; width: 112%; height: 112%;
+        .ms-bg-media, .ms-bg-scene {
+            position: absolute; inset: -7%; width: 114%; height: 114%;
             object-fit: cover; background-size: cover; background-position: center;
-            filter: brightness(0.42) contrast(1.1);
-            transition: transform .14s ease-out;
-            will-change: transform;
+            filter: brightness(0.42) contrast(1.12);
+            transition: transform .14s ease-out, opacity .35s ease-out;
+            will-change: transform, opacity;
         }
+        .ms-bg-scene { opacity: 0; }
+        .ms-bg-scene.is-active { opacity: 1; }
         .ms-beam {
             position: absolute; inset: 0;
             background:
-                radial-gradient(540px 540px at var(--mx, 50%) var(--my, 45%), rgba(224, 90, 90, 0.30), transparent 65%),
-                linear-gradient(to bottom, rgba(10,8,12,0.55), rgba(10,8,12,0.72));
+                radial-gradient(560px 560px at var(--mx, 50%) var(--my, 45%), color-mix(in srgb, var(--ms-accent) 34%, transparent), transparent 65%),
+                linear-gradient(to bottom, rgba(10,8,12,0.52), rgba(10,8,12,0.74));
         }
+        .ms-hero-mid { will-change: transform; transition: transform .18s ease-out; }
+        .ms-scrub-bar { cursor: ew-resize; user-select: none; }
+        .ms-scrub-dots { display: inline-flex; gap: 6px; align-items: center; }
+        .ms-scrub-dot {
+            width: 24px; height: 6px; border-radius: 999px; border: 0; padding: 0;
+            background: rgba(255,255,255,0.22); cursor: pointer; transition: background .2s ease, width .2s ease;
+        }
+        .ms-scrub-dot.active { background: var(--ms-rose); width: 34px; }
 
         .ms-layer { position: relative; z-index: 2; }
 
@@ -279,12 +297,14 @@
 <body class="skill-model estilo-mouse-scrub" data-sector="{{ $pbSector['slug'] }}" data-style="estilo-mouse-scrub">
     <a href="#conteudo-principal" class="pb-skip-link">Pular para o conteúdo</a>
 
-    <!-- Fixed Mouse-Scrub Backdrop -->
+    <!-- Fixed Mouse-Scrub Multi-Scene Backdrop -->
     <div class="ms-backdrop" aria-hidden="true">
         @if($heroVideo)
             <video class="ms-bg-media" id="msBgVideo" src="{{ $heroVideo }}" muted playsinline preload="auto" poster="{{ $heroImg ?: '' }}"></video>
         @else
-            <div class="ms-bg-media" id="msBgImg" style="background-image:url('{{ $heroImg ?: '' }}'); background-color:#120E18;"></div>
+            @foreach($scrubScenes as $sIdx => $sceneUrl)
+                <div class="ms-bg-scene {{ $sIdx === 0 ? 'is-active' : '' }}" data-scrub-scene="{{ $sIdx }}" style="background-image:url('{{ $sceneUrl }}'); background-color:#120E18;"></div>
+            @endforeach
         @endif
         <div class="ms-beam" id="msBeam"></div>
     </div>
@@ -325,10 +345,15 @@
                 </div>
 
                 <div class="ms-wrap" style="width:100%;">
-                    <div class="ms-scrub-bar" aria-hidden="true">
-                        <span>CURSOR SCRUB</span>
-                        <div class="ms-track"><div class="ms-fill" id="msFill"></div></div>
-                        <span id="msTime">00:03.4 / 00:08.0</span>
+                    <div class="ms-scrub-bar" id="msScrubBar" role="slider" aria-label="Linha do tempo interativa" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25">
+                        <span id="msSceneTag">SCRUB · CENA 01/{{ str_pad((string) max(count($scrubScenes), 1), 2, '0', STR_PAD_LEFT) }}</span>
+                        <div class="ms-track" id="msTrack"><div class="ms-fill" id="msFill"></div></div>
+                        <div class="ms-scrub-dots" aria-label="Selecionar cena">
+                            @foreach($scrubScenes as $sIdx => $sceneUrl)
+                                <button type="button" class="ms-scrub-dot {{ $sIdx === 0 ? 'active' : '' }}" data-scrub-dot="{{ $sIdx }}" aria-label="Cena {{ $sIdx + 1 }}"></button>
+                            @endforeach
+                        </div>
+                        <span id="msTime">00:02.0 / 00:08.0</span>
                     </div>
                 </div>
             </section>
@@ -679,23 +704,45 @@
     <script>
         (function () {
             const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const bgImg = document.getElementById('msBgImg');
+            const scenes = Array.from(document.querySelectorAll('[data-scrub-scene]'));
+            const dots = Array.from(document.querySelectorAll('[data-scrub-dot]'));
             const bgVideo = document.getElementById('msBgVideo');
             const beam = document.getElementById('msBeam');
             const fill = document.getElementById('msFill');
             const time = document.getElementById('msTime');
+            const sceneTag = document.getElementById('msSceneTag');
+            const heroMid = document.querySelector('.ms-hero-mid');
+            const scrubBar = document.getElementById('msScrubBar');
+            const track = document.getElementById('msTrack');
 
             if (reduced) return;
 
-            window.addEventListener('pointermove', (e) => {
-                const rx = Math.min(1, Math.max(0, e.clientX / Math.max(window.innerWidth, 1)));
-                const ry = Math.min(1, Math.max(0, e.clientY / Math.max(window.innerHeight, 1)));
+            const applyScrub = (rx, ry = 0.45) => {
+                rx = Math.min(1, Math.max(0, rx));
+                ry = Math.min(1, Math.max(0, ry));
 
-                if (bgImg) {
-                    bgImg.style.transform = `translate3d(${((rx - 0.5) * -44).toFixed(1)}px, ${((ry - 0.5) * -22).toFixed(1)}px, 0) scale(1.08)`;
+                if (scenes.length > 0) {
+                    const activeIdx = Math.min(scenes.length - 1, Math.floor(rx * scenes.length));
+                    scenes.forEach((el, idx) => {
+                        el.classList.toggle('is-active', idx === activeIdx);
+                        const depth = 1 + idx * 0.12;
+                        const tx = ((rx - 0.5) * -58 * depth).toFixed(1);
+                        const ty = ((ry - 0.5) * -28 * depth).toFixed(1);
+                        const sc = (1.07 + Math.abs(rx - 0.5) * 0.08).toFixed(3);
+                        el.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${sc})`;
+                    });
+                    dots.forEach((d, idx) => d.classList.toggle('active', idx === activeIdx));
+                    if (sceneTag) {
+                        const pad = (n) => String(n).padStart(2, '0');
+                        sceneTag.textContent = `SCRUB · CENA ${pad(activeIdx + 1)}/${pad(scenes.length)}`;
+                    }
                 }
+
                 if (bgVideo && bgVideo.duration && isFinite(bgVideo.duration)) {
                     bgVideo.currentTime = rx * bgVideo.duration;
+                }
+                if (heroMid) {
+                    heroMid.style.transform = `translate3d(${((rx - 0.5) * 16).toFixed(1)}px, ${((ry - 0.5) * 8).toFixed(1)}px, 0)`;
                 }
                 if (beam) {
                     beam.style.setProperty('--mx', (rx * 100).toFixed(1) + '%');
@@ -703,7 +750,34 @@
                 }
                 if (fill) fill.style.width = Math.round(rx * 100) + '%';
                 if (time) time.textContent = `00:0${(rx * 8).toFixed(1)} / 00:08.0`;
+                if (scrubBar) scrubBar.setAttribute('aria-valuenow', String(Math.round(rx * 100)));
+            };
+
+            window.addEventListener('pointermove', (e) => {
+                const rx = e.clientX / Math.max(window.innerWidth, 1);
+                const ry = e.clientY / Math.max(window.innerHeight, 1);
+                applyScrub(rx, ry);
             }, { passive: true });
+
+            if (track) {
+                const scrubFromEvent = (e) => {
+                    const rect = track.getBoundingClientRect();
+                    const rx = (e.clientX - rect.left) / Math.max(rect.width, 1);
+                    applyScrub(rx, 0.5);
+                };
+                track.addEventListener('click', scrubFromEvent);
+            }
+
+            dots.forEach((dot) => {
+                dot.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const idx = Number(dot.dataset.scrubDot || 0);
+                    const rx = (idx + 0.5) / Math.max(scenes.length, 1);
+                    applyScrub(rx, 0.5);
+                });
+            });
+
+            applyScrub(0.18, 0.45);
         })();
     </script>
 </body>

@@ -37,12 +37,22 @@
             --gs-bg: #0B0D0C;
             --gs-surface: #141816;
             --gs-surface-2: #1A201D;
-            --gs-gold: #D4B475;
+            --gs-sector-raw: {{ $pbSector['accent'] ?: '#D4B475' }};
+            --gs-gold: color-mix(in srgb, var(--gs-sector-raw) 68%, #F4E7C5 32%);
             --gs-lime: #D9F99D;
             --gs-ink: #F4F5F0;
             --gs-muted: #9BA39D;
             --gs-line: rgba(255, 255, 255, 0.12);
             --pb-accent: var(--gs-gold);
+        }
+        .gs-scroll-progress {
+            position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 65;
+            background: rgba(255, 255, 255, 0.06); pointer-events: none;
+        }
+        .gs-scroll-progress span {
+            display: block; width: 100%; height: 100%;
+            background: var(--gs-gold);
+            transform: scaleX(0); transform-origin: left center;
         }
         * { box-sizing: border-box; }
         html { scroll-behavior: smooth; }
@@ -222,6 +232,7 @@
 </head>
 <body class="skill-model estilo-gsap" data-sector="{{ $pbSector['slug'] }}" data-style="estilo-gsap">
     <a href="#conteudo-principal" class="pb-skip-link">Pular para o conteúdo</a>
+    <div class="gs-scroll-progress" aria-hidden="true"><span id="gsScrollBar"></span></div>
 
     <!-- AI-SECTION:navbar:start -->
     <header class="gs-nav">
@@ -630,9 +641,25 @@
             if (reduced || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
             gsap.registerPlugin(ScrollTrigger);
 
+            // 0. Barra de progresso global vinculada ao ScrollTrigger
+            const scrollBar = document.getElementById('gsScrollBar');
+            if (scrollBar) {
+                gsap.to(scrollBar, {
+                    scaleX: 1,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: document.body,
+                        start: 'top top',
+                        end: 'bottom bottom',
+                        scrub: 0.2
+                    }
+                });
+            }
+
             // 1. Kinetic Hero Timeline
             gsap.from('.gs-line', { yPercent: 110, duration: 0.9, stagger: 0.12, ease: 'power4.out' });
             gsap.from('.gs-anim-hero', { opacity: 0, y: 24, duration: 0.8, stagger: 0.14, delay: 0.18, ease: 'power3.out' });
+            gsap.from('.gs-hero-frame img', { scale: 1.12, duration: 1.15, ease: 'power3.out' });
 
             // 2. Desktop Pinned Horizontal Scroll Track (Solução)
             const hWrap = document.querySelector('.gs-h-section');
@@ -671,9 +698,11 @@
                 if (!items.length) return;
                 gsap.from(items, {
                     opacity: 0, y: 34, duration: 0.7, stagger: 0.14, ease: 'power2.out',
-                    scrollTrigger: { trigger: group, start: 'top 80%' }
+                    scrollTrigger: { trigger: group, start: 'top 82%' }
                 });
             });
+
+            window.addEventListener('load', () => ScrollTrigger.refresh());
         })();
     </script>
 </body>
