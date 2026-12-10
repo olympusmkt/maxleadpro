@@ -104,8 +104,9 @@
 @endsection
 
 @section('content')
+<div class="page-stack">
     <!-- Filter Bar -->
-    <div class="card" style="padding: 1rem 1.25rem;">
+    <div class="card surface" style="padding: 1rem 1.25rem;">
         <form method="GET" action="{{ route('admin.page-generator.generated') }}" style="display:flex; gap:0.85rem; flex-wrap:wrap; align-items:end;">
             <div style="flex:2; min-width:220px;">
                 <label class="form-label">Buscar Cliente ou Domínio</label>
@@ -139,7 +140,7 @@
     </div>
 
     <!-- Acervo de Imagens por Setor -->
-    <details class="card" style="padding: 0; margin-bottom: 1.25rem;" {{ collect($sectorCatalog)->where('image_count', 0)->count() > 0 ? 'open' : '' }}>
+    <details class="card surface" style="padding: 0; margin-bottom: 1.25rem;" {{ collect($sectorCatalog)->where('image_count', 0)->count() > 0 ? 'open' : '' }}>
         <summary style="list-style:none; cursor:pointer; padding: 1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
             <div>
                 <div style="font-weight:800; font-size:0.95rem; color:var(--text-primary);">
@@ -182,7 +183,7 @@
 
 
     @if($customTemplates->isNotEmpty())
-        <details class="card" style="padding:0; margin-bottom:1.25rem;">
+        <details class="card surface" style="padding:0; margin-bottom:1.25rem;">
             <summary style="list-style:none; cursor:pointer; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
                 <div>
                     <div style="font-weight:800; font-size:0.95rem; color:var(--text-primary);">
@@ -246,7 +247,7 @@
     </div>
 
     @if($pages->isEmpty())
-        <div class="card" style="text-align:center; padding:3.5rem 1.5rem;">
+        <div class="card surface" style="text-align:center; padding:3.5rem 1.5rem;">
             <i class="fas fa-globe" style="font-size:2.8rem; color:var(--primary); opacity:0.45; margin-bottom:1rem; display:block;"></i>
             <h3 style="margin-bottom:0.5rem;">Nenhuma página gerada ainda</h3>
             <p style="color:var(--text-secondary); margin-bottom:1.25rem;">Acesse o Estúdio de Páginas para clonar o site de um lead ou colar uma URL direta.</p>
@@ -417,6 +418,7 @@
     </div>
 
     @include('partials.save-template-modal')
+</div>
 @endsection
 
 @section('scripts')

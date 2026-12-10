@@ -28,13 +28,13 @@
     .unified-panel.open { right: 0; }
     .unified-panel-overlay.open { display: block; opacity: 1; }
     .up-header {
-        padding: 1.35rem 1.5rem;
+        padding: 1.2rem 1.3rem;
         border-bottom: 1px solid var(--border-color);
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
         gap: 1rem;
-        background: rgba(11,9,7, 0.6);
+        background: linear-gradient(180deg, rgba(30,23,17,0.9), rgba(17,13,10,0.95));
     }
     .up-tabs {
         display: flex;
@@ -54,17 +54,17 @@
         border-bottom: 2px solid transparent;
         transition: all 0.2s;
     }
-    .up-tab:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.03); }
-    .up-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: rgba(200,121,74, 0.08); }
-    .up-body { flex: 1; overflow-y: auto; padding: 1.35rem 1.5rem; }
+    .up-tab:hover { color: #FFF9F0; background: rgba(246, 239, 228, 0.04); }
+    .up-tab.active { color: var(--accent); border-bottom-color: var(--primary); background: rgba(200,121,74, 0.10); }
+    .up-body { flex: 1; overflow-y: auto; padding: 1.15rem 1.25rem; }
     .up-tab-pane { display: none; }
     .up-tab-pane.active { display: block; }
     .up-box {
-        background: var(--bg-card);
+        background: linear-gradient(170deg, rgba(28,22,17,0.9), rgba(17,13,10,0.96));
         border: 1px solid var(--border-color);
-        border-radius: 12px;
-        padding: 1.15rem;
-        margin-bottom: 1rem;
+        border-radius: 14px;
+        padding: 1rem;
+        margin-bottom: 0.85rem;
     }
     .up-skeleton {
         background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.04) 75%);
@@ -81,7 +81,7 @@
         <div style="min-width: 0;">
             <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
                 <span id="up-lead-tier" class="tier-badge" style="background: var(--primary-soft); color: var(--primary);">-</span>
-                <h3 id="up-lead-name" style="font-size: 1.15rem; font-weight: 800; color: #FFFFFF; margin: 0;">Carregando...</h3>
+                <h3 id="up-lead-name" style="font-family: var(--font-display); font-size: 1.35rem; font-weight: 400; color: #FFF9F0; margin: 0;">Carregando...</h3>
             </div>
             <div id="up-lead-meta" style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.35rem;">--</div>
         </div>

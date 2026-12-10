@@ -9,14 +9,15 @@
 @endsection
 
 @section('content')
-    <div class="card">
+<div class="page-stack">
+    <div class="card surface">
         @if($sessions->isEmpty())
             <div style="text-align: center; padding: 3rem 1rem; color: var(--text-secondary);">
                 <i class="fas fa-clock-rotate-left" style="font-size: 2.2rem; opacity: 0.3; margin-bottom: 0.75rem; display: block;"></i>
                 Nenhuma sessão de busca registrada ainda.
             </div>
         @else
-            <div class="table-wrapper">
+            <div class="table-wrapper table-shell">
                 <table class="custom-table">
                     <thead>
                         <tr>
@@ -52,4 +53,5 @@
             <div class="pagination-container">{{ $sessions->links() }}</div>
         @endif
     </div>
+</div>
 @endsection

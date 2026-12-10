@@ -11,8 +11,9 @@
 @endsection
 
 @section('content')
+<div class="page-stack">
     <!-- Financial KPIs -->
-    <div class="grid-5" style="margin-bottom: 1.5rem;">
+    <div class="metric-strip" style="margin-bottom: 1.5rem;">
         <div class="stat-card" style="border-color: rgba(134,176,138, 0.35);">
             <div class="stat-icon" style="background: var(--success-soft); color: var(--success);"><i class="fas fa-sack-dollar"></i></div>
             <div>
@@ -60,7 +61,7 @@
 
     <!-- Revenue Chart + Contract List -->
     <div style="display: grid; grid-template-columns: 1fr 2.1fr; gap: 1.5rem; align-items: start;" class="fin-grid">
-        <div class="card glass">
+        <div class="card surface glass">
             <div class="card-head" style="margin-bottom: 1rem;">
                 <div>
                     <h3 class="card-title"><i class="fas fa-chart-bar" style="color: var(--success);"></i> Ganhos por Nicho</h3>
@@ -76,7 +77,7 @@
             @endif
         </div>
 
-        <div class="card">
+        <div class="card surface">
             <div class="card-head">
                 <div>
                     <h3 class="card-title"><i class="fas fa-file-invoice-dollar" style="color: var(--accent);"></i> Carteira de Contratos & Propostas</h3>
@@ -99,7 +100,7 @@
                     Nenhum contrato ou proposta registrada. Clique em <strong>Novo Contrato / Proposta</strong> para começar.
                 </div>
             @else
-                <div class="table-wrapper">
+                <div class="table-wrapper table-shell">
                     <table class="custom-table">
                         <thead>
                             <tr>
@@ -233,6 +234,7 @@
     <style>
         @media (max-width: 1080px) { .fin-grid { grid-template-columns: 1fr !important; } }
     </style>
+</div>
 @endsection
 
 @section('scripts')

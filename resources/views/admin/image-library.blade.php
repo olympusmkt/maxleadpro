@@ -122,6 +122,7 @@
 @endsection
 
 @section('content')
+<div class="page-stack">
     <div class="img-stats">
         <div class="img-stat"><div class="img-stat-icon"><i class="fas fa-layer-group"></i></div><div><strong>{{ $stats['sectors'] }}</strong><span>setores catalogados</span></div></div>
         <div class="img-stat"><div class="img-stat-icon" style="background:var(--success-soft); color:#B4D6B6;"><i class="fas fa-images"></i></div><div><strong>{{ $stats['sector_images'] }}</strong><span>imagens por setor</span></div></div>
@@ -482,6 +483,7 @@
             </div>
         @endif
     @endif
+</div>
 @endsection
 
 @section('scripts')

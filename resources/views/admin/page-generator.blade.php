@@ -27,10 +27,11 @@
     .studio-main, .studio-side { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
     .studio-side { position: sticky; top: 1rem; }
     .studio-card {
-        background: var(--bg-card);
+        background: linear-gradient(170deg, rgba(28,22,17,0.9), rgba(17,13,10,0.96));
         border: 1px solid var(--border-color);
-        border-radius: var(--radius);
+        border-radius: 16px;
         overflow: hidden;
+        box-shadow: none;
     }
     .studio-card-head {
         padding: 1.1rem 1.25rem;
@@ -42,7 +43,7 @@
         flex-wrap: wrap;
         background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent);
     }
-    .studio-card-title { font-size: 1rem; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; }
+    .studio-card-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 400; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; }
     .studio-card-title i { color: var(--accent); }
     .studio-card-body { padding: 1.25rem; }
     .studio-card-body.tight { padding: 0.85rem 1rem; }
@@ -64,7 +65,7 @@
         text-align: left;
         border: 1px solid var(--border-color);
         border-radius: 12px;
-        background: rgba(255,255,255,0.02);
+        background: rgba(246,239,228,0.025);
         padding: 0.8rem;
         color: var(--text-secondary);
         cursor: pointer;
@@ -135,7 +136,7 @@
     .lead-pane.active { display: block; }
 
     .recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.85rem; }
-    .recent-card { border: 1px solid var(--border-color); border-radius: 11px; overflow: hidden; background: rgba(255,255,255,0.02); }
+    .recent-card { border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; background: rgba(246,239,228,0.025); }
     .recent-cover { height: 96px; background: #140F0B; position: relative; overflow: hidden; }
     .recent-cover img { width: 100%; height: 100%; object-fit: cover; }
     .recent-cover .tpl-pill { position: absolute; top: 7px; left: 7px; font-size: 0.62rem; background: rgba(11,9,7,0.82); border: 1px solid rgba(255,255,255,0.12); color: #F6EFE4; border-radius: 999px; padding: 0.12rem 0.45rem; }
@@ -174,6 +175,7 @@
 @endsection
 
 @section('content')
+<div class="page-stack">
     @if($errors->any())
         <div class="alert alert-danger" style="margin-bottom:1rem;">
             <i class="fas fa-circle-exclamation"></i>
@@ -188,7 +190,7 @@
         </div>
     @endif
 
-    <div class="stats-grid">
+    <div class="metric-strip">
         <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-users"></i></div>
             <div>
@@ -591,6 +593,7 @@
             </div>
         </div>
     </div>
+</div>
 @endsection
 
 @section('scripts')

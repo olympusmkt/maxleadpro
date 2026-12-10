@@ -257,6 +257,7 @@
 @endsection
 
 @section('content')
+<div class="page-stack">
     <!-- Gamified Executive Hero -->
     <div class="training-hero">
         <div>
@@ -453,7 +454,7 @@
 
     <!-- TAB 3: PLACAR & CONQUISTAS -->
     <div class="tr-tab-pane" id="trTabPane-ranking">
-        <div class="card">
+        <div class="card surface">
             <div class="card-head">
                 <div>
                     <h3 class="card-title"><i class="fas fa-medal" style="color: var(--warning);"></i> Conquistas & Badges</h3>
@@ -475,14 +476,14 @@
             </div>
         </div>
 
-        <div class="card">
+        <div class="card surface">
             <div class="card-head">
                 <div>
                     <h3 class="card-title"><i class="fas fa-ranking-star" style="color: var(--accent);"></i> Placar Comercial da Agência</h3>
                     <p class="card-subtitle">Ranking atualizado em tempo real por XP, assertividade e eficiência de fluxo (zero voltas).</p>
                 </div>
             </div>
-            <div class="table-wrapper">
+            <div class="table-wrapper table-shell">
                 <table class="custom-table">
                     <thead>
                         <tr>
@@ -517,7 +518,7 @@
     <div class="tr-tab-pane" id="trTabPane-logs">
         <div class="grid-2" style="align-items:start;">
             <!-- Questions List -->
-            <div class="card">
+            <div class="card surface">
                 <div class="card-head">
                     <div>
                         <h3 class="card-title"><i class="fas fa-circle-question" style="color: var(--accent);"></i> Central de Dúvidas</h3>
@@ -565,7 +566,7 @@
             <!-- Logs & Difficulties -->
             <div style="display:flex; flex-direction:column; gap:1.25rem;">
                 @if($difficulties->isNotEmpty())
-                    <div class="card" style="border-color: rgba(224,162,62,0.4); margin-bottom:0;">
+                    <div class="card surface" style="border-color: rgba(224,162,62,0.4); margin-bottom:0;">
                         <h3 class="card-title" style="color:var(--warning); margin-bottom:0.85rem;"><i class="fas fa-flag"></i> Dificuldades Sinalizadas ({{ $difficulties->count() }})</h3>
                         <div style="display:flex; flex-direction:column; gap:0.65rem;">
                             @foreach($difficulties as $d)
@@ -578,7 +579,7 @@
                     </div>
                 @endif
 
-                <div class="card" style="margin-bottom:0;">
+                <div class="card surface" style="margin-bottom:0;">
                     <div class="card-head" style="margin-bottom:0.85rem;">
                         <div>
                             <h3 class="card-title"><i class="fas fa-terminal" style="color: var(--primary);"></i> Log de Atividades do Treinamento</h3>
@@ -780,6 +781,7 @@
             <img id="lbImg" src="" alt="Print ampliado" style="max-width: 92vw; max-height: 82vh; border-radius: 12px; border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg);">
         </div>
     </div>
+</div>
 @endsection
 
 @section('scripts')

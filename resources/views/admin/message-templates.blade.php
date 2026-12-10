@@ -71,11 +71,16 @@
         white-space: pre-wrap;
         overflow-wrap: anywhere;
         word-break: break-word;
+        overflow-x: hidden;
+        font-size: 0.82rem;
+        line-height: 1.55;
+        padding-right: 1.3rem;
     }
 </style>
 @endsection
 
 @section('content')
+<div class="page-stack">
 @php
     $scenarios = [
         'no_website_no_email' => ['title' => 'Sem Site e Sem E-mail', 'desc' => 'Leads Nível 1 (Inconsciente) — oportunidade máxima de estruturação digital.'],
@@ -91,7 +96,7 @@
 <div class="msg-layout">
     <!-- Left: Creator + Live WhatsApp Preview -->
     <div style="position: sticky; top: 1.25rem;">
-        <div class="card">
+        <div class="card surface">
             <h3 class="card-title" style="margin-bottom: 0.65rem;"><i class="fab fa-whatsapp" style="color: #25D366;"></i> Novo Template</h3>
             <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">
                 Spintax suportado: <code>{Olá|Oi|Bom dia}</code>. Variáveis: <code>[nome]</code>, <code>[nicho]</code>, <code>[link_pagina]</code>.
@@ -133,7 +138,7 @@
     <!-- Right: Scenarios List -->
     <div>
         @foreach($scenarios as $scenarioKey => $scenarioInfo)
-            <div class="card">
+            <div class="card surface">
                 <div class="card-head" style="margin-bottom: 1rem;">
                     <div>
                         <h4 class="card-title" style="color: var(--accent);">{{ $scenarioInfo['title'] }}</h4>
@@ -178,6 +183,7 @@
             </div>
         @endforeach
     </div>
+</div>
 </div>
 @endsection
 

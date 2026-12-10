@@ -11,6 +11,7 @@
 @endsection
 
 @section('content')
+<div class="page-stack">
     @if(!$mapsConfigured)
         <div class="alert alert-warning">
             <i class="fas fa-triangle-exclamation"></i>
@@ -18,9 +19,9 @@
         </div>
     @endif
 
-    <div style="display: grid; grid-template-columns: 1.45fr 1fr; gap: 1.5rem; align-items: start;" class="capture-grid">
+    <div class="split-workspace capture-grid">
         <!-- Left: Real-time Extractor -->
-        <div class="card glass">
+        <section class="surface glass">
             <div class="card-head">
                 <div>
                     <h3 class="card-title"><i class="fas fa-satellite-dish" style="color: var(--primary);"></i> Varredura em Tempo Real</h3>
@@ -109,10 +110,10 @@
                     </a>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Right: Past Search Queries -->
-        <div class="card">
+        <section class="surface">
             <div class="card-head">
                 <div>
                     <h3 class="card-title"><i class="fas fa-history" style="color: var(--accent);"></i> Pesquisas Recentes</h3>
@@ -121,20 +122,22 @@
             </div>
 
             @if($queries->isEmpty())
-                <p style="color: var(--text-secondary); font-size: 0.88rem;">Nenhuma pesquisa realizada ainda.</p>
+                <div class="empty-panel">
+                    <i class="fas fa-satellite-dish"></i>
+                    Nenhuma pesquisa realizada ainda.<br>
+                    Faça a primeira varredura para começar a alimentar a base.
+                </div>
             @else
-                <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                <div class="list-stack">
                     @foreach($queries as $q)
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.75rem 0.9rem; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-color);">
-                            <div style="min-width: 0;">
-                                <a href="{{ route('admin.leads', ['query_filter' => $q->search_query]) }}" style="font-weight: 700; font-size: 0.9rem; color: var(--text-primary); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                    {{ $q->search_query }}
+                        <div class="list-row">
+                            <div class="list-row-main">
+                                <a href="{{ route('admin.leads', ['query_filter' => $q->search_query]) }}" style="color:var(--text-primary);">
+                                    <strong>{{ $q->search_query }}</strong>
                                 </a>
-                                <div style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px;">
-                                    {{ $q->count }} leads · {{ $q->phone_count }} fones · {{ $q->email_count }} e-mails
-                                </div>
+                                <span>{{ $q->count }} leads · {{ $q->phone_count }} fones · {{ $q->email_count }} e-mails</span>
                             </div>
-                            <div style="display: flex; gap: 0.35rem; flex-shrink: 0;">
+                            <div class="list-row-side" style="display:flex; gap:0.35rem; align-items:center;">
                                 <button type="button" class="btn btn-secondary btn-sm" onclick="repeatSearch('{{ addslashes($q->search_query) }}')">Repetir</button>
                                 <form action="{{ route('admin.leads.destroy-query') }}" method="POST" class="secure-delete-form" style="margin:0;">
                                     @csrf
@@ -146,12 +149,9 @@
                     @endforeach
                 </div>
             @endif
-        </div>
+        </section>
     </div>
-
-    <style>
-        @media (max-width: 1024px) { .capture-grid { grid-template-columns: 1fr !important; } }
-    </style>
+</div>
 @endsection
 
 @section('scripts')

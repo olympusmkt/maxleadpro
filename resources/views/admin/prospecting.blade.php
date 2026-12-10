@@ -24,16 +24,16 @@
         align-items: flex-start;
     }
     .kanban-column {
-        flex: 0 0 305px;
-        background: var(--bg-surface);
+        flex: 0 0 300px;
+        background: linear-gradient(170deg, rgba(28,22,17,0.82), rgba(16,12,9,0.92));
         border: 1px solid var(--border-color);
-        border-radius: var(--radius);
-        padding: 0 0.9rem 0.9rem;
+        border-radius: 16px;
+        padding: 0 0.75rem 0.75rem;
         max-height: calc(100vh - 250px);
         overflow-y: auto;
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: 0.65rem;
         transition: border-color 0.2s, background-color 0.2s;
     }
     .kanban-column.drag-over {
@@ -46,17 +46,19 @@
         align-items: center;
         position: sticky;
         top: 0;
-        background: var(--bg-surface);
-        padding: 0.95rem 0 0.75rem;
+        background: rgba(23,17,13,0.98);
+        padding: 0.85rem 0.25rem 0.7rem;
         border-bottom: 1px solid var(--border-color);
         z-index: 10;
     }
     .column-title {
-        font-weight: 700;
-        font-size: 0.88rem;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 1.1rem;
         display: flex;
         align-items: center;
         gap: 0.5rem;
+        color: var(--text-primary);
     }
     .column-count {
         background: rgba(255, 255, 255, 0.08);
@@ -66,15 +68,15 @@
         font-weight: 700;
     }
     .k-card {
-        background: var(--bg-card);
+        background: linear-gradient(165deg, rgba(33,25,18,0.92), rgba(20,15,11,0.96));
         border: 1px solid var(--border-color);
         border-radius: 12px;
-        padding: 0.9rem;
+        padding: 0.85rem;
         cursor: grab;
         transition: var(--transition);
         display: flex;
         flex-direction: column;
-        gap: 0.6rem;
+        gap: 0.55rem;
     }
     .k-card:hover {
         border-color: rgba(200,121,74, 0.45);
@@ -109,7 +111,8 @@
 @endsection
 
 @section('content')
-    <div class="grid-4" style="margin-bottom: 1.25rem;">
+<div class="page-stack">
+    <div class="metric-strip" style="margin-bottom: 1.25rem;">
         <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-users"></i></div>
             <div>
@@ -141,7 +144,7 @@
     </div>
 
     <!-- Filters Bar -->
-    <div class="card" style="padding: 0.9rem 1.15rem; margin-bottom: 1.25rem;">
+    <div class="card surface" style="padding: 0.9rem 1.15rem; margin-bottom: 1.25rem;">
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
             <input type="text" id="searchFilter" class="form-control" placeholder="Filtrar empresa..." style="flex:1.5; min-width:180px;" oninput="filterKanbanCards()">
             <select id="nicheFilter" class="form-select" style="flex:1; min-width:150px;" onchange="filterKanbanCards()">
@@ -247,6 +250,7 @@
             </div>
         @endforeach
     </div>
+</div>
 @endsection
 
 @section('scripts')

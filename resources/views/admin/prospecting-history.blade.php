@@ -9,7 +9,8 @@
 @endsection
 
 @section('content')
-    <div class="card">
+<div class="page-stack">
+    <div class="card surface">
         @if($activities->isEmpty())
             <div style="text-align: center; padding: 3rem 1rem; color: var(--text-secondary);">
                 Nenhuma movimentação registrada ainda.
@@ -56,4 +57,5 @@
             </div>
         @endif
     </div>
+</div>
 @endsection

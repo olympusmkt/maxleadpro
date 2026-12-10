@@ -5,8 +5,9 @@
 @section('header_subtitle', 'Gerencie membros da agência e acompanhe extrações e páginas geradas pela equipe.')
 
 @section('content')
+<div class="page-stack">
     <div style="display: grid; grid-template-columns: 1fr 1.8fr; gap: 1.5rem; align-items: start; margin-bottom: 1.5rem;" class="users-grid">
-        <div class="card" style="margin-bottom: 0;">
+        <div class="card surface" style="margin-bottom: 0;">
             <h3 class="card-title" style="margin-bottom: 0.4rem;"><i class="fas fa-user-plus" style="color: var(--primary);"></i> Adicionar Operador</h3>
             <p class="card-subtitle" style="margin-bottom: 1.25rem;">Convide ou cadastre membros para atuar na agência ativa.</p>
 
@@ -37,12 +38,12 @@
             </form>
         </div>
 
-        <div class="card" style="margin-bottom: 0;">
+        <div class="card surface" style="margin-bottom: 0;">
             <div class="card-head">
                 <h3 class="card-title"><i class="fas fa-users" style="color: var(--accent);"></i> Operadores da Agência</h3>
                 <span class="badge badge-info">{{ $users->count() }} ativos</span>
             </div>
-            <div class="table-wrapper">
+            <div class="table-wrapper table-shell">
                 <table class="custom-table">
                     <thead>
                         <tr>
@@ -83,7 +84,7 @@
     </div>
 
     <div class="grid-2">
-        <div class="card" style="margin-bottom:0;">
+        <div class="card surface" style="margin-bottom:0;">
             <h4 class="card-title" style="margin-bottom:1rem;"><i class="fas fa-magnifying-glass" style="color:var(--accent);"></i> Extrações Recentes</h4>
             @if($recentExtractions->isEmpty())
                 <p style="color:var(--text-secondary); font-size:0.86rem;">Nenhuma extração registrada ainda.</p>
@@ -99,7 +100,7 @@
             @endif
         </div>
 
-        <div class="card" style="margin-bottom:0;">
+        <div class="card surface" style="margin-bottom:0;">
             <h4 class="card-title" style="margin-bottom:1rem;"><i class="fas fa-globe" style="color:var(--primary);"></i> Páginas Geradas Recentemente</h4>
             @if($recentGenerations->isEmpty())
                 <p style="color:var(--text-secondary); font-size:0.86rem;">Nenhuma página gerada ainda.</p>
@@ -119,4 +120,5 @@
     <style>
         @media (max-width: 1024px) { .users-grid { grid-template-columns: 1fr !important; } }
     </style>
+</div>
 @endsection

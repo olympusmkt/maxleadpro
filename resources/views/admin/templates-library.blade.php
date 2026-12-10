@@ -40,6 +40,7 @@
 @endsection
 
 @section('content')
+<div class="page-stack">
     <div class="lib-stats">
         <div class="lib-stat"><div class="lib-stat-icon"><i class="fas fa-layer-group"></i></div><div><strong>{{ $stats['builtin'] }}</strong><span>Modelos prontos</span></div></div>
         <div class="lib-stat"><div class="lib-stat-icon" style="background:rgba(231,178,106,0.15); color:#EBC29F;"><i class="fas fa-bookmark"></i></div><div><strong>{{ $stats['custom'] }}</strong><span>Personalizados salvos</span></div></div>
@@ -147,6 +148,7 @@
             </div>
         </div>
     </div>
+</div>
 @endsection
 
 @section('scripts')
