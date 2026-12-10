@@ -453,6 +453,23 @@ class FileEditApplier
     }
 
     /**
+     * Diagnóstico do lint de PHP/Blade para o painel de saúde do AI Studio.
+     *
+     * @return array{available:bool,binary:?string,php_binary:string,sapi:string}
+     */
+    public function diagnostics(): array
+    {
+        $binary = $this->phpCliBinary();
+
+        return [
+            'available' => $binary !== null,
+            'binary' => $binary,
+            'php_binary' => PHP_BINARY,
+            'sapi' => PHP_SAPI,
+        ];
+    }
+
+    /**
      * Localiza um PHP CLI utilizável (cache por request).
      */
     protected function phpCliBinary(): ?string

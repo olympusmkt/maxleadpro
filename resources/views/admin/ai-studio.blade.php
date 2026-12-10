@@ -213,6 +213,150 @@
     .ai-model-option-check { opacity: 0; color: var(--primary); }
     .ai-model-option.active .ai-model-option-check { opacity: 1; }
 
+    /* ------------------------------------------------------------------
+       AI Hub 2.0 — tabs, execução, diagnóstico, modelos e logs
+       ------------------------------------------------------------------ */
+    .ai-hub { display: flex; flex-direction: column; gap: 1rem; }
+    .ai-hub-tabs {
+        display: flex; align-items: center; gap: 0.3rem; padding: 0.35rem;
+        border: 1px solid var(--border-color); border-radius: 14px;
+        background: rgba(22,17,13,0.72); overflow-x: auto;
+    }
+    .ai-hub-tab {
+        display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap;
+        padding: 0.55rem 0.8rem; border-radius: 10px; border: 1px solid transparent;
+        background: transparent; color: var(--text-secondary);
+        font-family: var(--font-sans); font-size: 0.76rem; font-weight: 600; cursor: pointer;
+        transition: var(--transition);
+    }
+    .ai-hub-tab:hover { color: var(--text-primary); background: rgba(246,239,228,0.045); }
+    .ai-hub-tab.active {
+        color: #FFF9F0; background: linear-gradient(90deg, rgba(200,121,74,0.18), rgba(200,121,74,0.035));
+        border-color: rgba(200,121,74,0.35);
+    }
+    .ai-hub-tab i { color: var(--accent); font-size: 0.72rem; }
+    .ai-hub-pane { display: none; }
+    .ai-hub-pane.active { display: block; animation: pageEnter 0.28s ease; }
+    .ai-hub-head {
+        display: flex; align-items: flex-start; justify-content: space-between;
+        gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;
+    }
+    .ai-hub-title { font-family: var(--font-display); font-size: 1.75rem; font-weight: 400; color: var(--text-primary); line-height: 1.1; }
+    .ai-hub-sub { font-size: 0.78rem; color: var(--text-secondary); max-width: 760px; line-height: 1.55; margin-top: 0.25rem; }
+    .ai-hub-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+
+    .ai-run-panel {
+        margin: 0.75rem 1.15rem 0;
+        border: 1px solid rgba(231,178,106,0.22);
+        border-radius: 14px;
+        background: linear-gradient(165deg, rgba(31,24,18,0.72), rgba(16,12,9,0.82));
+        overflow: hidden;
+    }
+    .ai-run-head {
+        display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;
+        padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border-color);
+        background: rgba(246,239,228,0.025);
+    }
+    .ai-run-elapsed { margin-left: auto; font-family: var(--font-mono); font-size: 0.66rem; color: var(--text-muted); }
+    .ai-run-steps { display: flex; flex-direction: column; padding: 0.35rem 0.55rem 0.55rem; max-height: 240px; overflow-y: auto; }
+    .ai-run-step { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.38rem 0.2rem; border-bottom: 1px solid rgba(235,216,192,0.06); }
+    .ai-run-step:last-child { border-bottom: none; }
+    .ai-run-step-icon {
+        width: 20px; height: 20px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.58rem; flex-shrink: 0; margin-top: 1px;
+        background: rgba(246,239,228,0.06); color: var(--text-muted);
+    }
+    .ai-run-step.done .ai-run-step-icon { background: var(--success-soft); color: var(--success); }
+    .ai-run-step.running .ai-run-step-icon { background: var(--accent-soft); color: var(--accent); animation: aiPulse 1s infinite alternate; }
+    .ai-run-step.warning .ai-run-step-icon { background: var(--warning-soft); color: var(--warning); }
+    .ai-run-step.failed .ai-run-step-icon { background: var(--danger-soft); color: var(--danger); }
+    .ai-run-step-copy { flex: 1; min-width: 0; }
+    .ai-run-step-copy strong { display: block; font-size: 0.7rem; color: var(--text-primary); font-weight: 600; }
+    .ai-run-step-copy span { display: block; font-size: 0.63rem; color: var(--text-muted); line-height: 1.4; margin-top: 1px; }
+    .ai-run-step-duration { font-family: var(--font-mono); font-size: 0.56rem; color: var(--text-muted); white-space: nowrap; margin-top: 2px; }
+
+    .ai-split-2 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 0.85rem; align-items: start; }
+    .ai-panel {
+        border: 1px solid var(--border-color); border-radius: 16px; padding: 1rem;
+        background: linear-gradient(165deg, rgba(29,22,17,0.9), rgba(17,13,10,0.96));
+        min-width: 0;
+    }
+    .ai-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.7rem; }
+    .ai-panel-head h4 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 400; color: var(--text-primary); display: flex; align-items: center; gap: 0.4rem; }
+    .ai-panel-head h4 i { color: var(--accent); font-size: 0.75rem; }
+    .ai-empty { padding: 1.4rem 0.8rem; text-align: center; font-size: 0.72rem; color: var(--text-muted); line-height: 1.6; }
+
+    .ai-health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.6rem; margin-bottom: 0.85rem; }
+    .ai-health-card {
+        border: 1px solid var(--border-color); border-radius: 12px; padding: 0.7rem 0.75rem;
+        background: rgba(246,239,228,0.025); min-width: 0;
+    }
+    .ai-health-card-head { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.35rem; }
+    .ai-health-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .ai-health-card strong { font-size: 0.72rem; color: var(--text-primary); font-weight: 600; }
+    .ai-health-card p { font-size: 0.63rem; color: var(--text-muted); line-height: 1.45; }
+    .ai-health-card .ai-health-state { margin-left: auto; font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; }
+
+    .ai-error-list, .ai-log-list { display: flex; flex-direction: column; gap: 0.45rem; max-height: 520px; overflow-y: auto; }
+    .ai-error-item {
+        display: flex; gap: 0.55rem; padding: 0.55rem 0.6rem; border-radius: 10px;
+        border: 1px solid var(--border-color); background: rgba(11,9,7,0.35); cursor: pointer;
+    }
+    .ai-error-item:hover { border-color: rgba(200,121,74,0.32); }
+    .ai-error-item input { margin-top: 2px; }
+    .ai-error-copy { min-width: 0; flex: 1; }
+    .ai-error-copy strong { display: block; font-size: 0.7rem; color: var(--text-primary); line-height: 1.4; word-break: break-word; }
+    .ai-error-copy span { display: block; font-size: 0.6rem; color: var(--text-muted); margin-top: 2px; }
+    .ai-error-copy small { display: block; font-family: var(--font-mono); font-size: 0.55rem; color: var(--text-muted); margin-top: 3px; word-break: break-all; }
+    .ai-diagnostic-result { display: flex; flex-direction: column; gap: 0.65rem; max-height: 520px; overflow-y: auto; }
+    .ai-diag-block { border: 1px solid var(--border-color); border-radius: 10px; padding: 0.7rem 0.75rem; background: rgba(11,9,7,0.35); }
+    .ai-diag-block strong { display: block; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 0.3rem; }
+    .ai-diag-block p { font-size: 0.7rem; color: var(--text-secondary); line-height: 1.55; white-space: pre-wrap; }
+    .ai-diag-block ol { margin: 0.2rem 0 0 1rem; padding: 0; font-size: 0.68rem; color: var(--text-secondary); line-height: 1.55; }
+
+    .ai-log-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.55rem; margin-bottom: 0.85rem; }
+    .ai-log-stat { border: 1px solid var(--border-color); border-radius: 12px; padding: 0.65rem 0.75rem; background: rgba(246,239,228,0.025); }
+    .ai-log-stat span { display: block; font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; }
+    .ai-log-stat strong { display: block; font-family: var(--font-display); font-size: 1.3rem; font-weight: 400; color: var(--text-primary); margin-top: 0.15rem; line-height: 1; }
+    .ai-log-stat small { display: block; font-size: 0.58rem; color: var(--text-muted); margin-top: 0.2rem; }
+    .ai-log-entry { border: 1px solid var(--border-color); border-radius: 10px; padding: 0.55rem 0.6rem; background: rgba(11,9,7,0.35); }
+    .ai-log-entry summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .ai-log-entry summary::-webkit-details-marker { display: none; }
+    .ai-log-entry summary strong { font-size: 0.68rem; color: var(--text-primary); font-weight: 600; }
+    .ai-log-entry summary span { font-size: 0.58rem; color: var(--text-muted); }
+    .ai-log-entry .badge { font-size: 0.55rem; }
+    .ai-log-detail { margin-top: 0.55rem; padding-top: 0.55rem; border-top: 1px solid var(--border-color); }
+    .ai-log-detail .ai-run-step { padding: 0.25rem 0; }
+    .ai-log-detail p { font-size: 0.65rem; color: var(--text-muted); line-height: 1.5; word-break: break-word; }
+
+    .ai-model-catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.7rem; }
+    .ai-model-hub-card {
+        display: flex; flex-direction: column; gap: 0.6rem; padding: 0.85rem; border-radius: 14px;
+        border: 1px solid var(--border-color); background: linear-gradient(165deg, rgba(31,24,18,0.82), rgba(17,13,10,0.9));
+        min-width: 0; transition: var(--transition);
+    }
+    .ai-model-hub-card:hover { border-color: rgba(200,121,74,0.34); transform: translateY(-2px); }
+    .ai-model-hub-icon {
+        width: 36px; height: 36px; border-radius: 10px; border: 1px solid; display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.82rem;
+    }
+    .ai-model-hub-copy strong { display: block; font-size: 0.8rem; color: var(--text-primary); }
+    .ai-model-hub-copy > span { display: block; font-size: 0.6rem; color: var(--text-muted); margin-top: 2px; }
+    .ai-model-hub-copy p { font-size: 0.66rem; color: var(--text-secondary); line-height: 1.5; margin-top: 0.35rem; min-height: 2.9em; }
+    .ai-model-hub-copy code { display: block; margin-top: 0.3rem; word-break: break-all; }
+    .ai-model-hub-actions { display: flex; align-items: center; gap: 0.3rem; margin-top: auto; padding-top: 0.35rem; border-top: 1px solid var(--border-color); }
+    .ai-model-hub-actions .btn { padding: 0.32rem 0.55rem; font-size: 0.64rem; }
+
+    .ai-manual-field { border: 1px solid var(--border-color); border-radius: 10px; padding: 0.7rem; background: rgba(11,9,7,0.35); }
+    .ai-manual-field strong { display: block; font-size: 0.72rem; color: var(--text-primary); }
+    .ai-manual-field span { display: block; font-size: 0.62rem; color: var(--text-danger, var(--danger)); margin-top: 2px; }
+    .ai-manual-field textarea { width: 100%; min-height: 70px; margin-top: 0.4rem; }
+    .ai-manual-field select { margin-top: 0.35rem; }
+
+    @media (max-width: 1100px) {
+        .ai-split-2 { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 1024px) {
         .ai-shell { grid-template-columns: 1fr; }
         .ai-sidebar { position: static; }
@@ -222,6 +366,30 @@
 @endsection
 
 @section('content')
+<div class="ai-hub">
+    <nav class="ai-hub-tabs" aria-label="Áreas do AI Studio">
+        <button type="button" class="ai-hub-tab active" data-hub="chat" onclick="setHub('chat')">
+            <i class="fas fa-comments"></i> Chat & edição
+        </button>
+        @if($isAdmin)
+            <button type="button" class="ai-hub-tab" data-hub="diagnostics" onclick="setHub('diagnostics')">
+                <i class="fas fa-stethoscope"></i> Diagnóstico
+            </button>
+        @endif
+        <button type="button" class="ai-hub-tab" data-hub="models" onclick="setHub('models')">
+            <i class="fas fa-layer-group"></i> Modelos
+        </button>
+        <button type="button" class="ai-hub-tab" data-hub="logs" onclick="setHub('logs')">
+            <i class="fas fa-chart-line"></i> Logs & custos
+        </button>
+        @if($isAdmin)
+            <button type="button" class="ai-hub-tab" data-hub="settings" onclick="openAiSettings()">
+                <i class="fas fa-gear"></i> Configuração
+            </button>
+        @endif
+    </nav>
+
+    <div id="hubPaneChat" class="ai-hub-pane active">
 <div class="ai-shell">
     <aside class="ai-sidebar">
         <div class="ai-side-section">
@@ -424,13 +592,23 @@
             </div>
         </div>
 
+        <div id="aiRunPanel" class="ai-run-panel" style="display:none;">
+            <div class="ai-run-head">
+                <span class="ai-label" style="margin:0;"><i class="fas fa-route" style="color:var(--accent);"></i> Execução do agente</span>
+                <span id="aiRunStatus" class="badge badge-info">aguardando</span>
+                <span id="aiRunCost" class="badge badge-neutral">R$ 0,0000</span>
+                <span id="aiRunElapsed" class="ai-run-elapsed">0s</span>
+            </div>
+            <div id="aiRunSteps" class="ai-run-steps"></div>
+        </div>
+
         <div id="aiProposals" style="padding: 0 1.15rem; display:flex; flex-direction:column; gap:0.75rem;"></div>
 
         <div class="ai-composer">
             <textarea id="aiPrompt" placeholder="Ex.: Aplique o playbook do setor nesta página: hero, serviços, processo, FAQ, paleta e registro real, sem inventar provas." onkeydown="composerKeydown(event)"></textarea>
             <div class="ai-composer-bar">
                 <div style="display:flex; align-items:center; gap:0.6rem;">
-                    <span class="ai-busy" id="aiBusy"><span class="ai-dot"></span> Trabalhando...</span>
+                    <span class="ai-busy" id="aiBusy"><span class="ai-dot"></span> Executando agente...</span>
                     <span style="font-size:0.68rem; color:var(--text-muted);" id="aiModeHint">Modo conteúdo · a alteração é aplicada e pode ser desfeita.</span>
                 </div>
                 <div style="display:flex; gap:0.4rem;">
@@ -443,6 +621,138 @@
         </div>
     </section>
 </div>
+    </div><!-- /hubPaneChat -->
+
+    @if($isAdmin)
+    <div id="hubPaneDiagnostics" class="ai-hub-pane">
+        <div class="ai-hub-head">
+            <div>
+                <span class="ai-label">Saúde & erros</span>
+                <h3 class="ai-hub-title">Diagnóstico do sistema</h3>
+                <p class="ai-hub-sub">Verifica banco, storage, chaves, fila, ffmpeg, lint e os erros recentes do Laravel. A IA devolve causa raiz, plano e diff de correção.</p>
+            </div>
+            <div class="ai-hub-actions">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadDiagnostics()">
+                    <i class="fas fa-rotate"></i> Atualizar
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="startDiagnostic()" id="aiDiagnoseBtn">
+                    <i class="fas fa-stethoscope"></i> Diagnosticar com IA
+                </button>
+            </div>
+        </div>
+
+        <div id="aiHealthGrid" class="ai-health-grid">
+            <div class="ai-empty">Abra a aba para carregar a saúde do sistema.</div>
+        </div>
+
+        <div class="ai-split-2">
+            <div class="ai-panel">
+                <div class="ai-panel-head">
+                    <h4><i class="fas fa-bug"></i> Erros recentes</h4>
+                    <span id="aiErrorCount" class="badge badge-neutral">0</span>
+                </div>
+                <div id="aiErrorList" class="ai-error-list">
+                    <div class="ai-empty">Nenhum erro carregado ainda.</div>
+                </div>
+            </div>
+
+            <div class="ai-panel">
+                <div class="ai-panel-head">
+                    <h4><i class="fas fa-wand-magic-sparkles"></i> Resultado do diagnóstico</h4>
+                </div>
+                <div id="aiDiagnosticResult" class="ai-diagnostic-result">
+                    <div class="ai-empty">Selecione erros e clique em “Diagnosticar com IA”.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @endif
+
+    <div id="hubPaneModels" class="ai-hub-pane">
+        <div class="ai-hub-head">
+            <div>
+                <span class="ai-label">Catálogo de modelos</span>
+                <h3 class="ai-hub-title">Modelos & variações</h3>
+                <p class="ai-hub-sub">Edite com IA, crie variações sem sobrescrever o original e mantenha o maior catálogo possível de layouts aprovados.</p>
+            </div>
+            <a href="{{ route('admin.page-generator.generated') }}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-globe"></i> Páginas geradas
+            </a>
+        </div>
+
+        <div class="ai-model-catalog" id="aiModelsGrid">
+            @foreach($templates as $key => $tpl)
+                @php
+                    $isCustom = !empty($tpl['custom']);
+                    $file = $isCustom
+                        ? 'storage/app/templates/'.$key.'.blade.php'
+                        : 'resources/views/gerador-template/'.$key.'.blade.php';
+                @endphp
+                <article class="ai-model-hub-card" data-model="{{ $key }}">
+                    <div class="ai-model-hub-icon" style="color: {{ $tpl['accent'] ?? '#C8794A' }}; background: color-mix(in srgb, {{ $tpl['accent'] ?? '#C8794A' }} 14%, transparent); border-color: color-mix(in srgb, {{ $tpl['accent'] ?? '#C8794A' }} 30%, transparent);">
+                        <i class="fas {{ $tpl['icon'] ?? 'fa-layer-group' }}"></i>
+                    </div>
+                    <div class="ai-model-hub-copy">
+                        <strong>{{ $tpl['name'] ?? $key }}</strong>
+                        <span>{{ $tpl['category'] ?? 'Modelo' }} · {{ $isCustom ? 'Personalizado' : 'Nativo' }}@if(!empty($tpl['badge'])) · {{ $tpl['badge'] }}@endif</span>
+                        <p>{{ \Illuminate\Support\Str::limit($tpl['description'] ?? 'Sem descrição.', 150) }}</p>
+                        <code style="font-size:0.6rem; color:var(--text-muted);">{{ $file }}</code>
+                    </div>
+                    <div class="ai-model-hub-actions">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="editModelWithAi('{{ $key }}')">
+                            <i class="fas fa-code"></i> Editar
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="createVariation('{{ $key }}', @json($tpl['name'] ?? $key))">
+                            <i class="fas fa-clone"></i> Variação
+                        </button>
+                        <a href="{{ route('admin.page-generator.mockup', $key) }}" target="_blank" class="btn btn-ghost btn-sm" title="Abrir preview">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+    </div>
+
+    <div id="hubPaneLogs" class="ai-hub-pane">
+        <div class="ai-hub-head">
+            <div>
+                <span class="ai-label">Auditoria & custos</span>
+                <h3 class="ai-hub-title">Logs & custos</h3>
+                <p class="ai-hub-sub">Cada execução registra etapas, arquivos, tokens, duração e custo estimado. Use para acompanhar consumo e investigar falhas.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadRuns()">
+                <i class="fas fa-rotate"></i> Atualizar
+            </button>
+        </div>
+
+        <div id="aiLogStats" class="ai-log-stats">
+            <div class="ai-empty">Abra a aba para carregar o histórico.</div>
+        </div>
+
+        <div class="ai-split-2">
+            <div class="ai-panel">
+                <div class="ai-panel-head">
+                    <h4><i class="fas fa-microchip"></i> Execuções de IA</h4>
+                    <span id="aiRunCount" class="badge badge-neutral">0</span>
+                </div>
+                <div id="aiRunList" class="ai-log-list">
+                    <div class="ai-empty">Nenhuma execução carregada ainda.</div>
+                </div>
+            </div>
+
+            <div class="ai-panel">
+                <div class="ai-panel-head">
+                    <h4><i class="fas fa-photo-film"></i> Mídia gerada</h4>
+                </div>
+                <div id="aiMediaLogList" class="ai-log-list">
+                    <div class="ai-empty">Nenhum job de mídia carregado ainda.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div><!-- /ai-hub -->
 
 @if($isAdmin)
 <div id="aiSettingsModal" class="modal-overlay" onclick="if(event.target === this) this.classList.remove('open')">
@@ -618,6 +928,25 @@
     </div>
 </div>
 
+@if($isAdmin)
+<div id="aiManualModal" class="modal-overlay" onclick="if(event.target === this) this.classList.remove('open')">
+    <div class="modal-box" style="max-width: 820px;">
+        <div class="modal-header">
+            <h3 class="modal-title"><i class="fas fa-screwdriver-wrench" style="color:var(--accent);"></i> Ajuste manual da proposta</h3>
+            <button type="button" class="modal-close" onclick="document.getElementById('aiManualModal').classList.remove('open')"><i class="fas fa-times"></i></button>
+        </div>
+        <p class="modal-desc">Use quando a IA não conseguir casar o trecho. Corrija o <code>search</code> ou troque para <code>write</code> com o conteúdo completo. O sistema valida antes de salvar.</p>
+        <form id="aiManualForm" onsubmit="submitManualCorrection(event)">
+            <div id="aiManualFields" style="display:flex; flex-direction:column; gap:0.85rem;"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('aiManualModal').classList.remove('open')">Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Validar ajuste</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
+
 @include('partials.save-template-modal')
 @endsection
 
@@ -645,6 +974,13 @@
         settings: @json($settings),
         routes: {
             chat: @json(route('admin.ai-studio.chat')),
+            runs: @json(route('admin.ai-studio.runs')),
+            run: @json(route('admin.ai-studio.runs.show', 'RUN')),
+            diagnostics: @json(route('admin.ai-studio.diagnostics')),
+            diagnosticStart: @json(route('admin.ai-studio.diagnostics.start')),
+            manual: @json(route('admin.ai-studio.proposals.manual', 'PROP')),
+            variation: @json(route('admin.ai-studio.templates.variation')),
+            duplicateTemplate: @json(route('admin.templates.duplicate', 'TEMPLATE')),
             conversation: @json(route('admin.ai-studio.conversation', 'CONV')),
             destroy: @json(route('admin.ai-studio.conversation.destroy', 'CONV')),
             apply: @json(route('admin.ai-studio.proposals.apply', 'PROP')),
@@ -667,6 +1003,16 @@
         proposals: [],
         messages: [],
         busy: false,
+        hub: 'chat',
+        runPollTimer: null,
+        activeRunId: null,
+        activeRunStartedAt: null,
+        diagnosticErrors: [],
+        diagnosticHealth: [],
+        diagnosticProposals: {},
+        logsLoaded: false,
+        templates: @json($templates),
+        manualProposalId: null,
     };
 
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
@@ -691,6 +1037,494 @@
             return;
         }
         console[type === 'error' ? 'error' : 'log'](message);
+    }
+
+    function setHub(hub) {
+        AI.hub = hub;
+        document.querySelectorAll('.ai-hub-tab').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.hub === hub);
+        });
+        document.querySelectorAll('.ai-hub-pane').forEach(pane => pane.classList.remove('active'));
+        const pane = document.getElementById('hubPane' + hub.charAt(0).toUpperCase() + hub.slice(1));
+        if (pane) pane.classList.add('active');
+        if (hub === 'diagnostics' && !AI.diagnosticHealth.length) loadDiagnostics();
+        if (hub === 'logs' && !AI.logsLoaded) loadRuns();
+        if (hub === 'chat') setTimeout(() => document.getElementById('aiPrompt')?.focus(), 40);
+    }
+
+    function formatDuration(ms) {
+        const value = Number(ms || 0);
+        if (value < 1000) return Math.max(0, Math.round(value)) + 'ms';
+        if (value < 60000) return (value / 1000).toFixed(1) + 's';
+        return Math.floor(value / 60000) + 'm ' + Math.round((value % 60000) / 1000) + 's';
+    }
+
+    function formatMoney(value) {
+        return Number(value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+    }
+
+    function formatTokens(value) {
+        return Number(value || 0).toLocaleString('pt-BR');
+    }
+
+    function statusBadgeClass(status) {
+        return status === 'completed' ? 'badge-success'
+            : status === 'failed' ? 'badge-danger'
+            : status === 'running' ? 'badge-info'
+            : status === 'queued' ? 'badge-warning'
+            : 'badge-neutral';
+    }
+
+    function runStepIcon(status) {
+        return status === 'running' ? 'fa-circle-notch fa-spin'
+            : status === 'done' ? 'fa-check'
+            : status === 'warning' ? 'fa-triangle-exclamation'
+            : status === 'failed' ? 'fa-xmark'
+            : 'fa-clock';
+    }
+
+    function runStepsHtml(steps) {
+        if (!Array.isArray(steps) || !steps.length) {
+            return '<div class="ai-empty">Aguardando a primeira etapa do agente...</div>';
+        }
+        return steps.map(step => `
+            <div class="ai-run-step ${escapeHtml(step.status)}">
+                <span class="ai-run-step-icon"><i class="fas ${runStepIcon(step.status)}"></i></span>
+                <span class="ai-run-step-copy">
+                    <strong>${escapeHtml(step.title)}</strong>
+                    ${step.detail ? `<span>${escapeHtml(step.detail)}</span>` : ''}
+                </span>
+                <span class="ai-run-step-duration">${step.duration_ms ? formatDuration(step.duration_ms) : ''}</span>
+            </div>
+        `).join('');
+    }
+
+    function renderRunPanel(run) {
+        if (!run) return;
+        const panel = document.getElementById('aiRunPanel');
+        panel.style.display = '';
+        const badge = document.getElementById('aiRunStatus');
+        badge.textContent = run.status || 'executando';
+        badge.className = 'badge ' + statusBadgeClass(run.status);
+        document.getElementById('aiRunCost').textContent = 'R$ ' + formatMoney(run.cost_brl);
+        const started = run.started_at ? new Date(run.started_at).getTime() : (AI.activeRunStartedAt || Date.now());
+        const elapsed = ['completed', 'failed'].includes(run.status) ? run.duration_ms : Math.max(0, Date.now() - started);
+        document.getElementById('aiRunElapsed').textContent = formatDuration(elapsed);
+        document.getElementById('aiRunSteps').innerHTML = runStepsHtml(run.steps);
+    }
+
+    function stopRunPolling() {
+        if (AI.runPollTimer) {
+            clearInterval(AI.runPollTimer);
+            AI.runPollTimer = null;
+        }
+    }
+
+    function pollRun(runId, handlers = {}) {
+        stopRunPolling();
+        AI.activeRunId = runId;
+        AI.activeRunStartedAt = Date.now();
+
+        const tick = async () => {
+            if (AI.activeRunId !== runId) return;
+            try {
+                const response = await apiFetch(AI.routes.run.replace('RUN', runId));
+                const data = await response.json();
+                if (data.status !== 'success') {
+                    stopRunPolling();
+                    if (handlers.onError) handlers.onError(data.message || 'Falha ao consultar execução.');
+                    return;
+                }
+                const run = data.run;
+                if (handlers.onUpdate) handlers.onUpdate(run);
+                if (['completed', 'failed'].includes(run.status)) {
+                    stopRunPolling();
+                    if (handlers.onComplete) handlers.onComplete(run);
+                }
+            } catch (error) {
+                stopRunPolling();
+                if (handlers.onError) handlers.onError(error.message);
+            }
+        };
+
+        tick();
+        AI.runPollTimer = setInterval(tick, 1500);
+    }
+
+    function applyChatResult(data, run = null) {
+        if (run && run.status === 'failed') {
+            pushMessage('assistant', '⚠️ ' + (run.error || 'A execução falhou.'));
+            toast(run.error || 'A execução falhou.', 'error');
+            return;
+        }
+
+        AI.conversationId = data.conversation_id || AI.conversationId;
+        if (Array.isArray(data.skills)) {
+            AI.skills = data.skills;
+            renderSkills();
+        }
+        if (data.gaps) {
+            AI.gaps = data.gaps;
+            renderGaps(data.gaps);
+            const score = document.getElementById('gapScore');
+            if (score) score.textContent = `${data.gaps.completion}%`;
+        }
+        if (data.reply) pushMessage('assistant', data.reply);
+        if (data.proposal) upsertProposal(data.proposal);
+        (data.proposals || []).forEach(upsertProposal);
+        if (data.media_jobs) {
+            const mediaProposal = (data.proposals || []).find(p => p.kind === 'media');
+            if (mediaProposal) {
+                mediaProposal.media_jobs = data.media_jobs;
+                upsertProposal(mediaProposal);
+            }
+        }
+        if (data.applied) toast('Alterações aplicadas na página.', 'success');
+        if (data.page_url) {
+            const link = document.getElementById('pagePreviewLink');
+            if (link) {
+                link.href = withCacheBust(data.page_url);
+                link.style.display = '';
+            }
+        }
+        if (run && run.result) {
+            // Atualiza custo/tokens no cabeçalho do run.
+            renderRunPanel(run);
+        }
+        refreshConversationList();
+    }
+
+    async function loadDiagnostics() {
+        const grid = document.getElementById('aiHealthGrid');
+        grid.innerHTML = '<div class="ai-empty">Verificando banco, storage, chaves, fila e erros recentes...</div>';
+        try {
+            const response = await apiFetch(AI.routes.diagnostics);
+            const data = await response.json();
+            if (data.status !== 'success') throw new Error(data.message || 'Falha ao carregar diagnóstico.');
+            AI.diagnosticHealth = data.health || [];
+            AI.diagnosticErrors = data.errors || [];
+            renderHealth(AI.diagnosticHealth);
+            renderDiagnosticErrors(AI.diagnosticErrors);
+        } catch (error) {
+            grid.innerHTML = `<div class="ai-empty">${escapeHtml(error.message)}</div>`;
+        }
+    }
+
+    function renderHealth(checks) {
+        const grid = document.getElementById('aiHealthGrid');
+        if (!Array.isArray(checks) || !checks.length) {
+            grid.innerHTML = '<div class="ai-empty">Sem verificações.</div>';
+            return;
+        }
+        const colors = { ok: 'var(--success)', warning: 'var(--warning)', error: 'var(--danger)' };
+        grid.innerHTML = checks.map(check => {
+            const color = colors[check.status] || 'var(--info)';
+            return `
+                <div class="ai-health-card">
+                    <div class="ai-health-card-head">
+                        <span class="ai-health-dot" style="background:${color}"></span>
+                        <strong>${escapeHtml(check.label)}</strong>
+                        <span class="ai-health-state" style="color:${color}">${escapeHtml(check.status)}</span>
+                    </div>
+                    <p>${escapeHtml(check.detail)}</p>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderDiagnosticErrors(errors) {
+        AI.diagnosticErrors = errors || [];
+        const list = document.getElementById('aiErrorList');
+        const count = document.getElementById('aiErrorCount');
+        if (count) count.textContent = AI.diagnosticErrors.length;
+        if (!AI.diagnosticErrors.length) {
+            list.innerHTML = '<div class="ai-empty">Nenhum erro recente encontrado. O log pode estar limpo.</div>';
+            return;
+        }
+        list.innerHTML = AI.diagnosticErrors.map(error => `
+            <label class="ai-error-item">
+                <input type="checkbox" class="ai-error-checkbox" value="${escapeHtml(error.hash)}">
+                <span class="ai-error-copy">
+                    <strong>${escapeHtml(error.message)}</strong>
+                    <span>${escapeHtml(error.timestamp)} · ${escapeHtml(error.level)}</span>
+                    ${error.file ? `<small>${escapeHtml(error.file)}:${escapeHtml(error.line || '?')}</small>` : ''}
+                </span>
+            </label>
+        `).join('');
+    }
+
+    async function startDiagnostic() {
+        if (AI.busy) return;
+        const selected = Array.from(document.querySelectorAll('.ai-error-checkbox:checked')).map(input => input.value);
+        const hashes = selected.length ? selected : AI.diagnosticErrors.map(error => error.hash);
+        if (!hashes.length) {
+            toast('Atualize os erros primeiro.', 'warning');
+            return;
+        }
+
+        AI.busy = true;
+        document.getElementById('aiDiagnoseBtn').disabled = true;
+        const result = document.getElementById('aiDiagnosticResult');
+        result.innerHTML = '<div class="ai-empty">Criando diagnóstico e enfileirando o agente...</div>';
+
+        try {
+            const response = await apiFetch(AI.routes.diagnosticStart, {
+                method: 'POST',
+                body: JSON.stringify({ error_hashes: hashes }),
+            });
+            const data = await response.json();
+            if (data.status !== 'success') throw new Error(data.message || 'Falha ao iniciar diagnóstico.');
+            renderDiagnosticResult(data.run);
+            pollRun(data.run_id, {
+                onUpdate: renderDiagnosticResult,
+                onComplete: (run) => {
+                    AI.busy = false;
+                    document.getElementById('aiDiagnoseBtn').disabled = false;
+                    renderDiagnosticResult(run);
+                    toast(run.status === 'failed' ? 'Diagnóstico falhou.' : 'Diagnóstico concluído.', run.status === 'failed' ? 'error' : 'success');
+                    loadRuns();
+                },
+                onError: (message) => {
+                    AI.busy = false;
+                    document.getElementById('aiDiagnoseBtn').disabled = false;
+                    result.innerHTML = `<div class="ai-empty">${escapeHtml(message)}</div>`;
+                },
+            });
+        } catch (error) {
+            AI.busy = false;
+            document.getElementById('aiDiagnoseBtn').disabled = false;
+            result.innerHTML = `<div class="ai-empty">${escapeHtml(error.message)}</div>`;
+        }
+    }
+
+    function reviewDiagnosticProposal(runId) {
+        const proposal = (AI.diagnosticProposals || {})[runId];
+        if (!proposal) {
+            toast('Proposta não encontrada.', 'warning');
+            return;
+        }
+        setHub('chat');
+        upsertProposal(proposal);
+    }
+
+    function renderDiagnosticResult(run) {
+        const target = document.getElementById('aiDiagnosticResult');
+        if (!run) {
+            target.innerHTML = '<div class="ai-empty">Nenhum resultado.</div>';
+            return;
+        }
+
+        const blocks = [];
+        blocks.push(`<div class="ai-diag-block"><strong>Status</strong><p>${escapeHtml(run.status)} · ${formatTokens(run.tokens_total)} tokens · R$ ${formatMoney(run.cost_brl)} · ${formatDuration(run.duration_ms)}</p></div>`);
+
+        const result = run.result || {};
+        if (result.diagnosis) {
+            blocks.push(`<div class="ai-diag-block"><strong>Causa raiz</strong><p>${escapeHtml(result.diagnosis)}</p></div>`);
+        }
+        if (Array.isArray(result.plan) && result.plan.length) {
+            blocks.push(`<div class="ai-diag-block"><strong>Plano do agente</strong><ol>${result.plan.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol></div>`);
+        }
+        if (result.reply) {
+            blocks.push(`<div class="ai-diag-block"><strong>Resumo</strong><p>${escapeHtml(result.reply)}</p></div>`);
+        }
+        if (result.proposal) {
+            AI.diagnosticProposals = AI.diagnosticProposals || {};
+            AI.diagnosticProposals[run.id] = result.proposal;
+            blocks.push(`<div class="ai-diag-block"><strong>Proposta de correção</strong><p>${escapeHtml(result.proposal.summary || '')}</p><button type="button" class="btn btn-primary btn-sm" style="margin-top:0.45rem;" onclick="reviewDiagnosticProposal(${run.id})">Revisar no chat</button></div>`);
+        }
+        if (run.error) {
+            blocks.push(`<div class="ai-diag-block"><strong>Erro da execução</strong><p>${escapeHtml(run.error)}</p></div>`);
+        }
+        blocks.push(`<div class="ai-diag-block"><strong>Etapas</strong>${runStepsHtml(run.steps)}</div>`);
+        target.innerHTML = blocks.join('');
+    }
+
+    async function loadRuns() {
+        const stats = document.getElementById('aiLogStats');
+        stats.innerHTML = '<div class="ai-empty">Carregando logs e custos...</div>';
+        try {
+            const response = await apiFetch(AI.routes.runs);
+            const data = await response.json();
+            if (data.status !== 'success') throw new Error(data.message || 'Falha ao carregar logs.');
+            AI.logsLoaded = true;
+            renderLogStats(data.stats || {}, data.media_stats || {});
+            renderRuns(data.runs || []);
+            renderMediaLogs(data.media_jobs || []);
+        } catch (error) {
+            stats.innerHTML = `<div class="ai-empty">${escapeHtml(error.message)}</div>`;
+        }
+    }
+
+    function renderLogStats(stats, media) {
+        const target = document.getElementById('aiLogStats');
+        const cards = [
+            ['Execuções hoje', formatTokens(stats.runs_today || 0), `${formatTokens(stats.runs_month || 0)} no mês`],
+            ['Custo chat hoje', 'R$ ' + formatMoney(stats.cost_today_brl || 0), `Mês: R$ ${formatMoney(stats.cost_month_brl || 0)}`],
+            ['Tokens hoje', formatTokens(stats.tokens_today || 0), `Mês: ${formatTokens(stats.tokens_month || 0)}`],
+            ['Falhas', formatTokens(stats.failures_today || 0), `${formatTokens(stats.failures_month || 0)} no mês`],
+            ['Duração média', formatDuration(stats.avg_duration_ms || 0), 'Mês corrente'],
+            ['Mídia hoje', 'R$ ' + formatMoney(media.today_cost_brl || 0), `Estimado: R$ ${formatMoney(media.today_estimated_brl || 0)}`],
+        ];
+        target.innerHTML = cards.map(([label, value, meta]) => `
+            <div class="ai-log-stat"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong><small>${escapeHtml(meta)}</small></div>
+        `).join('');
+    }
+
+    function renderRuns(runs) {
+        const list = document.getElementById('aiRunList');
+        const count = document.getElementById('aiRunCount');
+        if (count) count.textContent = runs.length;
+        if (!runs.length) {
+            list.innerHTML = '<div class="ai-empty">Nenhuma execução registrada ainda.</div>';
+            return;
+        }
+        list.innerHTML = runs.map(run => `
+            <details class="ai-log-entry">
+                <summary>
+                    <span class="badge ${statusBadgeClass(run.status)}">${escapeHtml(run.status)}</span>
+                    <strong>#${run.id} · ${escapeHtml(run.kind)}</strong>
+                    <span>${escapeHtml(run.conversation_title || ('Página ' + (run.page_name || run.page_id || '-')))}</span>
+                    <span style="margin-left:auto;">${formatTokens(run.tokens_total)} tokens · R$ ${formatMoney(run.cost_brl)} · ${formatDuration(run.duration_ms)}</span>
+                </summary>
+                <div class="ai-log-detail">
+                    <p><strong>Prompt:</strong> ${escapeHtml(run.prompt || '')}</p>
+                    ${run.reply ? `<p><strong>Resposta:</strong> ${escapeHtml(run.reply)}</p>` : ''}
+                    ${run.error ? `<p style="color:var(--danger);"><strong>Erro:</strong> ${escapeHtml(run.error)}</p>` : ''}
+                    <p><strong>Modelo:</strong> ${escapeHtml(run.provider || '-')} / ${escapeHtml(run.model || '-')} · ${escapeHtml(run.created_at || '')}</p>
+                    ${runStepsHtml(run.steps)}
+                </div>
+            </details>
+        `).join('');
+    }
+
+    function renderMediaLogs(jobs) {
+        const list = document.getElementById('aiMediaLogList');
+        if (!jobs.length) {
+            list.innerHTML = '<div class="ai-empty">Nenhum job de mídia registrado.</div>';
+            return;
+        }
+        list.innerHTML = jobs.map(job => `
+            <div class="ai-log-entry">
+                <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                    <span class="badge ${statusBadgeClass(job.status)}">${escapeHtml(job.status)}</span>
+                    <strong>#${job.id} · ${escapeHtml(job.kind)}</strong>
+                    <span>${escapeHtml(job.label || job.target_key || '-')}</span>
+                    <span style="margin-left:auto;">R$ ${formatMoney(job.cost || job.estimated_cost || 0)}</span>
+                </div>
+                <p style="font-size:0.6rem; color:var(--text-muted); margin-top:0.25rem;">${escapeHtml(job.page_name || '-')} · ${escapeHtml(job.model || '-')} · ${escapeHtml(job.created_at || '')}</p>
+            </div>
+        `).join('');
+    }
+
+    function editModelWithAi(key) {
+        if (!AI.isAdmin) {
+            toast('Somente administradores podem editar templates.', 'error');
+            return;
+        }
+        const tpl = AI.templates[key] || {};
+        const file = tpl.custom
+            ? `storage/app/templates/${key}.blade.php`
+            : `resources/views/gerador-template/${key}.blade.php`;
+
+        if (!AI.files.includes(file)) {
+            AI.files.push(file);
+            renderFiles();
+        }
+        setMode('app');
+        setHub('chat');
+        const input = document.getElementById('aiPrompt');
+        input.value = `Analise o template ${tpl.name || key} (${file}) e proponha as melhorias necessárias, preservando as variáveis Blade e o maior número possível de modelos existentes.`;
+        input.focus();
+        toast('Template adicionado ao contexto de código.', 'info');
+    }
+
+    async function createVariation(source, name) {
+        if (!AI.isAdmin) {
+            toast('Somente administradores podem criar variações.', 'error');
+            return;
+        }
+        const newName = window.prompt('Nome da nova variação (o modelo original será preservado):', `${name} · Variação`);
+        if (!newName) return;
+
+        try {
+            const response = await apiFetch(AI.routes.variation, {
+                method: 'POST',
+                body: JSON.stringify({ source, name: newName }),
+            });
+            const data = await response.json();
+            if (data.status !== 'success') throw new Error(data.message || 'Falha ao criar variação.');
+            toast(data.message, 'success');
+            if (data.template) {
+                const grid = document.getElementById('aiModelsGrid');
+                const card = document.createElement('article');
+                card.className = 'ai-model-hub-card';
+                card.innerHTML = `
+                    <div class="ai-model-hub-icon" style="color:var(--accent); background:var(--accent-soft); border-color:rgba(231,178,106,0.3);"><i class="fas fa-clone"></i></div>
+                    <div class="ai-model-hub-copy">
+                        <strong>${escapeHtml(data.template.name)}</strong>
+                        <span>Variação IA · Personalizado</span>
+                        <p>Variação criada a partir de ${escapeHtml(name)}. O modelo original foi preservado.</p>
+                        <code style="font-size:0.6rem; color:var(--text-muted);">storage/app/templates/${escapeHtml(data.template.slug)}.blade.php</code>
+                    </div>
+                    <div class="ai-model-hub-actions">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="editModelWithAi('${escapeHtml(data.template.slug)}')"><i class="fas fa-code"></i> Editar</button>
+                        <a href="${escapeHtml(data.template.studio_url)}" target="_blank" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-up-right-from-square"></i> Abrir</a>
+                    </div>
+                `;
+                grid.prepend(card);
+            }
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    function openManualCorrection(proposalId) {
+        const proposal = AI.proposals.find(p => p.id === proposalId);
+        if (!proposal || !Array.isArray(proposal.manual) || !proposal.manual.length) {
+            toast('Esta proposta não tem dados para ajuste manual.', 'warning');
+            return;
+        }
+        AI.manualProposalId = proposalId;
+        const fields = document.getElementById('aiManualFields');
+        fields.innerHTML = proposal.manual.map((hint, index) => `
+            <div class="ai-manual-field" data-index="${index}" data-path="${escapeHtml(hint.path)}">
+                <strong>${escapeHtml(hint.path)}</strong>
+                <span>${escapeHtml(hint.error || '')}</span>
+                <select class="form-select ai-manual-action">
+                    ${['replace','insert_before','insert_after','write'].map(action => `<option value="${action}" ${action === (hint.action || 'replace') ? 'selected' : ''}>${action}</option>`).join('')}
+                </select>
+                <textarea class="form-control ai-manual-search" placeholder="search / âncora exata">${escapeHtml(hint.search || '')}</textarea>
+                <textarea class="form-control ai-manual-replace" placeholder="replace / conteúdo">${escapeHtml(hint.replace || hint.content || '')}</textarea>
+            </div>
+        `).join('');
+        document.getElementById('aiManualModal').classList.add('open');
+    }
+
+    async function submitManualCorrection(event) {
+        event.preventDefault();
+        const fields = Array.from(document.querySelectorAll('#aiManualFields .ai-manual-field'));
+        const ops = fields.map(field => ({
+            path: field.dataset.path,
+            action: field.querySelector('.ai-manual-action').value,
+            search: field.querySelector('.ai-manual-search').value,
+            replace: field.querySelector('.ai-manual-replace').value,
+            content: field.querySelector('.ai-manual-replace').value,
+        }));
+
+        try {
+            const response = await apiFetch(AI.routes.manual.replace('PROP', AI.manualProposalId), {
+                method: 'POST',
+                body: JSON.stringify({ ops }),
+            });
+            const data = await response.json();
+            if (data.proposal) upsertProposal(data.proposal);
+            if (data.status !== 'success') throw new Error(data.message || 'Ajuste inválido.');
+            document.getElementById('aiManualModal').classList.remove('open');
+            toast(data.message || 'Ajuste validado.', 'success');
+            loadRuns();
+        } catch (error) {
+            toast(error.message, 'error');
+        }
     }
 
     function setMode(mode) {
@@ -1343,9 +2177,19 @@
             const avatar = message.role === 'user'
                 ? (AI.isAdmin ? 'ADM' : 'OP')
                 : '<i class="fas fa-wand-magic-sparkles"></i>';
+            const meta = message.meta || {};
+            const diagnosis = meta.diagnosis
+                ? `<div class="ai-diag-block" style="margin-top:0.55rem;"><strong>Causa raiz</strong><p>${escapeHtml(meta.diagnosis)}</p></div>`
+                : '';
+            const plan = Array.isArray(meta.plan) && meta.plan.length
+                ? `<div class="ai-diag-block" style="margin-top:0.55rem;"><strong>Plano do agente</strong><ol>${meta.plan.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol></div>`
+                : '';
+            const usage = meta.tokens_total
+                ? `<div style="font-size:0.58rem; color:var(--text-muted); margin-top:0.35rem;">run #${escapeHtml(meta.run_id || '-')} · ${formatTokens(meta.tokens_total)} tokens · R$ ${formatMoney(meta.cost_brl)}</div>`
+                : '';
             bubble.innerHTML = `
                 <div class="ai-avatar">${avatar}</div>
-                <div class="ai-text">${renderText(message.content)}</div>
+                <div class="ai-text">${renderText(message.content)}${diagnosis}${plan}${usage}</div>
             `;
             thread.appendChild(bubble);
         });
@@ -1412,6 +2256,9 @@
                     <span style="color:var(--text-muted); font-size:0.72rem;">${escapeHtml(proposal.summary || '')}</span>
                 </div>
                 ${proposal.diff ? `<pre class="ai-proposal-diff">${diffHtml(proposal.diff)}</pre>` : ''}
+                ${proposal.diagnosis ? `<div class="ai-diag-block" style="margin:0.5rem 0.8rem;"><strong>Causa raiz</strong><p>${escapeHtml(proposal.diagnosis)}</p></div>` : ''}
+                ${Array.isArray(proposal.plan) && proposal.plan.length ? `<div class="ai-diag-block" style="margin:0.5rem 0.8rem;"><strong>Plano do agente</strong><ol>${proposal.plan.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol></div>` : ''}
+                ${proposal.correction && proposal.correction.attempts && proposal.correction.attempts.length ? `<div style="padding:0.35rem 0.8rem; font-size:0.66rem; color:var(--text-muted);">Correção automática: ${proposal.correction.attempts.length} tentativa(s) · ${escapeHtml(proposal.correction.last_status || '')}</div>` : ''}
                 ${mediaJobsHtml(proposal)}
                 ${proposal.error ? `<div style="padding:0.5rem 0.8rem; color:#F0B3A8; font-size:0.74rem;">${escapeHtml(proposal.error)}</div>` : ''}
                 <div class="ai-proposal-actions"></div>
@@ -1421,6 +2268,7 @@
             if (needsCorrection) {
                 actions.innerHTML = `
                     <button type="button" class="btn btn-primary btn-sm" onclick="retryProposalWithAi(${proposal.id})"><i class="fas fa-wand-magic-sparkles"></i> Corrigir com IA</button>
+                    ${(proposal.manual && proposal.manual.length) ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openManualCorrection(${proposal.id})"><i class="fas fa-screwdriver-wrench"></i> Ajuste manual</button>` : ''}
                     <button type="button" class="btn btn-secondary btn-sm" onclick="rejectProposal(${proposal.id})"><i class="fas fa-xmark"></i> Descartar</button>
                 `;
             } else if (proposal.status === 'pending') {
@@ -1515,15 +2363,36 @@
 
     async function retryProposalWithAi(id) {
         setBusy(true);
+        stopRunPolling();
         try {
             const response = await apiFetch(AI.routes.correct.replace('PROP', id), { method: 'POST' });
             const data = await response.json();
             if (data.proposal) upsertProposal(data.proposal);
-            toast(data.message || data.status, data.status === 'success' ? 'success' : 'error');
+            if (data.status !== 'success') throw new Error(data.message || 'Falha ao iniciar correção.');
+
+            if (data.run) renderRunPanel(data.run);
+            toast(data.message || 'Correção iniciada.', 'info');
+
+            if (data.run_id) {
+                pollRun(data.run_id, {
+                    onUpdate: renderRunPanel,
+                    onComplete: (run) => {
+                        setBusy(false);
+                        if (run.result && run.result.proposal) upsertProposal(run.result.proposal);
+                        toast(run.status === 'failed' ? (run.error || 'Correção falhou.') : (run.result?.reply || 'Correção concluída.'), run.status === 'failed' ? 'error' : 'success');
+                        loadRuns();
+                    },
+                    onError: (message) => {
+                        setBusy(false);
+                        toast('Erro ao corrigir: ' + message, 'error');
+                    },
+                });
+            } else {
+                setBusy(false);
+            }
         } catch (error) {
-            toast('Erro ao corrigir: ' + error.message, 'error');
-        } finally {
             setBusy(false);
+            toast('Erro ao corrigir: ' + error.message, 'error');
         }
     }
 
@@ -1541,6 +2410,7 @@
         pushMessage('user', prompt);
         input.value = '';
         setBusy(true);
+        stopRunPolling();
 
         try {
             const response = await apiFetch(AI.routes.chat, {
@@ -1563,43 +2433,34 @@
                 const message = data.message || validation || 'Falha ao processar o pedido.';
                 pushMessage('assistant', '⚠️ ' + message);
                 toast(message, 'error');
+                setBusy(false);
                 return;
             }
 
             AI.conversationId = data.conversation_id || AI.conversationId;
-            if (Array.isArray(data.skills)) {
-                AI.skills = data.skills;
-                renderSkills();
-            }
-            if (data.gaps) {
-                AI.gaps = data.gaps;
-                renderGaps(data.gaps);
-                const score = document.getElementById('gapScore');
-                if (score) score.textContent = `${data.gaps.completion}%`;
-            }
-            pushMessage('assistant', data.reply || 'Pedido processado.');
-            if (data.proposal) upsertProposal(data.proposal);
-            (data.proposals || []).forEach(upsertProposal);
-            if (data.media_jobs) {
-                const mediaProposal = (data.proposals || []).find(p => p.kind === 'media');
-                if (mediaProposal) {
-                    mediaProposal.media_jobs = data.media_jobs;
-                    upsertProposal(mediaProposal);
-                }
-            }
-            if (data.applied) toast('Alterações aplicadas na página.', 'success');
-            if (data.page_url) {
-                const link = document.getElementById('pagePreviewLink');
-                link.href = withCacheBust(data.page_url);
-                link.style.display = '';
-            }
-            await refreshConversationList();
+            AI.activeRunId = data.run_id;
+            AI.activeRunStartedAt = Date.now();
+            if (data.run) renderRunPanel(data.run);
+
+            toast('Execução iniciada. Acompanhe as etapas abaixo.', 'info');
+
+            pollRun(data.run_id, {
+                onUpdate: renderRunPanel,
+                onComplete: (run) => {
+                    setBusy(false);
+                    applyChatResult(run.result || {}, run);
+                    document.getElementById('aiPrompt')?.focus();
+                },
+                onError: (message) => {
+                    setBusy(false);
+                    pushMessage('assistant', '⚠️ Não foi possível acompanhar a execução: ' + message);
+                    toast(message, 'error');
+                },
+            });
         } catch (error) {
             pushMessage('assistant', '⚠️ Não foi possível falar com o servidor: ' + error.message);
             toast('Erro de conexão.', 'error');
-        } finally {
             setBusy(false);
-            document.getElementById('aiPrompt').focus();
         }
     }
 
@@ -1702,7 +2563,10 @@
             AI.files = (conv.context && conv.context.files && conv.context.files.length)
                 ? conv.context.files
                 : AI.defaultFiles;
-            AI.messages = (conv.messages || []).map(m => ({ role: m.role, content: m.content }));
+            AI.messages = (conv.messages || []).map(m => ({ role: m.role, content: m.content, meta: m.meta || {} }));
+            stopRunPolling();
+            AI.activeRunId = null;
+            document.getElementById('aiRunPanel').style.display = 'none';
             AI.proposals = conv.proposals || [];
             AI.skills = conv.skills || [];
             AI.gaps = conv.gaps || null;
@@ -1739,12 +2603,15 @@
     }
 
     function newConversation() {
+        stopRunPolling();
+        AI.activeRunId = null;
         AI.conversationId = null;
         AI.messages = [];
         AI.proposals = [];
         AI.files = [...AI.defaultFiles];
         document.getElementById('aiPrompt').value = '';
         document.getElementById('aiProposals').innerHTML = '';
+        document.getElementById('aiRunPanel').style.display = 'none';
         document.querySelectorAll('.ai-conv').forEach(el => el.classList.remove('active'));
         renderMessages();
         loadGaps();

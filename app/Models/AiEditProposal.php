@@ -12,6 +12,7 @@ class AiEditProposal extends Model
     protected $fillable = [
         'conversation_id',
         'message_id',
+        'run_id',
         'tenant_id',
         'kind',
         'status',
@@ -36,5 +37,10 @@ class AiEditProposal extends Model
     public function logs()
     {
         return $this->hasMany(AiEditLog::class, 'proposal_id');
+    }
+
+    public function run()
+    {
+        return $this->belongsTo(AiRun::class, 'run_id');
     }
 }

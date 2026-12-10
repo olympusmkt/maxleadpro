@@ -115,6 +115,12 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     // MaxLead AI Studio — edição por prompt (conteúdo e código)
     Route::get('/ai-studio', [AiStudioController::class, 'index'])->name('ai-studio');
     Route::post('/ai-studio/chat', [AiStudioController::class, 'chat'])->middleware('throttle:30,1')->name('ai-studio.chat');
+    Route::get('/ai-studio/runs', [AiStudioController::class, 'runs'])->name('ai-studio.runs');
+    Route::get('/ai-studio/runs/{run}', [AiStudioController::class, 'runStatus'])->name('ai-studio.runs.show');
+    Route::get('/ai-studio/diagnostics', [AiStudioController::class, 'diagnostics'])->name('ai-studio.diagnostics');
+    Route::post('/ai-studio/diagnostics', [AiStudioController::class, 'startDiagnostic'])->name('ai-studio.diagnostics.start');
+    Route::post('/ai-studio/templates/variation', [AiStudioController::class, 'createTemplateVariation'])->name('ai-studio.templates.variation');
+    Route::post('/ai-studio/proposals/{proposal}/manual', [AiStudioController::class, 'manualCorrect'])->name('ai-studio.proposals.manual');
     Route::get('/ai-studio/conversation/{conversation}', [AiStudioController::class, 'conversation'])->name('ai-studio.conversation');
     Route::delete('/ai-studio/conversation/{conversation}', [AiStudioController::class, 'destroyConversation'])->name('ai-studio.conversation.destroy');
     Route::post('/ai-studio/proposals/{proposal}/apply', [AiStudioController::class, 'applyProposal'])->name('ai-studio.proposals.apply');

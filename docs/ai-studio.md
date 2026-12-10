@@ -4,6 +4,12 @@ Módulo de edição por prompt integrado ao painel (`/admin/ai-studio`).
 Ele permite corrigir a aplicação e as landing pages em um único pedido,
 com revisão e backup antes de qualquer alteração de código.
 
+> **HUB 2.0 (atual):** o AI Studio agora tem execução assíncrona com timeline
+> de etapas, diagnóstico de erros, correção automática com até 3 tentativas,
+> catálogo de modelos/variações e logs com custos. O contrato completo está
+> em [`docs/ai-studio-hub.md`](ai-studio-hub.md). Este documento continua
+> válido para configuração, mídia, skills e regras de produto.
+
 ## 1. Ativação
 
 1. Acesse **AI Studio** no menu lateral.

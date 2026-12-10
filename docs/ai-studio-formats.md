@@ -285,3 +285,118 @@ O template troca `{n}` por `0001…total`.
 ```
 
 Reutilizar kit custa R$ 0; a página recebe `MEDIA_SOURCE=kit` e `MEDIA_COST_TOTAL=0`.
+
+## 9. Runs, etapas e custos (HUB 2.0)
+
+O chat agora responde `queued` com um `run_id`; o resultado final é consultado
+em `GET /admin/ai-studio/runs/{run}`.
+
+```json
+{
+  "status": "success",
+  "queued": true,
+  "conversation_id": 12,
+  "run_id": 45,
+  "run": {
+    "id": 45,
+    "kind": "chat",
+    "status": "queued",
+    "tokens_total": 0,
+    "cost_brl": 0,
+    "steps": []
+  }
+}
+```
+
+### Run completo
+
+```json
+{
+  "id": 45,
+  "kind": "chat | correction | diagnostic | manual",
+  "mode": "page | app",
+  "status": "queued | running | completed | failed",
+  "prompt": "…",
+  "reply": "…",
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "tokens_in": 1240,
+  "tokens_out": 860,
+  "tokens_total": 2100,
+  "cost_usd": 0.00128,
+  "cost_brl": 0.0069,
+  "duration_ms": 3420,
+  "error": null,
+  "result": { "reply": "…", "proposal": { }, "proposals": [] },
+  "steps": []
+}
+```
+
+### Etapa
+
+```json
+{
+  "sequence": 4,
+  "phase": "correction",
+  "title": "Correção automática #1",
+  "detail": "1 arquivo com erro · 2 grupos de âncoras · tentando reparar.",
+  "status": "warning",
+  "duration_ms": 1200,
+  "meta": { "remaining_errors": 1 }
+}
+```
+
+### Proposta de arquivos com correção/manual
+
+```json
+{
+  "kind": "files",
+  "status": "invalid | pending | applied",
+  "payload": {
+    "ops": [],
+    "preview": [],
+    "auto_corrected": true,
+    "correction": {
+      "attempts": [{ "attempt": 1, "result": "partial" }],
+      "failed_paths": ["resources/views/..."],
+      "errors": ["Trecho não encontrado..."]
+    },
+    "manual": [
+      {
+        "path": "resources/views/...",
+        "action": "replace",
+        "error": "Trecho não encontrado...",
+        "search": "…",
+        "replace": "…",
+        "snippet": "…"
+      }
+    ]
+  }
+}
+```
+
+### Diagnóstico
+
+`GET /admin/ai-studio/diagnostics`:
+
+```json
+{
+  "health": [
+    { "key": "database", "label": "Banco de dados", "status": "ok", "detail": "…", "meta": {} }
+  ],
+  "errors": [
+    {
+      "hash": "9a9119d5870b7f5e",
+      "timestamp": "2026-12-10 01:39:12",
+      "level": "ERROR",
+      "message": "Undefined variable $firstName",
+      "exception": "Illuminate\\View\\ViewException :: …",
+      "file": "D:/…/storage/framework/views/….php",
+      "line": 106,
+      "trace": "…"
+    }
+  ],
+  "stats": {},
+  "media_stats": {}
+}
+```

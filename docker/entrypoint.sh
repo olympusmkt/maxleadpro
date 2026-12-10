@@ -67,6 +67,20 @@ php artisan config:cache || true
 php artisan route:cache || true
 php artisan view:cache || true
 
+# O worker roda dentro do mesmo container/filesystem da aplicação. Isso é
+# obrigatório para que correções e edições de código do AI Studio enxerguem
+# exatamente os mesmos arquivos que o php-fpm acabou de alterar.
+if [ "${RUN_QUEUE_WORKER:-true}" = "true" ]; then
+    echo "==> Starting in-container queue worker..."
+    (
+        while true; do
+            php /var/www/html/artisan queue:work --sleep=2 --tries=1 --timeout=300 >> /var/www/html/storage/logs/queue.log 2>&1
+            echo "[$(date '+%Y-%m-%d %H:%M:%S')] queue worker encerrou; reiniciando em 3s" >> /var/www/html/storage/logs/queue.log
+            sleep 3
+        done
+    ) &
+fi
+
 echo "==> Starting PHP-FPM and Nginx on port $PORT..."
 php-fpm -D
 nginx -g 'daemon off;'

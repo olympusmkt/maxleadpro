@@ -11,6 +11,14 @@ use RuntimeException;
  */
 class AiClient
 {
+    protected array $lastUsage = [];
+
+    protected array $lastRawUsage = [];
+
+    protected ?string $lastProvider = null;
+
+    protected ?string $lastModel = null;
+
     public function __construct(protected AiSettings $settings) {}
 
     /**
@@ -24,11 +32,41 @@ class AiClient
             throw new RuntimeException('Nenhuma chave de IA configurada. Abra "Configurar IA" e informe a chave da API.');
         }
 
+        $this->lastUsage = [];
+        $this->lastRawUsage = [];
+        $this->lastProvider = (string) ($config['provider'] ?? 'unknown');
+        $this->lastModel = (string) ($config['model'] ?? '');
+
         return match ($config['provider']) {
             'gemini' => $this->completeGemini($config, $messages, $json),
             'anthropic' => $this->completeAnthropic($config, $messages, $json),
             default => $this->completeOpenAiCompatible($config, $messages, $json),
         };
+    }
+
+    /**
+     * Uso de tokens da última chamada (padronizado entre provedores).
+     *
+     * @return array{input:int,output:int,total:int,raw:array}
+     */
+    public function lastUsage(): array
+    {
+        return $this->lastUsage ?: [
+            'input' => 0,
+            'output' => 0,
+            'total' => 0,
+            'raw' => [],
+        ];
+    }
+
+    public function lastProvider(): ?string
+    {
+        return $this->lastProvider;
+    }
+
+    public function lastModel(): ?string
+    {
+        return $this->lastModel;
     }
 
     public function test(): array
@@ -99,6 +137,8 @@ class AiClient
                 ->implode('');
         }
 
+        $this->recordUsage((array) $response->json('usage', []));
+
         return trim((string) $content);
     }
 
@@ -150,6 +190,8 @@ class AiClient
         foreach ($parts as $part) {
             $text .= $part['text'] ?? '';
         }
+
+        $this->recordUsage((array) $response->json('usageMetadata', []));
 
         return trim($text);
     }
@@ -206,7 +248,24 @@ class AiClient
             }
         }
 
+        $this->recordUsage((array) $response->json('usage', []));
+
         return trim($text);
+    }
+
+    protected function recordUsage(array $raw): void
+    {
+        $input = (int) ($raw['prompt_tokens'] ?? $raw['input_tokens'] ?? $raw['promptTokenCount'] ?? 0);
+        $output = (int) ($raw['completion_tokens'] ?? $raw['output_tokens'] ?? $raw['candidatesTokenCount'] ?? 0);
+        $total = (int) ($raw['total_tokens'] ?? $raw['totalTokenCount'] ?? ($input + $output));
+
+        $this->lastRawUsage = $raw;
+        $this->lastUsage = [
+            'input' => $input,
+            'output' => $output,
+            'total' => $total,
+            'raw' => $raw,
+        ];
     }
 
     protected function friendlyError(int $status, string $body): string

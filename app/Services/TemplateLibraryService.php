@@ -306,6 +306,54 @@ class TemplateLibraryService
     }
 
     /**
+     * Cria uma variação editável a partir de um template nativo ou salvo,
+     * preservando o modelo original no catálogo.
+     */
+    public function variationFromTemplate(string $sourceSlug, string $name, ?User $user = null): CustomTemplate
+    {
+        $name = trim($name);
+        if ($name === '') {
+            throw new RuntimeException('Informe um nome para a variação.');
+        }
+
+        $catalog = $this->catalog();
+        $meta = $catalog[$sourceSlug] ?? null;
+        if (! $meta) {
+            throw new RuntimeException('Modelo de origem não encontrado: '.$sourceSlug);
+        }
+
+        $source = $this->sourceBladeFor($sourceSlug);
+        if (! $source || ! is_file($source)) {
+            throw new RuntimeException('O Blade do modelo de origem não foi encontrado.');
+        }
+
+        $slug = $this->uniqueSlug($name);
+        $relativeBlade = 'templates/'.$slug.'.blade.php';
+        $absoluteBlade = storage_path('app/'.$relativeBlade);
+        File::ensureDirectoryExists(dirname($absoluteBlade));
+        File::put($absoluteBlade, File::get($source));
+
+        $bladeContent = File::get($absoluteBlade);
+        $customVariables = $this->extractCustomVariables($bladeContent, []);
+
+        return CustomTemplate::create([
+            'slug' => $slug,
+            'name' => $name,
+            'category' => $meta['category'] ?? 'Variação',
+            'badge' => 'Variação IA',
+            'description' => 'Variação de '.($meta['name'] ?? $sourceSlug).' criada no AI Studio.',
+            'accent' => $meta['accent'] ?? '#C8794A',
+            'surface' => $meta['surface'] ?? '#0B0907',
+            'icon' => $meta['icon'] ?? 'fa-layer-group',
+            'base_template' => $meta['base_template'] ?? $sourceSlug,
+            'blade_path' => $relativeBlade,
+            'default_copy' => null,
+            'custom_variables' => $customVariables ?: null,
+            'created_by' => $user?->id,
+        ]);
+    }
+
+    /**
      * Variáveis personalizadas de um template salvo. Se ainda não foram
      * mapeadas, faz o parse do Blade e persiste o resultado.
      *

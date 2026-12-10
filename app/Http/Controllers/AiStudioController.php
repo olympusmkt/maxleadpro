@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\RunAiStudioChat;
+use App\Jobs\RunAiStudioCorrection;
 use App\Models\AiConversation;
 use App\Models\AiEditProposal;
 use App\Models\AiMediaJob;
+use App\Models\AiRun;
 use App\Models\GeneratedPage;
 use App\Services\Ai\AiClient;
+use App\Services\Ai\AiDiagnosticsService;
+use App\Services\Ai\AiRunLogger;
 use App\Services\Ai\AiSettings;
 use App\Services\Ai\AiStudioService;
 use App\Services\Ai\FileEditApplier;
@@ -18,6 +23,7 @@ use App\Services\Ai\SkillLibraryService;
 use App\Services\Ai\SnifferGapService;
 use App\Services\SectorLibraryService;
 use App\Services\TemplateGeneratorService;
+use App\Services\TemplateLibraryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Throwable;
@@ -32,6 +38,9 @@ class AiStudioController extends Controller
         protected SkillLibraryService $skills,
         protected SnifferGapService $gaps,
         protected MediaGenerationService $media,
+        protected AiRunLogger $runs,
+        protected AiDiagnosticsService $diagnostics,
+        protected TemplateLibraryService $library,
     ) {}
 
     public function index(Request $request)
@@ -181,19 +190,216 @@ class AiStudioController extends Controller
         $skills = $validated['skills'] ?? [];
 
         try {
-            $result = $this->studio->chat($conversation, $validated['prompt'], $files, $skills, $validated['model_key'] ?? null, $validated['video_key'] ?? null);
+            $run = $this->runs->start([
+                'conversation_id' => $conversation->id,
+                'generated_page_id' => $conversation->generated_page_id,
+                'kind' => 'chat',
+                'mode' => $conversation->mode,
+                'status' => 'queued',
+                'prompt' => $validated['prompt'],
+                'meta' => [
+                    'files' => $files,
+                    'skills' => $skills,
+                    'model_key' => $validated['model_key'] ?? null,
+                    'video_key' => $validated['video_key'] ?? null,
+                ],
+            ]);
+
+            $this->runs->step($run, 'queue', 'Pedido enfileirado', 'Aguardando um worker da fila iniciar o agente.'.(config('queue.default') === 'sync' ? ' Driver sync: executa na própria requisição.' : ''), 'pending');
+
+            RunAiStudioChat::dispatch(
+                $run->id,
+                $validated['prompt'],
+                $files,
+                $skills,
+                $validated['model_key'] ?? null,
+                $validated['video_key'] ?? null
+            );
 
             return response()->json([
                 'status' => 'success',
+                'queued' => true,
                 'conversation_id' => $conversation->id,
                 'mode' => $conversation->mode,
-                ...$result,
+                'run_id' => $run->id,
+                'run' => $this->runs->serializeRun($run->fresh(['steps']), false),
             ]);
         } catch (Throwable $e) {
             return response()->json([
                 'status' => 'error',
                 'message' => $e->getMessage(),
                 'conversation_id' => $conversation->id,
+            ], 422);
+        }
+    }
+
+    public function runStatus(Request $request, AiRun $run)
+    {
+        $run->load(['steps', 'conversation', 'page.lead']);
+
+        return response()->json([
+            'status' => 'success',
+            'run' => $this->runs->serializeRun($run),
+        ]);
+    }
+
+    public function runs(Request $request)
+    {
+        $limit = (int) $request->query('limit', 40);
+
+        return response()->json([
+            'status' => 'success',
+            'stats' => $this->runs->stats(),
+            'media_stats' => $this->runs->mediaStats(),
+            'runs' => $this->runs->recentRuns($limit)->map(fn (AiRun $run) => $this->runs->serializeRun($run, false)),
+            'media_jobs' => $this->runs->recentMediaJobs(30)->map(fn (AiMediaJob $job) => $this->runs->serializeMediaJob($job)),
+        ]);
+    }
+
+    public function diagnostics(Request $request)
+    {
+        $this->ensureAdmin($request);
+
+        return response()->json([
+            'status' => 'success',
+            'health' => $this->diagnostics->health(),
+            'errors' => $this->diagnostics->recentErrors(30),
+            'stats' => $this->runs->stats(),
+            'media_stats' => $this->runs->mediaStats(),
+        ]);
+    }
+
+    public function startDiagnostic(Request $request)
+    {
+        $this->ensureAdmin($request);
+
+        $validated = $request->validate([
+            'error_hashes' => 'nullable|array|max:30',
+            'error_hashes.*' => 'string|max:40',
+        ]);
+
+        $errors = $this->diagnostics->recentErrors(40);
+        if (! empty($validated['error_hashes'])) {
+            $selected = array_map('strval', $validated['error_hashes']);
+            $errors = array_values(array_filter($errors, fn ($error) => in_array($error['hash'], $selected, true)));
+        }
+
+        if (empty($errors)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Nenhum erro selecionado/encontrado para diagnosticar.',
+            ], 422);
+        }
+
+        $health = $this->diagnostics->health();
+        $prompt = $this->diagnostics->buildPrompt($errors, $health);
+        $files = $this->diagnostics->filesForErrors($errors, $this->studio->defaultContextFiles());
+
+        $conversation = AiConversation::create([
+            'user_id' => $request->user()?->id,
+            'mode' => 'app',
+            'title' => 'Diagnóstico IA · '.now()->format('d/m H:i'),
+            'context' => [
+                'files' => $files,
+                'diagnostic' => true,
+            ],
+        ]);
+
+        $run = $this->runs->start([
+            'conversation_id' => $conversation->id,
+            'kind' => 'diagnostic',
+            'mode' => 'app',
+            'status' => 'queued',
+            'prompt' => $prompt,
+            'meta' => [
+                'files' => $files,
+                'errors' => array_map(fn ($error) => [
+                    'hash' => $error['hash'],
+                    'timestamp' => $error['timestamp'],
+                    'message' => $error['message'],
+                    'file' => $error['file'],
+                    'line' => $error['line'],
+                ], $errors),
+                'health' => array_values(array_filter($health, fn ($check) => ($check['status'] ?? 'ok') !== 'ok')),
+            ],
+        ]);
+
+        $this->runs->step($run, 'queue', 'Diagnóstico enfileirado', count($errors).' erro(s) selecionado(s) · '.count($files).' arquivo(s) de contexto.', 'pending');
+
+        RunAiStudioChat::dispatch($run->id, $prompt, $files, [], null, null);
+
+        return response()->json([
+            'status' => 'success',
+            'queued' => true,
+            'run_id' => $run->id,
+            'conversation_id' => $conversation->id,
+            'run' => $this->runs->serializeRun($run->fresh(['steps']), false),
+        ]);
+    }
+
+    public function createTemplateVariation(Request $request)
+    {
+        $this->ensureAdmin($request);
+
+        $validated = $request->validate([
+            'source' => 'required|string|max:80',
+            'name' => 'required|string|min:3|max:120',
+        ]);
+
+        try {
+            $template = $this->library->variationFromTemplate($validated['source'], $validated['name'], $request->user());
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Variação '{$template->name}' criada. O modelo original foi preservado.",
+                'template' => [
+                    'slug' => $template->slug,
+                    'name' => $template->name,
+                    'studio_url' => route('admin.page-generator', ['template' => $template->slug]),
+                    'preview_url' => route('admin.page-generator.mockup', $template->slug),
+                ],
+            ]);
+        } catch (Throwable $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function manualCorrect(Request $request, AiEditProposal $proposal)
+    {
+        $this->ensureAdmin($request);
+
+        $validated = $request->validate([
+            'ops' => 'required|array|min:1|max:12',
+            'ops.*.path' => 'required|string|max:300',
+            'ops.*.action' => 'nullable|in:replace,write,insert_before,insert_after',
+            'ops.*.search' => 'nullable|string',
+            'ops.*.replace' => 'nullable|string',
+            'ops.*.content' => 'nullable|string',
+        ]);
+
+        try {
+            $run = $this->runs->start([
+                'conversation_id' => $proposal->conversation_id,
+                'kind' => 'manual',
+                'mode' => 'app',
+                'status' => 'running',
+                'prompt' => 'Ajuste manual da proposta #'.$proposal->id,
+                'meta' => ['proposal_id' => $proposal->id],
+            ]);
+
+            $updated = $this->studio->updateFileProposalOps($proposal, $validated['ops'], $run);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => $updated->status === 'pending' ? 'Ajuste manual validado. Revise e aplique.' : 'Ajuste manual salvo, mas ainda há erros.',
+                'proposal' => $this->studio->serializeProposal($updated),
+                'run_id' => $run->id,
+            ]);
+        } catch (Throwable $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+                'proposal' => $this->studio->serializeProposal($proposal->fresh()),
             ], 422);
         }
     }
@@ -401,15 +607,31 @@ class AiStudioController extends Controller
     {
         $this->ensureAdmin($request);
 
+        if ($proposal->kind !== 'files') {
+            return response()->json(['status' => 'error', 'message' => 'Somente propostas de arquivo podem ser corrigidas.'], 422);
+        }
+
         try {
-            $updated = $this->studio->correctFileProposal($proposal);
+            $run = $this->runs->start([
+                'conversation_id' => $proposal->conversation_id,
+                'kind' => 'correction',
+                'mode' => 'app',
+                'status' => 'queued',
+                'prompt' => 'Correção da proposta #'.$proposal->id,
+                'meta' => ['proposal_id' => $proposal->id],
+            ]);
+
+            $this->runs->step($run, 'queue', 'Correção enfileirada', 'Aguardando worker para reparar a proposta #'.$proposal->id.'.', 'pending');
+
+            RunAiStudioCorrection::dispatch($run->id, $proposal->id);
 
             return response()->json([
                 'status' => 'success',
-                'message' => $updated->status === 'pending'
-                    ? 'Proposta corrigida. Revise o diff e aplique.'
-                    : 'A IA tentou corrigir, mas ainda há trechos sem correspondência.',
-                'proposal' => $this->studio->serializeProposal($updated),
+                'queued' => true,
+                'run_id' => $run->id,
+                'message' => 'Correção iniciada. Acompanhe as etapas abaixo.',
+                'proposal' => $this->studio->serializeProposal($proposal->fresh()),
+                'run' => $this->runs->serializeRun($run->fresh(['steps']), false),
             ]);
         } catch (Throwable $e) {
             return response()->json([

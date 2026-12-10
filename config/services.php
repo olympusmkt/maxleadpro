@@ -63,6 +63,11 @@ return [
         'temperature' => (float) env('AI_TEMPERATURE', 0.2),
         'max_tokens' => (int) env('AI_MAX_TOKENS', 8000),
         'php_binary' => env('AI_PHP_BINARY'),
+        'pricing' => [
+            'input_usd_per_million' => (float) env('AI_PRICE_INPUT_USD_PER_M', 0.27),
+            'output_usd_per_million' => (float) env('AI_PRICE_OUTPUT_USD_PER_M', 1.10),
+            'usd_brl' => (float) env('AI_USD_BRL', 5.40),
+        ],
         'keys' => [
             'deepseek' => env('AI_KEY_DEEPSEEK', env('DEEPSEEK_API_KEY')),
             'openrouter' => env('AI_KEY_OPENROUTER', env('OPENROUTER_API_KEY')),

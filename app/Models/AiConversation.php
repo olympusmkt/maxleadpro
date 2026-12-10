@@ -32,6 +32,11 @@ class AiConversation extends Model
         return $this->hasMany(AiEditProposal::class, 'conversation_id')->orderByDesc('id');
     }
 
+    public function runs()
+    {
+        return $this->hasMany(AiRun::class, 'conversation_id')->orderByDesc('id');
+    }
+
     public function page()
     {
         return $this->belongsTo(GeneratedPage::class, 'generated_page_id');

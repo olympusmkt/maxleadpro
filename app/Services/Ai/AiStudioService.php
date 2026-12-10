@@ -7,6 +7,7 @@ use App\Models\AiEditLog;
 use App\Models\AiEditProposal;
 use App\Models\AiMediaJob;
 use App\Models\AiMessage;
+use App\Models\AiRun;
 use App\Models\GeneratedPage;
 use App\Services\SectorLibraryService;
 use App\Services\TemplateGeneratorService;
@@ -32,6 +33,7 @@ class AiStudioService
         protected MediaGenerationService $media,
         protected MediaProfileService $profiles,
         protected MediaKitService $kits,
+        protected AiRunLogger $runs,
     ) {}
 
     public function systemPrompt(): string
@@ -99,6 +101,11 @@ REGRAS GERAIS:
 - Para substituir um bloco grande, prefira "replace" com início e fim exatos do bloco atual, copiados do arquivo fornecido.
 - Nunca invente caminhos. Só edite arquivos listados no mapa do projeto ou fornecidos no contexto.
 - Nunca altere .env, vendor, storage (exceto storage/app/templates), composer.lock, node_modules, public/geradas ou arquivos de build.
+- Para ADICIONAR uma seção grande, prefira criar um partial novo em resources/views/gerador-template/partials/ai-{slug}.blade.php usando action=write e inserir @include('gerador-template.partials.ai-{slug}') no template com insert_before/insert_after. Isso evita quebrar o template existente e preserva os modelos atuais.
+- Para alterações amplas em arquivo pequeno (<120 KB), action=write com o conteúdo completo é permitido. Para arquivos grandes, prefira replace/insert com âncoras AI-SECTION.
+- Ao editar um template nativo, preserve as variáveis Blade, o contrato $copyData/$lead e o maior número possível de variações/modelos existentes. Se a mudança for estrutural, recomende salvar a página como novo modelo em vez de sobrescrever o catálogo.
+- Em diagnósticos de erro, devolva também "diagnosis" (causa raiz objetiva) e "plan" (array de passos verificáveis), além de file_ops. Não invente causa raiz: cite o arquivo, a linha e a evidência do log.
+- Se não houver arquivo suficiente para diagnosticar, peça needs_files com os caminhos exatos antes de propor a correção.
 - Preserve acentuação, indentação, classes CSS e o estilo de código existente.
 - Para imagens por setor use SEMPRE /images/setores/{slug}-hero.jpg, -sobre.jpg, -servicos.jpg ou -cta.jpg.
 - Não use placeholders genéricos do Unsplash quando houver imagem do setor disponível.
@@ -185,12 +192,46 @@ PROMPT;
      * @param  array<int, string>  $filePaths
      * @param  array<int, string>  $skillIds  skills fixadas pelo operador na conversa
      */
-    public function chat(AiConversation $conversation, string $prompt, array $filePaths = [], array $skillIds = [], ?string $modelKey = null, ?string $videoKey = null): array
+    public function chat(AiConversation $conversation, string $prompt, array $filePaths = [], array $skillIds = [], ?string $modelKey = null, ?string $videoKey = null, ?AiRun $run = null): array
     {
         $prompt = trim($prompt);
         if ($prompt === '') {
             throw new RuntimeException('Escreva o que você quer alterar.');
         }
+
+        if (! $run) {
+            $run = $this->runs->start([
+                'conversation_id' => $conversation->id,
+                'generated_page_id' => $conversation->generated_page_id,
+                'kind' => 'chat',
+                'mode' => $conversation->mode,
+                'status' => 'running',
+                'prompt' => $prompt,
+                'meta' => [
+                    'files' => $filePaths,
+                    'skills' => $skillIds,
+                    'model_key' => $modelKey,
+                    'video_key' => $videoKey,
+                ],
+            ]);
+        } else {
+            $run = $this->runs->markRunning($run);
+        }
+
+        $run->update([
+            'conversation_id' => $conversation->id,
+            'generated_page_id' => $conversation->generated_page_id,
+            'mode' => $conversation->mode,
+            'prompt' => $prompt,
+        ]);
+
+        $this->runs->step(
+            $run,
+            'request',
+            'Pedido recebido',
+            'Modo '.$conversation->mode.' · '.count($filePaths).' arquivo(s) de contexto · '.count($skillIds).' skill(s) fixada(s).',
+            'done'
+        );
 
         $context = $conversation->context ?? [];
 
@@ -242,12 +283,34 @@ PROMPT;
             'content' => "PEDIDO DO OPERADOR:\n{$prompt}\n\nCONTEXTO ATUAL:\n{$contextBlock}",
         ];
 
-        $raw = $this->client->complete($messages);
+        $this->runs->step(
+            $run,
+            'context',
+            'Contexto montado',
+            'Página: '.($conversation->page?->lead?->name ?? 'nenhuma').' · arquivos: '.implode(', ', array_slice($filePaths, 0, 8)).' · skills: '.(implode(', ', $conversation->context['skills'] ?? []) ?: 'nenhuma'),
+            'done',
+            [
+                'page_id' => $conversation->generated_page_id,
+                'files' => array_values($filePaths),
+                'skills' => $conversation->context['skills'] ?? [],
+                'context_bytes' => strlen($contextBlock),
+            ]
+        );
+
+        $raw = $this->callAi($messages, $run, 'Consulta principal ao modelo');
         $data = $this->client->decodeJson($raw);
 
         if (! is_array($data)) {
             $data = ['reply' => trim($raw)];
         }
+
+        $this->runs->step(
+            $run,
+            'parse',
+            'Resposta interpretada',
+            'Chaves retornadas: '.(implode(', ', array_keys($data)) ?: 'nenhuma').'.',
+            'done'
+        );
 
         // Segunda rodada quando o modelo pede arquivos e/ou skills adicionais.
         $needed = is_array($data['needs_files'] ?? null) ? $data['needs_files'] : [];
@@ -276,7 +339,15 @@ PROMPT;
                     'content' => $extra.'Agora responda com o JSON final (reply + copy_patch/lead_patch/media_plan/file_ops conforme o pedido).',
                 ];
 
-                $raw = $this->client->complete($messages);
+                $this->runs->step(
+                    $run,
+                    'context',
+                    'Contexto adicional carregado',
+                    'Arquivos solicitados: '.(implode(', ', array_slice($needed, 0, 8)) ?: 'nenhum').' · skills: '.(implode(', ', array_column($requestedSkills, 'id')) ?: 'nenhuma'),
+                    'done'
+                );
+
+                $raw = $this->callAi($messages, $run, 'Segunda rodada com contexto adicional');
                 $decoded = $this->client->decodeJson($raw);
                 $data = is_array($decoded) ? $decoded : ['reply' => trim($raw)];
 
@@ -294,6 +365,23 @@ PROMPT;
         $reply = trim((string) ($data['reply'] ?? ''));
         if ($reply === '') {
             $reply = 'Pedido processado.';
+        }
+
+        $diagnosis = is_string($data['diagnosis'] ?? null) ? trim($data['diagnosis']) : null;
+        $agentPlan = is_array($data['plan'] ?? null) ? array_values(array_filter(array_map(
+            fn ($step) => is_scalar($step) ? (string) $step : (is_array($step) ? json_encode($step, JSON_UNESCAPED_UNICODE) : ''),
+            $data['plan']
+        ))) : [];
+
+        if ($diagnosis !== null || ! empty($agentPlan)) {
+            $this->runs->step(
+                $run,
+                'plan',
+                'Plano do agente',
+                $diagnosis ?: 'Plano retornado pelo modelo.',
+                'done',
+                ['plan' => $agentPlan, 'diagnosis' => $diagnosis]
+            );
         }
 
         $copyProposal = null;
@@ -320,7 +408,7 @@ PROMPT;
         }
 
         if ($conversation->mode === 'page' && is_array($copyPatch) && ! empty($copyPatch)) {
-            $result = $this->createCopyProposal($conversation, $userMessage, $copyPatch);
+            $result = $this->createCopyProposal($conversation, $userMessage, $copyPatch, $run);
             $copyProposal = $result['proposal'];
             $applied = $result['applied'] || $applied;
             $changes = array_merge($changes, $result['changes']);
@@ -330,7 +418,7 @@ PROMPT;
         // Dados que o sniffer não conseguiu extrair: o operador responde no
         // chat e a IA devolve lead_patch, aplicado na hora e reversível.
         if ($conversation->mode === 'page' && is_array($leadPatch) && ! empty($leadPatch)) {
-            $result = $this->createLeadProposal($conversation, $userMessage, $leadPatch);
+            $result = $this->createLeadProposal($conversation, $userMessage, $leadPatch, $run);
             $leadProposal = $result['proposal'];
             $applied = $result['applied'] || $applied;
             $changes = array_merge($changes, $result['changes']);
@@ -339,13 +427,13 @@ PROMPT;
 
         // Plano de mídia: fica pendente até o operador clicar em "Gerar mídia".
         if ($conversation->mode === 'page' && is_array($mediaPlan) && ! empty($mediaPlan)) {
-            $mediaProposal = $this->createMediaProposal($conversation, $userMessage, $mediaPlan);
+            $mediaProposal = $this->createMediaProposal($conversation, $userMessage, $mediaPlan, $run);
         }
 
         // file_ops podem vir no modo código ou junto de um copy_patch no modo
         // página (ex.: “mude o texto e adicione uma seção no template”).
         if (is_array($fileOps) && ! empty($fileOps)) {
-            $fileProposal = $this->createFileProposal($conversation, $userMessage, $fileOps, $reply);
+            $fileProposal = $this->createFileProposal($conversation, $userMessage, $fileOps, $reply, $run);
         }
 
         $proposals = array_values(array_filter([$copyProposal, $leadProposal, $mediaProposal, $fileProposal]));
@@ -356,10 +444,15 @@ PROMPT;
             'role' => 'assistant',
             'content' => $reply,
             'meta' => [
+                'run_id' => $run->id,
                 'proposal_id' => $primaryProposal?->id,
                 'proposal_ids' => array_map(fn ($proposal) => $proposal->id, $proposals),
                 'applied' => $applied,
                 'skills' => $conversation->context['skills'] ?? [],
+                'diagnosis' => $diagnosis,
+                'plan' => $agentPlan,
+                'tokens_total' => (int) $run->tokens_total,
+                'cost_brl' => (float) $run->cost_brl,
             ],
         ]);
 
@@ -368,7 +461,7 @@ PROMPT;
         }
         $conversation->save();
 
-        return [
+        $result = [
             'reply' => $reply,
             'proposal' => $primaryProposal ? $this->serializeProposal($primaryProposal) : null,
             'proposals' => array_map(fn ($proposal) => $this->serializeProposal($proposal), $proposals),
@@ -378,7 +471,40 @@ PROMPT;
             'skills' => $conversation->context['skills'] ?? [],
             'gaps' => $conversation->page ? $this->gaps->report($conversation->page->fresh()) : null,
             'message' => $this->serializeMessage($assistant),
+            'diagnosis' => $diagnosis,
+            'plan' => $agentPlan,
         ];
+
+        $this->runs->complete($run, $result, $reply);
+
+        $result['run'] = $this->runs->serializeRun($run->fresh(['steps']));
+
+        return $result;
+    }
+
+    /**
+     * Executa uma chamada ao provedor registrando tokens, tempo e custo.
+     *
+     * @param  array<int, array{role:string, content:string}>  $messages
+     */
+    protected function callAi(array $messages, ?AiRun $run, string $label): string
+    {
+        $start = microtime(true);
+        $raw = $this->client->complete($messages);
+        $duration = (int) round((microtime(true) - $start) * 1000);
+
+        if ($run) {
+            $this->runs->addAiUsage(
+                $run,
+                $this->client->lastUsage(),
+                $this->client->lastProvider(),
+                $this->client->lastModel(),
+                $label,
+                $duration
+            );
+        }
+
+        return $raw;
     }
 
     protected function buildContext(AiConversation $conversation, array $filePaths): string
@@ -595,7 +721,7 @@ PROMPT;
     /**
      * Cria (e já aplica) uma proposta de conteúdo para a página.
      */
-    protected function createCopyProposal(AiConversation $conversation, AiMessage $userMessage, array $patch): array
+    protected function createCopyProposal(AiConversation $conversation, AiMessage $userMessage, array $patch, ?AiRun $run = null): array
     {
         $page = $conversation->page;
         if (! $page) {
@@ -665,6 +791,10 @@ PROMPT;
         }
 
         if (empty($clean)) {
+            if ($run) {
+                $this->runs->step($run, 'proposal', 'Conteúdo sem alterações', 'A IA não encontrou diferença real no copy da página.', 'done');
+            }
+
             return [
                 'proposal' => null,
                 'applied' => false,
@@ -701,6 +831,7 @@ PROMPT;
         $proposal = AiEditProposal::create([
             'conversation_id' => $conversation->id,
             'message_id' => $userMessage->id,
+            'run_id' => $run?->id,
             'kind' => 'copy',
             'status' => 'pending',
             'summary' => count($clean).' variável(is) da página atualizada(s) pela IA.',
@@ -727,6 +858,16 @@ PROMPT;
             throw new RuntimeException('Não foi possível salvar as alterações na página: '.$e->getMessage());
         }
 
+        if ($run) {
+            $this->runs->step(
+                $run,
+                'proposal',
+                'Conteúdo aplicado na página',
+                count($changes).' variável(is) alterada(s): '.implode(', ', array_slice(array_column($changes, 'key'), 0, 12)),
+                'done'
+            );
+        }
+
         return [
             'proposal' => $proposal->fresh(),
             'applied' => true,
@@ -739,7 +880,7 @@ PROMPT;
      * Aplica dados do lead informados pelo operador (respostas ao sniffer).
      * Mesma semântica do copy_patch: aplica na hora e pode ser desfeito.
      */
-    protected function createLeadProposal(AiConversation $conversation, AiMessage $userMessage, array $patch): array
+    protected function createLeadProposal(AiConversation $conversation, AiMessage $userMessage, array $patch, ?AiRun $run = null): array
     {
         $page = $conversation->page;
         if (! $page) {
@@ -750,6 +891,10 @@ PROMPT;
         $changes = $result['changes'];
 
         if (empty($changes)) {
+            if ($run) {
+                $this->runs->step($run, 'proposal', 'Dados do lead sem alterações', 'Nenhum dado novo válido foi identificado.', 'done');
+            }
+
             return [
                 'proposal' => null,
                 'applied' => false,
@@ -772,6 +917,7 @@ PROMPT;
             $proposal = AiEditProposal::create([
                 'conversation_id' => $conversation->id,
                 'message_id' => $userMessage->id,
+                'run_id' => $run?->id,
                 'kind' => 'lead',
                 'status' => 'applied',
                 'summary' => count($changes).' dado(s) do lead/página completado(s).',
@@ -788,6 +934,16 @@ PROMPT;
             throw new RuntimeException('Não foi possível salvar os dados do lead: '.$e->getMessage());
         }
 
+        if ($run) {
+            $this->runs->step(
+                $run,
+                'proposal',
+                'Dados do lead aplicados',
+                count($changes).' dado(s) atualizado(s): '.implode(', ', array_slice(array_column($changes, 'key'), 0, 12)),
+                'done'
+            );
+        }
+
         return [
             'proposal' => $proposal,
             'applied' => true,
@@ -800,7 +956,7 @@ PROMPT;
      * Cria a proposta de mídia (imagens/vídeos) pendente de aprovação.
      * Nada é gerado/cobrado até o operador clicar em "Gerar mídia".
      */
-    protected function createMediaProposal(AiConversation $conversation, AiMessage $userMessage, array $plan): ?AiEditProposal
+    protected function createMediaProposal(AiConversation $conversation, AiMessage $userMessage, array $plan, ?AiRun $run = null): ?AiEditProposal
     {
         $page = $conversation->page;
         if (! $page) {
@@ -900,9 +1056,10 @@ PROMPT;
             $lines[] = "   prompt: {$item['prompt']}";
         }
 
-        return AiEditProposal::create([
+        $proposal = AiEditProposal::create([
             'conversation_id' => $conversation->id,
             'message_id' => $userMessage->id,
+            'run_id' => $run?->id,
             'kind' => 'media',
             'status' => 'pending',
             'summary' => count($items).' mídia(s) · perfil '.$estimate['profile_label'].' · R$ '.number_format($estimate['total_brl'], 2, ',', '.'),
@@ -920,6 +1077,19 @@ PROMPT;
             ],
             'diff' => implode("\n", $lines),
         ]);
+
+        if ($run) {
+            $this->runs->step(
+                $run,
+                'proposal',
+                'Plano de mídia criado',
+                count($items).' item(ns) · estimativa R$ '.number_format((float) $estimate['total_brl'], 2, ',', '.').' · aguardando aprovação.',
+                'done',
+                ['items' => count($items), 'estimate_brl' => $estimate['total_brl'] ?? 0]
+            );
+        }
+
+        return $proposal;
     }
 
     /**
@@ -1236,7 +1406,7 @@ PROMPT;
         ];
     }
 
-    protected function createFileProposal(AiConversation $conversation, AiMessage $userMessage, array $ops, string $reply): AiEditProposal
+    protected function createFileProposal(AiConversation $conversation, AiMessage $userMessage, array $ops, string $reply, ?AiRun $run = null): AiEditProposal
     {
         $normalized = $this->normalizeFileOps($ops);
 
@@ -1244,17 +1414,30 @@ PROMPT;
             throw new RuntimeException('A IA não retornou nenhuma edição de arquivo válida.');
         }
 
+        $this->runs->step(
+            $run,
+            'validation',
+            'Validando operações de arquivo',
+            count($normalized).' operação(ões) em '.implode(', ', array_slice(array_column($normalized, 'path'), 0, 12)).'.',
+            'running'
+        );
+
         $preview = $this->files->preview($normalized);
         $autoCorrected = false;
+        $correctionAttempts = [];
 
-        // Se a primeira tentativa não casou os trechos, tenta uma correção
-        // automática com o conteúdo real dos arquivos e os erros retornados.
         if ($this->previewHasErrors($preview)) {
-            $corrected = $this->attemptCorrection((string) $userMessage->content, $normalized, $preview);
+            $corrected = $this->attemptCorrection((string) $userMessage->content, $normalized, $preview, $run, 1);
             if (! empty($corrected)) {
                 $normalized = $corrected;
                 $preview = $this->files->preview($normalized);
                 $autoCorrected = true;
+                $correctionAttempts[] = [
+                    'attempt' => 1,
+                    'result' => $this->previewHasErrors($preview) ? 'partial' : 'fixed',
+                ];
+            } else {
+                $correctionAttempts[] = ['attempt' => 1, 'result' => 'no_ops'];
             }
         }
 
@@ -1277,9 +1460,12 @@ PROMPT;
             $summary = '[Precisa de correção] '.$summary;
         }
 
-        return AiEditProposal::create([
+        $failed = array_values(array_filter($preview, fn ($item) => ! $item['ok']));
+
+        $proposal = AiEditProposal::create([
             'conversation_id' => $conversation->id,
             'message_id' => $userMessage->id,
+            'run_id' => $run?->id,
             'kind' => 'files',
             'status' => $hasErrors ? 'invalid' : 'pending',
             'summary' => $summary,
@@ -1287,9 +1473,28 @@ PROMPT;
                 'ops' => $normalized,
                 'preview' => $preview,
                 'auto_corrected' => $autoCorrected,
+                'correction' => [
+                    'attempts' => $correctionAttempts,
+                    'failed_paths' => array_values(array_unique(array_column($failed, 'path'))),
+                    'errors' => array_values(array_filter(array_column($failed, 'error'))),
+                ],
+                'manual' => $this->manualHints($normalized, $preview),
             ],
             'diff' => trim($diff),
         ]);
+
+        $this->runs->step(
+            $run,
+            'proposal',
+            $hasErrors ? 'Proposta precisa de correção' : 'Proposta de arquivos pronta',
+            $hasErrors
+                ? count($failed).' operação(ões) com erro. Use "Corrigir com IA" ou ajuste manualmente.'
+                : count($preview).' arquivo(s) validado(s) e prontos para revisão.',
+            $hasErrors ? 'warning' : 'done',
+            ['proposal_id' => $proposal->id, 'auto_corrected' => $autoCorrected]
+        );
+
+        return $proposal;
     }
 
     /**
@@ -1313,8 +1518,8 @@ PROMPT;
                 'path' => (string) $op['path'],
                 'action' => $action,
                 'search' => (string) ($op['search'] ?? ''),
-                'replace' => (string) ($op['replace'] ?? ''),
-                'content' => (string) ($op['content'] ?? ''),
+                'replace' => (string) ($op['replace'] ?? $op['content'] ?? ''),
+                'content' => (string) ($op['content'] ?? $op['replace'] ?? ''),
                 'reason' => (string) ($op['reason'] ?? ''),
             ];
         }
@@ -1337,14 +1542,14 @@ PROMPT;
     }
 
     /**
-     * Pede à IA uma segunda versão das operações, agora com o conteúdo real
-     * dos arquivos e os erros da primeira tentativa.
+     * Pede à IA uma nova versão das operações, com conteúdo real, âncoras e
+     * erros. Faz até 3 tentativas e registra cada etapa no run.
      *
      * @param  array<int, array<string, mixed>>  $ops
      * @param  array<int, array{path:string,action:string,ok:bool,error:?string,diff:string}>  $preview
      * @return array<int, array<string, mixed>>|null
      */
-    protected function attemptCorrection(string $prompt, array $ops, array $preview): ?array
+    protected function attemptCorrection(string $prompt, array $ops, array $preview, ?AiRun $run = null, int $attempt = 1): ?array
     {
         $failedPaths = [];
         $errors = [];
@@ -1357,22 +1562,32 @@ PROMPT;
 
         $failedPaths = array_values(array_unique($failedPaths));
         $fileBlocks = [];
+        $anchors = [];
         $used = 0;
         foreach ($failedPaths as $path) {
-            $content = $this->files->read($path, 60_000);
+            $content = $this->files->read($path, 70_000);
             if ($content === null) {
                 continue;
             }
             $size = strlen($content);
-            if ($used + $size > 140_000) {
+            if ($used + $size > 170_000) {
                 break;
             }
             $used += $size;
-            $fileBlocks[] = "### {$path}\n```\n{$content}\n```";
+            $fileBlocks[] = "### {$path} (".substr_count($content, "\n")." linhas)\n```\n{$content}\n```";
+            if (preg_match_all('/<!--\s*AI-SECTION:([A-Za-z0-9_-]+):start\s*-->/i', $content, $matches)) {
+                $anchors[$path] = array_values(array_unique($matches[1]));
+            }
         }
 
         if (empty($fileBlocks)) {
+            $this->runs->step($run, 'correction', "Correção automática #{$attempt}", 'Não foi possível ler os arquivos com erro.', 'failed');
             return null;
+        }
+
+        $anchorBlock = '';
+        foreach ($anchors as $path => $names) {
+            $anchorBlock .= "- {$path}: ".implode(', ', $names)."\n";
         }
 
         $message = "O operador pediu:\n{$prompt}\n\n"
@@ -1382,22 +1597,66 @@ PROMPT;
                 fn ($op) => in_array($op['path'] ?? '', $failedPaths, true)
             )), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)."\n\n"
             ."CONTEÚDO ATUAL DOS ARQUIVOS:\n\n".implode("\n\n", $fileBlocks)."\n\n"
-            ."Corrija e devolva SOMENTE JSON com file_ops completos.\n"
-            .'Use action=replace com search copiado LITERALMENTE do conteúdo acima, ou action=insert_before/insert_after usando uma âncora <!-- AI-SECTION:nome:start --> existente.';
+            ."ÂNCORAS AI-SECTION DISPONÍVEIS:\n".($anchorBlock ?: '(nenhuma)'."\n")."\n"
+            ."ESTRATÉGIAS OBRIGATÓRIAS:\n"
+            ."1. Para mudanças pequenas, use action=replace com search copiado LITERALMENTE do conteúdo acima.\n"
+            ."2. Se o trecho não casar, use action=insert_before/insert_after com uma âncora AI-SECTION existente.\n"
+            ."3. Para seções novas grandes, crie um partial novo em resources/views/gerador-template/partials/ai-{slug}.blade.php com action=write e insira @include('gerador-template.partials.ai-{slug}') no template com insert_before/insert_after.\n"
+            ."4. Se o arquivo for pequeno (<120 KB) e a mudança for ampla, use action=write com o conteúdo completo.\n"
+            ."5. Nunca invente caminhos, nunca altere .env/vendor/storage/public/geradas.\n"
+            ."Retorne SOMENTE JSON com reply, diagnosis (causa raiz do erro), plan (array de passos) e file_ops completos.\n";
+
+        $this->runs->step(
+            $run,
+            'correction',
+            "Correção automática #{$attempt}",
+            count($failedPaths).' arquivo(s) com erro · '.count($anchorBlock ? explode("\n", trim($anchorBlock)) : []).' grupo(s) de âncoras · tentando reparar.',
+            'running'
+        );
 
         try {
-            $raw = $this->client->complete([
+            $raw = $this->callAi([
                 ['role' => 'system', 'content' => $this->systemPrompt()],
                 ['role' => 'user', 'content' => $message],
-            ]);
+            ], $run, "Correção automática #{$attempt}");
             $data = $this->client->decodeJson($raw);
         } catch (\Throwable $e) {
+            $this->runs->step($run, 'correction', "Correção automática #{$attempt} falhou", mb_substr($e->getMessage(), 0, 800), 'failed');
             return null;
         }
 
         $corrected = $data['file_ops'] ?? null;
+        if (! is_array($corrected) || empty($corrected)) {
+            $this->runs->step($run, 'correction', "Correção automática #{$attempt} sem operações", 'O modelo não retornou file_ops utilizáveis.', 'failed');
+            return null;
+        }
 
-        return is_array($corrected) ? $this->normalizeFileOps($corrected) : null;
+        $normalized = $this->normalizeFileOps($corrected);
+        $newPreview = $this->files->preview($normalized);
+        $remaining = count(array_filter($newPreview, fn ($item) => ! $item['ok']));
+
+        $this->runs->step(
+            $run,
+            'correction',
+            "Correção automática #{$attempt} concluída",
+            $remaining === 0 ? 'Todos os trechos passaram na validação.' : "Ainda restam {$remaining} operação(ões) com erro.",
+            $remaining === 0 ? 'done' : 'warning',
+            [
+                'remaining_errors' => $remaining,
+                'diagnosis' => is_string($data['diagnosis'] ?? null) ? $data['diagnosis'] : null,
+                'plan' => is_array($data['plan'] ?? null) ? $data['plan'] : [],
+            ]
+        );
+
+        if ($remaining === 0) {
+            return $normalized;
+        }
+
+        if ($attempt < 3) {
+            return $this->attemptCorrection($prompt, $normalized, $newPreview, $run, $attempt + 1);
+        }
+
+        return $normalized;
     }
 
     public function applyFileProposal(AiEditProposal $proposal): array
@@ -1439,19 +1698,40 @@ PROMPT;
             'error' => null,
         ]);
 
+        $this->logProposalRun(
+            $proposal,
+            'apply',
+            'Alteração aplicada no projeto',
+            count($result['files']).' arquivo(s) atualizado(s) · backup em '.$result['backup_dir'],
+            'done'
+        );
+
         return $result;
     }
 
     public function rejectProposal(AiEditProposal $proposal): void
     {
         $proposal->update(['status' => 'rejected']);
+        $this->logProposalRun($proposal, 'reject', 'Proposta descartada', 'O operador descartou esta proposta.', 'warning');
+    }
+
+    protected function logProposalRun(AiEditProposal $proposal, string $phase, string $title, string $detail, string $status = 'done'): void
+    {
+        if (! $proposal->run_id) {
+            return;
+        }
+
+        $run = AiRun::find($proposal->run_id);
+        if ($run) {
+            $this->runs->step($run, $phase, $title, $detail, $status);
+        }
     }
 
     /**
      * Corrige uma proposta de arquivo inválida usando o conteúdo real do
      * arquivo e o erro da tentativa anterior.
      */
-    public function correctFileProposal(AiEditProposal $proposal): AiEditProposal
+    public function correctFileProposal(AiEditProposal $proposal, ?AiRun $run = null): AiEditProposal
     {
         if ($proposal->kind !== 'files') {
             throw new RuntimeException('Somente propostas de arquivo podem ser corrigidas.');
@@ -1460,11 +1740,29 @@ PROMPT;
             throw new RuntimeException('Esta proposta já foi aplicada.');
         }
 
+        if (! $run) {
+            $run = $this->runs->start([
+                'conversation_id' => $proposal->conversation_id,
+                'kind' => 'correction',
+                'mode' => 'app',
+                'status' => 'running',
+                'prompt' => 'Correção de proposta #'.$proposal->id,
+                'meta' => ['proposal_id' => $proposal->id],
+            ]);
+        } else {
+            $run = $this->runs->markRunning($run);
+            $run->update(['kind' => 'correction', 'mode' => 'app']);
+        }
+
+        $this->runs->step($run, 'request', 'Correção solicitada', 'Proposta #'.$proposal->id.' · status '.$proposal->status.'.', 'done');
+
         $ops = $proposal->payload['ops'] ?? [];
         $preview = $this->files->preview($ops);
 
         if (! $this->previewHasErrors($preview)) {
             $proposal->update(['status' => 'pending', 'error' => null]);
+            $this->runs->step($run, 'validation', 'Proposta já estava válida', 'Nenhuma correção necessária; status alterado para pendente.', 'done');
+            $this->runs->complete($run, ['reply' => 'Proposta já estava válida.', 'proposal' => $this->serializeProposal($proposal->fresh())], 'Proposta já estava válida.');
 
             return $proposal->fresh();
         }
@@ -1472,9 +1770,10 @@ PROMPT;
         $message = $proposal->message_id ? AiMessage::find($proposal->message_id) : null;
         $prompt = (string) ($message?->content ?: 'Corrija a edição de template pendente.');
 
-        $corrected = $this->attemptCorrection($prompt, $ops, $preview);
+        $corrected = $this->attemptCorrection($prompt, $ops, $preview, $run, 1);
         if (empty($corrected)) {
-            throw new RuntimeException('A IA não conseguiu corrigir automaticamente. Reenvie o pedido com mais detalhes ou selecione o trecho manualmente.');
+            $this->runs->fail($run, 'A IA não conseguiu corrigir automaticamente. Reenvie o pedido com mais detalhes ou ajuste manualmente.');
+            throw new RuntimeException('A IA não conseguiu corrigir automaticamente. Reenvie o pedido com mais detalhes ou ajuste manualmente.');
         }
 
         $newPreview = $this->files->preview($corrected);
@@ -1490,16 +1789,126 @@ PROMPT;
         $payload['ops'] = $corrected;
         $payload['preview'] = $newPreview;
         $payload['auto_corrected'] = true;
+        $payload['correction'] = array_merge($payload['correction'] ?? [], [
+            'last_run_id' => $run->id,
+            'last_status' => $hasErrors ? 'invalid' : 'pending',
+        ]);
 
         $summary = preg_replace('/^\[(Correção automática|Precisa de correção)\]\s*/u', '', (string) $proposal->summary) ?: 'Edição de código corrigida pela IA.';
 
         $proposal->update([
+            'run_id' => $run->id,
             'status' => $hasErrors ? 'invalid' : 'pending',
             'payload' => $payload,
             'diff' => trim($diff),
             'summary' => ($hasErrors ? '[Precisa de correção] ' : '[Correção automática] ').Str::limit($summary, 200),
             'error' => null,
         ]);
+
+        $result = [
+            'reply' => $hasErrors ? 'A correção foi aplicada, mas ainda há trechos sem correspondência.' : 'Proposta corrigida e pronta para revisão.',
+            'proposal' => $this->serializeProposal($proposal->fresh()),
+        ];
+        $this->runs->complete($run, $result, $result['reply']);
+
+        return $proposal->fresh();
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $ops
+     * @param  array<int, array{path:string,action:string,ok:bool,error:?string,diff:string}>  $preview
+     * @return array<int, array<string, mixed>>
+     */
+    protected function manualHints(array $ops, array $preview): array
+    {
+        $errorsByPath = [];
+        foreach ($preview as $item) {
+            if (! $item['ok']) {
+                $errorsByPath[$item['path']] = $item['error'];
+            }
+        }
+
+        $hints = [];
+        foreach ($ops as $op) {
+            $path = (string) ($op['path'] ?? '');
+            if (! isset($errorsByPath[$path])) {
+                continue;
+            }
+            $content = $this->files->read($path, 8_000);
+            $hints[] = [
+                'path' => $path,
+                'action' => $op['action'] ?? 'replace',
+                'error' => $errorsByPath[$path],
+                'search' => Str::limit((string) ($op['search'] ?? ''), 1200, '…'),
+                'replace' => Str::limit((string) ($op['replace'] ?? $op['content'] ?? ''), 1200, '…'),
+                'snippet' => $content ? Str::limit($content, 4000, '…') : null,
+            ];
+        }
+
+        return $hints;
+    }
+
+    /**
+     * Atualiza as operações de uma proposta de arquivo manualmente e valida
+     * novamente. Serve como fallback quando a correção automática não fecha.
+     */
+    public function updateFileProposalOps(AiEditProposal $proposal, array $ops, ?AiRun $run = null): AiEditProposal
+    {
+        if ($proposal->kind !== 'files') {
+            throw new RuntimeException('Somente propostas de arquivo podem ser ajustadas manualmente.');
+        }
+        if ($proposal->status === 'applied') {
+            throw new RuntimeException('Esta proposta já foi aplicada.');
+        }
+
+        $normalized = $this->normalizeFileOps($ops);
+        if (empty($normalized)) {
+            throw new RuntimeException('Nenhuma operação válida foi enviada.');
+        }
+
+        $preview = $this->files->preview($normalized);
+        $hasErrors = $this->previewHasErrors($preview);
+
+        $diff = '';
+        foreach ($preview as $item) {
+            $diff .= "### {$item['path']} ({$item['action']})\n";
+            $diff .= $item['error'] ? "ERRO: {$item['error']}\n\n" : $item['diff']."\n\n";
+        }
+
+        $payload = $proposal->payload ?? [];
+        $payload['ops'] = $normalized;
+        $payload['preview'] = $preview;
+        $payload['manual'] = $this->manualHints($normalized, $preview);
+        $payload['correction'] = array_merge($payload['correction'] ?? [], [
+            'manual' => true,
+            'last_run_id' => $run?->id,
+            'last_status' => $hasErrors ? 'invalid' : 'pending',
+        ]);
+
+        $summary = preg_replace('/^\[(Correção automática|Precisa de correção)\]\s*/u', '', (string) $proposal->summary) ?: 'Edição de código ajustada manualmente.';
+
+        $proposal->update([
+            'status' => $hasErrors ? 'invalid' : 'pending',
+            'payload' => $payload,
+            'diff' => trim($diff),
+            'summary' => ($hasErrors ? '[Precisa de correção] ' : '[Ajuste manual] ').Str::limit($summary, 200),
+            'error' => $hasErrors ? 'O ajuste manual ainda contém trechos sem correspondência.' : null,
+        ]);
+
+        if ($run) {
+            $this->runs->step(
+                $run,
+                'manual',
+                $hasErrors ? 'Ajuste manual ainda inválido' : 'Ajuste manual validado',
+                $hasErrors ? 'Algumas operações ainda não casam com o arquivo.' : 'Todas as operações passaram na validação.',
+                $hasErrors ? 'warning' : 'done',
+                ['proposal_id' => $proposal->id]
+            );
+            $this->runs->complete($run, [
+                'reply' => $hasErrors ? 'Ajuste manual salvo, mas ainda há erros de correspondência.' : 'Ajuste manual validado e pronto para aplicar.',
+                'proposal' => $this->serializeProposal($proposal->fresh()),
+            ], $hasErrors ? 'Ajuste manual com pendências.' : 'Ajuste manual validado.');
+        }
 
         return $proposal->fresh();
     }
@@ -1547,6 +1956,7 @@ PROMPT;
             // A mídia gerada permanece na biblioteca; o vínculo com a página
             // é manual e pode ser refeito escolhendo outra imagem/vídeo.
             $proposal->update(['status' => 'reverted', 'applied_at' => null]);
+            $this->logProposalRun($proposal, 'undo', 'Vínculo de mídia desfeito', 'A mídia permanece na biblioteca e pode ser reutilizada.', 'warning');
 
             return;
         } else {
@@ -1559,6 +1969,7 @@ PROMPT;
         }
 
         $proposal->update(['status' => 'reverted', 'applied_at' => null]);
+        $this->logProposalRun($proposal, 'undo', 'Alteração desfeita', 'O estado anterior foi restaurado a partir do backup.', 'warning');
     }
 
     public function serializeProposal(AiEditProposal $proposal): array
@@ -1580,11 +1991,17 @@ PROMPT;
 
         return [
             'id' => $proposal->id,
+            'run_id' => $proposal->run_id,
             'kind' => $proposal->kind,
             'status' => $proposal->status,
             'summary' => $proposal->summary,
             'diff' => $proposal->diff,
             'error' => $proposal->error,
+            'auto_corrected' => (bool) ($payload['auto_corrected'] ?? false),
+            'correction' => $payload['correction'] ?? [],
+            'manual' => $payload['manual'] ?? [],
+            'diagnosis' => $payload['diagnosis'] ?? null,
+            'plan' => $payload['plan'] ?? [],
             'applied_at' => $proposal->applied_at?->toIso8601String(),
             'page_id' => $payload['page_id'] ?? null,
             'changes' => $payload['changes'] ?? [],
