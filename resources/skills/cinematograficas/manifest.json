@@ -539,6 +539,31 @@
             ],
             "can_generate_media": true,
             "notes": "O reencode all-keyframes depende de ffmpeg e é caro em tamanho. Use apenas quando o operador pedir e o orçamento permitir."
+        },
+        {
+            "id": "gsap-animacoes",
+            "name": "Animações GSAP",
+            "category": "implementacao",
+            "group": "Sites cinematográficos completos",
+            "origin": "GSAP 3 + ScrollTrigger",
+            "description": "Coreografia avançada de scroll e movimento com GSAP 3 + ScrollTrigger (pin, scrub horizontal, reveals escalonados e trilhas SVG) respeitando prefers-reduced-motion.",
+            "capabilities": [
+                "animacao",
+                "layout",
+                "direcao"
+            ],
+            "tags": [
+                "gsap",
+                "scrolltrigger",
+                "pin",
+                "horizontal scroll",
+                "motion",
+                "coreografia"
+            ],
+            "when_to_use": "Quando o projeto pede coreografia precisa de scroll com seções pinadas, trilhas horizontais e micro-animações cinematográficas.",
+            "entry": "gsap-animacoes/SKILL.md",
+            "references": [],
+            "can_generate_media": false
         }
     ],
     "data_formats": {

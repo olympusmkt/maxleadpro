@@ -1,0 +1,11 @@
+{
+  "entries": [
+    {
+      "path": "resources/skills/cinematograficas",
+      "exclude": ["externa"]
+    },
+    {
+      "path": "resources/skills/cinematograficas/externa"
+    }
+  ]
+}

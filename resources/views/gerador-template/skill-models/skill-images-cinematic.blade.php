@@ -1,350 +1,125 @@
-{{-- Skill model: Imagens · Cinematic Still | skill: site-imagens | base: template-cinematic | style: cinematic --}}
+{{-- Skill model: Imagens · Cinematic Still | skill: site-imagens | architecture: curated-editorial-stills --}}
 @php
     $c = $copyData ?? $copy ?? [];
-    $brand = $c['NOME_EMPRESA'] ?? ($lead?->name ?? 'Sua Empresa');
-    $niche = $c['NICHO_EMPRESA'] ?? ($lead?->niche ?? 'Serviços Especializados');
-    $primary = $c['PRIMARY_COLOR'] ?? '#C8A46A';
-    $accentText = $c['PRIMARY_CONTRAST'] ?? '#0B0A09';
-
-    $heroImage = $c['MEDIA_HERO_IMAGE'] ?? $c['HERO_IMAGE'] ?? '/images/setores/generico-hero.jpg';
-    $aboutImage = $c['MEDIA_ABOUT_IMAGE'] ?? $c['ABOUT_IMAGE'] ?? $heroImage;
-    $servicesImage = $c['MEDIA_SERVICES_IMAGE'] ?? $c['SERVICES_IMAGE'] ?? $heroImage;
-    $contactImage = $c['MEDIA_CTA_IMAGE'] ?? $c['CTA_IMAGE'] ?? ($c['GALLERY_IMAGES'][0] ?? $heroImage);
-    $logo = $c['LOGO_URL'] ?? null;
-
-    $frames = $c['MEDIA_HERO_FRAMES'] ?? null;
-    if (is_string($frames)) {
-        $frames = json_decode($frames, true) ?: null;
-    }
-    if (! is_array($frames) || empty($frames['total'])) {
-        $frames = null;
-    }
-    $poster = $c['MEDIA_HERO_POSTER'] ?? ($frames['poster'] ?? $heroImage);
-
-    $phoneDigits = preg_replace('/\D/', '', (string) ($c['TELEFONE'] ?? $lead?->phone ?? ''));
-    $whatsappNumber = $phoneDigits;
-    $whatsappUrl = $phoneDigits !== '' ? 'https://wa.me/'.$phoneDigits : '#contato';
-    $email = trim((string) ($c['EMAIL'] ?? $lead?->email ?? ''));
-    $formEmail = filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null;
-    $address = $c['ENDERECO'] ?? $lead?->address ?? '';
-
-    $title = $c['HERO_TITULO'] ?? ('Conheça a '.$brand);
-    $intro = $c['HERO_PARAGRAFO'] ?? ('Atendimento em '.$niche.' com cuidado em cada detalhe.');
-    $momento2 = $c['HERO_SUBTITULO'] ?? ($c['HERO_BADGE_TITULO'] ?? $niche);
-    $momento3 = $c['CTA_FINAL_TITULO'] ?? 'Vamos conversar sobre o seu projeto.';
-    $cta = $c['HERO_BTN_1'] ?? 'Solicitar atendimento';
-
-    $sobreTitulo = $c['SOBRE_TITULO'] ?? ('Sobre a '.$brand);
-    $sobreTexto = $c['SOBRE_PARAGRAFO'] ?? $intro;
-
-    $servicosTitulo = $c['SERVICOS_TITULO'] ?? ('O que fazemos em '.$niche);
-    $servicos = [];
-    for ($i = 1; $i <= 3; $i++) {
-        $servicos[] = [
-            'titulo' => $c["SERVICO_CARD_{$i}_TITULO"] ?? ($i === 1 ? $niche : 'Atendimento '.$brand),
-            'texto' => $c["SERVICO_CARD_{$i}_TEXTO"] ?? 'Atendimento próximo, com escuta e soluções sob medida para o seu caso.',
-        ];
-    }
-
-    $processo = [];
-    for ($i = 1; $i <= 4; $i++) {
-        $titulo = trim((string) ($c["PROCESSO_PASSO_{$i}_TITULO"] ?? ''));
-        $texto = trim((string) ($c["PROCESSO_PASSO_{$i}_TEXTO"] ?? ''));
-        if ($titulo !== '') {
-            $processo[] = ['titulo' => $titulo, 'texto' => $texto];
-        }
-    }
-    if (empty($processo)) {
-        $processo = [
-            ['titulo' => 'Conversa inicial', 'texto' => 'Entendemos o seu momento e o que você precisa resolver.'],
-            ['titulo' => 'Diagnóstico e proposta', 'texto' => 'Apresentamos o caminho mais adequado, com clareza e sem promessas vazias.'],
-            ['titulo' => 'Execução e acompanhamento', 'texto' => 'Acompanhamos cada etapa até a entrega, com contato próximo.'],
-        ];
-    }
-
-    $contatoTitulo = $c['CTA_FINAL_TITULO'] ?? 'Vamos conversar';
-    $contatoTexto = $c['CTA_FINAL_SUBTITULO'] ?? 'Conte o que você precisa. Respondemos pelo WhatsApp ou e-mail.';
-
-    $registro = trim((string) ($c['REGISTRO_PROFISSIONAL'] ?? ''));
-    if (in_array(mb_strtolower($registro), ['', 'atendimento certificado'], true)) {
-        $registro = '';
-    }
-
-    $faqTitulo = $c['FAQ_TITULO'] ?? 'Perguntas Frequentes';
-    $faq = [];
-    for ($i = 1; $i <= 4; $i++) {
-        $pergunta = trim((string) ($c["FAQ_{$i}_PERGUNTA"] ?? ''));
-        $resposta = trim((string) ($c["FAQ_{$i}_RESPOSTA"] ?? ''));
-        if ($pergunta !== '' && $resposta !== '') {
-            $faq[] = ['pergunta' => $pergunta, 'resposta' => $resposta];
-        }
-    }
-
-    $metaDescription = $c['META_DESCRIPTION'] ?? $intro;
-    $year = date('Y');
-    $assetVersion = fn (string $path) => is_file(public_path($path)) ? filemtime(public_path($path)) : '1';
-
-    $siteConfig = [
-        'nome' => $brand,
-        'whatsapp' => [
-            'numero' => $whatsappNumber,
-            'mensagem' => 'Olá! Vim pelo site da '.$brand.' e gostaria de solicitar um atendimento.',
-        ],
-        'contato' => [
-            'email' => $formEmail ?? '',
-            'web3formsChave' => '',
-            'assunto' => 'Novo contato pelo site '.$brand,
-        ],
-        'frames' => $frames,
-        'poster' => $poster,
-    ];
+    $brand = $c['NOME_EMPRESA'] ?? ($lead?->name ?? 'Studio');
+    $niche = $c['NICHO_EMPRESA'] ?? ($lead?->niche ?? 'Direção Visual');
+    $accent = $c['PRIMARY_COLOR'] ?? '#C8A46A';
+    $heroImg = $c['MEDIA_HERO_IMAGE'] ?? $c['HERO_IMAGE'] ?? ($c['scraped_images'][0] ?? '/images/setores/generico-hero.jpg');
+    $aboutImg = $c['MEDIA_ABOUT_IMAGE'] ?? $c['ABOUT_IMAGE'] ?? $heroImg;
+    $servicesImg = $c['MEDIA_SERVICES_IMAGE'] ?? $c['SERVICES_IMAGE'] ?? $aboutImg;
+    $whatsapp = $c['WHATSAPP_LINK'] ?? '#contato';
 @endphp
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $brand }} | {{ $niche }}</title>
-    <meta name="description" content="{{ $metaDescription }}">
-    <meta property="og:title" content="{{ $brand }}">
-    <meta property="og:description" content="{{ $metaDescription }}">
-    <meta property="og:image" content="{{ url($poster) }}">
-    <meta name="theme-color" content="#0b0a09">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $brand }} — {{ $niche }}</title>
+    <meta name="description" content="{{ $c['META_DESCRIPTION'] ?? '' }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="preload" as="image" href="{{ $poster }}">
-    <link rel="stylesheet" href="{{ asset('css/cinematic-skill.css') }}?v={{ $assetVersion('css/cinematic-skill.css') }}">
-    <style>
-        :root {
-            --fundo: #0b0a09;
-            --fundo-2: #14120f;
-            --texto: #f2ede4;
-            --texto-suave: #b9b1a3;
-            --acento: {{ $primary }};
-            --acento-texto: {{ $accentText }};
-            --linha: rgb(242 237 228 / 0.12);
-            --painel: rgb(20 18 15 / 0.62);
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style class="skill-model-skin">
+        :root { --gold: {{ $accent }}; --bg: #070606; --ink: #F5F1EB; --muted: #A49B8F; --line: rgba(200,164,106,0.2); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; overflow-x: clip; }
+        h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; font-weight: 400; }
+        a { color: inherit; text-decoration: none; }
+        .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+
+        .st-nav { padding: 22px 0; border-bottom: 1px solid var(--line); }
+        .st-nav .wrap { display: flex; justify-content: space-between; align-items: center; }
+        .st-btn { padding: 11px 24px; border-radius: 999px; background: var(--gold); color: #070606; font-weight: 600; font-size: 13px; }
+
+        /* Full-Bleed Widescreen Still Hero */
+        .still-hero { padding: 52px 0 72px; }
+        .still-frame-wide {
+            position: relative; width: 100%; aspect-ratio: 16/8.2; min-height: 360px;
+            overflow: hidden; border-radius: 6px; margin-bottom: 34px;
         }
-        .cine-canvas { background-size: cover; background-position: center; }
-        .painel--form .form { margin-top: 24px; }
+        .still-frame-wide img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.76); }
+        .still-caption {
+            position: absolute; left: 28px; bottom: 24px; font-size: 11px; letter-spacing: 0.2em;
+            text-transform: uppercase; color: var(--gold);
+        }
+        .still-hero-text { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 40px; align-items: end; }
+        .still-hero-text h1 { font-size: clamp(2.3rem, 4.5vw, 4rem); line-height: 1.04; }
+        .still-hero-text p { color: var(--muted); margin-bottom: 20px; }
+
+        /* Curated Diptych Gallery */
+        .diptych { padding: 64px 0 88px; border-top: 1px solid var(--line); }
+        .diptych-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: start; }
+        .still-card img { width: 100%; object-fit: cover; display: block; border-radius: 4px; margin-bottom: 16px; }
+        .still-card.tall img { aspect-ratio: 4/4.6; }
+        .still-card.wide img { aspect-ratio: 16/10; }
+        .still-card h3 { font-size: 1.45rem; margin-bottom: 8px; }
+        .still-card p { color: var(--muted); font-size: 0.94rem; }
+
+        .st-cta { border-top: 1px solid var(--line); padding: 72px 0; text-align: center; }
+        .st-cta h2 { font-size: clamp(2rem, 3.8vw, 3.2rem); margin-bottom: 14px; }
+        .st-footer { border-top: 1px solid var(--line); padding: 28px 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+
+        @media (max-width: 860px) {
+            .still-hero-text, .diptych-grid { grid-template-columns: 1fr; }
+        }
     </style>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
-<style id="skill-model-skin">
-/* ===== Skill model: Imagens · Cinematic Still · skill site-imagens · base template-cinematic ===== */
-:root{
-    --skill-accent: #C8A46A;
-    --skill-accent-soft: #C8A46A1f;
-    --skill-bg: #070606;
-    --skill-bg-alt: #0E0C0A;
-    --skill-ink: #F4EDE2;
-    --skill-muted: #B9AC9A;
-    --skill-line: rgba(200,164,106,0.18);
-    --brand-primary: #C8A46A !important;
-    --brand-secondary: #F4EDE2 !important;
-    --brand-contrast: #0A0806 !important;
-    --ink-900: #F4EDE2 !important;
-    --ink-700: #B9AC9A !important;
-    --ink-500: #B9AC9A !important;
-    --surface-0: #070606 !important;
-    --surface-50: #0E0C0A !important;
-    --surface-100: #0E0C0A !important;
-    --border: rgba(200,164,106,0.18) !important;
-}
-body.skill-model{background:#070606 !important;color:#F4EDE2 !important;}
-body.skill-model h1,body.skill-model h2,body.skill-model h3,body.skill-model h4,body.skill-model .brand-wordmark{font-family:'Fraunces', 'Playfair Display', Georgia, serif !important;}
-body.skill-model h1,body.skill-model h2,body.skill-model h3,body.skill-model h4,body.skill-model .logo-text,body.skill-model .brand-wordmark{color:#F4EDE2 !important;}
-body.skill-model .site-header,body.skill-model .header{background:rgba(7,6,6,0.92) !important;border-color:rgba(200,164,106,0.18) !important;}
-body.skill-model .site-nav a,body.skill-model .nav a{color:#B9AC9A !important;}
-body.skill-model .site-nav a:hover,body.skill-model .nav a:hover{color:#C8A46A !important;}
-body.skill-model .hero{background:#0E0C0A !important;}
-body.skill-model .hero-sub,body.skill-model p,body.skill-model li{color:#B9AC9A !important;}
-body.skill-model .bg-soft,body.skill-model .sec-alt,body.skill-model .section{background:#0E0C0A !important;color:#F4EDE2 !important;}
-body.skill-model .bg-dark{background:#F4EDE2 !important;color:#070606 !important;}
-body.skill-model .btn-primary{background:#C8A46A !important;color:#0A0806 !important;border-color:#C8A46A !important;}
-body.skill-model .btn-outline{border-color:#F4EDE2 !important;color:#F4EDE2 !important;}
-body.skill-model .eyebrow{background:#C8A46A1f !important;color:#C8A46A !important;border-color:#C8A46A40 !important;}
-body.skill-model .brand-badge{background:#C8A46A !important;color:#0A0806 !important;}
-body.skill-model .cover-frame{border-color:rgba(200,164,106,0.18) !important;}
-body.skill-model .trust-pill i,body.skill-model .stat-value,body.skill-model .card-title{color:#C8A46A !important;}body.skill-model{background:#050505 !important;}
-body.skill-model .hero,body.skill-model .cine{background:radial-gradient(900px 520px at 50% -10%, #C8A46A22, transparent 62%), #070606 !important;}
-body.skill-model .hero h1{font-size:clamp(2.8rem,6vw,5rem) !important;font-weight:400 !important;line-height:.98 !important;}
-body.skill-model .btn,body.skill-model .eyebrow,body.skill-model .cover-frame,body.skill-model .card{border-radius:0 !important;box-shadow:none !important;}
-body.skill-model .eyebrow{letter-spacing:.28em !important;background:transparent !important;border-color:#C8A46A55 !important;}
-body.skill-model .section{padding-top:96px !important;padding-bottom:96px !important;}
-body.skill-model .painel--vidro{background:rgba(7,6,6,0.8) !important;border:1px solid #C8A46A55 !important;backdrop-filter:blur(16px) !important;box-shadow:0 0 0 1px #C8A46A22, 0 30px 80px -30px #C8A46A55 !important;}
-body.skill-model .titulo-abertura::before{content:'';display:block;width:46px;height:2px;background:#C8A46A;margin-bottom:1rem;}
-body.skill-model .cine-vinheta{background:linear-gradient(180deg, #C8A46A22, transparent 42%, #070606dd) !important;}
-body.skill-model .cine-dica,body.skill-model .secao small{color:#B9AC9A !important;}
-body.skill-model .botao{background:#C8A46A !important;color:#0A0806 !important;border-radius:0 !important;}
-</style>
 </head>
-<body class="skill-model skin-cinematic">
-
-<header class="topo">
-    <a href="#inicio" class="marca" aria-label="{{ $brand }}">
-        @if($logo)
-            <img src="{{ $logo }}" alt="{{ $brand }}" class="marca-logo">
-        @else
-            <span class="marca-texto">{{ $brand }}</span>
-        @endif
-    </a>
-    <nav class="menu" aria-label="Seções">
-        <a href="#sobre">{{ $c['MENU_3'] ?? 'Sobre' }}</a>
-        <a href="#servicos">{{ $c['MENU_1'] ?? 'Serviços' }}</a>
-        <a href="#processo">{{ $c['MENU_2'] ?? 'Como funciona' }}</a>
-        @if(! empty($faq))
-            <a href="#faq">Dúvidas</a>
-        @endif
-        <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="menu-cta">Fale conosco</a>
-    </nav>
-</header>
-
-<main>
-    <section id="inicio" class="cine" style="--altura: 420vh">
-        <div class="cine-palco">
-            <canvas class="cine-canvas" aria-hidden="true" style="background-image:url('{{ $poster }}');"></canvas>
-            <div class="cine-vinheta"></div>
-
-            <div class="momento" data-de="0" data-ate="0.28">
-                <div class="painel painel--vidro">
-                    <h1 class="titulo-abertura">{{ $title }}</h1>
-                    <p class="apoio">{{ $intro }}</p>
-                </div>
-            </div>
-            <div class="momento momento--direita" data-de="0.36" data-ate="0.64">
-                <div class="painel painel--vidro">
-                    <p class="destaque">{{ $momento2 }}</p>
-                </div>
-            </div>
-            <div class="momento momento--centro" data-de="0.72" data-ate="1">
-                <div class="painel painel--vidro">
-                    <p class="destaque">{{ $momento3 }}</p>
-                    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="botao">{{ $cta }}</a>
-                </div>
-            </div>
-
-            <div class="cine-dica" aria-hidden="true"><span></span>role</div>
+<body class="skill-model" data-skill="site-imagens" data-model="skill-images-cinematic">
+    <header class="st-nav">
+        <div class="wrap">
+            <span style="font-family:'Fraunces',serif; font-size:1.25rem;">{{ $brand }}</span>
+            <a href="{{ $whatsapp }}" target="_blank" class="st-btn">{{ $c['HERO_BTN_1'] ?? 'Conversar' }}</a>
         </div>
-    </section>
+    </header>
 
-    <section id="sobre" class="secao">
-        <img class="arte arte--direita" src="{{ $aboutImage }}" alt="" loading="lazy">
-        <div class="secao-grade">
-            <div class="painel revelar">
-                <span class="rotulo">01</span>
-                <h2>{{ $sobreTitulo }}</h2>
-                <p>{{ $sobreTexto }}</p>
-                @if($registro !== '')
-                    <p class="registro">{{ $registro }}</p>
-                @endif
+    <!-- AI-SECTION:hero:start -->
+    <section class="still-hero">
+        <div class="wrap">
+            <div class="still-frame-wide">
+                <img src="{{ $heroImg }}" alt="{{ $brand }}">
+                <span class="still-caption">STILL 01 // {{ mb_strtoupper($niche, 'UTF-8') }}</span>
+            </div>
+            <div class="still-hero-text">
+                <h1>{{ $c['HERO_TITULO'] ?? "Estética de cinema aplicada a {$niche}" }}</h1>
+                <div>
+                    <p>{{ $c['HERO_PARAGRAFO'] ?? '' }}</p>
+                    <a href="{{ $whatsapp }}" target="_blank" class="st-btn">{{ $c['HERO_BTN_1'] ?? 'Solicitar atendimento' }} →</a>
+                </div>
             </div>
         </div>
     </section>
 
-    <section id="servicos" class="secao secao--larga">
-        <img class="arte arte--fundo" src="{{ $servicesImage }}" alt="" loading="lazy">
-        <div class="painel painel--cabecalho revelar">
-            <span class="rotulo">02</span>
-            <h2>{{ $servicosTitulo }}</h2>
-        </div>
-        <div class="cartoes">
-            @foreach($servicos as $servico)
-                <article class="painel cartao revelar">
-                    <h3>{{ $servico['titulo'] }}</h3>
-                    <p>{{ $servico['texto'] }}</p>
+    <!-- AI-SECTION:servicos:start -->
+    <section class="diptych" id="servicos">
+        <div class="wrap diptych-grid">
+            <article class="still-card tall">
+                <img src="{{ $aboutImg }}" alt="{{ $brand }}">
+                <h3>{{ $c['SERVICO_CARD_1_TITULO'] ?? $c['SOBRE_TITULO'] ?? 'Direção & Experiência' }}</h3>
+                <p>{{ $c['SERVICO_CARD_1_TEXTO'] ?? $c['SOBRE_PARAGRAFO'] ?? '' }}</p>
+            </article>
+            <div style="display:grid; gap:34px;">
+                <article class="still-card wide">
+                    <img src="{{ $servicesImg }}" alt="{{ $brand }}">
+                    <h3>{{ $c['SERVICO_CARD_2_TITULO'] ?? 'Execução Sob Medida' }}</h3>
+                    <p>{{ $c['SERVICO_CARD_2_TEXTO'] ?? '' }}</p>
                 </article>
-            @endforeach
-        </div>
-    </section>
-
-    <section id="processo" class="secao">
-        <img class="arte arte--esquerda" src="{{ $aboutImage }}" alt="" loading="lazy">
-        <div class="secao-grade secao-grade--direita">
-            <div class="painel revelar">
-                <span class="rotulo">03</span>
-                <h2>{{ $c['PROCESSO_TITULO'] ?? 'Como funciona' }}</h2>
-                <ol class="passos">
-                    @foreach($processo as $passo)
-                        <li><strong>{{ $passo['titulo'] }}</strong><span>{{ $passo['texto'] }}</span></li>
-                    @endforeach
-                </ol>
+                <article class="still-card">
+                    <h3>{{ $c['SERVICO_CARD_3_TITULO'] ?? 'Atendimento Dedicado' }}</h3>
+                    <p>{{ $c['SERVICO_CARD_3_TEXTO'] ?? '' }}</p>
+                </article>
             </div>
         </div>
     </section>
 
-    @if(! empty($faq))
-        <section id="faq" class="secao secao--faq">
-            <div class="painel painel--faq revelar">
-                <span class="rotulo">04</span>
-                <h2>{{ $faqTitulo }}</h2>
-                <div class="faq-lista">
-                    @foreach($faq as $item)
-                        <details class="faq-item">
-                            <summary>{{ $item['pergunta'] }}</summary>
-                            <p>{{ $item['resposta'] }}</p>
-                        </details>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-    @endif
-
-    <section id="contato" class="secao secao--contato">
-        <img class="arte arte--fundo arte--suave" src="{{ $contactImage }}" alt="" loading="lazy">
-        <div class="painel painel--form revelar">
-            <span class="rotulo">{{ empty($faq) ? '04' : '05' }}</span>
-            <h2>{{ $contatoTitulo }}</h2>
-            <p>{{ $contatoTexto }}</p>
-
-            @if($formEmail)
-                <form class="form" novalidate>
-                    <div class="campo">
-                        <label for="f-nome">Nome</label>
-                        <input id="f-nome" name="nome" autocomplete="name" required>
-                    </div>
-                    <div class="campo">
-                        <label for="f-email">E-mail</label>
-                        <input id="f-email" name="email" type="email" autocomplete="email" required>
-                    </div>
-                    <div class="campo">
-                        <label for="f-tel">WhatsApp</label>
-                        <input id="f-tel" name="telefone" type="tel" autocomplete="tel" inputmode="tel" required>
-                    </div>
-                    <div class="campo campo--inteiro">
-                        <label for="f-msg">Como podemos ajudar?</label>
-                        <textarea id="f-msg" name="mensagem" rows="4"></textarea>
-                    </div>
-                    <input type="text" name="_honey" class="pote" tabindex="-1" autocomplete="off" aria-hidden="true">
-                    <button type="submit" class="botao campo--inteiro">Enviar</button>
-                    <p class="form-status campo--inteiro" role="status" aria-live="polite"></p>
-                </form>
-            @else
-                <p style="margin-top:18px;">
-                    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="botao">{{ $cta }}</a>
-                </p>
-            @endif
+    <!-- AI-SECTION:contato:start -->
+    <section class="st-cta" id="contato">
+        <div class="wrap">
+            <h2>{{ $c['CTA_FINAL_TITULO'] ?? "Converse com a {$brand}" }}</h2>
+            <p style="color:var(--muted); max-width:540px; margin:0 auto 24px;">{{ $c['CTA_FINAL_SUBTITULO'] ?? '' }}</p>
+            <a href="{{ $whatsapp }}" target="_blank" class="st-btn" style="padding:15px 34px;">{{ $c['CTA_FINAL_BTN'] ?? 'INICIAR NO WHATSAPP' }}</a>
         </div>
     </section>
-</main>
 
-<footer class="rodape">
-    <div class="painel rodape-painel">
-        @if($logo)
-            <img src="{{ $logo }}" alt="{{ $brand }}" class="marca-logo">
-        @else
-            <span class="marca-texto">{{ $brand }}</span>
-        @endif
-        <span>{{ $address ?: $niche }}</span>
-        <span>© {{ $year }} {{ $brand }}</span>
-    </div>
-</footer>
-
-<a class="whats" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp" href="{{ $whatsappUrl }}">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.1c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.6 12.7-12.6S23 3 16 3Zm0 23.1c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.2 1.3-4-.3-.4a10.4 10.4 0 0 1-1.6-5.6C5.5 9.8 10.2 5.2 16 5.2s10.5 4.6 10.5 10.4S21.8 26.1 16 26.1Zm5.8-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6-.9-.8-1.6-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.4c.2.2 2.4 3.6 5.7 5 .8.4 1.4.6 1.9.7.8.3 1.6.2 2.2.1.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4Z"/></svg>
-</a>
-
-<script>window.SITE = {!! json_encode($siteConfig, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!};</script>
-<script src="{{ asset('js/cinematic-skill.js') }}?v={{ $assetVersion('js/cinematic-skill.js') }}"></script>
+    <footer class="st-footer">© {{ date('Y') }} {{ $brand }} · {{ $niche }}</footer>
 </body>
 </html>

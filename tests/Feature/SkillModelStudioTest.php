@@ -167,4 +167,231 @@ class SkillModelStudioTest extends TestCase
         }
         $template?->delete();
     }
+
+    public function test_distinct_skill_model_architectures_and_comparator_render_ok(): void
+    {
+        $this->actingAs($this->adminUser());
+
+        $architectures = [
+            'skill-scrub-noir' => 'MOUSE-SCRUB TIMELINE',
+            'skill-scroll-atelier' => 'EXPERIÊNCIA EM CAPÍTULOS',
+            'skill-artdirection-executive' => 'ÍNDICE DE SOLUÇÕES',
+            'skill-copy-express' => 'Abordagem genérica',
+            'skill-briefing-atelier' => 'MATRIZ DE ENTREGÁVEIS',
+            'skill-lp-pricing' => 'Mais escolhido',
+            'skill-lp-clinic' => 'JORNADA DO PACIENTE',
+            'skill-audit-clean' => 'Pular para o conteúdo',
+            'skill-publish-express' => 'PRONTO PARA ATENDER',
+            'skill-responsive-clinic' => 'Mobile-First',
+            'skill-images-cinematic' => 'STILL 01',
+            'skill-video-gold' => 'SEQUÊNCIA EM 4 CENAS',
+        ];
+
+        foreach ($architectures as $slug => $signatureText) {
+            $this->get('/admin/page-generator/mockup/'.$slug)
+                ->assertOk()
+                ->assertSee('skill-model')
+                ->assertSee('skill-model-skin')
+                ->assertSee($signatureText);
+        }
+
+        $this->get('/admin/ai-studio/models-compare')
+            ->assertOk()
+            ->assertSee('Showcase de Skills')
+            ->assertSee('showcase-adv-editorial')
+            ->assertSee('showcase-adv-cinematic')
+            ->assertSee('showcase-adv-scrub')
+            ->assertSee('showcase-adv-scroll')
+            ->assertSee('showcase-adv-motionsites')
+            ->assertSee('showcase-adv-gsap');
+
+        $this->get('/admin/templates')
+            ->assertOk()
+            ->assertSee('Skills Cinematográficas')
+            ->assertSee('Playbook &amp; setores', false)
+            ->assertSee('Sites genéricos iniciais')
+            ->assertSee('Sites cinematográficos completos')
+            ->assertSee('Skills externas')
+            ->assertSee('cinematic-scrub-landing')
+            ->assertSee('skill-playbook-setor');
+    }
+
+    public function test_new_playbook_models_render_distinct_sections_per_sector_while_keeping_originals(): void
+    {
+        $this->actingAs($this->adminUser());
+
+        $catalog = app(SkillModelLibraryService::class)->catalog();
+        $this->assertGreaterThanOrEqual(22, count($catalog));
+        $this->assertArrayHasKey('skill-lp-editorial', $catalog);
+        $this->assertArrayHasKey('skill-playbook-setor', $catalog);
+        $this->assertArrayHasKey('skill-playbook-cinematic', $catalog);
+        $this->assertArrayHasKey('skill-playbook-scrub', $catalog);
+        $this->assertArrayHasKey('skill-playbook-scroll', $catalog);
+        $this->assertArrayHasKey('skill-playbook-motion', $catalog);
+        $this->assertArrayHasKey('skill-playbook-conversion', $catalog);
+
+        // Advocacia: funil completo (PUV -> DOR -> INFLUENCIAR DOR -> SOLUÇÃO -> AUTORIDADE -> PROVA -> FAQ -> CTA) + OAB
+        $this->get('/admin/page-generator/mockup/skill-playbook-setor?sector=advocacia')
+            ->assertOk()
+            ->assertSee('data-sector="advocacia"', false)
+            ->assertSee('data-section-type="dor"', false)
+            ->assertSee('data-section-type="influenciar_dor"', false)
+            ->assertSee('data-section-type="services_grid"', false)
+            ->assertSee('data-section-type="about_credentials"', false)
+            ->assertSee('data-section-type="faq_accordion"', false)
+            ->assertSee('OAB')
+            ->assertSee('Áreas de Atuação');
+
+        // Psicologia: CRP + Dor + Influenciar a Dor + SEM depoimentos (usa ethics_trust CFP)
+        $this->get('/admin/page-generator/mockup/skill-playbook-setor?sector=psicologia')
+            ->assertOk()
+            ->assertSee('data-sector="psicologia"', false)
+            ->assertSee('data-section-type="dor"', false)
+            ->assertSee('data-section-type="influenciar_dor"', false)
+            ->assertSee('data-section-type="ethics_trust"', false)
+            ->assertSee('CRP')
+            ->assertDontSee('data-section-type="testimonials"', false);
+
+        // Imóveis: CRECI + funil completo + Vitrine de Imóveis & Captação
+        $this->get('/admin/page-generator/mockup/skill-playbook-cinematic?sector=imoveis')
+            ->assertOk()
+            ->assertSee('data-sector="imoveis"', false)
+            ->assertSee('data-section-type="dor"', false)
+            ->assertSee('data-section-type="influenciar_dor"', false)
+            ->assertSee('CRECI')
+            ->assertSee('Vitrine de Imóveis')
+            ->assertSee('Captação de Proprietários');
+
+        // Arquitetura: CAU + Portfólio Selecionado + Formulário de Briefing
+        $this->get('/admin/page-generator/mockup/skill-playbook-scroll?sector=arquitetura')
+            ->assertOk()
+            ->assertSee('data-sector="arquitetura"', false)
+            ->assertSee('data-section-type="dor"', false)
+            ->assertSee('data-section-type="influenciar_dor"', false)
+            ->assertSee('CAU')
+            ->assertSee('Portfólio Selecionado')
+            ->assertSee('Formulário de Briefing');
+
+        // Mouse-Scrub + Odontologia
+        $this->get('/admin/page-generator/mockup/skill-playbook-scrub?sector=odontologia')
+            ->assertOk()
+            ->assertSee('data-sector="odontologia"', false)
+            ->assertSee('data-section-type="dor"', false)
+            ->assertSee('data-section-type="influenciar_dor"', false)
+            ->assertSee('CRO')
+            ->assertSee('Tratamentos')
+            ->assertSee('MOUSE-SCRUB TIMELINE');
+
+        // MotionSites 3D + Estética (com camada intrínseca WhatsApp pós-dobra)
+        $this->get('/admin/page-generator/mockup/skill-playbook-motion?sector=estetica')
+            ->assertOk()
+            ->assertSee('data-sector="estetica"', false)
+            ->assertSee('MOTIONSITES 3D')
+            ->assertSee('pbWaFloat');
+
+        // Alta Conversão + Contabilidade
+        $this->get('/admin/page-generator/mockup/skill-playbook-conversion?sector=contabilidade')
+            ->assertOk()
+            ->assertSee('data-sector="contabilidade"', false)
+            ->assertSee('ALTA CONVERSÃO')
+            ->assertSee('CRC')
+            ->assertSee('pbWaFloat');
+
+        // 6 páginas isoladas de Advocacia (1 por skill, incluindo GSAP)
+        $advShowcases = [
+            'showcase-adv-editorial' => 'SKILL: EDITORIAL CLÁSSICO',
+            'showcase-adv-cinematic' => 'SKILL: SITE CINEMATOGRÁFICO',
+            'showcase-adv-scrub' => 'SKILL: MOUSE-SCRUB INTERATIVO',
+            'showcase-adv-scroll' => 'SKILL: SCROLL CRAFT',
+            'showcase-adv-motionsites' => 'SKILL: MOTIONSITES 3D BENTO',
+            'showcase-adv-gsap' => 'SKILL: GSAP 3 + SCROLLTRIGGER',
+        ];
+
+        foreach ($advShowcases as $slug => $marker) {
+            $this->get('/admin/page-generator/mockup/'.$slug)
+                ->assertOk()
+                ->assertSee($marker)
+                ->assertSee('OAB');
+        }
+    }
+
+    public function test_official_styles_editorial_and_cinematografico_render_9_blocks_across_key_sectors(): void
+    {
+        $this->actingAs($this->adminUser());
+
+        $catalog = app(SkillModelLibraryService::class)->catalog();
+        $this->assertArrayHasKey('estilo-editorial', $catalog);
+        $this->assertArrayHasKey('estilo-cinematografico', $catalog);
+
+        // Garante que PlaybookSectionBuilder lê serviços reais do Sniffer (SERVICO_CARD_*)
+        $built = app(\App\Services\Ai\PlaybookSectionBuilder::class)->build([
+            'NOME_EMPRESA' => 'Escritório Teste Sniffer',
+            'NICHO_EMPRESA' => 'Advocacia',
+            'SERVICO_CARD_1_TITULO' => 'Contratos Internacionais Sniffed',
+            'SERVICO_CARD_1_TEXTO' => 'Revisão de contratos cross-border.',
+            'SERVICO_CARD_2_TITULO' => 'Arbitragem Empresarial Sniffed',
+            'SERVICO_CARD_2_TEXTO' => 'Resolução estratégica de conflitos.',
+            'SERVICO_CARD_3_TITULO' => 'Governança Societária Sniffed',
+            'SERVICO_CARD_3_TEXTO' => 'Acordos de sócios e conselho.',
+        ], 'advocacia');
+
+        $serviceTitles = array_column($built['sections_by_etapa']['solucao']['items'] ?? [], 'title');
+        $this->assertContains('Contratos Internacionais Sniffed', $serviceTitles);
+        $this->assertContains('Arbitragem Empresarial Sniffed', $serviceTitles);
+
+        $styles = [
+            'estilo-editorial' => 'ESTILO EDITORIAL',
+            'estilo-cinematografico' => 'ESTILO CINEMATOGRÁFICO',
+        ];
+
+        foreach ($styles as $slug => $marker) {
+            // 1. Advocacia: 9 blocos completos + OAB
+            $this->get('/admin/page-generator/mockup/'.$slug.'?sector=advocacia')
+                ->assertOk()
+                ->assertSee('skill-model')
+                ->assertSee('skill-model-skin')
+                ->assertSee($marker)
+                ->assertSee('data-sector="advocacia"', false)
+                ->assertSee('data-section-type="hero"', false)
+                ->assertSee('data-section-type="dor"', false)
+                ->assertSee('data-section-type="influenciar_dor"', false)
+                ->assertSee('data-section-type="services_grid"', false)
+                ->assertSee('data-section-type="about_credentials"', false)
+                ->assertSee('data-section-type="testimonials"', false)
+                ->assertSee('data-section-type="faq_accordion"', false)
+                ->assertSee('data-section-type="final_cta"', false)
+                ->assertSee('data-section-type="footer"', false)
+                ->assertSee('OAB')
+                ->assertSee('pbWaFloat');
+
+            // 2. Psicologia: 9 blocos + Ética CFP (SEM depoimentos)
+            $this->get('/admin/page-generator/mockup/'.$slug.'?sector=psicologia')
+                ->assertOk()
+                ->assertSee('data-sector="psicologia"', false)
+                ->assertSee('data-section-type="dor"', false)
+                ->assertSee('data-section-type="influenciar_dor"', false)
+                ->assertSee('data-section-type="ethics_trust"', false)
+                ->assertSee('CRP')
+                ->assertDontSee('data-section-type="testimonials"', false);
+
+            // 3. Imóveis: 9 blocos + Vitrine de Imóveis + Captação de Proprietários + CRECI
+            $this->get('/admin/page-generator/mockup/'.$slug.'?sector=imoveis')
+                ->assertOk()
+                ->assertSee('data-sector="imoveis"', false)
+                ->assertSee('data-section-type="property_showcase"', false)
+                ->assertSee('Vitrine de Imóveis')
+                ->assertSee('Captação de Proprietários')
+                ->assertSee('CRECI');
+
+            // 4. Arquitetura: 9 blocos + Portfólio Selecionado + Formulário de Briefing + CAU
+            $this->get('/admin/page-generator/mockup/'.$slug.'?sector=arquitetura')
+                ->assertOk()
+                ->assertSee('data-sector="arquitetura"', false)
+                ->assertSee('data-section-type="portfolio_gallery"', false)
+                ->assertSee('data-section-type="briefing_form"', false)
+                ->assertSee('Portfólio Selecionado')
+                ->assertSee('Formulário de Briefing')
+                ->assertSee('CAU');
+        }
+    }
 }

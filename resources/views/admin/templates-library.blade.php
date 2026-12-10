@@ -5,6 +5,7 @@
 @section('header_subtitle', 'Modelos prontos e personalizados criados a partir do seu histórico. Reaproveite, adapte e gere páginas sem gastar novos prompts.')
 
 @section('header_actions')
+    <a href="{{ route('admin.ai-studio.models-compare') }}" class="btn btn-secondary btn-sm"><i class="fas fa-film"></i> Comparar Skills</a>
     <a href="{{ route('admin.page-generator') }}" class="btn btn-secondary btn-sm"><i class="fas fa-wand-magic-sparkles"></i> Estúdio de Páginas</a>
     <a href="{{ route('admin.ai-studio') }}" class="btn btn-primary btn-sm"><i class="fas fa-robot"></i> AI Studio</a>
 @endsection
@@ -35,6 +36,15 @@
     .lib-var { font-size: 0.6rem; padding: 0.1rem 0.38rem; border-radius: 999px; border: 1px solid var(--border-color); color: var(--text-muted); background: rgba(255,255,255,0.02); }
     .lib-actions { display: flex; gap: 0.35rem; margin-top: auto; padding-top: 0.75rem; flex-wrap: wrap; }
     .lib-empty { border: 1px dashed var(--border-color); border-radius: 14px; padding: 2rem; text-align: center; color: var(--text-muted); font-size: 0.82rem; grid-column: 1 / -1; }
+    .lib-skills-wrap { display: flex; flex-direction: column; gap: 1.4rem; margin-bottom: 1.5rem; }
+    .lib-family-block { background: rgba(255,255,255,0.015); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.15rem; }
+    .lib-family-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.9rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border-color); }
+    .lib-family-title { font-size: 0.84rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
+    .lib-family-meta { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+    .lib-skill-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.95rem; }
+    .lib-skill-pill { font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); background: rgba(255,255,255,0.025); border: 1px solid var(--border-color); border-radius: 999px; padding: 0.24rem 0.65rem; display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; transition: var(--transition); }
+    .lib-skill-pill:hover, .lib-skill-pill.active { background: var(--primary-soft); color: #FFF; border-color: rgba(200,121,74,0.5); }
+    .lib-skill-pill code { font-size: 0.64rem; opacity: 0.75; }
     @media (max-width: 640px) { .lib-grid { grid-template-columns: 1fr; } }
 </style>
 @endsection
@@ -42,16 +52,81 @@
 @section('content')
 <div class="page-stack">
     <div class="lib-stats">
+        <div class="lib-stat"><div class="lib-stat-icon" style="background:rgba(200,121,74,0.16); color:var(--accent);"><i class="fas fa-film"></i></div><div><strong>{{ $stats['skills'] }} · {{ $stats['skill_models'] }}</strong><span>Skills cinematográficas · Modelos</span></div></div>
         <div class="lib-stat"><div class="lib-stat-icon"><i class="fas fa-layer-group"></i></div><div><strong>{{ $stats['builtin'] }}</strong><span>Modelos prontos</span></div></div>
         <div class="lib-stat"><div class="lib-stat-icon" style="background:rgba(231,178,106,0.15); color:#EBC29F;"><i class="fas fa-bookmark"></i></div><div><strong>{{ $stats['custom'] }}</strong><span>Personalizados salvos</span></div></div>
         <div class="lib-stat"><div class="lib-stat-icon" style="background:var(--success-soft); color:#B4D6B6;"><i class="fas fa-code-branch"></i></div><div><strong>{{ $stats['variables'] }}</strong><span>Variáveis novas mapeadas</span></div></div>
         <div class="lib-stat"><div class="lib-stat-icon" style="background:var(--info-soft); color:#B9D2DE;"><i class="fas fa-images"></i></div><div><strong>{{ $stats['sectors'] }}</strong><span>Setores no acervo</span></div></div>
     </div>
 
-    <div class="lib-tabs">
-        <button type="button" class="lib-tab active" data-filter="all" onclick="filterLibrary('all', this)">Todos ({{ $stats['builtin'] + $stats['custom'] }})</button>
-        <button type="button" class="lib-tab" data-filter="ready" onclick="filterLibrary('ready', this)">Prontos ({{ $stats['builtin'] }})</button>
-        <button type="button" class="lib-tab" data-filter="custom" onclick="filterLibrary('custom', this)">Personalizados ({{ $stats['custom'] }})</button>
+    <div class="lib-tabs" style="align-items:center; justify-content:space-between;">
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="lib-tab active" data-filter="all" onclick="filterLibrary('all', this)">Todos ({{ $stats['skill_models'] + $stats['builtin'] + $stats['custom'] }})</button>
+            <button type="button" class="lib-tab" data-filter="skills" onclick="filterLibrary('skills', this)"><i class="fas fa-film" style="margin-right:4px;"></i> Skills Cinematográficas ({{ $stats['skills'] }} skills · {{ $stats['skill_models'] }} modelos)</button>
+            <button type="button" class="lib-tab" data-filter="ready" onclick="filterLibrary('ready', this)">Prontos ({{ $stats['builtin'] }})</button>
+            <button type="button" class="lib-tab" data-filter="custom" onclick="filterLibrary('custom', this)">Personalizados ({{ $stats['custom'] }})</button>
+        </div>
+        @if(!empty($playbookSectors))
+            <div style="display:flex; align-items:center; gap:0.45rem;">
+                <label for="libSectorSelect" style="font-size:0.72rem; color:var(--text-secondary); font-weight:700;">Simular setor no Mockup:</label>
+                <select id="libSectorSelect" class="form-control" style="width:auto; min-width:190px; padding:0.32rem 0.65rem; font-size:0.75rem;" onchange="applyLibrarySector(this.value)">
+                    @foreach($playbookSectors as $sec)
+                        <option value="{{ $sec['slug'] }}">{{ $sec['label'] }} ({{ $sec['sections_count'] }} seções)</option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
+    </div>
+
+    <div class="lib-skills-wrap" id="skillsLibrarySection">
+        @foreach($skillFamilies as $family)
+            <div class="lib-family-block" data-family="{{ $family['group'] }}">
+                <div class="lib-family-head">
+                    <div class="lib-family-title">
+                        <i class="fas fa-clapperboard"></i>
+                        <span>{{ $family['group'] }}</span>
+                    </div>
+                    <div class="lib-family-meta">
+                        {{ $family['skills_count'] }} {{ $family['skills_count'] === 1 ? 'skill' : 'skills' }} · {{ $family['models_count'] }} {{ $family['models_count'] === 1 ? 'modelo' : 'modelos' }}
+                    </div>
+                </div>
+
+                <div class="lib-skill-pills">
+                    <button type="button" class="lib-skill-pill active" onclick="filterFamilySkill(this, 'all')">Todas da família</button>
+                    @foreach($family['skills'] as $skill)
+                        <button type="button" class="lib-skill-pill" onclick="filterFamilySkill(this, '{{ $skill['id'] }}')" title="{{ $skill['description'] ?? '' }}">
+                            <span>{{ $skill['name'] }}</span>
+                            <code>{{ $skill['id'] }}</code>
+                            <span style="opacity:0.75;">({{ $skill['models_count'] }})</span>
+                        </button>
+                    @endforeach
+                </div>
+
+                <div class="lib-grid">
+                    @foreach($family['skills'] as $skill)
+                        @foreach($skill['models'] as $model)
+                            <div class="lib-card" data-kind="skills" data-skill="{{ $skill['id'] }}" style="--card-accent: {{ $model['accent'] ?? '#C8794A' }};">
+                                <div class="lib-top">
+                                    <div class="lib-icon"><i class="fas {{ $model['icon'] ?? 'fa-film' }}"></i></div>
+                                    <div class="lib-badges">
+                                        <span class="badge badge-primary" style="font-size:0.58rem;">{{ $skill['name'] }}</span>
+                                        <span class="badge badge-neutral" style="font-size:0.58rem;">{{ $skill['source'] ?? $skill['category'] ?? 'skill' }}</span>
+                                    </div>
+                                </div>
+                                <div class="lib-name">{{ $model['name'] }}</div>
+                                <div class="lib-cat">{{ $skill['id'] }} · {{ $model['badge'] ?? $model['category'] ?? 'Skill Model' }}</div>
+                                <div class="lib-desc">{{ $model['description'] ?? ($skill['description'] ?? '') }}</div>
+                                <div class="lib-actions">
+                                    <a href="{{ route('admin.page-generator.mockup', ['template_name' => $model['slug'], 'sector' => 'advocacia']) }}" data-base-mockup="{{ route('admin.page-generator.mockup', $model['slug']) }}" target="_blank" class="btn btn-secondary btn-sm lib-mockup-link"><i class="fas fa-eye"></i> Mockup</a>
+                                    <a href="{{ route('admin.ai-studio', ['skill' => $skill['id'], 'model' => $model['slug']]) }}" class="btn btn-secondary btn-sm" title="Abrir no AI Studio com esta skill e modelo"><i class="fas fa-robot"></i> AI Studio</a>
+                                    <a href="{{ route('admin.page-generator', ['template' => $model['slug']]) }}" class="btn btn-primary btn-sm" style="flex:1; justify-content:center;"><i class="fas fa-bolt"></i> Usar</a>
+                                </div>
+                            </div>
+                        @endforeach
+                    @endforeach
+                </div>
+            </div>
+        @endforeach
     </div>
 
     <div class="lib-grid" id="libraryGrid">
@@ -158,11 +233,38 @@
 
     function filterLibrary(kind, btn) {
         document.querySelectorAll('.lib-tab').forEach(tab => tab.classList.toggle('active', tab === btn));
+        const skillsSection = document.getElementById('skillsLibrarySection');
+        const mainGrid = document.getElementById('libraryGrid');
+
+        if (skillsSection) {
+            skillsSection.style.display = (kind === 'all' || kind === 'skills') ? '' : 'none';
+        }
+        if (mainGrid) {
+            mainGrid.style.display = (kind === 'skills') ? 'none' : '';
+        }
+
         document.querySelectorAll('#libraryGrid .lib-card').forEach(card => {
             card.style.display = (kind === 'all' || card.dataset.kind === kind) ? '' : 'none';
         });
         document.querySelectorAll('#libraryGrid .lib-empty').forEach(empty => {
             empty.style.display = (kind === 'custom' || kind === 'all') ? '' : 'none';
+        });
+    }
+
+    function filterFamilySkill(btn, skillId) {
+        const block = btn.closest('.lib-family-block');
+        if (!block) return;
+        block.querySelectorAll('.lib-skill-pill').forEach(p => p.classList.toggle('active', p === btn));
+        block.querySelectorAll('.lib-card').forEach(card => {
+            card.style.display = (skillId === 'all' || card.dataset.skill === skillId) ? '' : 'none';
+        });
+    }
+
+    function applyLibrarySector(sectorSlug) {
+        document.querySelectorAll('.lib-mockup-link').forEach(link => {
+            const base = link.dataset.baseMockup;
+            if (!base) return;
+            link.href = base + '?sector=' + encodeURIComponent(sectorSlug);
         });
     }
 

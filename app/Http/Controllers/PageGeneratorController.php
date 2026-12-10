@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\CustomTemplate;
 use App\Models\GeneratedPage;
 use App\Models\Lead;
+use App\Services\Ai\SkillLibraryService;
+use App\Services\Ai\SkillModelLibraryService;
 use App\Services\LeadIntelligenceService;
 use App\Services\SectorLibraryService;
 use App\Services\TemplateGeneratorService;
@@ -85,7 +87,7 @@ class PageGeneratorController extends Controller
     }
 
     /**
-     * Biblioteca completa de modelos: prontos + personalizados.
+     * Biblioteca completa de modelos: prontos + skills cinematográficas + personalizados.
      */
     public function templatesLibrary(Request $request)
     {
@@ -97,15 +99,60 @@ class PageGeneratorController extends Controller
         $sectorCatalog = SectorLibraryService::catalog();
         $customVariablesTotal = $customVariablesByTemplate->sum(fn ($vars) => count($vars));
 
+        $skillLibrary = app(SkillLibraryService::class);
+        $skillModelLibrary = app(SkillModelLibraryService::class);
+        $skillsCatalog = $skillLibrary->catalog();
+        $skillModelsBySkill = $skillModelLibrary->groupedBySkill();
+        $skillModelsCatalog = $skillModelLibrary->catalog();
+
+        $familyOrder = [
+            'Playbook & setores',
+            'Sites genéricos iniciais',
+            'Sites cinematográficos completos',
+            'Skills externas',
+        ];
+
+        $skillFamilies = collect($familyOrder)
+            ->map(function (string $group) use ($skillsCatalog, $skillModelsBySkill) {
+                $skills = collect($skillsCatalog)
+                    ->filter(fn (array $skill) => ($skill['group'] ?? '') === $group)
+                    ->map(function (array $skill) use ($skillModelsBySkill) {
+                        $models = array_values($skillModelsBySkill[$skill['id']] ?? []);
+                        $skill['models'] = $models;
+                        $skill['models_count'] = count($models);
+
+                        return $skill;
+                    })
+                    ->values()
+                    ->all();
+
+                return [
+                    'group' => $group,
+                    'skills' => $skills,
+                    'skills_count' => count($skills),
+                    'models_count' => collect($skills)->sum('models_count'),
+                ];
+            })
+            ->filter(fn (array $family) => $family['skills_count'] > 0)
+            ->values()
+            ->all();
+
         $stats = [
             'builtin' => count($builtIn),
+            'skills' => count($skillsCatalog),
+            'skill_models' => count($skillModelsCatalog),
             'custom' => $customTemplates->count(),
             'variables' => $customVariablesTotal,
             'sectors' => count($sectorCatalog),
         ];
 
+        $playbookSectors = app(\App\Services\Ai\PlaybookSectionBuilder::class)->sectors();
+
         return view('admin.templates-library', compact(
             'builtIn',
+            'skillFamilies',
+            'skillModelsCatalog',
+            'playbookSectors',
             'customTemplates',
             'customVariablesByTemplate',
             'sectorCatalog',
@@ -271,15 +318,18 @@ class PageGeneratorController extends Controller
     /**
      * Renders a rich realistic mockup of a given template for iframe preview.
      */
-    public function mockup(string $templateName)
+    public function mockup(Request $request, string $templateName)
     {
         $validTemplate = $this->resolveValidTemplate($templateName);
-        $copyData = $this->templateService->getMockupData($validTemplate);
+        $sector = $request->query('sector');
+        $sector = is_string($sector) && trim($sector) !== '' ? trim($sector) : null;
+        $copyData = $this->templateService->getMockupData($validTemplate, $sector);
 
         return $this->renderTemplate($validTemplate, [
             'copyData' => $copyData,
             'copy' => $copyData,
             'lead' => null,
+            'forcedSector' => $sector,
         ]);
     }
 

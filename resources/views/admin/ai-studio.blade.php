@@ -5,6 +5,9 @@
 @section('header_subtitle', 'Altere qualquer detalhe da página ou da aplicação com um único prompt. Você revisa antes de aplicar.')
 
 @section('header_actions')
+    <a href="{{ route('admin.ai-studio.models-compare') }}" class="btn btn-secondary btn-sm">
+        <i class="fas fa-columns"></i> Comparar Modelos por Skill
+    </a>
     <span id="aiStatusBadge" class="badge {{ $settings['configured'] ? 'badge-success' : 'badge-danger' }}" style="display:inline-flex; align-items:center; gap:6px;">
         <i class="fas {{ $settings['configured'] ? 'fa-circle-check' : 'fa-triangle-exclamation' }}"></i>
         {{ $settings['configured'] ? 'IA conectada' : 'IA não configurada' }}
@@ -3318,10 +3321,23 @@
         } else {
             setModel(AI.model);
         }
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramSkill = urlParams.get('skill');
+        const paramModel = urlParams.get('model');
+        if (paramSkill && !AI.skills.includes(paramSkill)) {
+            AI.skills.push(paramSkill);
+        }
+        if (paramModel && AI.templates[paramModel]) {
+            AI.model = paramModel;
+        }
+
         renderFiles();
         renderSkills();
         renderSkillModels();
         renderModelOptions();
+        if (paramModel && AI.templates[paramModel] && typeof setModel === 'function') {
+            setModel(paramModel);
+        }
         loadGaps();
         loadKit();
         updateEmptyState();

@@ -413,6 +413,10 @@ PROMPT;
         if ($templateAction) {
             $savedTemplate = $this->handleTemplateAction($conversation, $templateAction, $run);
 
+            if ($savedTemplate && ! empty($savedTemplate['use_on_page']) && $conversation->page) {
+                $pageUrl = route('admin.page-generator.preview', $conversation->page->id);
+            }
+
             if ($savedTemplate && ! empty($savedTemplate['path_map']) && is_array($fileOps)) {
                 $map = $savedTemplate['path_map'];
                 foreach ($fileOps as $index => $op) {
@@ -1460,12 +1464,13 @@ PROMPT;
             ?? 'template-base'
         );
 
+        $pinnedSkills = array_values(array_filter((array) ($conversation->context['skills'] ?? []), 'is_string'));
         $skillId = isset($action['skill']) && is_string($action['skill']) && $action['skill'] !== ''
             ? $action['skill']
-            : null;
+            : ($pinnedSkills[0] ?? null);
 
         $library = app(TemplateLibraryService::class);
-        $user = auth()->user();
+        $user = $conversation->user ?? auth()->user();
 
         try {
             $content = is_string($action['content'] ?? null) ? (string) $action['content'] : '';
@@ -1815,6 +1820,19 @@ PROMPT;
                 'action' => $file['action'],
                 'created_at' => now(),
             ]);
+
+            // Se editou um CustomTemplate em storage/app/templates/{slug}.blade.php,
+            // sincroniza automaticamente novas variáveis Blade para edição na UI.
+            if (preg_match('#^storage/app/templates/([a-z0-9\-_]+)\.blade\.php$#i', (string) $file['path'], $m)) {
+                $library = app(TemplateLibraryService::class);
+                $customTpl = $library->find($m[1]);
+                $absPath = base_path($file['path']);
+                if ($customTpl && is_file($absPath)) {
+                    $vars = $library->extractCustomVariables(File::get($absPath), (array) ($customTpl->default_copy ?? []));
+                    $customTpl->custom_variables = $vars ?: null;
+                    $customTpl->saveQuietly();
+                }
+            }
         }
 
         $payload = $proposal->payload;

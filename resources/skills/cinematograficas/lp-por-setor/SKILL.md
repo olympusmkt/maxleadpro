@@ -56,12 +56,22 @@ página deve seguir o setor do cliente, não um modelo genérico.
 - **Educação/Cursos:** metodologia, estrutura real e acolhimento; sem provas
   sociais ou taxas de aprovação inventadas.
 
-## Estrutura obrigatória
+## Estrutura obrigatória (Espinha Dorsal de Alta Conversão)
 
-Toda página deve ter, no mínimo: hero com promessa + CTA, prova/credenciais,
-serviços ou especialidades, processo ou diferenciais, e um fechamento com CTA
-(WhatsApp e/ou formulário). FAQ é obrigatório em setores regulados (advocacia,
-odontologia, psicologia, saúde) e recomendado nos demais.
+Todo setor segue esta sequência base de 9 blocos, adaptada apenas quando o setor
+exige informação adicional específica (ex.: Portfólio em Arquitetura, Vitrine +
+Captação em Imóveis, Sigilo CFP sem depoimentos em Psicologia, Convênios/Mapa em
+Saúde/Odontologia, Obras Realizadas em Construção):
+
+1. **PUV (Hero):** Proposta Única de Valor + subheadline + CTA principal + registro profissional (quando aplicável).
+2. **DOR:** 3 a 4 dores reais que o público do setor enfrenta hoje (identificação imediata).
+3. **INFLUENCIAR A DOR:** Consequências reais de adiar ou escolher soluções genéricas (contraste sem terrorismo e respeitando o compliance do conselho).
+4. **SOLUÇÃO (Serviços Principais):** Serviços reais extraídos pelo Sniffer ou gerados automaticamente para o setor (sem depender do AI Studio) + método em etapas.
+5. **AUTORIDADE:** Quem está por trás, experiência, diferenciais técnicos, estrutura e registro de classe.
+6. **PROVA SOCIAL:** Avaliações reais (Google Maps / clientes) e portfólio quando permitido *(em Psicologia, substituído por Ética, Sigilo e Acolhimento conforme o CFP)*.
+7. **FAQ:** Accordion respondendo objeções reais do setor.
+8. **CTA:** Fechamento forte de conversão (WhatsApp e/ou formulário de briefing/triagem).
+9. **FOOTER:** Endereço, contatos, horário, registro profissional e aviso de compliance.
 
 ## Direção de arte para imagens (OpenRouter)
 

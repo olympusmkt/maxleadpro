@@ -1,26 +1,22 @@
-{{-- Skill model: Scroll · Atelier | skill: scroll-craft | base: template-corporate | style: executive --}}
+{{-- Skill model: Scroll · Atelier | skill: scroll-craft | architecture: dimensional-layered-sticky-story --}}
 @php
     $c = $copyData ?? $copy ?? [];
-    $primary = $c['PRIMARY_COLOR'] ?? ($c['scraped_colors'][0] ?? '#7C5CFF');
-    $secondary = $c['SECONDARY_COLOR'] ?? ($c['scraped_colors'][1] ?? '#06B6D4');
-    $contrast = $c['PRIMARY_CONTRAST'] ?? '#FFFFFF';
-    $brandName = $c['NOME_EMPRESA'] ?? ($lead->name ?? 'Sua Empresa');
-    $niche = $c['NICHO_EMPRESA'] ?? ($lead->niche ?? 'Consultoria & Soluções');
-    $logoUrl = $c['LOGO_URL'] ?? null;
-    $heroImg = $c['HERO_IMAGE'] ?? ($c['scraped_images'][1] ?? ($c['scraped_images'][0] ?? '/images/setores/generico-hero.jpg'));
-    $aboutImg = $c['ABOUT_IMAGE'] ?? ($c['scraped_images'][2] ?? $heroImg);
+    $brand = $c['NOME_EMPRESA'] ?? ($lead?->name ?? 'Atelier');
+    $niche = $c['NICHO_EMPRESA'] ?? ($lead?->niche ?? 'Serviços Especializados');
+    $accent = $c['PRIMARY_COLOR'] ?? '#E7B26A';
+    $heroImg = $c['MEDIA_HERO_IMAGE'] ?? $c['HERO_IMAGE'] ?? ($c['scraped_images'][0] ?? '/images/setores/generico-hero.jpg');
+    $aboutImg = $c['MEDIA_ABOUT_IMAGE'] ?? $c['ABOUT_IMAGE'] ?? $heroImg;
+    $servicesImg = $c['MEDIA_SERVICES_IMAGE'] ?? $c['SERVICES_IMAGE'] ?? $aboutImg;
     $whatsapp = $c['WHATSAPP_LINK'] ?? '#contato';
-    $headingFont = ($c['SECTOR_TYPOGRAPHY'] ?? 'sans') === 'serif'
-        ? 'Fraunces, Georgia, serif'
-        : 'Plus Jakarta Sans, sans-serif';
-    $registro = trim((string) ($c['REGISTRO_PROFISSIONAL'] ?? ''));
-    $processo = [];
+
+    $chapters = [];
     for ($i = 1; $i <= 4; $i++) {
-        $titulo = trim((string) ($c["PROCESSO_PASSO_{$i}_TITULO"] ?? ''));
-        $texto = trim((string) ($c["PROCESSO_PASSO_{$i}_TEXTO"] ?? ''));
-        if ($titulo !== '') {
-            $processo[] = ['titulo' => $titulo, 'texto' => $texto];
-        }
+        $chapters[] = [
+            'num' => '0'.$i,
+            'titulo' => $c["SERVICO_CARD_{$i}_TITULO"] ?? ($c["PROCESSO_PASSO_{$i}_TITULO"] ?? "Capítulo 0{$i}"),
+            'texto' => $c["SERVICO_CARD_{$i}_TEXTO"] ?? ($c["PROCESSO_PASSO_{$i}_TEXTO"] ?? "Etapa conduzida com precisão pela {$brand} em {$niche}."),
+            'img' => match ($i) { 1 => $heroImg, 2 => $aboutImg, 3 => $servicesImg, default => $heroImg },
+        ];
     }
 @endphp
 <!DOCTYPE html>
@@ -28,344 +24,241 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $brandName }} | {{ $niche }}</title>
+    <title>{{ $brand }} · {{ $niche }}</title>
     <meta name="description" content="{{ $c['META_DESCRIPTION'] ?? '' }}">
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-    <style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style class="skill-model-skin">
         :root {
-            --brand: {{ $primary }};
-            --brand-2: {{ $secondary }};
-            --brand-contrast: {{ $contrast }};
-            --bg-0: #070A12;
-            --bg-1: #0E1320;
-            --bg-2: #151C2E;
-            --text-1: #F8FAFC;
-            --text-2: #94A3B8;
-            --line: rgba(255,255,255,0.1);
+            --bg: #0B0906;
+            --bg-elev: #15110C;
+            --gold: {{ $accent }};
+            --ink: #F5EFE6;
+            --muted: #A69A8A;
+            --line: rgba(231, 178, 106, 0.22);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg-0); color: var(--text-1); line-height: 1.6; }
-        h1, h2, h3, h4 { font-family: {{ $headingFont }}; letter-spacing: -0.025em; }
-        a { text-decoration: none; color: inherit; }
-        .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-            padding: 14px 28px; border-radius: 12px; font-weight: 700; font-size: 0.94rem;
-            font-family: 'Plus Jakarta Sans', sans-serif; transition: .2s ease; cursor: pointer; white-space: nowrap;
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); overflow-x: clip; line-height: 1.65; }
+        h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; font-weight: 500; letter-spacing: -0.02em; }
+        a { color: inherit; text-decoration: none; }
+        .wrap { max-width: 1220px; margin: 0 auto; padding: 0 28px; }
+
+        /* Scroll Progress Rail */
+        .scroll-rail {
+            position: fixed; right: 20px; top: 50%; transform: translateY(-50%);
+            width: 3px; height: 140px; background: rgba(255,255,255,0.12); border-radius: 99px; z-index: 70;
         }
-        .btn-brand { background: var(--brand); color: var(--brand-contrast); box-shadow: 0 12px 30px -10px color-mix(in srgb, var(--brand) 65%, transparent); }
-        .btn-brand:hover { transform: translateY(-2px); filter: brightness(1.06); }
-        .btn-ghost { background: rgba(255,255,255,0.06); color: #FFFFFF; border: 1px solid var(--line); }
-        .btn-ghost:hover { background: rgba(255,255,255,0.12); }
+        .scroll-rail-fill { width: 100%; height: 0%; background: var(--gold); border-radius: 99px; }
 
-        header { position: sticky; top: 0; z-index: 90; background: rgba(7, 10, 18, 0.86); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
-        .nav-bar { height: 76px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-        .logo { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.15rem; font-family: 'Plus Jakarta Sans', sans-serif; }
-        .logo img { max-height: 40px; max-width: 170px; width: auto; object-fit: contain; }
-        .logo-mark { width: 38px; height: 38px; border-radius: 10px; background: var(--brand); color: var(--brand-contrast); display: inline-flex; align-items: center; justify-content: center; }
-        .nav-links { display: flex; gap: 24px; font-size: 0.88rem; color: var(--text-2); font-weight: 600; }
-        .nav-links a { white-space: nowrap; }
-        .nav-links a:hover { color: #FFFFFF; }
-
-        .hero {
-            padding: 84px 0 96px;
-            background: radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--brand) 24%, transparent), transparent 45%),
-                        radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--brand-2) 18%, transparent), transparent 45%);
+        /* Header */
+        .at-header {
+            position: sticky; top: 0; z-index: 60; background: rgba(11,9,6,0.88);
+            backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
         }
-        .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 52px; align-items: center; }
-        .tag {
-            display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
-            background: color-mix(in srgb, var(--brand) 18%, transparent); color: #FFFFFF;
-            border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 20px;
-        }
-        .hero h1 { font-size: clamp(2.2rem, 4.2vw, 3.5rem); font-weight: 800; line-height: 1.08; margin-bottom: 20px; }
-        .hero p { font-size: 1.08rem; color: var(--text-2); margin-bottom: 32px; max-width: 560px; }
-        .cover-card {
-            width: 100%; aspect-ratio: 16 / 11; border-radius: 22px; overflow: hidden;
-            border: 1px solid var(--line); background: var(--bg-2); box-shadow: 0 30px 60px -20px rgba(0,0,0,0.7);
-        }
-        .cover-card img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
-
-        .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 56px; }
-        .kpi-box { background: var(--bg-1); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
-        .kpi-box strong { display: block; font-size: 1.7rem; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; }
-        .kpi-box span { font-size: 0.85rem; color: var(--text-2); }
-
-        section { padding: 84px 0; }
-        .sec-alt { background: var(--bg-1); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-        .sec-head { max-width: 720px; margin-bottom: 48px; }
-        .sec-head h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); margin-bottom: 12px; }
-        .sec-head p { color: var(--text-2); font-size: 1rem; }
-
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; align-items: center; }
-        .panel {
-            background: var(--bg-2); border: 1px solid var(--line); border-radius: 18px; padding: 28px;
-            display: flex; flex-direction: column; gap: 12px; transition: border-color .2s, transform .2s;
-        }
-        .panel:hover { border-color: var(--brand); transform: translateY(-3px); }
-        .panel-ico { width: 44px; height: 44px; border-radius: 10px; background: color-mix(in srgb, var(--brand) 20%, transparent); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; }
-        .panel h3 { font-size: 1.12rem; }
-        .panel p { color: var(--text-2); font-size: 0.92rem; flex: 1; }
-
-        .processo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-        .passo-num {
-            width: 40px; height: 40px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
-            background: var(--brand); color: var(--brand-contrast); font-weight: 800; font-size: 0.82rem; margin-bottom: 6px;
+        .at-header-inner { height: 74px; display: flex; align-items: center; justify-content: space-between; }
+        .at-brand { font-family: 'Fraunces', serif; font-size: 1.25rem; letter-spacing: 0.02em; }
+        .at-nav { display: flex; gap: 26px; font-size: 0.88rem; color: var(--muted); }
+        .at-btn {
+            padding: 10px 22px; border-radius: 999px; background: var(--gold); color: #0B0906;
+            font-weight: 600; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 8px;
         }
 
-        .faq-item { background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; }
-        .faq-btn { width: 100%; background: none; border: none; color: #FFFFFF; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.98rem; cursor: pointer; text-align: left; }
-        .faq-body { display: none; padding: 0 24px 20px; color: var(--text-2); font-size: 0.94rem; }
-        .faq-item.open .faq-body { display: block; }
-
-        .cta-box {
-            background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 28%, #0E1320), #151C2E);
-            border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent);
-            border-radius: 24px; padding: 60px 36px; text-align: center;
+        /* Dimensional Layered Hero */
+        .layered-hero {
+            position: relative; min-height: 92vh; display: grid; place-items: center;
+            padding: 72px 0 96px; overflow: hidden;
         }
-        footer { padding: 56px 0 32px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 0.9rem; }
-        .wpp-float { position: fixed; right: 24px; bottom: 24px; width: 56px; height: 56px; border-radius: 50%; background: #25D366; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.65rem; box-shadow: 0 12px 30px rgba(37, 211, 102, 0.45); z-index: 90; }
+        .plane-bg {
+            position: absolute; inset: -8% 0; z-index: 0;
+            background: radial-gradient(circle at 70% 30%, rgba(231,178,106,0.16), transparent 55%);
+        }
+        .layered-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
+        .mono-tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; display: block; }
+        .layered-hero h1 { font-size: clamp(2.5rem, 4.8vw, 4.4rem); line-height: 1.04; margin-bottom: 20px; }
+        .layered-hero p { color: var(--muted); font-size: 1.05rem; max-width: 520px; margin-bottom: 30px; }
 
-        @media (max-width: 960px) {
-            .hero-grid, .grid-3, .grid-2, .processo-grid { grid-template-columns: 1fr; }
-            .kpi-strip { grid-template-columns: repeat(2, 1fr); }
-            .nav-links { display: none; }
+        .depth-stack { position: relative; height: 470px; }
+        .depth-card-back {
+            position: absolute; top: 0; right: 0; width: 82%; height: 390px;
+            border-radius: 22px; overflow: hidden; border: 1px solid var(--line);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.65);
+        }
+        .depth-card-back img { width: 100%; height: 100%; object-fit: cover; }
+        .depth-card-front {
+            position: absolute; bottom: 0; left: 0; width: 62%; padding: 22px 24px;
+            background: rgba(21,17,12,0.92); backdrop-filter: blur(16px);
+            border: 1px solid var(--line); border-radius: 18px;
+        }
+        .depth-card-front strong { display: block; font-family: 'Fraunces', serif; font-size: 1.25rem; color: var(--gold); margin-bottom: 4px; }
+        .depth-card-front span { font-size: 0.85rem; color: var(--muted); }
+
+        /* Signature Sticky Scrollytelling Section */
+        .sticky-story { padding: 110px 0; border-top: 1px solid var(--line); }
+        .sticky-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 64px; align-items: start; }
+        .sticky-stage {
+            position: sticky; top: 104px; border-radius: 24px; overflow: hidden;
+            border: 1px solid var(--line); background: var(--bg-elev);
+        }
+        .sticky-stage-media { aspect-ratio: 4/4.3; overflow: hidden; position: relative; }
+        .sticky-stage-media img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.35s ease, transform 0.5s ease; }
+        .sticky-stage-meta {
+            padding: 20px 24px; display: flex; justify-content: space-between; align-items: center;
+            border-top: 1px solid var(--line);
+        }
+        .sticky-stage-num { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--gold); }
+
+        .chapters-col { display: flex; flex-direction: column; gap: 28px; }
+        .chapter-card {
+            padding: 36px 32px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.02); transition: border-color 0.3s, background 0.3s;
+        }
+        .chapter-card.is-active { border-color: var(--gold); background: rgba(231,178,106,0.07); }
+        .chapter-card h3 { font-size: 1.65rem; margin: 10px 0 12px; }
+        .chapter-card p { color: var(--muted); }
+
+        /* Closing Band */
+        .at-cta {
+            margin: 64px 0 96px; padding: 64px 42px; border-radius: 28px;
+            background: linear-gradient(145deg, #1A140D, #0E0B08); border: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap;
+        }
+        .at-cta h2 { font-size: clamp(1.9rem, 3.4vw, 2.9rem); max-width: 620px; }
+
+        .at-footer { border-top: 1px solid var(--line); padding: 34px 0; font-size: 0.85rem; color: var(--muted); }
+        .at-footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+
+        @media (max-width: 900px) {
+            .at-nav, .scroll-rail { display: none; }
+            .layered-grid, .sticky-grid { grid-template-columns: 1fr; }
+            .sticky-stage { position: relative; top: 0; }
+            .depth-stack { height: 360px; }
+            .depth-card-back { width: 100%; height: 290px; }
+            .depth-card-front { width: 88%; }
         }
     </style>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
-<style id="skill-model-skin">
-/* ===== Skill model: Scroll · Atelier · skill scroll-craft · base template-corporate ===== */
-:root{
-    --skill-accent: #E7B26A;
-    --skill-accent-soft: #E7B26A1f;
-    --skill-bg: #0B0906;
-    --skill-bg-alt: #12100C;
-    --skill-ink: #F7F1E7;
-    --skill-muted: #B9AC9A;
-    --skill-line: rgba(231,178,106,0.16);
-    --brand-primary: #E7B26A !important;
-    --brand-secondary: #F7F1E7 !important;
-    --brand-contrast: #0A0806 !important;
-    --ink-900: #F7F1E7 !important;
-    --ink-700: #B9AC9A !important;
-    --ink-500: #B9AC9A !important;
-    --surface-0: #0B0906 !important;
-    --surface-50: #12100C !important;
-    --surface-100: #12100C !important;
-    --border: rgba(231,178,106,0.16) !important;
-}
-body.skill-model{background:#0B0906 !important;color:#F7F1E7 !important;}
-body.skill-model h1,body.skill-model h2,body.skill-model h3,body.skill-model h4,body.skill-model .brand-wordmark{font-family:'Fraunces', 'Playfair Display', Georgia, serif !important;}
-body.skill-model h1,body.skill-model h2,body.skill-model h3,body.skill-model h4,body.skill-model .logo-text,body.skill-model .brand-wordmark{color:#F7F1E7 !important;}
-body.skill-model .site-header,body.skill-model .header{background:rgba(11,9,6,0.92) !important;border-color:rgba(231,178,106,0.16) !important;}
-body.skill-model .site-nav a,body.skill-model .nav a{color:#B9AC9A !important;}
-body.skill-model .site-nav a:hover,body.skill-model .nav a:hover{color:#E7B26A !important;}
-body.skill-model .hero{background:#12100C !important;}
-body.skill-model .hero-sub,body.skill-model p,body.skill-model li{color:#B9AC9A !important;}
-body.skill-model .bg-soft,body.skill-model .sec-alt,body.skill-model .section{background:#12100C !important;color:#F7F1E7 !important;}
-body.skill-model .bg-dark{background:#F7F1E7 !important;color:#0B0906 !important;}
-body.skill-model .btn-primary{background:#E7B26A !important;color:#0A0806 !important;border-color:#E7B26A !important;}
-body.skill-model .btn-outline{border-color:#F7F1E7 !important;color:#F7F1E7 !important;}
-body.skill-model .eyebrow{background:#E7B26A1f !important;color:#E7B26A !important;border-color:#E7B26A40 !important;}
-body.skill-model .brand-badge{background:#E7B26A !important;color:#0A0806 !important;}
-body.skill-model .cover-frame{border-color:rgba(231,178,106,0.16) !important;}
-body.skill-model .trust-pill i,body.skill-model .stat-value,body.skill-model .card-title{color:#E7B26A !important;}body.skill-model .hero h1{font-weight:400 !important;letter-spacing:-.02em !important;}
-body.skill-model .btn,body.skill-model .eyebrow,body.skill-model .cover-frame,body.skill-model .card{border-radius:4px !important;}
-body.skill-model .section{padding-top:80px !important;padding-bottom:80px !important;}
-</style>
 </head>
-<body class="skill-model skin-executive">
-    <header>
-        <div class="container nav-bar">
-            <a href="#inicio" class="logo">
-                @if(!empty($logoUrl))
-                    <img src="{{ $logoUrl }}" alt="{{ $brandName }}" onerror="this.style.display='none';">
-                @else
-                    <span class="logo-mark">{{ mb_strtoupper(mb_substr($brandName, 0, 1)) }}</span>
-                @endif
-                <span>{{ $brandName }}</span>
-            </a>
-            <nav class="nav-links">
-                <a href="#solucoes">{{ $c['MENU_1'] ?? 'Soluções' }}</a>
-                <a href="#processo">{{ $c['MENU_2'] ?? 'Como funciona' }}</a>
-                <a href="#sobre">{{ $c['MENU_3'] ?? 'Empresa' }}</a>
-                <a href="#faq">{{ $c['MENU_4'] ?? 'FAQ' }}</a>
+<body class="skill-model" data-skill="scroll-craft" data-model="skill-scroll-atelier">
+    <div class="scroll-rail" aria-hidden="true"><div class="scroll-rail-fill" id="scrollRailFill"></div></div>
+
+    <header class="at-header">
+        <div class="wrap at-header-inner">
+            <a href="#inicio" class="at-brand">{{ $brand }}</a>
+            <nav class="at-nav">
+                <a href="#jornada">Jornada</a>
+                <a href="#sobre">Atelier</a>
+                <a href="#contato">Contato</a>
             </nav>
-            <a href="{{ $whatsapp }}" target="_blank" class="btn btn-brand" style="padding: 10px 20px; font-size: 0.85rem;">
-                <i class="fab fa-whatsapp"></i> {{ $c['SECTOR_CTA_PRIMARY'] ?? 'Contato Direto' }}
-            </a>
+            <a href="{{ $whatsapp }}" target="_blank" class="at-btn">{{ $c['HERO_BTN_1'] ?? 'Agendar conversa' }}</a>
         </div>
     </header>
 
     <!-- AI-SECTION:hero:start -->
-    <section class="hero" id="inicio">
-        <div class="container">
-            <div class="hero-grid">
-                <div>
-                    <span class="tag"><i class="fas fa-shield-halved"></i> {{ $c['HERO_TAG'] ?? $niche }}</span>
-                    <h1>{{ $c['HERO_TITULO'] ?? $brandName }}</h1>
-                    <p>{{ $c['HERO_PARAGRAFO'] ?? '' }}</p>
-                    <div style="display:flex; gap:14px; flex-wrap:wrap;">
-                        <a href="{{ $whatsapp }}" target="_blank" class="btn btn-brand"><i class="fab fa-whatsapp"></i> {{ $c['HERO_BTN_1'] ?? 'Agendar Reunião' }}</a>
-                        <a href="#solucoes" class="btn btn-ghost">{{ $c['HERO_BTN_2'] ?? 'Explorar Soluções' }}</a>
-                    </div>
-                    @if($registro !== '')
-                        <p style="margin-top:18px; font-size:0.82rem; color:var(--text-2);"><i class="fas fa-id-badge" style="color:var(--brand); margin-right:6px;"></i>{{ $registro }}</p>
-                    @endif
-                </div>
-                <div class="cover-card">
-                    <img src="{{ $heroImg }}" alt="{{ $brandName }}" onerror="this.src='/images/setores/generico-hero.jpg';">
+    <section class="layered-hero" id="inicio">
+        <div class="plane-bg"></div>
+        <div class="wrap layered-grid">
+            <div>
+                <span class="mono-tag">{{ $c['HERO_TAG'] ?? "Scroll Craft · {$niche}" }}</span>
+                <h1>{{ $c['HERO_TITULO'] ?? "Cada detalhe em {$niche}, conduzido como obra" }}</h1>
+                <p>{{ $c['HERO_PARAGRAFO'] ?? "A {$brand} combina direção autoral, clareza e atendimento sob medida para entregar resultados consistentes." }}</p>
+                <div style="display:flex; gap:14px; flex-wrap:wrap;">
+                    <a href="{{ $whatsapp }}" target="_blank" class="at-btn" style="padding:14px 28px;">{{ $c['HERO_BTN_1'] ?? 'Solicitar atendimento' }} →</a>
+                    <a href="#jornada" style="padding:14px 24px; border:1px solid var(--line); border-radius:999px; font-size:0.9rem;">Ver capítulos</a>
                 </div>
             </div>
-
-            <div class="kpi-strip">
-                @for($i = 1; $i <= 4; $i++)
-                    <div class="kpi-box">
-                        <strong>{{ $c["METRIC_{$i}_VAL"] ?? '100%' }}</strong>
-                        <span>{{ $c["METRIC_{$i}_LBL"] ?? '' }}</span>
-                    </div>
-                @endfor
+            <div class="depth-stack">
+                <div class="depth-card-back" id="parallaxBack">
+                    <img src="{{ $heroImg }}" alt="{{ $brand }}">
+                </div>
+                <div class="depth-card-front" id="parallaxFront">
+                    <strong>{{ $c['HERO_BADGE_TITULO'] ?? 'Atendimento Sob Medida' }}</strong>
+                    <span>{{ $c['HERO_BADGE_SUBTITULO'] ?? $niche }}</span>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- AI-SECTION:solucoes:start -->
-    <section class="sec-alt" id="solucoes">
-        <div class="container">
-            <div class="sec-head">
-                <span class="tag">{{ $c['SERVICOS_TAG'] ?? 'Portfólio' }}</span>
-                <h2>{{ $c['SERVICOS_TITULO'] ?? "Soluções em {$niche}" }}</h2>
-                <p>{{ $c['SERVICOS_SUBTITULO'] ?? '' }}</p>
-            </div>
-            @php $icons = ['fa-diagram-project', 'fa-rocket', 'fa-microchip', 'fa-chart-pie', 'fa-briefcase', 'fa-award']; @endphp
-            <div class="grid-3">
-                @for($i = 1; $i <= 6; $i++)
-                    <div class="panel">
-                        <div class="panel-ico"><i class="fas {{ $icons[$i - 1] }}"></i></div>
-                        <h3>{{ $c["SERVICO_CARD_{$i}_TITULO"] ?? "Serviço {$i}" }}</h3>
-                        <p>{{ $c["SERVICO_CARD_{$i}_TEXTO"] ?? '' }}</p>
+    <!-- AI-SECTION:servicos:start -->
+    <section class="sticky-story" id="jornada">
+        <div class="wrap">
+            <span class="mono-tag">EXPERIÊNCIA EM CAPÍTULOS</span>
+            <h2 style="font-size: clamp(2rem, 3.8vw, 3.2rem); margin-bottom: 44px;">{{ $c['SERVICOS_TITULO'] ?? "Como a {$brand} atua em {$niche}" }}</h2>
+            <div class="sticky-grid">
+                <div class="sticky-stage">
+                    <div class="sticky-stage-media">
+                        <img id="stickyStageImg" src="{{ $chapters[0]['img'] }}" alt="{{ $brand }}">
                     </div>
-                @endfor
-            </div>
-        </div>
-    </section>
-
-    @if(! empty($processo))
-        <!-- AI-SECTION:processo:start -->
-        <section id="processo">
-            <div class="container">
-                <div class="sec-head">
-                    <span class="tag">{{ $c['PROCESSO_TAG'] ?? 'Como Funciona' }}</span>
-                    <h2>{{ $c['PROCESSO_TITULO'] ?? 'Como funciona o atendimento' }}</h2>
-                    <p>{{ $c['PROCESSO_SUBTITULO'] ?? '' }}</p>
+                    <div class="sticky-stage-meta">
+                        <span class="sticky-stage-num" id="stickyStageNum">CAPÍTULO 01 / 04</span>
+                        <span id="stickyStageLabel" style="font-size:0.88rem; color:var(--ink);">{{ $chapters[0]['titulo'] }}</span>
+                    </div>
                 </div>
-                <div class="processo-grid" style="grid-template-columns: repeat({{ min(4, max(1, count($processo))) }}, 1fr);">
-                    @foreach($processo as $index => $passo)
-                        <div class="panel">
-                            <span class="passo-num">0{{ $index + 1 }}</span>
-                            <h3>{{ $passo['titulo'] }}</h3>
-                            <p>{{ $passo['texto'] }}</p>
-                        </div>
+                <div class="chapters-col" id="sobre">
+                    @foreach($chapters as $idx => $ch)
+                        <article class="chapter-card {{ $idx === 0 ? 'is-active' : '' }}" data-img="{{ $ch['img'] }}" data-num="CAPÍTULO {{ $ch['num'] }} / 04" data-label="{{ $ch['titulo'] }}">
+                            <span class="mono-tag" style="margin-bottom:4px;">{{ $ch['num'] }}</span>
+                            <h3>{{ $ch['titulo'] }}</h3>
+                            <p>{{ $ch['texto'] }}</p>
+                        </article>
                     @endforeach
                 </div>
             </div>
-        </section>
-        <!-- AI-SECTION:processo:end -->
-    @endif
-
-    <!-- AI-SECTION:sobre:start -->
-    <section id="sobre">
-        <div class="container grid-2">
-            <div>
-                <span class="tag">{{ $c['SOBRE_TAG'] ?? 'Quem Somos' }}</span>
-                <h2 style="font-size: clamp(1.8rem, 3vw, 2.4rem); margin-bottom: 16px;">{{ $c['SOBRE_TITULO'] ?? $brandName }}</h2>
-                <p style="color: var(--text-2); margin-bottom: 14px;">{{ $c['SOBRE_PARAGRAFO'] ?? '' }}</p>
-                <p style="color: var(--text-2); margin-bottom: 24px;">{{ $c['SOBRE_PARAGRAFO_2'] ?? '' }}</p>
-                <div style="display:grid; gap:10px; margin-bottom:28px;">
-                    @for($i = 1; $i <= 4; $i++)
-                        @if(!empty($c["BENEFICIO_{$i}"]))
-                            <div style="display:flex; gap:10px; align-items:center;"><i class="fas fa-check" style="color:var(--brand);"></i> <span>{{ $c["BENEFICIO_{$i}"] }}</span></div>
-                        @endif
-                    @endfor
-                </div>
-                <a href="{{ $whatsapp }}" target="_blank" class="btn btn-brand"><i class="fab fa-whatsapp"></i> {{ $c['PREMIUM_BTN_TEXTO'] ?? 'Conversar Agora' }}</a>
-            </div>
-            <div class="cover-card" style="aspect-ratio: 4/3;">
-                <img src="{{ $aboutImg }}" alt="{{ $brandName }}" onerror="this.src='/images/setores/generico-sobre.jpg';">
-            </div>
-        </div>
-    </section>
-
-    <!-- AI-SECTION:diferenciais:start -->
-    <section class="sec-alt" id="diferenciais">
-        <div class="container">
-            <div class="sec-head">
-                <span class="tag">{{ $c['DIFERENCIAIS_TAG'] ?? 'Diferenciais' }}</span>
-                <h2>{{ $c['DIFERENCIAIS_TITULO'] ?? 'Compromisso com performance' }}</h2>
-            </div>
-            <div class="grid-2" style="gap: 22px;">
-                @for($i = 1; $i <= 4; $i++)
-                    <div class="panel">
-                        <h3>{{ $c["DIFERENCIAL_{$i}_TITULO"] ?? '' }}</h3>
-                        <p>{{ $c["DIFERENCIAL_{$i}_TEXTO"] ?? '' }}</p>
-                    </div>
-                @endfor
-            </div>
-        </div>
-    </section>
-
-    <!-- AI-SECTION:faq:start -->
-    <section id="faq">
-        <div class="container" style="max-width: 820px;">
-            <div class="sec-head" style="text-align:center; margin: 0 auto 40px;">
-                <h2>{{ $c['FAQ_TITULO'] ?? 'Dúvidas Frequentes' }}</h2>
-                <p>{{ $c['FAQ_SUBTITULO'] ?? '' }}</p>
-            </div>
-            @for($i = 1; $i <= 4; $i++)
-                <div class="faq-item {{ $i === 1 ? 'open' : '' }}">
-                    <button type="button" class="faq-btn" onclick="this.parentElement.classList.toggle('open')">
-                        <span>{{ $c["FAQ_{$i}_PERGUNTA"] ?? '' }}</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </button>
-                    <div class="faq-body">{{ $c["FAQ_{$i}_RESPOSTA"] ?? '' }}</div>
-                </div>
-            @endfor
         </div>
     </section>
 
     <!-- AI-SECTION:contato:start -->
-    <section id="contato" style="padding-top: 20px;">
-        <div class="container">
-            <div class="cta-box">
-                <h2 style="font-size: clamp(1.8rem, 3.2vw, 2.5rem); margin-bottom: 14px;">{{ $c['CTA_FINAL_TITULO'] ?? $brandName }}</h2>
-                <p style="color: var(--text-2); max-width: 600px; margin: 0 auto 28px;">{{ $c['CTA_FINAL_SUBTITULO'] ?? '' }}</p>
-                <a href="{{ $whatsapp }}" target="_blank" class="btn btn-brand" style="padding: 16px 34px;">
-                    <i class="fab fa-whatsapp"></i> {{ $c['CTA_FINAL_BTN'] ?? 'FALAR COM A EQUIPE' }}
-                </a>
+    <section class="wrap" id="contato">
+        <div class="at-cta">
+            <div>
+                <span class="mono-tag">PRÓXIMO PASSO</span>
+                <h2>{{ $c['CTA_FINAL_TITULO'] ?? "Converse diretamente com a {$brand}" }}</h2>
+                <p style="color:var(--muted); margin-top:10px; max-width:560px;">{{ $c['CTA_FINAL_SUBTITULO'] ?? '' }}</p>
             </div>
+            <a href="{{ $whatsapp }}" target="_blank" class="at-btn" style="padding:16px 32px;">{{ $c['CTA_FINAL_BTN'] ?? 'FALAR NO WHATSAPP' }}</a>
         </div>
     </section>
 
-    <!-- AI-SECTION:footer:start -->
-    <footer>
-        <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:24px;">
-            <div>
-                <strong style="color:#FFFFFF; font-size:1.05rem;">{{ $brandName }}</strong>
-                <div style="margin-top:6px;">{{ $c['ENDERECO'] ?? '' }}</div>
-                @if($registro !== '')
-                    <div style="margin-top:6px; color:var(--brand);">{{ $registro }}</div>
-                @endif
-            </div>
-            <div>
-                @if(!empty($c['TELEFONE']))<div><i class="fas fa-phone" style="color:var(--brand); width:18px;"></i> {{ $c['TELEFONE'] }}</div>@endif
-                @if(!empty($c['EMAIL']))<div><i class="fas fa-envelope" style="color:var(--brand); width:18px;"></i> {{ $c['EMAIL'] }}</div>@endif
-            </div>
+    <footer class="at-footer">
+        <div class="wrap">
+            <span>© {{ date('Y') }} {{ $brand }} · {{ $niche }}</span>
+            <span>{{ $c['TELEFONE'] ?? '' }} @if(!empty($c['ENDERECO'])) · {{ $c['ENDERECO'] }} @endif</span>
         </div>
     </footer>
 
-    <a href="{{ $whatsapp }}" target="_blank" class="wpp-float" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+    <script>
+        (function () {
+            const rail = document.getElementById('scrollRailFill');
+            const back = document.getElementById('parallaxBack');
+            const front = document.getElementById('parallaxFront');
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            window.addEventListener('scroll', function () {
+                const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                if (rail) rail.style.height = Math.min(100, (window.scrollY / max) * 100) + '%';
+                if (!reduced && window.scrollY < 900) {
+                    if (back) back.style.transform = `translateY(${window.scrollY * 0.08}px)`;
+                    if (front) front.style.transform = `translateY(${window.scrollY * -0.06}px)`;
+                }
+            }, { passive: true });
+
+            const cards = document.querySelectorAll('.chapter-card');
+            const stageImg = document.getElementById('stickyStageImg');
+            const stageNum = document.getElementById('stickyStageNum');
+            const stageLabel = document.getElementById('stickyStageLabel');
+            if ('IntersectionObserver' in window && cards.length) {
+                const io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (!entry.isIntersecting) return;
+                        cards.forEach(c => c.classList.remove('is-active'));
+                        entry.target.classList.add('is-active');
+                        if (stageImg && entry.target.dataset.img) stageImg.src = entry.target.dataset.img;
+                        if (stageNum) stageNum.textContent = entry.target.dataset.num || '';
+                        if (stageLabel) stageLabel.textContent = entry.target.dataset.label || '';
+                    });
+                }, { rootMargin: '-35% 0px -45% 0px' });
+                cards.forEach(c => io.observe(c));
+            }
+        })();
+    </script>
 </body>
 </html>

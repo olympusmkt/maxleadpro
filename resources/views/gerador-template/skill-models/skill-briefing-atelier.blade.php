@@ -1,28 +1,24 @@
-{{-- Skill model: Briefing · Atelier | skill: site-briefing | base: template-base | style: editorial --}}
+{{-- Skill model: Briefing · Atelier | skill: site-briefing | architecture: executive-scope-blueprint --}}
 @php
     $c = $copyData ?? $copy ?? [];
-    $primary = $c['PRIMARY_COLOR'] ?? ($c['scraped_colors'][0] ?? '#0F766E');
-    $secondary = $c['SECONDARY_COLOR'] ?? ($c['scraped_colors'][1] ?? '#0F172A');
-    $contrast = $c['PRIMARY_CONTRAST'] ?? '#FFFFFF';
-    $brandName = $c['NOME_EMPRESA'] ?? ($lead->name ?? 'Sua Empresa');
-    $niche = $c['NICHO_EMPRESA'] ?? ($lead->niche ?? 'Serviços Especializados');
-    $logoUrl = $c['LOGO_URL'] ?? null;
-    $heroImg = $c['HERO_IMAGE'] ?? ($c['scraped_images'][1] ?? ($c['scraped_images'][0] ?? '/images/setores/generico-hero.jpg'));
-    $aboutImg = $c['ABOUT_IMAGE'] ?? ($c['scraped_images'][2] ?? $heroImg);
-    $servicesImg = $c['SERVICES_IMAGE'] ?? ($c['scraped_images'][3] ?? $aboutImg);
+    $brand = $c['NOME_EMPRESA'] ?? ($lead?->name ?? 'Sua Empresa');
+    $niche = $c['NICHO_EMPRESA'] ?? ($lead?->niche ?? 'Serviços Especializados');
+    $accent = $c['PRIMARY_COLOR'] ?? '#2F6F68';
+    $heroImg = $c['MEDIA_HERO_IMAGE'] ?? $c['HERO_IMAGE'] ?? ($c['scraped_images'][0] ?? '/images/setores/generico-hero.jpg');
     $whatsapp = $c['WHATSAPP_LINK'] ?? '#contato';
-    $forceCinematic = ! empty($c['FORCE_CINEMATIC']);
-    $headingFont = ($c['SECTOR_TYPOGRAPHY'] ?? 'sans') === 'serif'
-        ? 'Fraunces, Georgia, serif'
-        : 'Plus Jakarta Sans, Inter, sans-serif';
-    $registro = trim((string) ($c['REGISTRO_PROFISSIONAL'] ?? ''));
-    $processo = [];
+
+    $phases = [];
     for ($i = 1; $i <= 4; $i++) {
-        $titulo = trim((string) ($c["PROCESSO_PASSO_{$i}_TITULO"] ?? ''));
-        $texto = trim((string) ($c["PROCESSO_PASSO_{$i}_TEXTO"] ?? ''));
-        if ($titulo !== '') {
-            $processo[] = ['titulo' => $titulo, 'texto' => $texto];
-        }
+        $phases[] = [
+            'num' => '0'.$i,
+            'titulo' => $c["PROCESSO_PASSO_{$i}_TITULO"] ?? match ($i) {
+                1 => 'Briefing & Diagnóstico',
+                2 => 'Definição de Escopo',
+                3 => 'Execução Estruturada',
+                default => 'Entrega & Acompanhamento',
+            },
+            'texto' => $c["PROCESSO_PASSO_{$i}_TEXTO"] ?? "Etapa conduzida com critérios claros e alinhamento direto com a {$brand}.",
+        ];
     }
 @endphp
 <!DOCTYPE html>
@@ -30,516 +26,155 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $brandName }} | {{ $niche }}</title>
+    <title>{{ $brand }} — Escopo &amp; Atendimento em {{ $niche }}</title>
     <meta name="description" content="{{ $c['META_DESCRIPTION'] ?? '' }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-    <style>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style class="skill-model-skin">
         :root {
-            --brand-primary: {{ $primary }};
-            --brand-secondary: {{ $secondary }};
-            --brand-contrast: {{ $contrast }};
-            --ink-900: #0F172A;
-            --ink-700: #334155;
-            --ink-500: #64748B;
-            --surface-0: #FFFFFF;
-            --surface-50: #F8FAFC;
-            --surface-100: #F1F5F9;
-            --border: #E2E8F0;
-            --radius-md: 14px;
-            --radius-lg: 24px;
+            --pine: {{ $accent }};
+            --paper: #FAF8F5;
+            --white: #FFFFFF;
+            --ink: #16201E;
+            --muted: #52615E;
+            --line: #DFDBD2;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            color: var(--ink-900);
-            background: var(--surface-0);
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-        }
-        h1, h2, h3, h4, .brand-wordmark { font-family: {{ $headingFont }}; letter-spacing: -0.025em; }
-        a { text-decoration: none; color: inherit; }
-        img { display: block; max-width: 100%; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); line-height: 1.6; overflow-x: clip; }
+        a { color: inherit; text-decoration: none; }
+        .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+        .mono { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
 
-        .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-            padding: 14px 28px; border-radius: 999px; font-weight: 700; font-size: 0.95rem;
-            font-family: 'Plus Jakarta Sans', sans-serif; transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
-            cursor: pointer; border: 2px solid transparent; white-space: nowrap;
-        }
-        .btn-primary {
-            background: var(--brand-primary); color: var(--brand-contrast);
-            box-shadow: 0 10px 25px -8px color-mix(in srgb, var(--brand-primary) 55%, transparent);
-        }
-        .btn-primary:hover { transform: translateY(-2px); opacity: 0.94; }
-        .btn-outline { background: transparent; color: var(--ink-900); border-color: var(--ink-900); }
-        .btn-outline:hover { background: var(--ink-900); color: #FFFFFF; }
-
-        /* Header */
-        .site-header {
-            position: sticky; top: 0; z-index: 100;
-            background: rgba(255,255,255,0.92); backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--border);
-        }
-        .header-inner { height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-        .brand-logo { display: inline-flex; align-items: center; gap: 12px; }
-        .brand-logo img { max-height: 44px; max-width: 180px; width: auto; object-fit: contain; }
-        .brand-badge {
-            width: 40px; height: 40px; border-radius: 12px; background: var(--brand-primary); color: var(--brand-contrast);
-            display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem;
-        }
-        .brand-wordmark { font-weight: 800; font-size: 1.15rem; color: var(--ink-900); white-space: nowrap; }
-        .site-nav { display: flex; align-items: center; gap: 22px; }
-        .site-nav a { font-size: 0.88rem; font-weight: 600; color: var(--ink-700); transition: color .2s; white-space: nowrap; }
-        .site-nav a:hover { color: var(--brand-primary); }
-
-        /* Hero */
-        .hero { padding: 72px 0 88px; background: linear-gradient(180deg, var(--surface-50) 0%, var(--surface-0) 100%); }
-        .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: center; }
-        .eyebrow {
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
-            text-transform: uppercase; letter-spacing: 0.06em;
-            background: color-mix(in srgb, var(--brand-primary) 12%, white);
-            color: var(--brand-primary); border: 1px solid color-mix(in srgb, var(--brand-primary) 25%, transparent);
-            margin-bottom: 20px;
-        }
-        .hero h1 { font-size: clamp(2.1rem, 4.2vw, 3.4rem); font-weight: 800; line-height: 1.1; color: var(--ink-900); margin-bottom: 18px; }
-        .hero-sub { font-size: 1.08rem; color: var(--ink-700); margin-bottom: 32px; max-width: 560px; }
-        .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 36px; }
-        .hero-trust { display: flex; flex-wrap: wrap; gap: 24px; padding-top: 24px; border-top: 1px solid var(--border); }
-        .trust-pill { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--ink-700); font-weight: 600; }
-        .trust-pill i { color: var(--brand-primary); }
-
-        .hero-media { position: relative; }
-        .cover-frame {
-            width: 100%; overflow: hidden; border-radius: var(--radius-lg); background: var(--surface-100);
-            border: 1px solid var(--border); box-shadow: 0 24px 55px -20px rgba(15, 23, 42, 0.22);
-        }
-        .cover-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
-        .cover-frame video { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
-        .ratio-4-5 { aspect-ratio: 4 / 5; }
-        .ratio-4-3 { aspect-ratio: 4 / 3; }
-        .ratio-16-10 { aspect-ratio: 16 / 10; }
-        .floating-card {
-            position: absolute; left: -24px; bottom: 28px;
-            background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px;
-            padding: 16px 20px; display: flex; align-items: center; gap: 14px;
-            box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.2);
-        }
-        .floating-icon {
-            width: 44px; height: 44px; border-radius: 12px; background: var(--brand-primary); color: var(--brand-contrast);
-            display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+        .bp-header { background: var(--white); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 50; }
+        .bp-header .wrap { height: 70px; display: flex; justify-content: space-between; align-items: center; }
+        .bp-logo { font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+        .bp-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--pine); }
+        .bp-nav { display: flex; gap: 24px; font-size: 14px; color: var(--muted); }
+        .btn-pine {
+            background: var(--pine); color: #fff; padding: 11px 22px; border-radius: 10px;
+            font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; gap: 8px;
         }
 
-        /* Marquee */
-        .marquee { background: var(--ink-900); color: #FFFFFF; padding: 18px 0; overflow: hidden; }
-        .marquee-track { display: flex; gap: 40px; width: max-content; animation: scrollMarquee 26s linear infinite; }
-        .marquee-item { display: inline-flex; align-items: center; gap: 10px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; white-space: nowrap; }
-        .marquee-item i { color: var(--brand-primary); }
-        @keyframes scrollMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        /* Blueprint Summary Hero */
+        .bp-hero { padding: 64px 0 72px; border-bottom: 1px solid var(--line); }
+        .bp-hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+        .bp-hero h1 { font-size: clamp(2.1rem, 3.8vw, 3.2rem); line-height: 1.1; margin: 14px 0 18px; letter-spacing: -0.025em; }
+        .bp-hero p { color: var(--muted); font-size: 1.03rem; margin-bottom: 24px; }
+        .scope-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+        .scope-chip { background: var(--white); border: 1px solid var(--line); padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 500; }
 
-        /* Sections */
-        section { padding: 88px 0; }
-        .bg-soft { background: var(--surface-50); }
-        .bg-dark { background: #0B0F19; color: #F8FAFC; }
-        .section-head { text-align: center; max-width: 720px; margin: 0 auto 56px; }
-        .section-head h2 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); font-weight: 800; line-height: 1.15; margin-bottom: 14px; }
-        .section-head p { font-size: 1.02rem; color: var(--ink-500); }
-        .bg-dark .section-head p { color: #94A3B8; }
-
-        /* Stats strip */
-        .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-        .metric-card {
-            background: var(--surface-0); border: 1px solid var(--border); border-radius: var(--radius-md);
-            padding: 26px 22px; text-align: center;
+        .blueprint-card {
+            background: var(--white); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+            box-shadow: 0 22px 50px rgba(22,32,30,0.06);
         }
-        .metric-val { font-size: 1.85rem; font-weight: 800; color: var(--brand-primary); font-family: 'Plus Jakarta Sans', sans-serif; }
-        .metric-lbl { font-size: 0.88rem; color: var(--ink-500); margin-top: 6px; font-weight: 500; }
-
-        /* About */
-        .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
-        .check-list { list-style: none; display: grid; gap: 12px; margin: 24px 0 30px; }
-        .check-list li { display: flex; align-items: flex-start; gap: 12px; font-weight: 500; color: var(--ink-700); }
-        .check-list i { color: var(--brand-primary); margin-top: 4px; }
-
-        /* Services */
-        .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-        .service-card {
-            background: var(--surface-0); border: 1px solid var(--border); border-radius: var(--radius-md);
-            padding: 30px 26px; display: flex; flex-direction: column; gap: 14px;
-            transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+        .blueprint-card-bar {
+            padding: 12px 18px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between;
+            background: #F4F1EA; color: var(--muted);
         }
-        .service-card:hover { transform: translateY(-4px); border-color: var(--brand-primary); box-shadow: 0 18px 36px -18px rgba(15, 23, 42, 0.16); }
-        .card-icon {
-            width: 48px; height: 48px; border-radius: 12px;
-            background: color-mix(in srgb, var(--brand-primary) 14%, white); color: var(--brand-primary);
-            display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem;
-        }
-        .service-card h3 { font-size: 1.15rem; font-weight: 700; color: var(--ink-900); }
-        .service-card p { font-size: 0.94rem; color: var(--ink-500); flex: 1; }
-        .card-link { font-size: 0.88rem; font-weight: 700; color: var(--brand-primary); display: inline-flex; align-items: center; gap: 6px; }
+        .blueprint-card img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
+        .blueprint-card-meta { padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px; }
+        .blueprint-card-meta strong { display: block; color: var(--pine); font-size: 14px; }
 
-        /* Processo */
-        .processo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-        .processo-card {
-            position: relative; background: var(--surface-0); border: 1px solid var(--border);
-            border-radius: var(--radius-md); padding: 30px 26px;
-        }
-        .processo-num {
-            width: 38px; height: 38px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
-            background: var(--brand-primary); color: var(--brand-contrast); font-weight: 800; font-size: 0.85rem; margin-bottom: 16px;
-        }
-        .processo-card h3 { font-size: 1.08rem; margin-bottom: 8px; }
-        .processo-card p { font-size: 0.92rem; color: var(--ink-500); }
+        /* 4-Phase Roadmap */
+        .bp-roadmap { padding: 80px 0; }
+        .roadmap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 32px; }
+        .phase-card { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 24px 20px; }
+        .phase-num { color: var(--pine); font-weight: 600; margin-bottom: 12px; display: block; }
+        .phase-card h3 { font-size: 1.08rem; margin-bottom: 8px; }
+        .phase-card p { font-size: 0.9rem; color: var(--muted); }
 
-        /* Bento Dark */
-        .bento-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-        .bento-card {
-            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
-            border-radius: var(--radius-md); padding: 32px;
+        /* Deliverables Matrix */
+        .bp-matrix { padding: 72px 0; background: var(--white); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .matrix-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 32px; }
+        .matrix-item { padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+        .matrix-item h3 { font-size: 1.05rem; margin-bottom: 6px; color: var(--pine); }
+        .matrix-item p { font-size: 0.9rem; color: var(--muted); }
+
+        /* Acceptance / CTA */
+        .bp-cta { padding: 72px 0; }
+        .bp-cta-box {
+            background: var(--ink); color: #FAF8F5; border-radius: 20px; padding: 52px 38px;
+            display: flex; justify-content: space-between; align-items: center; gap: 28px; flex-wrap: wrap;
         }
-        .bento-card h3 { font-size: 1.25rem; color: #FFFFFF; margin: 14px 0 10px; }
-        .bento-card p { color: #CBD5E1; font-size: 0.95rem; }
+        .bp-cta-box h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); max-width: 560px; }
+        .bp-footer { border-top: 1px solid var(--line); padding: 28px 0; font-size: 13px; color: var(--muted); }
+        .bp-footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 
-        /* Testimonials */
-        .testi-card { background: var(--surface-0); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 28px; display: flex; flex-direction: column; gap: 16px; }
-        .stars { color: #F59E0B; font-size: 0.9rem; }
-        .testi-quote { color: var(--ink-700); font-size: 0.95rem; font-style: italic; flex: 1; }
-        .testi-author strong { display: block; font-size: 0.95rem; color: var(--ink-900); }
-        .testi-author span { font-size: 0.8rem; color: var(--ink-500); }
-
-        /* FAQ */
-        .faq-list { max-width: 780px; margin: 0 auto; display: grid; gap: 14px; }
-        .faq-item { background: var(--surface-0); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
-        .faq-q {
-            width: 100%; background: none; border: none; padding: 20px 24px;
-            display: flex; justify-content: space-between; align-items: center; gap: 16px;
-            font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 1rem; color: var(--ink-900);
-            text-align: left; cursor: pointer;
-        }
-        .faq-a { padding: 0 24px 20px; color: var(--ink-700); font-size: 0.95rem; display: none; }
-        .faq-item.open .faq-a { display: block; }
-        .faq-item.open .faq-q i { transform: rotate(180deg); }
-
-        /* Final CTA */
-        .cta-banner {
-            background: linear-gradient(135deg, var(--ink-900) 0%, #1E293B 100%);
-            color: #FFFFFF; border-radius: var(--radius-lg); padding: 64px 40px; text-align: center;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        .cta-banner h2 { font-size: clamp(1.8rem, 3.2vw, 2.5rem); margin-bottom: 14px; }
-        .cta-banner p { color: #CBD5E1; max-width: 600px; margin: 0 auto 28px; font-size: 1.05rem; }
-
-        /* Footer */
-        footer { background: #090D16; color: #CBD5E1; padding: 64px 0 32px; }
-        .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 40px; padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-        footer h4 { color: #FFFFFF; font-size: 1rem; margin-bottom: 16px; }
-        footer ul { list-style: none; display: grid; gap: 10px; font-size: 0.9rem; }
-        footer a:hover { color: #FFFFFF; }
-        .footer-bottom { padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.84rem; color: #94A3B8; }
-
-        /* Floating WhatsApp */
-        .wpp-float {
-            position: fixed; right: 24px; bottom: 24px; z-index: 90;
-            width: 58px; height: 58px; border-radius: 50%; background: #25D366; color: #FFFFFF;
-            display: flex; align-items: center; justify-content: center; font-size: 1.75rem;
-            box-shadow: 0 12px 30px rgba(37, 211, 102, 0.45); transition: transform .2s ease;
-        }
-        .wpp-float:hover { transform: scale(1.06); }
-
-        @media (max-width: 960px) {
-            .hero-grid, .split-grid, .cards-grid, .bento-grid, .processo-grid, .footer-grid { grid-template-columns: 1fr; }
-            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
-            .site-nav { display: none; }
-            .floating-card { left: 16px; bottom: 16px; }
-            section { padding: 60px 0; }
-            .hero { padding: 48px 0 64px; }
-        }
-        @media (max-width: 520px) {
-            .metrics-grid { grid-template-columns: 1fr; }
-            .cta-banner { padding: 40px 22px; }
+        @media (max-width: 900px) {
+            .bp-nav { display: none; }
+            .bp-hero-grid, .roadmap-grid, .matrix-grid { grid-template-columns: 1fr; }
         }
     </style>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
-<style id="skill-model-skin">
-/* ===== Skill model: Briefing · Atelier · skill site-briefing · base template-base ===== */
-:root{
-    --skill-accent: #2F6F68;
-    --skill-accent-soft: #2F6F681f;
-    --skill-bg: #FAF8F5;
-    --skill-bg-alt: #F0ECE6;
-    --skill-ink: #161616;
-    --skill-muted: #5F5A54;
-    --skill-line: #DDD8D0;
-    --brand-primary: #2F6F68 !important;
-    --brand-secondary: #161616 !important;
-    --brand-contrast: #FFFFFF !important;
-    --ink-900: #161616 !important;
-    --ink-700: #5F5A54 !important;
-    --ink-500: #5F5A54 !important;
-    --surface-0: #FAF8F5 !important;
-    --surface-50: #F0ECE6 !important;
-    --surface-100: #F0ECE6 !important;
-    --border: #DDD8D0 !important;
-}
-body.skill-model{background:#FAF8F5 !important;color:#161616 !important;}
-body.skill-model h1,body.skill-model h2,body.skill-model h3,body.skill-model h4,body.skill-model .brand-wordmark{font-family:'Plus Jakarta Sans', 'Inter', sans-serif !important;}
-body.skill-model h1,body.skill-model h2,body.skill-model h3,body.skill-model h4,body.skill-model .logo-text,body.skill-model .brand-wordmark{color:#161616 !important;}
-body.skill-model .site-header,body.skill-model .header{background:rgba(255,255,255,0.92) !important;border-color:#DDD8D0 !important;}
-body.skill-model .site-nav a,body.skill-model .nav a{color:#5F5A54 !important;}
-body.skill-model .site-nav a:hover,body.skill-model .nav a:hover{color:#2F6F68 !important;}
-body.skill-model .hero{background:#F0ECE6 !important;}
-body.skill-model .hero-sub,body.skill-model p,body.skill-model li{color:#5F5A54 !important;}
-body.skill-model .bg-soft,body.skill-model .sec-alt,body.skill-model .section{background:#F0ECE6 !important;color:#161616 !important;}
-body.skill-model .bg-dark{background:#161616 !important;color:#FAF8F5 !important;}
-body.skill-model .btn-primary{background:#2F6F68 !important;color:#FFFFFF !important;border-color:#2F6F68 !important;}
-body.skill-model .btn-outline{border-color:#161616 !important;color:#161616 !important;}
-body.skill-model .eyebrow{background:#2F6F681f !important;color:#2F6F68 !important;border-color:#2F6F6840 !important;}
-body.skill-model .brand-badge{background:#2F6F68 !important;color:#FFFFFF !important;}
-body.skill-model .cover-frame{border-color:#DDD8D0 !important;}
-body.skill-model .trust-pill i,body.skill-model .stat-value,body.skill-model .card-title{color:#2F6F68 !important;}body.skill-model .hero-grid{grid-template-columns:1.05fr .95fr !important;gap:64px !important;}
-body.skill-model .hero h1{font-size:clamp(2.5rem,4.8vw,4.1rem) !important;font-weight:500 !important;line-height:1.02 !important;}
-body.skill-model .btn,body.skill-model .eyebrow,body.skill-model .cover-frame,body.skill-model .card{border-radius:2px !important;}
-body.skill-model .section{padding-top:84px !important;padding-bottom:84px !important;}
-</style>
 </head>
-<body class="skill-model skin-editorial">
-    <header class="site-header">
-        <div class="container header-inner">
-            <a href="#inicio" class="brand-logo">
-                @if(!empty($logoUrl))
-                    <img src="{{ $logoUrl }}" alt="{{ $brandName }}" onerror="this.style.display='none';">
-                @else
-                    <span class="brand-badge">{{ mb_strtoupper(mb_substr($brandName, 0, 1)) }}</span>
-                @endif
-                <span class="brand-wordmark">{{ $brandName }}</span>
-            </a>
-
-            <nav class="site-nav">
-                <a href="#servicos">{{ $c['MENU_1'] ?? 'Soluções' }}</a>
-                <a href="#processo">{{ $c['MENU_2'] ?? 'Como funciona' }}</a>
-                <a href="#sobre">{{ $c['MENU_3'] ?? 'Sobre' }}</a>
-                <a href="#faq">{{ $c['MENU_4'] ?? 'Dúvidas' }}</a>
+<body class="skill-model" data-skill="site-briefing" data-model="skill-briefing-atelier">
+    <header class="bp-header">
+        <div class="wrap">
+            <a href="#inicio" class="bp-logo"><span class="bp-dot"></span> {{ $brand }}</a>
+            <nav class="bp-nav">
+                <a href="#etapas">Etapas</a>
+                <a href="#entregaveis">Entregáveis</a>
+                <a href="#contato">Briefing</a>
             </nav>
-
-            <a href="{{ $whatsapp }}" target="_blank" class="btn btn-primary" style="padding: 10px 20px; font-size: 0.85rem;">
-                <i class="fab fa-whatsapp"></i> {{ $c['SECTOR_CTA_PRIMARY'] ?? 'Falar Agora' }}
-            </a>
+            <a href="{{ $whatsapp }}" target="_blank" class="btn-pine">{{ $c['HERO_BTN_1'] ?? 'Iniciar briefing' }}</a>
         </div>
     </header>
 
     <!-- AI-SECTION:hero:start -->
-    @if($forceCinematic || !empty($c['MEDIA_HERO_FRAMES']))
-        @include('gerador-template.partials.cinematic-hero', ['forceCinematic' => $forceCinematic])
-    @else
-    <section class="hero" id="inicio">
-        <div class="container hero-grid">
+    <section class="bp-hero" id="inicio">
+        <div class="wrap bp-hero-grid">
             <div>
-                <span class="eyebrow"><i class="fas fa-sparkles"></i> {{ $c['HERO_TAG'] ?? $niche }}</span>
-                <h1>{{ $c['HERO_TITULO'] ?? $brandName }}</h1>
-                <p class="hero-sub">{{ $c['HERO_PARAGRAFO'] ?? '' }}</p>
-                <div class="hero-actions">
-                    <a href="{{ $whatsapp }}" target="_blank" class="btn btn-primary">
-                        <i class="fab fa-whatsapp"></i> {{ $c['HERO_BTN_1'] ?? 'Solicitar Atendimento' }}
-                    </a>
-                    <a href="#servicos" class="btn btn-outline">{{ $c['HERO_BTN_2'] ?? 'Ver Soluções' }}</a>
+                <span class="mono" style="color:var(--pine);">ESCOPO &amp; CLAREZA · {{ $niche }}</span>
+                <h1>{{ $c['HERO_TITULO'] ?? "Planejamento e execução sob medida em {$niche}" }}</h1>
+                <p>{{ $c['HERO_PARAGRAFO'] ?? "Transformamos sua demanda em um plano claro, com etapas definidas e acompanhamento próximo da {$brand}." }}</p>
+                <div class="scope-chips">
+                    <span class="scope-chip">✓ Escopo transparente</span>
+                    <span class="scope-chip">✓ Critérios claros</span>
+                    <span class="scope-chip">✓ Contato direto</span>
                 </div>
-                <div class="hero-trust">
-                    @if($registro !== '')
-                        <div class="trust-pill"><i class="fas fa-id-badge"></i> {{ $registro }}</div>
-                    @endif
-                    <div class="trust-pill"><i class="fas fa-star"></i> {{ $c['HERO_BADGE_TITULO'] ?? 'Atendimento' }} · {{ $c['HERO_BADGE_SUBTITULO'] ?? 'Humano e consultivo' }}</div>
+                <a href="{{ $whatsapp }}" target="_blank" class="btn-pine" style="padding:14px 28px;">{{ $c['HERO_BTN_1'] ?? 'Solicitar proposta' }} →</a>
+            </div>
+            <div class="blueprint-card">
+                <div class="blueprint-card-bar mono">
+                    <span>BRIEFING // {{ mb_strtoupper($brand, 'UTF-8') }}</span>
+                    <span>ATIVO</span>
+                </div>
+                <img src="{{ $heroImg }}" alt="{{ $brand }}">
+                <div class="blueprint-card-meta">
+                    <div><span>Especialidade</span><strong>{{ $niche }}</strong></div>
+                    <div><span>Atendimento</span><strong>{{ $c['TELEFONE'] ?? 'Online & Presencial' }}</strong></div>
                 </div>
             </div>
+        </div>
+    </section>
 
-            <div class="hero-media">
-                <div class="cover-frame ratio-4-5">
-                    @if(!empty($c['VIDEO_HERO_URL']))
-                        <video autoplay muted loop playsinline preload="metadata" poster="{{ $c['VIDEO_HERO_POSTER'] ?? $heroImg }}">
-                            <source src="{{ $c['VIDEO_HERO_URL'] }}" type="video/mp4">
-                        </video>
-                    @else
-                        <img src="{{ $heroImg }}" alt="{{ $brandName }}" onerror="this.src='/images/setores/generico-hero.jpg';">
-                    @endif
-                </div>
-                <div class="floating-card">
-                    <div class="floating-icon"><i class="fas fa-award"></i></div>
-                    <div>
-                        <strong style="display:block; font-size:0.95rem; color:var(--ink-900);">{{ $c['HERO_BADGE_TITULO'] ?? 'Excelência' }}</strong>
-                        <span style="font-size:0.8rem; color:var(--ink-500);">{{ $c['HERO_BADGE_SUBTITULO'] ?? $niche }}</span>
+    <!-- AI-SECTION:processo:start -->
+    <section class="bp-roadmap" id="etapas">
+        <div class="wrap">
+            <span class="mono" style="color:var(--pine);">FLUXO DE TRABALHO</span>
+            <h2 style="font-size: clamp(1.8rem, 3vw, 2.5rem); margin-top:8px;">Como estruturamos cada entrega</h2>
+            <div class="roadmap-grid">
+                @foreach($phases as $p)
+                    <div class="phase-card">
+                        <span class="mono phase-num">FASE {{ $p['num'] }}</span>
+                        <h3>{{ $p['titulo'] }}</h3>
+                        <p>{{ $p['texto'] }}</p>
                     </div>
-                </div>
+                @endforeach
             </div>
         </div>
-    </section>
-    @endif
-
-    <div class="marquee">
-        <div class="marquee-track">
-            @for($loopIdx = 0; $loopIdx < 2; $loopIdx++)
-                <div class="marquee-item"><i class="fas fa-circle"></i> {{ $c['MARQUEE_1'] ?? $niche }}</div>
-                <div class="marquee-item"><i class="fas fa-circle"></i> {{ $c['MARQUEE_2'] ?? 'ATENDIMENTO CONSULTIVO' }}</div>
-                <div class="marquee-item"><i class="fas fa-circle"></i> {{ $c['MARQUEE_3'] ?? 'ALTA PERFORMANCE' }}</div>
-                <div class="marquee-item"><i class="fas fa-circle"></i> {{ $c['MARQUEE_4'] ?? 'QUALIDADE COMPROVADA' }}</div>
-                <div class="marquee-item"><i class="fas fa-circle"></i> {{ $c['MARQUEE_5'] ?? 'RESULTADOS REAIS' }}</div>
-                <div class="marquee-item"><i class="fas fa-circle"></i> {{ $c['MARQUEE_6'] ?? $brandName }}</div>
-            @endfor
-        </div>
-    </div>
-
-    <!-- AI-SECTION:metricas:start -->
-    <section class="bg-soft" style="padding: 56px 0;">
-        <div class="container metrics-grid">
-            @for($i = 1; $i <= 4; $i++)
-                <div class="metric-card">
-                    <div class="metric-val">{{ $c["METRIC_{$i}_VAL"] ?? '100%' }}</div>
-                    <div class="metric-lbl">{{ $c["METRIC_{$i}_LBL"] ?? 'Qualidade' }}</div>
-                </div>
-            @endfor
-        </div>
-    </section>
-
     </section>
 
     <!-- AI-SECTION:servicos:start -->
-    <section class="bg-soft" id="servicos">
-        <div class="container">
-            <div class="section-head">
-                <span class="eyebrow">{{ $c['SERVICOS_TAG'] ?? 'Soluções' }}</span>
-                <h2>{{ $c['SERVICOS_TITULO'] ?? "Nossas Soluções em {$niche}" }}</h2>
-                <p>{{ $c['SERVICOS_SUBTITULO'] ?? '' }}</p>
-            </div>
-            @php $icons = ['fa-compass', 'fa-layer-group', 'fa-bolt', 'fa-shield-halved', 'fa-chart-line', 'fa-handshake']; @endphp
-            <div class="cards-grid">
+    <section class="bp-matrix" id="entregaveis">
+        <div class="wrap">
+            <span class="mono" style="color:var(--pine);">MATRIZ DE ENTREGÁVEIS</span>
+            <h2 style="font-size: clamp(1.8rem, 3vw, 2.5rem); margin-top:8px;">{{ $c['SERVICOS_TITULO'] ?? "Soluções em {$niche}" }}</h2>
+            <div class="matrix-grid">
                 @for($i = 1; $i <= 6; $i++)
-                    <div class="service-card">
-                        <div class="card-icon"><i class="fas {{ $icons[$i - 1] }}"></i></div>
-                        <h3>{{ $c["SERVICO_CARD_{$i}_TITULO"] ?? "Solução {$i}" }}</h3>
-                        <p>{{ $c["SERVICO_CARD_{$i}_TEXTO"] ?? '' }}</p>
-                        <a href="{{ $whatsapp }}" target="_blank" class="card-link">Solicitar informações <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                @endfor
-            </div>
-        </div>
-    </section>
-
-    @if(! empty($processo))
-        <!-- AI-SECTION:processo:start -->
-        <section id="processo">
-            <div class="container">
-                <div class="section-head">
-                    <span class="eyebrow">{{ $c['PROCESSO_TAG'] ?? 'Como Funciona' }}</span>
-                    <h2>{{ $c['PROCESSO_TITULO'] ?? 'Como funciona o atendimento' }}</h2>
-                    <p>{{ $c['PROCESSO_SUBTITULO'] ?? '' }}</p>
-                </div>
-                <div class="processo-grid" style="grid-template-columns: repeat({{ min(4, max(1, count($processo))) }}, 1fr);">
-                    @foreach($processo as $index => $passo)
-                        <div class="processo-card">
-                            <span class="processo-num">0{{ $index + 1 }}</span>
-                            <h3>{{ $passo['titulo'] }}</h3>
-                            <p>{{ $passo['texto'] }}</p>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-        <!-- AI-SECTION:processo:end -->
-    @endif
-
-    <!-- AI-SECTION:sobre:start -->
-    <section id="sobre">
-        <div class="container split-grid">
-            <div class="cover-frame ratio-4-3">
-                <img src="{{ $aboutImg }}" alt="Sobre {{ $brandName }}" onerror="this.src='/images/setores/generico-sobre.jpg';">
-            </div>
-            <div>
-                <span class="eyebrow">{{ $c['SOBRE_TAG'] ?? 'Sobre Nós' }}</span>
-                <h2 style="font-size: clamp(1.75rem, 3vw, 2.4rem); margin-bottom: 16px;">{{ $c['SOBRE_TITULO'] ?? $brandName }}</h2>
-                <p style="color: var(--ink-700); margin-bottom: 14px;">{{ $c['SOBRE_PARAGRAFO'] ?? '' }}</p>
-                <p style="color: var(--ink-500); font-size: 0.96rem;">{{ $c['SOBRE_PARAGRAFO_2'] ?? '' }}</p>
-                @if($registro !== '')
-                    <p class="trust-pill" style="margin-bottom: 18px;"><i class="fas fa-id-badge"></i> {{ $registro }}</p>
-                @endif
-                <ul class="check-list">
-                    @for($i = 1; $i <= 4; $i++)
-                        @if(!empty($c["BENEFICIO_{$i}"]))
-                            <li><i class="fas fa-check-circle"></i> <span>{{ $c["BENEFICIO_{$i}"] }}</span></li>
-                        @endif
-                    @endfor
-                </ul>
-                <a href="{{ $whatsapp }}" target="_blank" class="btn btn-primary">
-                    <i class="fab fa-whatsapp"></i> {{ $c['SECTOR_CTA_PRIMARY'] ?? $c['PREMIUM_BTN_TEXTO'] ?? 'Falar com Especialista' }}
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- AI-SECTION:diferenciais:start -->
-    <section class="bg-dark" id="diferenciais">
-        <div class="container">
-            <div class="section-head">
-                <span class="eyebrow" style="background: rgba(255,255,255,0.08); color: #FFFFFF; border-color: rgba(255,255,255,0.16);">{{ $c['DIFERENCIAIS_TAG'] ?? 'Diferenciais' }}</span>
-                <h2 style="color: #FFFFFF;">{{ $c['DIFERENCIAIS_TITULO'] ?? 'Por que somos referência' }}</h2>
-                <p>{{ $c['DIFERENCIAIS_SUBTITULO'] ?? '' }}</p>
-            </div>
-            @php $dIcons = ['fa-sliders', 'fa-shield-alt', 'fa-bolt', 'fa-trophy']; @endphp
-            <div class="bento-grid">
-                @for($i = 1; $i <= 4; $i++)
-                    <div class="bento-card">
-                        <div class="card-icon" style="background: color-mix(in srgb, var(--brand-primary) 24%, transparent); color: #FFFFFF;"><i class="fas {{ $dIcons[$i - 1] }}"></i></div>
-                        <h3>{{ $c["DIFERENCIAL_{$i}_TITULO"] ?? "Diferencial {$i}" }}</h3>
-                        <p>{{ $c["DIFERENCIAL_{$i}_TEXTO"] ?? '' }}</p>
-                    </div>
-                @endfor
-            </div>
-        </div>
-    </section>
-
-    <!-- AI-SECTION:depoimentos:start -->
-    @if(!empty($c['DEPOIMENTO_1_TEXTO']))
-    <section class="bg-soft">
-        <div class="container">
-            <div class="section-head">
-                <span class="eyebrow">{{ $c['DEPOIMENTOS_TAG'] ?? 'Depoimentos' }}</span>
-                <h2>{{ $c['DEPOIMENTOS_TITULO'] ?? 'O que dizem nossos clientes' }}</h2>
-            </div>
-            <div class="cards-grid">
-                @for($i = 1; $i <= 3; $i++)
-                    <div class="testi-card">
-                        <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                        <p class="testi-quote">{{ $c["DEPOIMENTO_{$i}_TEXTO"] ?? '' }}</p>
-                        <div class="testi-author">
-                            <strong>{{ $c["DEPOIMENTO_{$i}_NOME"] ?? 'Cliente' }}</strong>
-                            <span>{{ $c["DEPOIMENTO_{$i}_TIPO"] ?? $niche }}</span>
-                        </div>
-                    </div>
-                @endfor
-            </div>
-        </div>
-    </section>
-    @endif
-
-    <!-- AI-SECTION:faq:start -->
-    <section id="faq">
-        <div class="container">
-            <div class="section-head">
-                <span class="eyebrow">Dúvidas</span>
-                <h2>{{ $c['FAQ_TITULO'] ?? 'Perguntas Frequentes' }}</h2>
-                <p>{{ $c['FAQ_SUBTITULO'] ?? '' }}</p>
-            </div>
-            <div class="faq-list">
-                @for($i = 1; $i <= 4; $i++)
-                    <div class="faq-item {{ $i === 1 ? 'open' : '' }}">
-                        <button type="button" class="faq-q" onclick="this.parentElement.classList.toggle('open')">
-                            <span>{{ $c["FAQ_{$i}_PERGUNTA"] ?? '' }}</span>
-                            <i class="fas fa-chevron-down" style="transition: transform .2s;"></i>
-                        </button>
-                        <div class="faq-a">{{ $c["FAQ_{$i}_RESPOSTA"] ?? '' }}</div>
+                    <div class="matrix-item">
+                        <h3>{{ $c["SERVICO_CARD_{$i}_TITULO"] ?? "Entregável 0{$i}" }}</h3>
+                        <p>{{ $c["SERVICO_CARD_{$i}_TEXTO"] ?? "Atendimento especializado em {$niche}." }}</p>
                     </div>
                 @endfor
             </div>
@@ -547,55 +182,24 @@ body.skill-model .section{padding-top:84px !important;padding-bottom:84px !impor
     </section>
 
     <!-- AI-SECTION:contato:start -->
-    <section id="contato" style="padding-top: 24px;">
-        <div class="container">
-            <div class="cta-banner">
-                <h2>{{ $c['CTA_FINAL_TITULO'] ?? "Fale agora com a {$brandName}" }}</h2>
-                <p>{{ $c['CTA_FINAL_SUBTITULO'] ?? '' }}</p>
-                <a href="{{ $whatsapp }}" target="_blank" class="btn btn-primary" style="padding: 16px 36px; font-size: 1rem;">
-                    <i class="fab fa-whatsapp"></i> {{ $c['CTA_FINAL_BTN'] ?? 'INICIAR ATENDIMENTO' }}
-                </a>
+    <section class="bp-cta" id="contato">
+        <div class="wrap">
+            <div class="bp-cta-box">
+                <div>
+                    <span class="mono" style="color:#9BE0D8;">ALINHAMENTO INICIAL</span>
+                    <h2>{{ $c['CTA_FINAL_TITULO'] ?? "Envie seu briefing para a {$brand}" }}</h2>
+                    <p style="color:#B7C4C1; margin-top:8px;">{{ $c['CTA_FINAL_SUBTITULO'] ?? '' }}</p>
+                </div>
+                <a href="{{ $whatsapp }}" target="_blank" class="btn-pine" style="padding:15px 30px;">{{ $c['CTA_FINAL_BTN'] ?? 'FALAR NO WHATSAPP' }} →</a>
             </div>
         </div>
     </section>
 
-    <!-- AI-SECTION:footer:start -->
-    <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div>
-                    <div class="brand-logo" style="margin-bottom: 16px;">
-                        <span class="brand-badge">{{ mb_strtoupper(mb_substr($brandName, 0, 1)) }}</span>
-                        <span class="brand-wordmark" style="color: #FFFFFF;">{{ $brandName }}</span>
-                    </div>
-                    <p style="font-size: 0.9rem; max-width: 340px;">{{ $c['FOOTER_SOBRE'] ?? '' }}</p>
-                </div>
-                <div>
-                    <h4>Navegação</h4>
-                    <ul>
-                        <li><a href="#inicio">Início</a></li>
-                        <li><a href="#servicos">{{ $c['MENU_1'] ?? 'Soluções' }}</a></li>
-                        <li><a href="#processo">{{ $c['MENU_2'] ?? 'Como funciona' }}</a></li>
-                        <li><a href="#sobre">{{ $c['MENU_3'] ?? 'Sobre' }}</a></li>
-                        <li><a href="#faq">{{ $c['MENU_4'] ?? 'Dúvidas' }}</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4>Contato</h4>
-                    <ul>
-                        @if(!empty($c['TELEFONE']))<li><i class="fas fa-phone" style="color:var(--brand-primary); width:18px;"></i> {{ $c['TELEFONE'] }}</li>@endif
-                        @if(!empty($c['EMAIL']))<li><i class="fas fa-envelope" style="color:var(--brand-primary); width:18px;"></i> {{ $c['EMAIL'] }}</li>@endif
-                        @if(!empty($c['ENDERECO']))<li><i class="fas fa-map-marker-alt" style="color:var(--brand-primary); width:18px;"></i> {{ $c['ENDERECO'] }}</li>@endif
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <span>&copy; {{ date('Y') }} {{ $brandName }}. Todos os direitos reservados.</span>
-                <span>{{ $niche }}@if($registro !== '') · {{ $registro }}@endif</span>
-            </div>
+    <footer class="bp-footer">
+        <div class="wrap">
+            <span>© {{ date('Y') }} {{ $brand }} · {{ $niche }}</span>
+            <span>{{ $c['ENDERECO'] ?? '' }}</span>
         </div>
     </footer>
-
-    <a href="{{ $whatsapp }}" target="_blank" class="wpp-float" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
 </body>
 </html>

@@ -890,13 +890,46 @@ class TemplateGeneratorService
     /**
      * Rich realistic mockup data for live template previews before choosing a lead.
      */
-    public function getMockupData(string $templateName = 'template-base'): array
+    public function getMockupData(string $templateName = 'template-base', ?string $sector = null): array
     {
         if ($templateName === 'phantom-x9') {
             return self::getPhantomX9CopyData();
         }
         if ($templateName === 'lf-resolve') {
             return self::getLfResolveCopyData();
+        }
+
+        $effectiveSector = $sector;
+        if (
+            ! $effectiveSector
+            && (
+                str_starts_with($templateName, 'skill-playbook-')
+                || str_starts_with($templateName, 'showcase-adv-')
+                || str_starts_with($templateName, 'estilo-')
+            )
+        ) {
+            $effectiveSector = 'advocacia';
+        }
+
+        if ($effectiveSector) {
+            $scenario = app(\App\Services\Ai\PlaybookSectionBuilder::class)->mockupScenario($effectiveSector);
+            $copy = $this->generateCopyData($scenario['lead'], $scenario['scraped'], $templateName);
+            $copy['SECTOR_SLUG'] = $scenario['sector'];
+            if (! empty($scenario['preset']['council_number'])) {
+                $copy['REGISTRO_CONSELHO'] = $scenario['preset']['council_number'];
+                if (empty($copy['REGISTRO_PROFISSIONAL'])) {
+                    $copy['REGISTRO_PROFISSIONAL'] = $scenario['preset']['council_number'];
+                }
+            }
+            if (! empty($scenario['preset']['services'])) {
+                foreach (array_slice($scenario['preset']['services'], 0, 4) as $idx => $sTitle) {
+                    $n = $idx + 1;
+                    $copy['SERVICO_'.$n.'_TITULO'] = $sTitle;
+                    $copy['SERVICO_'.$n.'_DESC'] = $scenario['preset']['service_descs'][$idx] ?? ($copy['SERVICO_'.$n.'_DESC'] ?? '');
+                }
+            }
+
+            return $copy;
         }
 
         $mockNiche = match ($templateName) {

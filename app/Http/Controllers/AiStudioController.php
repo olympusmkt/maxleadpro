@@ -386,6 +386,53 @@ class AiStudioController extends Controller
         }
     }
 
+    public function compareSkillModels(Request $request)
+    {
+        $skills = $this->skills->catalog();
+        $skillLibrary = app(SkillModelLibraryService::class);
+        $nativeModels = $skillLibrary->catalog();
+        $customModels = $this->library->catalog();
+
+        $allModels = [];
+        foreach ($nativeModels as $slug => $meta) {
+            $allModels[$slug] = $meta + [
+                'preview_url' => route('admin.page-generator.mockup', $slug),
+                'studio_url' => route('admin.page-generator', ['template' => $slug]),
+            ];
+        }
+        foreach ($customModels as $slug => $meta) {
+            if (! empty($meta['skill_id'])) {
+                $allModels[$slug] = $meta + [
+                    'skill' => $meta['skill_id'],
+                    'skill_model' => false,
+                    'preview_url' => route('admin.page-generator.mockup', $slug),
+                    'studio_url' => route('admin.page-generator', ['template' => $slug]),
+                ];
+            }
+        }
+
+        $activeSkill = trim((string) $request->query('skill', ''));
+        $playbookSectors = app(\App\Services\Ai\PlaybookSectionBuilder::class)->sectors();
+        $activeSector = trim((string) $request->query('sector', 'advocacia'));
+
+        foreach ($allModels as $slug => $meta) {
+            $allModels[$slug]['base_preview_url'] = $meta['preview_url'];
+            $allModels[$slug]['preview_url'] = route('admin.page-generator.mockup', [
+                'template_name' => $slug,
+                'sector' => $activeSector,
+            ]);
+        }
+
+        return view('admin.ai-studio-compare', [
+            'skills' => $skills,
+            'models' => array_values($allModels),
+            'activeSkill' => $activeSkill,
+            'playbookSectors' => $playbookSectors,
+            'activeSector' => $activeSector,
+            'isAdmin' => $request->user()?->isAdmin() ?? false,
+        ]);
+    }
+
     public function createSkillModel(Request $request)
     {
         $this->ensureAdmin($request);
