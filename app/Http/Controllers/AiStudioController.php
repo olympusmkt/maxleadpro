@@ -139,6 +139,7 @@ class AiStudioController extends Controller
                 'kind_label' => 'Aplicado',
                 'context' => $p->lead->name ?? ('Página #'.$p->id),
                 'page_id' => $p->id,
+                'page_url' => route('admin.page-generator.preview', $p->id),
                 'preview_url' => route('admin.page-generator.mockup', $slug),
                 'when' => $ts ? $ts->diffForHumans() : '',
                 'ts' => $ts ? $ts->getTimestamp() : 0,

@@ -711,6 +711,53 @@
         font-size: 0.66rem; color: #FAF6F0; font-weight: 600;
     }
     .ai-context-pill i { color: var(--accent); font-size: 0.6rem; }
+
+    /* Modal de Preview Interativo (Desktop / Tablet / Mobile) */
+    .ai-preview-modal-box {
+        width: min(94vw, 1380px);
+        max-width: 94vw !important;
+        height: 90vh;
+        padding: 0 !important;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: #0D0D10;
+        border: 1px solid rgba(244,238,228,0.18);
+    }
+    .ai-pm-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+        padding: 0.65rem 0.95rem;
+        border-bottom: 1px solid rgba(255,255,255,0.09);
+        background: rgba(255,255,255,0.025);
+        flex-shrink: 0;
+    }
+    .ai-pm-title {
+        display: flex; align-items: center; gap: 0.55rem; min-width: 0;
+    }
+    .ai-pm-title strong {
+        font-size: 0.86rem; color: #FAF6F0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ai-pm-vp {
+        display: inline-flex; gap: 2px; padding: 2px; border-radius: 7px;
+        background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .ai-pm-vp button {
+        border: 0; background: transparent; color: rgba(235,228,218,0.6);
+        font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 5px;
+        cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .ai-pm-vp button.active { background: #FAF6F0; color: #111113; }
+    .ai-pm-stage {
+        flex: 1; background: #070709; display: flex; justify-content: center; align-items: stretch;
+        overflow: hidden; padding: 0; transition: padding 0.18s ease;
+    }
+    .ai-pm-stage.vp-tablet, .ai-pm-stage.vp-mobile { padding: 14px 12px; }
+    .ai-pm-iframe {
+        width: 100%; height: 100%; border: 0; background: #FFFFFF;
+        transition: width 0.2s ease, border-radius 0.2s ease;
+    }
+    .ai-pm-stage.vp-tablet .ai-pm-iframe { width: 768px; border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,0.65); }
+    .ai-pm-stage.vp-mobile .ai-pm-iframe { width: 390px; border-radius: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.7); }
 </style>
 @endsection
 
@@ -780,8 +827,8 @@
                             @endforeach
                         </select>
                         <div class="rail-actions">
-                            <a href="#" id="pagePreviewLink" target="_blank" class="btn btn-ghost btn-sm" style="display:none;">
-                                <i class="fas fa-arrow-up-right-from-square"></i> Preview
+                            <a href="#" id="pagePreviewLink" target="_blank" class="btn btn-ghost btn-sm" style="display:none;" onclick="event.preventDefault(); openCurrentPagePreviewModal();">
+                                <i class="fas fa-eye"></i> Preview
                             </a>
                             <a href="#" id="oldSiteLink" target="_blank" class="btn btn-ghost btn-sm" style="display:none;">
                                 <i class="fas fa-globe"></i> Site antigo
@@ -899,9 +946,12 @@
                     </select>
                     <div class="ai-model-card" id="modelInfo" style="display:none;"></div>
                     <div class="rail-actions">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openSelectedModelPreviewModal()" title="Abrir preview real do modelo na modal">
+                            <i class="fas fa-eye"></i> Ver modelo
+                        </button>
                         @if($isAdmin)
                             <button type="button" class="btn btn-primary btn-sm" id="applyModelBtn" onclick="applyModel()" style="flex:1; justify-content:center;">
-                                <i class="fas fa-check"></i> Aplicar na página
+                                <i class="fas fa-check"></i> Aplicar
                             </button>
                         @endif
                         <a href="{{ route('admin.ai-studio.models-compare', ['cols' => 2]) }}" class="btn btn-secondary btn-sm" title="Comparar os 6 estilos lado a lado">
@@ -1022,14 +1072,15 @@
                                 @forelse(($modelHistory ?? []) as $mh)
                                     <div class="ai-conv ai-model-hist-item"
                                          data-slug="{{ $mh['slug'] }}"
-                                         data-hover-preview-url="{{ $mh['preview_url'] }}"
+                                         data-hover-preview-url="{{ $mh['page_url'] ?? $mh['preview_url'] }}"
                                          data-preview-name="{{ $mh['name'] }}"
-                                         onclick="selectModelFromHistory('{{ $mh['slug'] }}', {{ $mh['page_id'] ? (int) $mh['page_id'] : 'null' }})">
+                                         onclick="openHistoryModelModal('{{ $mh['slug'] }}', {{ $mh['page_id'] ? (int) $mh['page_id'] : 'null' }}, @js($mh['page_url'] ?? $mh['preview_url']), @js($mh['name']), @js($mh['kind_label']))">
                                         <div style="min-width:0; flex:1;">
                                             <span class="ai-conv-title" style="display:block;">{{ $mh['name'] }}</span>
                                             <small style="display:block; font-size:0.56rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ $mh['context'] }}@if(!empty($mh['when'])) · {{ $mh['when'] }}@endif</small>
                                         </div>
                                         <span class="badge {{ $mh['kind'] === 'saved' ? 'badge-success' : 'badge-neutral' }}" style="font-size:0.52rem; flex-shrink:0;">{{ $mh['kind_label'] }}</span>
+                                        <i class="fas fa-eye" style="font-size:0.65rem; color:var(--accent); opacity:0.85;" title="Abrir preview na modal"></i>
                                     </div>
                                 @empty
                                     <div class="rail-hint">Nenhum modelo usado ainda.</div>
@@ -1377,6 +1428,38 @@
                     <span class="ai-model-option-check"><i class="fas fa-check"></i></span>
                 </button>
             @endforeach
+        </div>
+    </div>
+</div>
+
+<div id="aiPreviewModal" class="modal-overlay" onclick="if(event.target === this) closeAiPreviewModal()">
+    <div class="modal-box ai-preview-modal-box">
+        <div class="ai-pm-bar">
+            <div class="ai-pm-title">
+                <span class="badge badge-primary" id="aiPmBadge" style="font-size:0.6rem;">Preview</span>
+                <strong id="aiPmTitle">Visualização do modelo</strong>
+            </div>
+            <div class="ai-pm-vp" id="aiPmVpSeg">
+                <button type="button" class="active" data-vp="desktop" onclick="setAiPreviewViewport('desktop')"><i class="fas fa-desktop"></i> Desktop</button>
+                <button type="button" data-vp="tablet" onclick="setAiPreviewViewport('tablet')"><i class="fas fa-tablet-screen-button"></i> Tablet</button>
+                <button type="button" data-vp="mobile" onclick="setAiPreviewViewport('mobile')"><i class="fas fa-mobile-screen"></i> Mobile</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+                @if($isAdmin)
+                    <button type="button" class="btn btn-primary btn-sm" id="aiPmApplyBtn" onclick="applyModelFromPreviewModal()">
+                        <i class="fas fa-check"></i> Aplicar na página
+                    </button>
+                @endif
+                <a href="#" id="aiPmExternal" target="_blank" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-up-right-from-square"></i> Nova aba
+                </a>
+                <button type="button" class="modal-close" onclick="closeAiPreviewModal()" title="Fechar (ESC)">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="ai-pm-stage vp-desktop" id="aiPmStage">
+            <iframe id="aiPmIframe" class="ai-pm-iframe" title="Preview interativo"></iframe>
         </div>
     </div>
 </div>
@@ -2220,6 +2303,100 @@
         recordModelHistoryEntry(slug, 'Selecionado');
     }
 
+    let aiPreviewModalSlug = null;
+
+    function openAiPreviewModal({ url, title, badge = 'Modelo', slug = null }) {
+        if (!url) return;
+        if (typeof window.mlpHideHoverPreview === 'function') window.mlpHideHoverPreview();
+        aiPreviewModalSlug = slug;
+
+        const modal = document.getElementById('aiPreviewModal');
+        const iframe = document.getElementById('aiPmIframe');
+        const titleEl = document.getElementById('aiPmTitle');
+        const badgeEl = document.getElementById('aiPmBadge');
+        const ext = document.getElementById('aiPmExternal');
+        const applyBtn = document.getElementById('aiPmApplyBtn');
+
+        if (titleEl) titleEl.textContent = title || 'Preview';
+        if (badgeEl) badgeEl.textContent = badge || 'Preview';
+        if (ext) ext.href = url;
+        if (applyBtn) applyBtn.style.display = slug ? '' : 'none';
+        if (iframe) iframe.src = withCacheBust(url);
+
+        setAiPreviewViewport('desktop');
+        modal?.classList.add('open');
+    }
+
+    function closeAiPreviewModal() {
+        document.getElementById('aiPreviewModal')?.classList.remove('open');
+    }
+
+    function setAiPreviewViewport(vp) {
+        const stage = document.getElementById('aiPmStage');
+        if (stage) {
+            stage.classList.toggle('vp-desktop', vp === 'desktop');
+            stage.classList.toggle('vp-tablet', vp === 'tablet');
+            stage.classList.toggle('vp-mobile', vp === 'mobile');
+        }
+        document.querySelectorAll('#aiPmVpSeg button').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.vp === vp);
+        });
+    }
+
+    function openSelectedModelPreviewModal() {
+        const slug = AI.model || document.getElementById('modelSelect')?.value;
+        if (!slug) {
+            toast('Selecione um modelo primeiro.', 'warning');
+            return;
+        }
+        const tpl = AI.templates && AI.templates[slug];
+        const mockupBase = @json(route('admin.page-generator.mockup', 'SLUG'));
+        const page = AI.pages.find(p => p.id === AI.pageId);
+        const sectorQuery = page && page.sector ? ('?sector=' + encodeURIComponent(page.sector)) : '';
+        openAiPreviewModal({
+            url: mockupBase.replace('SLUG', encodeURIComponent(slug)) + sectorQuery,
+            title: (tpl && tpl.name) ? tpl.name : slug,
+            badge: 'Mockup do modelo',
+            slug,
+        });
+    }
+
+    function openCurrentPagePreviewModal() {
+        const page = AI.pages.find(p => p.id === AI.pageId);
+        if (!page || !page.url) {
+            toast('Selecione uma página no Passo 1 primeiro.', 'warning');
+            return;
+        }
+        openAiPreviewModal({
+            url: page.url,
+            title: `${page.name} · ${page.template_name || page.template}`,
+            badge: 'Página gerada',
+            slug: null,
+        });
+    }
+
+    function openHistoryModelModal(slug, pageId, url, name, badgeLabel) {
+        selectModelFromHistory(slug, pageId);
+        openAiPreviewModal({
+            url,
+            title: name || slug,
+            badge: pageId ? 'Página gerada · ' + (badgeLabel || 'Aplicado') : (badgeLabel || 'Modelo'),
+            slug,
+        });
+    }
+
+    function applyModelFromPreviewModal() {
+        if (aiPreviewModalSlug) {
+            setModel(aiPreviewModalSlug, true);
+        }
+        closeAiPreviewModal();
+        applyModel();
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAiPreviewModal();
+    });
+
     function selectModelFromHistory(slug, pageId = null) {
         if (typeof window.mlpHideHoverPreview === 'function') window.mlpHideHoverPreview();
         if (pageId) {
@@ -2257,13 +2434,14 @@
         row.dataset.local = '1';
         row.dataset.hoverPreviewUrl = previewUrl;
         row.dataset.previewName = tpl.name || slug;
-        row.onclick = () => selectModelFromHistory(slug, page ? page.id : null);
+        row.onclick = () => openHistoryModelModal(slug, page ? page.id : null, page ? page.url : previewUrl, tpl.name || slug, kindLabel);
         row.innerHTML = `
             <div style="min-width:0; flex:1;">
                 <span class="ai-conv-title" style="display:block;">${escapeHtml(tpl.name || slug)}</span>
                 <small style="display:block; font-size:0.56rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(ctx)} · agora</small>
             </div>
             <span class="badge badge-info" style="font-size:0.52rem; flex-shrink:0;">${escapeHtml(kindLabel)}</span>
+            <i class="fas fa-eye" style="font-size:0.65rem; color:var(--accent); opacity:0.85;" title="Abrir preview na modal"></i>
         `;
         list.prepend(row);
         if (countEl) countEl.textContent = String(list.querySelectorAll('.ai-model-hist-item').length);
