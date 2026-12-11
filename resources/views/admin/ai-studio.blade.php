@@ -241,9 +241,9 @@
 
                         <div class="ais-tabs-mini">
                             <button type="button" class="ais-tab-mini active" data-bm-cat="all" onclick="setBaseModelFilter('all')">Todos</button>
-                            <button type="button" class="ais-tab-mini" data-bm-cat="native" onclick="setBaseModelFilter('native')">Nativos</button>
+                            <button type="button" class="ais-tab-mini" data-bm-cat="native" onclick="setBaseModelFilter('native')">Linha Básica · Giro</button>
                             <button type="button" class="ais-tab-mini" data-bm-cat="custom" onclick="setBaseModelFilter('custom')">Personalizados</button>
-                            <button type="button" class="ais-tab-mini" data-bm-cat="skill" onclick="setBaseModelFilter('skill')">Skills</button>
+                            <button type="button" class="ais-tab-mini" data-bm-cat="skill" onclick="setBaseModelFilter('skill')">Backup v1</button>
                         </div>
 
                         <div class="ais-card-grid" id="aisBaseModelGrid">
@@ -287,14 +287,14 @@
                     </div>
                 </div>
 
-                {{-- PASSO 3: ESTILO BASEADO NA SKILL --}}
+                {{-- PASSO 3: ESTILO FLAGSHIP R$ 5.000+ (SKILL) --}}
                 <div class="ais-step-pane" id="stepView3">
                     <div class="ais-pane-head">
                         <div>
-                            <h2>3. Estilo Visual (Baseado na Skill)</h2>
-                            <p>Escolha um dos 6 Estilos Oficiais ou mantenha só o Modelo Base.</p>
+                            <h2>3. Flagship R$ 5.000+ (Estilos Oficiais)</h2>
+                            <p>Escolha um dos 6 Estilos Flagship imersivos ou mantenha a Linha Básica da Etapa 2.</p>
                         </div>
-                        <button type="button" class="btn btn-ghost btn-sm" id="keepBaseOnlyBtn" onclick="clearOfficialStyle()">Só Modelo Base</button>
+                        <button type="button" class="btn btn-ghost btn-sm" id="keepBaseOnlyBtn" onclick="clearOfficialStyle()">Só Linha Básica</button>
                     </div>
 
                     <div class="ais-pane-body">

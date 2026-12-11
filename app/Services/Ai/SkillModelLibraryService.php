@@ -72,11 +72,21 @@ class SkillModelLibraryService
                 continue;
             }
 
+            $tags = array_values((array) ($model['tags'] ?? []));
+            $isOfficial = in_array('estilo-oficial', $tags, true) || str_starts_with($slug, 'estilo-');
+            $tier = (string) ($model['tier'] ?? ($isOfficial ? 'flagship' : 'backup_v1'));
+            $tierLabel = $tier === 'flagship'
+                ? 'Flagship R$ 5.000+'
+                : ($tier === 'basic' ? 'Linha Básica · Giro de Caixa' : 'Backup v1 · Legado');
+
             $items[$slug] = [
                 'slug' => $slug,
                 'name' => (string) ($model['name'] ?? $slug),
                 'category' => (string) ($model['category'] ?? 'Modelo de skill'),
                 'badge' => (string) ($model['badge'] ?? 'Skill'),
+                'tier' => $tier,
+                'tier_label' => $tierLabel,
+                'price_tier' => (string) ($model['price_tier'] ?? ($tier === 'flagship' ? 'R$ 5.000+' : '')),
                 'description' => (string) ($model['description'] ?? ''),
                 'accent' => (string) ($model['accent'] ?? '#C8794A'),
                 'surface' => (string) ($model['surface'] ?? '#0B0907'),
@@ -92,7 +102,7 @@ class SkillModelLibraryService
                 'theme' => (string) ($model['theme'] ?? 'light'),
                 'font' => (string) ($model['font'] ?? 'sans'),
                 'best_for' => (string) ($model['best_for'] ?? ''),
-                'tags' => array_values((array) ($model['tags'] ?? [])),
+                'tags' => $tags,
             ];
         }
 

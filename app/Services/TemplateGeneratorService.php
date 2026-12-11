@@ -32,11 +32,45 @@ class TemplateGeneratorService
     }
 
     /**
+     * Prateleiras oficiais do catálogo de modelos.
+     */
+    public static function tiers(): array
+    {
+        return [
+            'flagship' => [
+                'key' => 'flagship',
+                'label' => 'Flagship R$ 5.000+',
+                'short' => 'Flagship 5k+',
+                'description' => 'Sites imersivos com coreografia GSAP 3 + ScrollTrigger, cenas pinadas e direção de arte Awwwards/Apple.',
+            ],
+            'basic' => [
+                'key' => 'basic',
+                'label' => 'Linha Básica · Giro de Caixa',
+                'short' => 'Linha Básica',
+                'description' => 'Layouts limpos, rápidos, responsivos e de alta conversão para entrega ágil e giro de caixa.',
+            ],
+            'custom' => [
+                'key' => 'custom',
+                'label' => 'Personalizados',
+                'short' => 'Personalizados',
+                'description' => 'Templates salvos e aprovados pelo operador.',
+            ],
+            'backup_v1' => [
+                'key' => 'backup_v1',
+                'label' => 'Backup v1 · Legado',
+                'short' => 'Backup v1',
+                'description' => 'Modelos e skills anteriores preservados para compatibilidade sem quebrar páginas existentes.',
+            ],
+        ];
+    }
+
+    /**
      * Templates nativos do sistema (arquivos em resources/views/gerador-template).
+     * Prateleira: Linha Básica · Giro de Caixa.
      */
     public static function builtInTemplates(): array
     {
-        return [
+        $items = [
             'template-base' => [
                 'slug' => 'template-base',
                 'name' => 'Editorial Premium',
@@ -141,13 +175,21 @@ class TemplateGeneratorService
                 'slug' => 'template-cinematic',
                 'name' => 'Premium Cinematográfico',
                 'category' => 'Cinema & Premium',
-                'badge' => 'Novo · Frames',
+                'badge' => 'Linha Básica · Frames',
                 'description' => 'Layout premium com abertura em frames controlados pela rolagem, vídeo local/IA, kit de mídia por setor e identidade real do cliente preservada.',
                 'accent' => '#C8A46A',
                 'surface' => '#0B0A09',
                 'icon' => 'fa-film',
             ],
         ];
+
+        foreach ($items as $slug => &$meta) {
+            $meta['tier'] = 'basic';
+            $meta['tier_label'] = 'Linha Básica · Giro de Caixa';
+        }
+        unset($meta);
+
+        return $items;
     }
 
     /**

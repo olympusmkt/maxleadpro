@@ -278,6 +278,11 @@
                         }
                     }
                     foreach ($templates as $tSlug => $tMeta) {
+                        if (! isset($orderedTemplates[$tSlug]) && ($tMeta['tier'] ?? '') === 'basic') {
+                            $orderedTemplates[$tSlug] = $tMeta + ['studio_group' => 'basic'];
+                        }
+                    }
+                    foreach ($templates as $tSlug => $tMeta) {
                         if (! isset($orderedTemplates[$tSlug]) && ! empty($tMeta['custom'])) {
                             $orderedTemplates[$tSlug] = $tMeta + ['studio_group' => 'custom'];
                         }
@@ -288,6 +293,7 @@
                         }
                     }
                     $officialCount = count(array_filter($orderedTemplates, fn ($t) => ($t['studio_group'] ?? '') === 'official'));
+                    $basicCount = count(array_filter($orderedTemplates, fn ($t) => ($t['studio_group'] ?? '') === 'basic'));
                     $customCount = count(array_filter($orderedTemplates, fn ($t) => ($t['studio_group'] ?? '') === 'custom'));
                     $legacyCount = count(array_filter($orderedTemplates, fn ($t) => ($t['studio_group'] ?? '') === 'legacy'));
                     $defaultSlug = $officialCount > 0 ? array_key_first($orderedTemplates) : array_key_first($templates);
@@ -312,9 +318,10 @@
                     </div>
 
                     <div class="tpl-filters">
-                        <button type="button" class="tpl-filter active" data-filter="official" onclick="filterTemplates('official', this)">6 Estilos Oficiais ({{ $officialCount }})</button>
+                        <button type="button" class="tpl-filter active" data-filter="official" onclick="filterTemplates('official', this)">6 Estilos Oficiais · Flagship 5k+ ({{ $officialCount }})</button>
+                        <button type="button" class="tpl-filter" data-filter="basic" onclick="filterTemplates('basic', this)">Linha Básica · Giro de Caixa ({{ $basicCount }})</button>
                         <button type="button" class="tpl-filter" data-filter="custom" onclick="filterTemplates('custom', this)">Personalizados ({{ $customCount }})</button>
-                        <button type="button" class="tpl-filter" data-filter="legacy" onclick="filterTemplates('legacy', this)">Legados ({{ $legacyCount }})</button>
+                        <button type="button" class="tpl-filter" data-filter="legacy" onclick="filterTemplates('legacy', this)">Backup v1 ({{ $legacyCount }})</button>
                     </div>
 
                     <div class="tpl-grid" id="templateGrid">

@@ -486,6 +486,54 @@ class SkillModelStudioTest extends TestCase
         $this->get('/admin/page-generator')
             ->assertOk()
             ->assertSee('6 Estilos Oficiais')
+            ->assertSee('Linha Básica · Giro de Caixa')
             ->assertSee('Comparar lado a lado');
+    }
+
+    public function test_catalog_separates_flagship_5k_basic_cashflow_and_backup_v1_tiers(): void
+    {
+        $this->actingAs($this->adminUser());
+
+        $catalog = TemplateGeneratorService::getAvailableTemplates();
+        $tiers = TemplateGeneratorService::tiers();
+
+        $this->assertArrayHasKey('flagship', $tiers);
+        $this->assertArrayHasKey('basic', $tiers);
+        $this->assertArrayHasKey('backup_v1', $tiers);
+
+        // 6 Estilos Oficiais na prateleira Flagship R$ 5.000+
+        foreach ([
+            'estilo-editorial',
+            'estilo-cinematografico',
+            'estilo-scroll-craft',
+            'estilo-mouse-scrub',
+            'estilo-motionsites',
+            'estilo-gsap',
+        ] as $flagshipSlug) {
+            $this->assertSame('flagship', $catalog[$flagshipSlug]['tier'] ?? null, "Expected flagship tier for {$flagshipSlug}");
+        }
+
+        // Templates nativos na prateleira Linha Básica · Giro de Caixa
+        foreach (array_keys(TemplateGeneratorService::builtInTemplates()) as $basicSlug) {
+            $this->assertSame('basic', $catalog[$basicSlug]['tier'] ?? null, "Expected basic tier for {$basicSlug}");
+        }
+
+        // Modelos legados de skill preservados em Backup v1 sem quebrar
+        $this->assertSame('backup_v1', $catalog['skill-lp-editorial']['tier'] ?? null);
+
+        // Diretórios físicos de backup v1 existem
+        $this->assertDirectoryExists(resource_path('views/gerador-template/backup-v1/skill-models'));
+        $this->assertDirectoryExists(resource_path('skills/cinematograficas-backup-v1'));
+
+        // Telas do catálogo exibem claramente as duas prateleiras
+        $this->get('/admin/templates')
+            ->assertOk()
+            ->assertSee('Flagship R$ 5.000+')
+            ->assertSee('Linha Básica · Giro de Caixa');
+
+        $this->get('/admin/ai-studio')
+            ->assertOk()
+            ->assertSee('Flagship R$ 5.000+')
+            ->assertSee('Linha Básica · Giro');
     }
 }

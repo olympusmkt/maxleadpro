@@ -113,6 +113,8 @@ class TemplateLibraryService
                 'name' => $template->name,
                 'category' => $template->category ?: 'Template Salvo',
                 'badge' => $template->badge ?: 'Aprovado',
+                'tier' => 'custom',
+                'tier_label' => 'Personalizados',
                 'description' => $template->description ?: 'Template salvo a partir de uma página aprovada.',
                 'accent' => $template->accent ?: '#C8794A',
                 'surface' => $template->surface ?: '#0B0F1A',

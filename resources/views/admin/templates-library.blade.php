@@ -476,13 +476,13 @@
     {{-- Faixa única slim: métricas essenciais + seletor global de setor --}}
     <div class="lib-topbar">
         <div class="lib-kpi-strip">
-            <span><strong>{{ count($officialModels) }}</strong> Estilos Oficiais</span>
+            <span><strong>{{ count($officialModels) }}</strong> Flagship R$ 5.000+</span>
             <span class="lib-kpi-sep">·</span>
-            <span><strong>{{ $stats['skills'] }}</strong> Skills ({{ $stats['skill_models'] }} modelos)</span>
-            <span class="lib-kpi-sep">·</span>
-            <span><strong>{{ $stats['builtin'] }}</strong> Prontos</span>
+            <span><strong>{{ $stats['builtin'] }}</strong> Linha Básica · Giro de Caixa</span>
             <span class="lib-kpi-sep">·</span>
             <span><strong>{{ $stats['custom'] }}</strong> Personalizados</span>
+            <span class="lib-kpi-sep">·</span>
+            <span><strong>{{ $legacySkillsModelsCount }}</strong> Backup v1</span>
             <span class="lib-kpi-sep">·</span>
             <span><strong>{{ $stats['sectors'] }}</strong> Setores</span>
         </div>
@@ -506,9 +506,9 @@
         <section class="lib-official-section" id="officialStylesSection">
             <div class="lib-section-head">
                 <div>
-                    <div class="lib-section-title">6 Estilos Oficiais</div>
+                    <div class="lib-section-title">6 Estilos Oficiais · Flagship R$ 5.000+</div>
                     <div class="lib-intrinsic-line">
-                        Playbook 14 Setores · Funil 9 Blocos · Compliance OAB/CRO/CRP/CRM/CAU/CRECI · Responsivo &amp; Reduced Motion · 0 tokens
+                        Prateleira Imersiva Awwwards/Apple · Playbook 14 Setores · Funil 9 Blocos · Compliance OAB/CRO/CRP/CRM/CAU/CRECI · 0 tokens
                     </div>
                 </div>
                 <a href="{{ route('admin.ai-studio.models-compare', ['cols' => 2]) }}" class="lib-btn lib-btn-primary lib-compare-all-link">
@@ -570,17 +570,17 @@
         </section>
     @endif
 
-    {{-- Navegação limpa: Personalizados por padrão; legados ocultos sob demanda --}}
+    {{-- Prateleira complementar: Linha Básica · Giro de Caixa, Personalizados e Backup v1 --}}
     <div class="lib-nav-bar">
         <div class="lib-tabs" role="tablist" aria-label="Filtrar catálogo complementar">
-            <button type="button" class="lib-tab active" data-filter="custom" onclick="filterLibrary('custom', this)">
+            <button type="button" class="lib-tab active" data-filter="ready" onclick="filterLibrary('ready', this)">
+                Linha Básica · Giro de Caixa ({{ $stats['builtin'] }})
+            </button>
+            <button type="button" class="lib-tab" data-filter="custom" onclick="filterLibrary('custom', this)">
                 Personalizados ({{ $stats['custom'] }})
             </button>
             <button type="button" class="lib-tab" data-filter="skills" onclick="filterLibrary('skills', this)">
-                Skills Cinematográficas · Legado ({{ $legacySkillsModelsCount }})
-            </button>
-            <button type="button" class="lib-tab" data-filter="ready" onclick="filterLibrary('ready', this)">
-                Prontos · Legado ({{ $stats['builtin'] }})
+                Backup v1 · Skills Legado ({{ $legacySkillsModelsCount }})
             </button>
             <button type="button" class="lib-tab" data-filter="all" onclick="filterLibrary('all', this)">
                 Todos ({{ $legacySkillsModelsCount + $stats['builtin'] + $stats['custom'] }})
@@ -660,13 +660,13 @@
         @endforeach
     </div>
 
-    {{-- Personalizados (visíveis por padrão) e Prontos legados (ocultos até clique) --}}
+    {{-- Linha Básica · Giro de Caixa (visível por padrão) e Personalizados (sob aba) --}}
     <div class="lib-grid" id="libraryGrid" style="display:grid; margin-top:1rem;">
         @foreach($builtIn as $slug => $tpl)
-            <div class="lib-card" data-kind="ready" style="display:none;">
+            <div class="lib-card" data-kind="ready">
                 <div class="lib-card-head">
                     <div class="lib-card-name">{{ $tpl['name'] }}</div>
-                    <span class="lib-card-tag">Pronto</span>
+                    <span class="lib-card-tag">Linha Básica</span>
                 </div>
                 <div class="lib-card-sub">{{ $tpl['category'] ?? 'Modelo' }}</div>
                 <div class="lib-card-desc">{{ $tpl['description'] ?? '' }}</div>
@@ -683,7 +683,7 @@
 
         @forelse($customTemplates as $custom)
             @php $vars = $customVariablesByTemplate[$custom->slug] ?? []; @endphp
-            <div class="lib-card" data-kind="custom" data-name="{{ $custom->name }}">
+            <div class="lib-card" data-kind="custom" data-name="{{ $custom->name }}" style="display:none;">
                 <div class="lib-card-head">
                     <div class="lib-card-name">{{ $custom->name }}</div>
                     <span class="lib-card-tag">Personalizado</span>
@@ -719,7 +719,7 @@
                 </div>
             </div>
         @empty
-            <div class="lib-empty">
+            <div class="lib-empty" style="display:none;">
                 Nenhum modelo personalizado salvo ainda. Edite uma página com o AI Studio e salve como novo template.
                 <div style="margin-top:0.75rem;"><a href="{{ route('admin.ai-studio') }}" class="lib-btn lib-btn-primary"><i class="fas fa-robot"></i> Abrir AI Studio</a></div>
             </div>
