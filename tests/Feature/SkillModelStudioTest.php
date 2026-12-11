@@ -599,4 +599,69 @@ class SkillModelStudioTest extends TestCase
             $this->assertStringNotContainsString('Solução ·', (string) ($sec['title'] ?? ''));
         }
     }
+
+    public function test_flagship_styles_consume_ai_studio_media_slots_and_frame_manifests(): void
+    {
+        $builder = app(\App\Services\Ai\PlaybookSectionBuilder::class);
+
+        $copy = [
+            'NOME_EMPRESA' => 'Clínica Flagship Mídia',
+            'NICHO_EMPRESA' => 'Odontologia',
+            'MEDIA_HERO_IMAGE' => '/storage/images/ai/hero-flagship.webp',
+            'MEDIA_ABOUT_IMAGE' => '/storage/images/ai/about-flagship.webp',
+            'MEDIA_SERVICES_IMAGE' => '/storage/images/ai/services-flagship.webp',
+            'MEDIA_CTA_IMAGE' => '/storage/images/ai/cta-flagship.webp',
+            'MEDIA_HERO_VIDEO_URL' => '/storage/videos/ai/hero-glide.mp4',
+            'MEDIA_HERO_POSTER' => '/storage/images/ai/frames/demo/desktop/poster.webp',
+            'MEDIA_HERO_FRAMES' => [
+                'total' => 120,
+                'desktop' => '/storage/images/ai/frames/demo/desktop/f_{n}.webp',
+                'mobile' => '/storage/images/ai/frames/demo/mobile/f_{n}.webp',
+                'poster' => '/storage/images/ai/frames/demo/desktop/poster.webp',
+                'ext' => 'webp',
+            ],
+        ];
+
+        $built = $builder->build($copy, 'odontologia');
+        $ctx = $built['context'];
+
+        $this->assertSame('/storage/images/ai/hero-flagship.webp', $ctx['hero_image']);
+        $this->assertSame('/storage/images/ai/about-flagship.webp', $ctx['about_image']);
+        $this->assertSame('/storage/images/ai/services-flagship.webp', $ctx['services_image']);
+        $this->assertSame('/storage/images/ai/cta-flagship.webp', $ctx['cta_image']);
+        $this->assertSame('/storage/videos/ai/hero-glide.mp4', $ctx['hero_video_url']);
+        $this->assertCount(60, $ctx['hero_frames']);
+        $this->assertSame('/storage/images/ai/frames/demo/desktop/f_0001.webp', $ctx['hero_frames'][0]);
+        $this->assertSame('/storage/images/ai/frames/demo/desktop/f_0120.webp', $ctx['hero_frames'][59]);
+
+        // Renderiza estilo-cinematografico e estilo-mouse-scrub com frames fatiados prioritários
+        $cineHtml = view('gerador-template.skill-models.estilo-cinematografico', ['copyData' => $copy, 'copy' => $copy, 'forcedSector' => 'odontologia'])->render();
+        $this->assertStringContainsString('data-frames-count="60"', $cineHtml);
+        $this->assertStringContainsString('/storage/images/ai/frames/demo/desktop/f_0001.webp', $cineHtml);
+
+        $scrubHtml = view('gerador-template.skill-models.estilo-mouse-scrub', ['copyData' => $copy, 'copy' => $copy, 'forcedSector' => 'odontologia'])->render();
+        $this->assertStringContainsString('data-frames-count="60"', $scrubHtml);
+
+        // Renderiza estilo-gsap e estilo-scroll-craft com vídeo hero conectado
+        $gsapHtml = view('gerador-template.skill-models.estilo-gsap', ['copyData' => $copy, 'copy' => $copy, 'forcedSector' => 'odontologia'])->render();
+        $this->assertStringContainsString('/storage/videos/ai/hero-glide.mp4', $gsapHtml);
+
+        $scHtml = view('gerador-template.skill-models.estilo-scroll-craft', ['copyData' => $copy, 'copy' => $copy, 'forcedSector' => 'odontologia'])->render();
+        $this->assertStringContainsString('/storage/videos/ai/hero-glide.mp4', $scHtml);
+
+        // Verifica enriquecimento anti-borda / continuous glide no MediaGenerationService
+        $mediaService = app(\App\Services\Ai\MediaGenerationService::class);
+        $jobs = $mediaService->queue([
+            ['kind' => 'image', 'target_key' => 'HERO_IMAGE', 'prompt' => 'Luxury dental studio interior'],
+            ['kind' => 'video', 'target_key' => 'VIDEO_HERO', 'prompt' => 'Slow push into dental lounge'],
+        ], [
+            'template_name' => 'estilo-cinematografico',
+            'niche' => 'Odontologia',
+        ]);
+
+        $this->assertCount(2, $jobs);
+        $this->assertStringContainsString('seamless edge integration', strtolower($jobs[0]->prompt));
+        $this->assertStringContainsString('zero hard rectangular borders', strtolower($jobs[0]->prompt));
+        $this->assertStringContainsString('single continuous cinematic camera glide', strtolower($jobs[1]->prompt));
+    }
 }

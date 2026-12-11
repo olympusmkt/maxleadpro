@@ -348,7 +348,9 @@
                 </div>
 
                 <div class="gs-hero-stage" id="gsHeroStage">
-                    @if($heroImg)
+                    @if(!empty($ctx['hero_video_url']))
+                        <video src="{{ $ctx['hero_video_url'] }}" autoplay muted loop playsinline poster="{{ $ctx['hero_poster_url'] ?? ($heroImg ?: '') }}" id="gsHeroImg" style="width:100%;height:118%;object-fit:cover;transform:translateY(-9%) scale(1.08);filter:brightness(0.76) contrast(1.06);"></video>
+                    @elseif($heroImg)
                         <img src="{{ $heroImg }}" alt="{{ $brand }}" id="gsHeroImg">
                     @endif
                     <div class="gs-hero-stage-bar">

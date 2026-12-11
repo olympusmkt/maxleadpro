@@ -569,13 +569,17 @@ PROMPT;
             }
 
             $modelKey = $conversation->context['model_key'] ?? null;
+            $activeTemplate = is_string($modelKey) && $modelKey !== '' ? $modelKey : (string) $page->template_name;
+            $isFlagshipStyle = str_starts_with($activeTemplate, 'estilo-') || $activeTemplate === 'template-cinematic';
             if (is_string($modelKey) && $modelKey !== '') {
                 $catalog = TemplateGeneratorService::getAvailableTemplates();
                 $model = $catalog[$modelKey] ?? null;
                 $blocks[] = 'MODELO ALVO ESCOLHIDO PELO OPERADOR: '.($model['name'] ?? $modelKey)
-                    .($modelKey === 'template-cinematic'
-                        ? "\nEste é o layout Premium Cinematográfico: o pedido deve gerar o kit completo (HERO_IMAGE, ABOUT_IMAGE, SERVICES_IMAGE, CTA_IMAGE e VIDEO_HERO), com prompts da skill, vídeo contínuo sem cortes e frames para a rolagem. Preserve logo e fotos reais do cliente."
+                    .($isFlagshipStyle
+                        ? "\nEste é um modelo Flagship R$ 5.000+ ({$activeTemplate}): o media_plan deve compor o kit visual completo (HERO_IMAGE, ABOUT_IMAGE, SERVICES_IMAGE, CTA_IMAGE e VIDEO_HERO para scrub/rolagem) com imagens integradas ao fundo da página (sem bordas duras, sem moldura branca, sem aspecto de recorte quadrado), vídeo contínuo sem cortes para fatiamento em frames e preservação total de logo e fotos reais do cliente."
                         : "\nAdapte o pedido ao layout escolhido.");
+            } elseif ($isFlagshipStyle) {
+                $blocks[] = "DIREÇÃO DE MÍDIA FLAGSHIP R$ 5.000+ ({$activeTemplate}): gere imagens integradas organicamente ao fundo da superfície (sem bordas duras nem caixas brancas) e vídeo contínuo sem cortes para fatiamento em frames de scroll/scrub nos slots HERO_IMAGE, ABOUT_IMAGE, SERVICES_IMAGE, CTA_IMAGE e VIDEO_HERO.";
             }
             $blocks[] = "TEMPLATE DA PÁGINA: {$this->templateRelativePath($page->template_name)} (editável no MODO CÓDIGO; se precisar alterá-lo, peça o arquivo via needs_files e devolva file_ops). Use file_ops também no modo Página quando o pedido for estrutural (layout, seções, CSS). Depois o operador pode salvar a página como um novo template.";
             $blocks[] = "SCHEMA DE VARIÁVEIS EDITÁVEIS:\n".json_encode($schema, JSON_UNESCAPED_UNICODE);
@@ -1264,6 +1268,7 @@ PROMPT;
             'profile' => $profileKey,
             'video_key' => $videoKey,
             'niche' => $page?->lead?->niche,
+            'template_name' => $page?->template_name,
         ]);
 
         // Imagens primeiro: o vídeo local usa o hero recém-gerado como first frame.
@@ -1363,6 +1368,7 @@ PROMPT;
             $before = $copy[$key] ?? null;
             $copy[$key] = $job->url;
             $copy['MEDIA_HERO_VIDEO_URL'] = $job->url;
+            $copy['CINEMATIC_VIDEO_URL'] = $job->url;
             $copy['MEDIA_HERO_POSTER'] = $params['frames']['poster'] ?? $copy['VIDEO_HERO_POSTER'] ?? $copy['HERO_IMAGE'] ?? null;
             $copy['VIDEO_HERO_POSTER'] = $copy['MEDIA_HERO_POSTER'];
             if (is_array($params['frames'] ?? null)) {

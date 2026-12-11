@@ -176,6 +176,7 @@ class MediaGenerationService
             if ($sectorStyle !== '' && ! str_contains(mb_strtolower($prompt), 'sector mood:')) {
                 $prompt = rtrim($prompt, ". \t\n\r\0\x0B").'. '.$sectorStyle;
             }
+            $prompt = $this->applyFlagshipMediaDirection($prompt, $kind, (string) ($context['template_name'] ?? ''));
 
             $jobs[] = AiMediaJob::create([
                 'tenant_id' => $context['tenant_id'] ?? null,
@@ -207,6 +208,31 @@ class MediaGenerationService
         }
 
         return $jobs;
+    }
+
+    protected function applyFlagshipMediaDirection(string $prompt, string $kind, string $templateName): string
+    {
+        if (! str_starts_with($templateName, 'estilo-') && $templateName !== 'template-cinematic') {
+            return $prompt;
+        }
+
+        $lower = mb_strtolower($prompt);
+        if (str_contains($lower, 'seamless edge') || str_contains($lower, 'single continuous shot')) {
+            return $prompt;
+        }
+
+        if ($kind === 'video') {
+            return rtrim($prompt, ". \t\n\r\0\x0B")
+                .'. Single continuous cinematic camera glide, zero jump cuts, smooth slow dolly motion ideal for scroll-scrubbing frame extraction, natural depth of field, no text or watermarks.';
+        }
+
+        $isLightCanvas = in_array($templateName, ['estilo-editorial', 'estilo-scroll-craft'], true);
+        $surfaceHint = $isLightCanvas
+            ? 'soft editorial ivory/pearl ambient edges that blend organically into a light background'
+            : 'deep obsidian/charcoal studio-lit edges with gentle dark perimeter falloff that dissolve seamlessly into a dark background';
+
+        return rtrim($prompt, ". \t\n\r\0\x0B")
+            .". Editorial photography with seamless edge integration ({$surfaceHint}), zero hard rectangular borders, zero white sticker frame, no embedded text, logos or watermarks.";
     }
 
     protected function cacheKey(array $item, string $profile, string $aspect, string $resolution, ?string $videoKey = null): string

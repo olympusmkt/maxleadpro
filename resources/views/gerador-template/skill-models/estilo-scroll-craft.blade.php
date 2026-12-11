@@ -463,7 +463,9 @@
 
                 <div class="sc-hero-stage">
                     <div class="sc-hero-frame" id="scPlaneMedia">
-                        @if($heroImg)
+                        @if(!empty($ctx['hero_video_url']))
+                            <video src="{{ $ctx['hero_video_url'] }}" autoplay muted loop playsinline poster="{{ $ctx['hero_poster_url'] ?? ($heroImg ?: '') }}" id="scHeroImg" style="width:100%;height:114%;object-fit:cover;transform:translateY(-7%) scale(1.06);"></video>
+                        @elseif($heroImg)
                             <img src="{{ $heroImg }}" alt="{{ $brand }}" id="scHeroImg">
                         @endif
                         <span class="sc-hero-frame-tag">{{ $councilBadge ?: $pbSector['label'] }}</span>

@@ -492,10 +492,10 @@
         <!-- AI-SECTION:hero:start -->
         <section id="inicio" class="cn-stage" data-section-type="hero" data-section-order="1" data-scene="CENA 01 / {{ str_pad((string) $totalScenes, 2, '0', STR_PAD_LEFT) }} · ABERTURA">
             <div class="cn-stage-media-wrap" aria-hidden="true">
-                @if($heroVideo)
-                    <video class="cn-reel-video" id="cnReelMedia" src="{{ $heroVideo }}" autoplay muted loop playsinline poster="{{ $heroImg ?: '' }}"></video>
-                @elseif(!empty($heroFrames))
-                    <img class="cn-reel-media" id="cnReelFrame" src="{{ $heroFrames[0] }}" alt="{{ $brand }}">
+                @if(count($heroFrames) > 1)
+                    <img class="cn-reel-media" id="cnReelFrame" src="{{ $heroFrames[0] }}" alt="{{ $brand }}" data-frames-count="{{ count($heroFrames) }}">
+                @elseif($heroVideo)
+                    <video class="cn-reel-video" id="cnReelMedia" src="{{ $heroVideo }}" autoplay muted loop playsinline poster="{{ $ctx['hero_poster_url'] ?? ($heroImg ?: '') }}"></video>
                 @elseif(count($reelScenes) > 0)
                     @foreach($reelScenes as $idx => $sceneUrl)
                         <div class="cn-reel-scene {{ $idx === 0 ? 'is-active' : '' }}" data-reel-idx="{{ $idx }}" style="background-image:url('{{ $sceneUrl }}');"></div>

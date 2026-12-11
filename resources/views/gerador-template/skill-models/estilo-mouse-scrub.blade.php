@@ -348,10 +348,10 @@
 
     <!-- Interactive Mouse-Scrub Backdrop -->
     <div class="ms-backdrop" aria-hidden="true">
-        @if($heroVideo)
-            <video class="ms-bg-media" id="msScrubVideo" src="{{ $heroVideo }}" muted playsinline preload="auto" poster="{{ $heroImg ?: '' }}"></video>
-        @elseif(!empty($heroFrames))
-            <img class="ms-bg-media" id="msScrubFrame" src="{{ $heroFrames[0] }}" alt="">
+        @if(count($heroFrames) > 1)
+            <img class="ms-bg-media" id="msScrubFrame" src="{{ $heroFrames[0] }}" alt="" data-frames-count="{{ count($heroFrames) }}">
+        @elseif($heroVideo)
+            <video class="ms-bg-media" id="msScrubVideo" src="{{ $heroVideo }}" muted playsinline preload="auto" poster="{{ $ctx['hero_poster_url'] ?? ($heroImg ?: '') }}"></video>
         @else
             @foreach($scrubScenes as $idx => $sceneUrl)
                 <div class="ms-bg-scene {{ $idx === 0 ? 'is-active' : '' }}" data-scrub-idx="{{ $idx }}" style="background-image:url('{{ $sceneUrl }}');"></div>

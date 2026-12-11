@@ -688,17 +688,33 @@ class PlaybookSectionBuilder
             $reviewsLabel = $preset['reviews_count'].'+ avaliações verificadas';
         }
 
-        $heroImage = $copyData['HERO_IMAGE'] ?? null;
-        $aboutImage = $copyData['ABOUT_IMAGE'] ?? $heroImage;
-        $servicesImage = $copyData['SERVICES_IMAGE'] ?? $heroImage;
-        $galleryImages = is_array($copyData['GALLERY_IMAGES'] ?? null)
-            ? array_values(array_filter($copyData['GALLERY_IMAGES']))
-            : array_values(array_filter([$heroImage, $aboutImage, $servicesImage]));
+        $heroImage = $copyData['MEDIA_HERO_IMAGE'] ?? $copyData['HERO_IMAGE'] ?? $copyData['MEDIA_HERO_POSTER'] ?? $copyData['VIDEO_HERO_POSTER'] ?? null;
+        $aboutImage = $copyData['MEDIA_ABOUT_IMAGE'] ?? $copyData['ABOUT_IMAGE'] ?? $heroImage;
+        $servicesImage = $copyData['MEDIA_SERVICES_IMAGE'] ?? $copyData['SERVICES_IMAGE'] ?? $heroImage;
+        $ctaImage = $copyData['MEDIA_CTA_IMAGE'] ?? $copyData['CTA_IMAGE'] ?? $heroImage;
+        $rawGallery = $copyData['MEDIA_GALLERY_IMAGES'] ?? $copyData['GALLERY_IMAGES'] ?? null;
+        $galleryImages = is_array($rawGallery) && ! empty($rawGallery)
+            ? array_values(array_filter($rawGallery))
+            : array_values(array_filter([$heroImage, $aboutImage, $servicesImage, $ctaImage]));
 
-        $heroFrames = is_array($copyData['CINEMATIC_FRAMES'] ?? null)
-            ? array_values(array_filter($copyData['CINEMATIC_FRAMES']))
-            : [];
-        $heroVideo = trim((string) ($copyData['CINEMATIC_VIDEO_URL'] ?? ($copyData['HERO_VIDEO_URL'] ?? '')));
+        $heroFramesManifest = is_array($copyData['MEDIA_HERO_FRAMES'] ?? null)
+            && isset($copyData['MEDIA_HERO_FRAMES']['desktop'], $copyData['MEDIA_HERO_FRAMES']['total'])
+            ? $copyData['MEDIA_HERO_FRAMES']
+            : null;
+        $heroFrames = $this->expandHeroFrames($copyData, $heroFramesManifest);
+        $heroPoster = trim((string) (
+            $copyData['MEDIA_HERO_POSTER']
+            ?? $copyData['VIDEO_HERO_POSTER']
+            ?? ($heroFramesManifest['poster'] ?? '')
+            ?? $heroImage
+        ));
+        $heroVideo = trim((string) (
+            $copyData['MEDIA_HERO_VIDEO_URL']
+            ?? $copyData['VIDEO_HERO_URL']
+            ?? $copyData['CINEMATIC_VIDEO_URL']
+            ?? $copyData['HERO_VIDEO_URL']
+            ?? ''
+        ));
 
         $sobreTitulo = trim((string) ($copyData['SOBRE_TITULO'] ?? ($preset['about_title'] ?? $brand)));
         $sobreTexto = trim((string) ($copyData['SOBRE_TEXTO'] ?? ($copyData['SOBRE_PARAGRAFO'] ?? ($preset['about_text'] ?? ($guide['objetivo'] ?? '')))));
@@ -731,8 +747,11 @@ class PlaybookSectionBuilder
             'hero_image' => $heroImage,
             'about_image' => $aboutImage,
             'services_image' => $servicesImage,
+            'cta_image' => $ctaImage,
             'gallery_images' => $galleryImages,
             'hero_frames' => $heroFrames,
+            'hero_frames_manifest' => $heroFramesManifest,
+            'hero_poster_url' => $heroPoster !== '' ? $heroPoster : ($heroImage ?: null),
             'hero_video_url' => $heroVideo !== '' ? $heroVideo : null,
             'sobre_titulo' => $sobreTitulo,
             'sobre_texto' => $sobreTexto,
@@ -743,6 +762,45 @@ class PlaybookSectionBuilder
             'reviews_label' => $allowTestimonials ? ($reviewsLabel ?: 'Avaliações verificadas') : '',
             'proof_highlights' => $proofHighlights,
         ];
+    }
+
+    /**
+     * Expande frames cinematográficos a partir de lista direta (CINEMATIC_FRAMES) ou manifesto
+     * do FrameSequenceService (MEDIA_HERO_FRAMES com padrão f_{n}.webp), mantendo limite fluido.
+     *
+     * @param  array<string, mixed>  $copyData
+     * @param  array<string, mixed>|null  $manifest
+     * @return array<int, string>
+     */
+    protected function expandHeroFrames(array $copyData, ?array $manifest = null): array
+    {
+        if (is_array($copyData['CINEMATIC_FRAMES'] ?? null) && ! empty($copyData['CINEMATIC_FRAMES'])) {
+            return array_values(array_filter($copyData['CINEMATIC_FRAMES'], 'is_string'));
+        }
+
+        if (is_array($copyData['MEDIA_HERO_FRAMES'] ?? null) && array_is_list($copyData['MEDIA_HERO_FRAMES'])) {
+            return array_values(array_filter($copyData['MEDIA_HERO_FRAMES'], 'is_string'));
+        }
+
+        if ($manifest && ! empty($manifest['desktop']) && (int) ($manifest['total'] ?? 0) > 0) {
+            $total = (int) $manifest['total'];
+            $pattern = (string) $manifest['desktop'];
+            $maxSamples = 60;
+            $step = $total > $maxSamples ? ($total - 1) / ($maxSamples - 1) : 1;
+            $count = min($total, $maxSamples);
+            $frames = [];
+
+            for ($i = 0; $i < $count; $i++) {
+                $frameNum = $total > $maxSamples ? (int) round(1 + ($i * $step)) : ($i + 1);
+                $frameNum = max(1, min($total, $frameNum));
+                $padded = str_pad((string) $frameNum, 4, '0', STR_PAD_LEFT);
+                $frames[] = str_replace('{n}', $padded, $pattern);
+            }
+
+            return array_values(array_unique($frames));
+        }
+
+        return [];
     }
 
     protected function extractPortfolio(string $slug, array $copyData): array
