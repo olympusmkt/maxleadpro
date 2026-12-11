@@ -701,6 +701,7 @@
         };
     </script>
     <script src="{{ asset('js/phantom-x9.js') }}"></script>
+@include('gerador-template.partials.universal-polish')
 </body>
 
 </html>

@@ -2577,3 +2577,14 @@ footer {
         margin-left: 38px;
     }
 }
+
+/* Correções de responsividade e contraste mobile */
+.lf-logo-sub { color: #7C5810 !important; font-size: 10px !important; }
+@media (max-width: 767px) {
+    .lf-layer-selector-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+    .lf-layer-selector-4 .layer-pill small { font-size: 10px !important; }
+    .lf-layer-selector-4 .layer-pill strong { font-size: 11px !important; }
+}

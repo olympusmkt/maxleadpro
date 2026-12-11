@@ -81,10 +81,10 @@
 
         /* Floating Cinema Header */
         .cn-nav {
-            position: fixed; top: 18px; left: 0; right: 0; z-index: 55;
-            padding: 1rem clamp(1.25rem, 3.2vw, 2.5rem);
+            position: fixed; top: var(--cn-letterbox, 32px); left: 0; right: 0; z-index: 55;
+            padding: 0.85rem clamp(1.25rem, 3.2vw, 2.5rem);
             display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-            background: linear-gradient(to bottom, rgba(5,6,8,0.92) 40%, transparent);
+            background: linear-gradient(to bottom, rgba(5,6,8,0.94) 50%, transparent);
         }
         .cn-brand {
             font-family: 'Cormorant Garamond', Georgia, serif;
@@ -368,7 +368,7 @@
         }
         .cn-footer-legal {
             margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--cn-line-soft);
-            font-size: 0.74rem; color: #6F7482; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+            font-size: 0.74rem; color: #9CA3AF; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -379,6 +379,14 @@
         @media (max-width: 960px) {
             .cn-links, .cn-hud { display: none; }
             .cn-triptych, .cn-contrast, .cn-cinema-grid, .cn-filmstrip, .cn-stills, .cn-split, .cn-quotes, .cn-credits, .cn-footer-grid { grid-template-columns: 1fr; }
+            .cn-reel-wrap { height: auto; }
+            .cn-reel-sticky { position: relative; height: auto; min-height: 88dvh; padding: 6.5rem 0 4rem; overflow: visible; }
+        }
+        @media (max-width: 640px) {
+            .cn-bar-top, .cn-bar-bot { height: 10px !important; }
+            .cn-nav { top: 10px; padding: 0.7rem 1rem; gap: 0.6rem; }
+            .cn-brand { font-size: 1rem; letter-spacing: 0.08em; }
+            .cn-nav .cn-btn { padding: 0.55rem 0.95rem; font-size: 0.66rem; letter-spacing: 0.08em; }
         }
     </style>
 </head>

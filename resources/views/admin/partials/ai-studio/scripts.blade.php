@@ -679,6 +679,58 @@ function updateStageTabUI() {
     });
 }
 
+const VIRTUAL_VIEWPORTS = {
+    desktop: 1440,
+    tablet: 768,
+    mobile: 390,
+};
+
+function applyStageFidelityScale() {
+    const viewport = document.getElementById('aisStageViewport');
+    const wrap = document.getElementById('aisStageFrameWrap');
+    const iframe = document.getElementById('aisStageIframe');
+    const badge = document.getElementById('stageScaleBadge');
+    if (!viewport || !wrap || !iframe) return;
+
+    const targetWidth = VIRTUAL_VIEWPORTS[AI.stageVp] || 1440;
+    const availW = Math.max(220, viewport.clientWidth - 24);
+    const availH = Math.max(260, viewport.clientHeight - 24);
+    const scale = Math.min(1, availW / targetWidth);
+
+    const renderedW = Math.round(targetWidth * scale);
+    const virtualH = Math.ceil(availH / scale);
+
+    wrap.style.width = renderedW + 'px';
+    wrap.style.height = availH + 'px';
+
+    iframe.style.width = targetWidth + 'px';
+    iframe.style.height = virtualH + 'px';
+    iframe.style.transform = `scale(${scale})`;
+
+    if (badge) {
+        badge.textContent = `${targetWidth}px · ${Math.round(scale * 100)}%`;
+    }
+}
+
+function applyModalFidelityScale(vp) {
+    const stage = document.getElementById('aiPmStage');
+    const wrap = document.getElementById('aiPmFrameWrap');
+    const iframe = document.getElementById('aiPmIframe');
+    if (!stage || !wrap || !iframe) return;
+
+    const targetWidth = VIRTUAL_VIEWPORTS[vp || 'desktop'] || 1440;
+    const availW = Math.max(260, stage.clientWidth - 28);
+    const availH = Math.max(280, stage.clientHeight - 28);
+    const scale = Math.min(1, availW / targetWidth);
+
+    wrap.style.width = Math.round(targetWidth * scale) + 'px';
+    wrap.style.height = availH + 'px';
+
+    iframe.style.width = targetWidth + 'px';
+    iframe.style.height = Math.ceil(availH / scale) + 'px';
+    iframe.style.transform = `scale(${scale})`;
+}
+
 function setStageViewport(vp) {
     AI.stageVp = vp;
     const viewport = document.getElementById('aisStageViewport');
@@ -689,6 +741,7 @@ function setStageViewport(vp) {
     document.querySelectorAll('#stageVpSeg button').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.vp === vp);
     });
+    applyStageFidelityScale();
 }
 
 function resolveStageTarget() {
@@ -819,6 +872,7 @@ function refreshStagePreview(forceReload = false) {
 
     if (emptyEl) emptyEl.style.display = 'none';
     if (wrapEl) wrapEl.style.display = 'block';
+    applyStageFidelityScale();
 
     if (forceReload || AI.stageLastUrl !== target.url) {
         AI.stageLastUrl = target.url;
@@ -1502,6 +1556,7 @@ function toggleFile(file, checked) {
    ========================================================================= */
 function openAiPreviewModal({ url, title, badge = 'Preview', slug = null }) {
     AI.previewModalSlug = slug;
+    AI.modalVp = 'desktop';
     document.getElementById('aiPmTitle').textContent = title || 'Visualização';
     document.getElementById('aiPmBadge').textContent = badge;
     document.getElementById('aiPmExternal').href = url;
@@ -1509,6 +1564,8 @@ function openAiPreviewModal({ url, title, badge = 'Preview', slug = null }) {
     const applyBtn = document.getElementById('aiPmApplyBtn');
     if (applyBtn) applyBtn.style.display = (AI.isAdmin && slug && AI.pageId) ? 'inline-flex' : 'none';
     document.getElementById('aiPreviewModal')?.classList.add('open');
+    setAiPreviewViewport('desktop');
+    setTimeout(() => applyModalFidelityScale(AI.modalVp || 'desktop'), 60);
 }
 
 function closeAiPreviewModal() {
@@ -1516,12 +1573,14 @@ function closeAiPreviewModal() {
 }
 
 function setAiPreviewViewport(vp) {
+    AI.modalVp = vp;
     const stage = document.getElementById('aiPmStage');
     if (stage) {
         stage.classList.remove('vp-desktop', 'vp-tablet', 'vp-mobile');
         stage.classList.add('vp-' + vp);
     }
     document.querySelectorAll('#aiPmVpSeg button').forEach(b => b.classList.toggle('active', b.dataset.vp === vp));
+    applyModalFidelityScale(vp);
 }
 
 function stepPreviewModalStyle(delta) {
@@ -1673,5 +1732,17 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeAiPreviewModal();
     });
+
+    const stageVpEl = document.getElementById('aisStageViewport');
+    if (stageVpEl && typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => applyStageFidelityScale()).observe(stageVpEl);
+    }
+    window.addEventListener('resize', () => {
+        applyStageFidelityScale();
+        if (document.getElementById('aiPreviewModal')?.classList.contains('open')) {
+            applyModalFidelityScale(AI.modalVp || 'desktop');
+        }
+    });
+    setTimeout(() => applyStageFidelityScale(), 80);
 });
 </script>

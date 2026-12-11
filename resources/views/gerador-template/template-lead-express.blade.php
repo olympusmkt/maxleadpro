@@ -1,8 +1,8 @@
 @php
     $c = $copyData ?? $copy ?? [];
-    $primary = $c['PRIMARY_COLOR'] ?? '#EA580C';
+    $primary = \App\Services\TemplateGeneratorService::readableAccent($c['PRIMARY_COLOR'] ?? '#EA580C', true);
     $secondary = $c['SECONDARY_COLOR'] ?? '#0B0F1A';
-    $contrast = $c['PRIMARY_CONTRAST'] ?? '#FFFFFF';
+    $contrast = \App\Services\TemplateGeneratorService::contrastColor($primary);
     $brandName = $c['NOME_EMPRESA'] ?? ($lead->name ?? 'Sua Empresa');
     $niche = $c['NICHO_EMPRESA'] ?? ($lead->niche ?? 'Serviços Especializados');
     $logoUrl = $c['LOGO_URL'] ?? null;
@@ -256,5 +256,6 @@
             return false;
         }
     </script>
+@include('gerador-template.partials.universal-polish')
 </body>
 </html>

@@ -10,6 +10,8 @@
     $momento2 = $c['HERO_SUBTITULO'] ?? ($c['HERO_BADGE_TITULO'] ?? $niche);
     $momento3 = $c['CTA_FINAL_TITULO'] ?? 'Vamos conversar sobre o seu projeto.';
     $cta = $c['HERO_BTN_1'] ?? 'Solicitar Atendimento';
+    $cineBtnBg = $c['PRIMARY_COLOR'] ?? '#C8A46A';
+    $cineBtnColor = \App\Services\TemplateGeneratorService::contrastColor($cineBtnBg, '#FFFFFF', '#0B0A09');
 @endphp
 
 <section class="cine-hero" id="inicio" style="--altura: 420vh">
@@ -46,7 +48,7 @@
 
 <style>
     .cine-hero { position: relative; height: var(--altura, 420vh); background: #0B0A09; color: #F8F5EF; }
-    .cine-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+    .cine-sticky { position: sticky; top: 0; height: 100dvh; min-height: 540px; overflow: hidden; }
     .cine-canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
     .cine-vignette {
         position: absolute; inset: 0; pointer-events: none;
@@ -83,8 +85,8 @@
     }
     .cine-btn {
         display: inline-flex; align-items: center; gap: 10px; margin-top: 22px;
-        padding: 14px 24px; border-radius: 999px; background: {{ $c['PRIMARY_COLOR'] ?? '#C8A46A' }};
-        color: {{ $c['PRIMARY_CONTRAST'] ?? '#0B0A09' }}; font-weight: 800; text-decoration: none;
+        padding: 14px 24px; border-radius: 999px; background: {{ $cineBtnBg }};
+        color: {{ $cineBtnColor }}; font-weight: 800; text-decoration: none;
     }
     .cine-hint {
         position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
@@ -93,9 +95,11 @@
     }
     .cine-hint span { width: 1px; height: 28px; background: rgba(255,255,255,0.6); display: block; }
     @media (max-width: 760px) {
-        .cine-moment { padding: 6vh 5vw; }
+        .cine-hero { height: 240vh !important; }
+        .cine-moment { padding: 5rem 5vw 4.5rem; }
         .cine-moment--right { justify-content: flex-start; }
         .cine-panel { max-width: 100%; padding: 20px 22px; }
+        .cine-hint { bottom: 12px; }
     }
 </style>
 
@@ -145,7 +149,8 @@
 
     const ctx = canvas.getContext('2d');
     const total = Number(frames.total);
-    const pattern = mobile ? frames.mobile : frames.desktop;
+    const pattern = (mobile && frames.mobile) ? frames.mobile : frames.desktop;
+    if (!pattern) return;
     const src = (i) => pattern.replace('{n}', String(i + 1).padStart(4, '0'));
     const images = new Array(total);
     let target = 0;

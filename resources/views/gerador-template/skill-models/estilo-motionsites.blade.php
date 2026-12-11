@@ -272,7 +272,7 @@
         .mt-footer strong { color: #fff; display: block; margin-bottom: 0.4rem; font-size: 0.96rem; }
         .mt-footer-legal {
             margin-top: 1.8rem; padding-top: 1.2rem; border-top: 1px solid var(--mt-border);
-            font-size: 0.74rem; color: #64748B; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+            font-size: 0.74rem; color: #94A3B8; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -281,6 +281,11 @@
         @media (max-width: 960px) {
             .mt-links { display: none; }
             .mt-bento-top, .mt-grid-3, .mt-grid-2, .mt-tab-panel, .mt-split, .mt-diff-mini, .mt-kpi-row, .mt-footer-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .mt-pill-mono { display: none; }
+            .mt-nav-in { gap: 0.6rem; padding: 0.75rem 0; }
+            .mt-nav .mt-btn { padding: 0.55rem 0.9rem; font-size: 0.74rem; }
         }
     </style>
 </head>

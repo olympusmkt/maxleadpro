@@ -998,6 +998,7 @@
         };
     </script>
     <script src="{{ asset('js/lf-resolve.js') }}?v=11"></script>
+@include('gerador-template.partials.universal-polish')
 </body>
 
 </html>

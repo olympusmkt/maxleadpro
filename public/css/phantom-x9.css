@@ -1844,3 +1844,12 @@ input[type="range"].explode-slider::-webkit-slider-thumb:hover {
         padding: 48px 24px;
     }
 }
+
+/* Correções de responsividade e contraste */
+.faq-item.active .faq-answer { max-height: 900px !important; }
+.modal-card { max-height: 90dvh; overflow-y: auto; }
+@media (max-width: 768px) {
+    .slider-box { min-width: 0 !important; width: 100%; }
+    .popular-ribbon { white-space: normal !important; max-width: 90%; text-align: center; }
+    .hero-price-old, .stage-drag-hint { color: #4B5563 !important; }
+}

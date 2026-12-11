@@ -11,6 +11,38 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/custom-admin.css') }}?v={{ filemtime(public_path('css/custom-admin.css')) }}">
+    <style>
+        .nav-step-group { margin: 2px 0; }
+        .nav-step-group > summary { list-style: none; cursor: pointer; }
+        .nav-step-group > summary::-webkit-details-marker { display: none; }
+        .nav-step-caret {
+            margin-left: auto;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            transition: transform 0.18s ease;
+        }
+        .nav-step-group[open] > summary .nav-step-caret { transform: rotate(180deg); color: var(--accent); }
+        .nav-submenu {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin: 4px 0 6px 18px;
+            padding-left: 10px;
+            border-left: 1px solid rgba(200, 121, 74, 0.28);
+        }
+        .nav-submenu .nav-link {
+            padding: 0.44rem 0.62rem;
+            font-size: 0.8rem;
+        }
+        .nav-submenu .nav-icon {
+            width: 24px;
+            height: 24px;
+            font-size: 0.72rem;
+        }
+        .nav-submenu .nav-meta { font-size: 0.65rem; }
+        .sidebar.collapsed .nav-submenu,
+        .sidebar.collapsed .nav-step-caret { display: none !important; }
+    </style>
     @yield('styles')
 </head>
 <body>
@@ -145,101 +177,129 @@
                     </a>
                 </div>
 
+                @php
+                    $step3Active = request()->routeIs('admin.page-generator*', 'admin.templates', 'admin.images', 'admin.ai-studio*');
+                    $step4Active = request()->routeIs('admin.prospecting*', 'admin.messages');
+                @endphp
+
                 <div class="nav-group">
-                    <div class="nav-group-label">Operação</div>
+                    <div class="nav-group-label">Jornada comercial (1 → 5)</div>
 
                     <a href="{{ route('admin.capture') }}" title="Captação de leads" class="nav-link {{ request()->routeIs('admin.capture') ? 'active' : '' }}">
                         <span class="nav-icon nav-icon-step">1</span>
                         <span class="nav-copy">
                             <span class="nav-label">Captação de leads</span>
-                            <span class="nav-meta">Varredura & enriquecimento</span>
+                            <span class="nav-meta">Varredura &amp; enriquecimento</span>
                         </span>
                     </a>
 
                     <a href="{{ route('admin.leads') }}" title="Ranking & base" class="nav-link {{ request()->routeIs('admin.leads') ? 'active' : '' }}">
                         <span class="nav-icon nav-icon-step">2</span>
                         <span class="nav-copy">
-                            <span class="nav-label">Ranking & base</span>
-                            <span class="nav-meta">Score, tier & filtros</span>
+                            <span class="nav-label">Ranking &amp; base</span>
+                            <span class="nav-meta">Score, tier &amp; filtros</span>
                         </span>
                         @if(isset($navCounters['leads']))
                             <span class="nav-badge">{{ $navCounters['leads'] }}</span>
                         @endif
                     </a>
 
-                    <a href="{{ route('admin.page-generator') }}" title="Estúdio de páginas" class="nav-link {{ request()->routeIs('admin.page-generator') ? 'active' : '' }}">
-                        <span class="nav-icon nav-icon-step">3</span>
-                        <span class="nav-copy">
-                            <span class="nav-label">Estúdio de páginas</span>
-                            <span class="nav-meta">Presença digital em segundos</span>
-                        </span>
-                        @if(isset($navCounters['pending_queue']) && $navCounters['pending_queue'] > 0)
-                            <span class="nav-badge">{{ $navCounters['pending_queue'] }}</span>
-                        @endif
-                    </a>
+                    <details class="nav-step-group" {{ $step3Active ? 'open' : '' }}>
+                        <summary class="nav-link {{ $step3Active ? 'active' : '' }}" title="Presença digital (Etapa 3)">
+                            <span class="nav-icon nav-icon-step">3</span>
+                            <span class="nav-copy">
+                                <span class="nav-label">Presença digital</span>
+                                <span class="nav-meta">Páginas, modelos &amp; IA</span>
+                            </span>
+                            @if(isset($navCounters['pages']))
+                                <span class="nav-badge">{{ $navCounters['pages'] }}</span>
+                            @endif
+                            <i class="fas fa-chevron-down nav-step-caret"></i>
+                        </summary>
+                        <div class="nav-submenu">
+                            <a href="{{ route('admin.page-generator') }}" title="Estúdio de páginas" class="nav-link {{ request()->routeIs('admin.page-generator') ? 'active' : '' }}">
+                                <span class="nav-icon"><i class="fas fa-bolt"></i></span>
+                                <span class="nav-copy">
+                                    <span class="nav-label">Estúdio de páginas</span>
+                                    <span class="nav-meta">Gerar por lead ou lote</span>
+                                </span>
+                                @if(isset($navCounters['pending_queue']) && $navCounters['pending_queue'] > 0)
+                                    <span class="nav-badge">{{ $navCounters['pending_queue'] }}</span>
+                                @endif
+                            </a>
 
-                    <a href="{{ route('admin.page-generator.generated') }}" title="Páginas geradas" class="nav-link {{ request()->routeIs('admin.page-generator.generated') ? 'active' : '' }}">
-                        <span class="nav-icon"><i class="fas fa-globe"></i></span>
-                        <span class="nav-copy">
-                            <span class="nav-label">Páginas geradas</span>
-                            <span class="nav-meta">Biblioteca de LPs</span>
-                        </span>
-                        @if(isset($navCounters['pages']))
-                            <span class="nav-badge">{{ $navCounters['pages'] }}</span>
-                        @endif
-                    </a>
+                            <a href="{{ route('admin.ai-studio') }}" title="AI Studio" class="nav-link {{ request()->routeIs('admin.ai-studio*') ? 'active' : '' }}">
+                                <span class="nav-icon"><i class="fas fa-wand-magic-sparkles"></i></span>
+                                <span class="nav-copy">
+                                    <span class="nav-label">AI Studio</span>
+                                    <span class="nav-meta">Estúdio guiado &amp; IA</span>
+                                </span>
+                                <span class="nav-badge nav-badge-ai">IA</span>
+                            </a>
 
-                    <a href="{{ route('admin.templates') }}" title="Biblioteca de modelos" class="nav-link {{ request()->routeIs('admin.templates') ? 'active' : '' }}">
-                        <span class="nav-icon"><i class="fas fa-layer-group"></i></span>
-                        <span class="nav-copy">
-                            <span class="nav-label">Biblioteca de modelos</span>
-                            <span class="nav-meta">Prontos & personalizados</span>
-                        </span>
-                        <span class="nav-badge">{{ count(\App\Services\TemplateGeneratorService::getAvailableTemplates()) }}</span>
-                    </a>
+                            <a href="{{ route('admin.page-generator.generated') }}" title="Páginas geradas" class="nav-link {{ request()->routeIs('admin.page-generator.generated') ? 'active' : '' }}">
+                                <span class="nav-icon"><i class="fas fa-globe"></i></span>
+                                <span class="nav-copy">
+                                    <span class="nav-label">Páginas geradas</span>
+                                    <span class="nav-meta">Biblioteca de LPs</span>
+                                </span>
+                                @if(isset($navCounters['pages']))
+                                    <span class="nav-badge">{{ $navCounters['pages'] }}</span>
+                                @endif
+                            </a>
 
-                    <a href="{{ route('admin.images') }}" title="Biblioteca de imagens" class="nav-link {{ request()->routeIs('admin.images') ? 'active' : '' }}">
-                        <span class="nav-icon"><i class="fas fa-images"></i></span>
-                        <span class="nav-copy">
-                            <span class="nav-label">Biblioteca de imagens</span>
-                            <span class="nav-meta">Acervo por setor</span>
-                        </span>
-                    </a>
-                </div>
+                            <a href="{{ route('admin.templates') }}" title="Biblioteca de modelos" class="nav-link {{ request()->routeIs('admin.templates') ? 'active' : '' }}">
+                                <span class="nav-icon"><i class="fas fa-layer-group"></i></span>
+                                <span class="nav-copy">
+                                    <span class="nav-label">Biblioteca de modelos</span>
+                                    <span class="nav-meta">Prontos &amp; personalizados</span>
+                                </span>
+                                <span class="nav-badge">{{ count(\App\Services\TemplateGeneratorService::getAvailableTemplates()) }}</span>
+                            </a>
 
-                <div class="nav-group">
-                    <div class="nav-group-label">Inteligência & receita</div>
+                            <a href="{{ route('admin.images') }}" title="Biblioteca de imagens" class="nav-link {{ request()->routeIs('admin.images') ? 'active' : '' }}">
+                                <span class="nav-icon"><i class="fas fa-images"></i></span>
+                                <span class="nav-copy">
+                                    <span class="nav-label">Biblioteca de imagens</span>
+                                    <span class="nav-meta">Acervo por setor</span>
+                                </span>
+                            </a>
+                        </div>
+                    </details>
 
-                    <a href="{{ route('admin.ai-studio') }}" title="AI Studio" class="nav-link {{ request()->routeIs('admin.ai-studio*') ? 'active' : '' }}">
-                        <span class="nav-icon"><i class="fas fa-wand-magic-sparkles"></i></span>
-                        <span class="nav-copy">
-                            <span class="nav-label">AI Studio</span>
-                            <span class="nav-meta">Edição por prompt</span>
-                        </span>
-                        <span class="nav-badge nav-badge-ai">IA</span>
-                    </a>
+                    <details class="nav-step-group" {{ $step4Active ? 'open' : '' }}>
+                        <summary class="nav-link {{ $step4Active ? 'active' : '' }}" title="Funil & prospecção (Etapa 4)">
+                            <span class="nav-icon nav-icon-step">4</span>
+                            <span class="nav-copy">
+                                <span class="nav-label">Funil &amp; prospecção</span>
+                                <span class="nav-meta">Kanban &amp; WhatsApp</span>
+                            </span>
+                            <i class="fas fa-chevron-down nav-step-caret"></i>
+                        </summary>
+                        <div class="nav-submenu">
+                            <a href="{{ route('admin.prospecting') }}" title="Kanban & cadência" class="nav-link {{ request()->routeIs('admin.prospecting*') ? 'active' : '' }}">
+                                <span class="nav-icon"><i class="fas fa-columns"></i></span>
+                                <span class="nav-copy">
+                                    <span class="nav-label">Kanban &amp; cadência</span>
+                                    <span class="nav-meta">Pipeline comercial</span>
+                                </span>
+                            </a>
 
-                    <a href="{{ route('admin.prospecting') }}" title="Funil & prospecção" class="nav-link {{ request()->routeIs('admin.prospecting*') ? 'active' : '' }}">
-                        <span class="nav-icon nav-icon-step">4</span>
-                        <span class="nav-copy">
-                            <span class="nav-label">Funil & prospecção</span>
-                            <span class="nav-meta">Kanban, cadência & WhatsApp</span>
-                        </span>
-                    </a>
-
-                    <a href="{{ route('admin.messages') }}" title="Templates WhatsApp" class="nav-link {{ request()->routeIs('admin.messages') ? 'active' : '' }}">
-                        <span class="nav-icon"><i class="fab fa-whatsapp"></i></span>
-                        <span class="nav-copy">
-                            <span class="nav-label">Templates WhatsApp</span>
-                            <span class="nav-meta">Copy & spintax</span>
-                        </span>
-                    </a>
+                            <a href="{{ route('admin.messages') }}" title="Templates WhatsApp" class="nav-link {{ request()->routeIs('admin.messages') ? 'active' : '' }}">
+                                <span class="nav-icon"><i class="fab fa-whatsapp"></i></span>
+                                <span class="nav-copy">
+                                    <span class="nav-label">Templates WhatsApp</span>
+                                    <span class="nav-meta">Copy &amp; spintax</span>
+                                </span>
+                            </a>
+                        </div>
+                    </details>
 
                     <a href="{{ route('admin.financial') }}" title="Contratos & ganhos" class="nav-link {{ request()->routeIs('admin.financial') ? 'active' : '' }}">
                         <span class="nav-icon nav-icon-step">5</span>
                         <span class="nav-copy">
-                            <span class="nav-label">Contratos & ganhos</span>
-                            <span class="nav-meta">MRR, ARR & minutas</span>
+                            <span class="nav-label">Contratos &amp; ganhos</span>
+                            <span class="nav-meta">MRR, ARR &amp; minutas</span>
                         </span>
                         @if(isset($navCounters['active_contracts']) && $navCounters['active_contracts'] > 0)
                             <span class="nav-badge">{{ $navCounters['active_contracts'] }}</span>

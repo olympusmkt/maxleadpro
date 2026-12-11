@@ -144,7 +144,9 @@
             </div>
         </div>
         <div class="ai-pm-stage vp-desktop" id="aiPmStage">
-            <iframe id="aiPmIframe" class="ai-pm-iframe" title="Preview interativo"></iframe>
+            <div class="ai-pm-frame-wrap" id="aiPmFrameWrap">
+                <iframe id="aiPmIframe" class="ai-pm-iframe" title="Preview interativo"></iframe>
+            </div>
         </div>
     </div>
 </div>

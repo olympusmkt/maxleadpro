@@ -174,6 +174,10 @@
                     </div>
 
                     <div class="ais-panel-body">
+                        <div class="ais-step-guide">
+                            <i class="fas fa-circle-info"></i>
+                            <span><strong>Passo 1:</strong> Selecione uma página existente para editar ou um lead sem página para criar do zero. A prévia fiel (1440px / 768px / 390px) aparece à direita.</span>
+                        </div>
                         <div class="ais-filter-row">
                             <div class="ais-search-wrap">
                                 <i class="fas fa-magnifying-glass"></i>
@@ -273,6 +277,10 @@
                     </div>
 
                     <div class="ais-panel-body">
+                        <div class="ais-step-guide">
+                            <i class="fas fa-layer-group"></i>
+                            <span><strong>Passo 2:</strong> Escolha a estrutura base do site. Alterne <strong>Desktop / Tablet / Mobile</strong> no palco ao lado para inspecionar o resultado real sem distorções.</span>
+                        </div>
                         <div class="ais-filter-row">
                             <div class="ais-search-wrap">
                                 <i class="fas fa-magnifying-glass"></i>
@@ -351,6 +359,10 @@
                     </div>
 
                     <div class="ais-panel-body">
+                        <div class="ais-step-guide">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                            <span><strong>Passo 3:</strong> Selecione um dos <strong>6 Estilos Oficiais (Skill)</strong> com direção de arte pronta, ou clique em <em>Só Modelo Base</em> e combine skills complementares para a IA.</span>
+                        </div>
                         {{-- 6 Estilos Oficiais baseados em Skill --}}
                         <div class="ais-style-grid" id="aisStyleGrid">
                             @foreach($officialStyles as $slug => $st)
@@ -614,10 +626,11 @@
                     </div>
 
                     <div style="display:flex; align-items:center; gap:0.4rem;">
+                        <span class="ais-scale-badge" id="stageScaleBadge" title="Largura real renderizada e zoom automático">1440px</span>
                         <div class="ais-stage-vp" id="stageVpSeg">
-                            <button type="button" class="active" data-vp="desktop" onclick="setStageViewport('desktop')" title="Desktop"><i class="fas fa-desktop"></i></button>
-                            <button type="button" data-vp="tablet" onclick="setStageViewport('tablet')" title="Tablet"><i class="fas fa-tablet-screen-button"></i></button>
-                            <button type="button" data-vp="mobile" onclick="setStageViewport('mobile')" title="Mobile"><i class="fas fa-mobile-screen"></i></button>
+                            <button type="button" class="active" data-vp="desktop" onclick="setStageViewport('desktop')" title="Desktop (1440px fiel)"><i class="fas fa-desktop"></i></button>
+                            <button type="button" data-vp="tablet" onclick="setStageViewport('tablet')" title="Tablet (768px fiel)"><i class="fas fa-tablet-screen-button"></i></button>
+                            <button type="button" data-vp="mobile" onclick="setStageViewport('mobile')" title="Mobile (390px fiel)"><i class="fas fa-mobile-screen"></i></button>
                         </div>
                         <button type="button" class="btn btn-ghost btn-sm" onclick="refreshStagePreview(true)" title="Recarregar prévia">
                             <i class="fas fa-rotate"></i>

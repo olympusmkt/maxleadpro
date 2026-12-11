@@ -1,8 +1,8 @@
 @php
     $c = $copyData ?? $copy ?? [];
-    $primary = $c['PRIMARY_COLOR'] ?? '#B45309';
+    $primary = \App\Services\TemplateGeneratorService::readableAccent($c['PRIMARY_COLOR'] ?? '#B45309', false);
     $secondary = $c['SECONDARY_COLOR'] ?? '#431407';
-    $contrast = $c['PRIMARY_CONTRAST'] ?? '#FFFFFF';
+    $contrast = \App\Services\TemplateGeneratorService::contrastColor($primary);
     $brandName = $c['NOME_EMPRESA'] ?? ($lead->name ?? 'Nosso Restaurante');
     $niche = $c['NICHO_EMPRESA'] ?? ($lead->niche ?? 'Gastronomia');
     $logoUrl = $c['LOGO_URL'] ?? null;
@@ -230,5 +230,6 @@
 
     <footer><div class="container footer-inner"><span>&copy; {{ date('Y') }} {{ $brandName }}.</span><span>{{ $c['ENDERECO'] ?? '' }} · {{ $c['TELEFONE'] ?? '' }}</span></div></footer>
     <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="wpp-float" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+@include('gerador-template.partials.universal-polish')
 </body>
 </html>

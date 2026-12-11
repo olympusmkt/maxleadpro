@@ -1,8 +1,8 @@
 @php
     $c = $copyData ?? $copy ?? [];
-    $primary = $c['PRIMARY_COLOR'] ?? ($c['scraped_colors'][0] ?? '#7C5CFF');
+    $primary = \App\Services\TemplateGeneratorService::readableAccent($c['PRIMARY_COLOR'] ?? ($c['scraped_colors'][0] ?? '#7C5CFF'), true);
     $secondary = $c['SECONDARY_COLOR'] ?? ($c['scraped_colors'][1] ?? '#06B6D4');
-    $contrast = $c['PRIMARY_CONTRAST'] ?? '#FFFFFF';
+    $contrast = \App\Services\TemplateGeneratorService::contrastColor($primary);
     $brandName = $c['NOME_EMPRESA'] ?? ($lead->name ?? 'Sua Empresa');
     $niche = $c['NICHO_EMPRESA'] ?? ($lead->niche ?? 'Consultoria & Soluções');
     $logoUrl = $c['LOGO_URL'] ?? null;
@@ -325,5 +325,6 @@
     </footer>
 
     <a href="{{ $whatsapp }}" target="_blank" class="wpp-float" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+@include('gerador-template.partials.universal-polish')
 </body>
 </html>

@@ -40,8 +40,9 @@
             --sc-navy: #0F172A;
             --sc-ink: #0F172A;
             --sc-muted: #475569;
-            --sc-accent: {{ $pbSector['accent'] ?: '#1E3A5F' }};
-            --sc-gold: #C29754;
+            --sc-accent: {{ \App\Services\TemplateGeneratorService::readableAccent($pbSector['accent'] ?: '#1E3A5F', false) }};
+            --sc-accent-contrast: {{ \App\Services\TemplateGeneratorService::contrastColor(\App\Services\TemplateGeneratorService::readableAccent($pbSector['accent'] ?: '#1E3A5F', false)) }};
+            --sc-gold: #8A6218;
             --sc-line: rgba(15, 23, 42, 0.10);
             --pb-accent: var(--sc-accent);
         }
@@ -91,7 +92,7 @@
         .sc-btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
             padding: 0.78rem 1.45rem; border-radius: 999px;
-            background: var(--sc-accent); color: #fff; text-decoration: none;
+            background: var(--sc-accent); color: var(--sc-accent-contrast, #fff); text-decoration: none;
             font-weight: 700; font-size: 0.82rem; border: 1px solid var(--sc-accent);
             cursor: pointer; transition: transform .2s ease, opacity .2s ease;
         }

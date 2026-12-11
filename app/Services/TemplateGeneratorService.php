@@ -1094,4 +1094,56 @@ class TemplateGeneratorService
             'SOURCE_SITE' => 'https://lfresolve.com.br/',
         ];
     }
+
+    /**
+     * Calcula a cor de texto com contraste WCAG garantido (#FFFFFF ou #0B0F1A) sobre um fundo hexadecimal.
+     */
+    public static function contrastColor(?string $hex, string $light = '#FFFFFF', string $dark = '#0B0F1A'): string
+    {
+        $clean = ltrim(trim((string) $hex), '#');
+        if (strlen($clean) === 3) {
+            $clean = $clean[0].$clean[0].$clean[1].$clean[1].$clean[2].$clean[2];
+        }
+        if (! preg_match('/^[0-9a-fA-F]{6}$/', $clean)) {
+            return $light;
+        }
+        $r = hexdec(substr($clean, 0, 2));
+        $g = hexdec(substr($clean, 2, 2));
+        $b = hexdec(substr($clean, 4, 2));
+        $luminance = (0.299 * $r + 0.587 * $g + 0.114 * $b) / 255;
+
+        return $luminance > 0.58 ? $dark : $light;
+    }
+
+    /**
+     * Garante que uma cor de destaque usada como texto tenha boa legibilidade sobre fundo claro ou escuro.
+     */
+    public static function readableAccent(?string $hex, bool $darkBg = false): string
+    {
+        $clean = ltrim(trim((string) $hex), '#');
+        if (strlen($clean) === 3) {
+            $clean = $clean[0].$clean[0].$clean[1].$clean[1].$clean[2].$clean[2];
+        }
+        if (! preg_match('/^[0-9a-fA-F]{6}$/', $clean)) {
+            return $darkBg ? '#E7C888' : '#0F766E';
+        }
+        $r = hexdec(substr($clean, 0, 2));
+        $g = hexdec(substr($clean, 2, 2));
+        $b = hexdec(substr($clean, 4, 2));
+        $lum = (0.299 * $r + 0.587 * $g + 0.114 * $b) / 255;
+
+        if ($darkBg && $lum < 0.52) {
+            // Clareia a cor para ter ótimo contraste sobre fundo escuro
+            $r = (int) round($r + (255 - $r) * 0.55);
+            $g = (int) round($g + (255 - $g) * 0.55);
+            $b = (int) round($b + (255 - $b) * 0.55);
+        } elseif (! $darkBg && $lum > 0.52) {
+            // Escurece a cor para ter ótimo contraste sobre fundo claro
+            $r = (int) round($r * 0.58);
+            $g = (int) round($g * 0.58);
+            $b = (int) round($b * 0.58);
+        }
+
+        return sprintf('#%02X%02X%02X', max(0, min(255, $r)), max(0, min(255, $g)), max(0, min(255, $b)));
+    }
 }

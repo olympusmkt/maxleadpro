@@ -6,24 +6,24 @@
 <style class="playbook-intrinsic-styles">
     .pb-skip-link {
         position: fixed; left: -999px; top: 8px; z-index: 999;
-        background: var(--pb-accent, #1E3A5F); color: #fff; padding: 0.6rem 1rem;
+        background: #0F172A; color: #FFFFFF; padding: 0.6rem 1rem;
         border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-decoration: none;
     }
     .pb-skip-link:focus { left: 12px; }
     .pb-btn:focus-visible, .pb-faq-item summary:focus-visible, a:focus-visible {
-        outline: 2px solid var(--pb-accent, #1E3A5F); outline-offset: 2px;
+        outline: 2px solid var(--pb-accent-text, var(--pb-accent, #1E3A5F)); outline-offset: 2px;
     }
     .pb-wa-float {
-        position: fixed; right: 18px; bottom: 18px; z-index: 70;
+        position: fixed; right: 18px; bottom: 22px; z-index: 75;
         display: inline-flex; align-items: center; gap: 0.55rem;
         padding: 0.78rem 1.15rem; border-radius: 999px;
-        background: #16A34A; color: #fff; font-weight: 700; font-size: 0.84rem;
-        text-decoration: none; box-shadow: 0 14px 32px -10px rgba(22, 163, 74, 0.65);
+        background: #15803D; color: #FFFFFF; font-weight: 700; font-size: 0.84rem;
+        text-decoration: none; box-shadow: 0 14px 32px -10px rgba(21, 128, 61, 0.65);
         opacity: 0; transform: translateY(16px); pointer-events: none;
         transition: opacity .28s ease, transform .28s ease;
     }
     .pb-wa-float.is-visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
-    .pb-wa-float:hover { background: #15803D; }
+    .pb-wa-float:hover { background: #166534; }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
@@ -50,3 +50,4 @@
         toggle();
     })();
 </script>
+@include('gerador-template.partials.universal-polish')

@@ -2,8 +2,8 @@
     $c = $copyData ?? $copy ?? [];
     $brand = $c['NOME_EMPRESA'] ?? ($lead?->name ?? 'Sua Empresa');
     $niche = $c['NICHO_EMPRESA'] ?? ($lead?->niche ?? 'Serviços Especializados');
-    $primary = $c['PRIMARY_COLOR'] ?? '#C8A46A';
-    $accentText = $c['PRIMARY_CONTRAST'] ?? '#0B0A09';
+    $primary = \App\Services\TemplateGeneratorService::readableAccent($c['PRIMARY_COLOR'] ?? '#C8A46A', true);
+    $accentText = \App\Services\TemplateGeneratorService::contrastColor($primary, '#FFFFFF', '#0B0A09');
 
     $heroImage = $c['MEDIA_HERO_IMAGE'] ?? $c['HERO_IMAGE'] ?? '/images/setores/generico-hero.jpg';
     $aboutImage = $c['MEDIA_ABOUT_IMAGE'] ?? $c['ABOUT_IMAGE'] ?? $heroImage;
@@ -296,5 +296,6 @@
 
 <script>window.SITE = {!! json_encode($siteConfig, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!};</script>
 <script src="{{ asset('js/cinematic-skill.js') }}?v={{ $assetVersion('js/cinematic-skill.js') }}"></script>
+@include('gerador-template.partials.universal-polish')
 </body>
 </html>

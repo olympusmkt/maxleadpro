@@ -36,8 +36,9 @@
             --ed-ink: #151922;
             --ed-muted: #525969;
             --ed-rule: rgba(21, 25, 34, 0.14);
-            --ed-accent: {{ $pbSector['accent'] ?: '#6B1D2C' }};
-            --ed-gold: #A98344;
+            --ed-accent: {{ \App\Services\TemplateGeneratorService::readableAccent($pbSector['accent'] ?: '#6B1D2C', false) }};
+            --ed-accent-contrast: {{ \App\Services\TemplateGeneratorService::contrastColor(\App\Services\TemplateGeneratorService::readableAccent($pbSector['accent'] ?: '#6B1D2C', false)) }};
+            --ed-gold: #7A5A1E;
             --pb-accent: var(--ed-accent);
         }
         * { box-sizing: border-box; }
@@ -92,11 +93,12 @@
             text-decoration: none; cursor: pointer;
             transition: background .22s ease, border-color .22s ease, color .22s ease;
         }
-        .ed-btn:hover { background: var(--ed-accent); border-color: var(--ed-accent); color: #fff; }
+        .ed-btn:hover { background: var(--ed-accent); border-color: var(--ed-accent); color: var(--ed-accent-contrast, #fff); }
         .ed-btn-line { background: transparent; color: var(--ed-ink); }
         .ed-btn-line:hover { background: var(--ed-ink); border-color: var(--ed-ink); color: #fff; }
-        .ed-btn-gold { background: var(--ed-gold); border-color: var(--ed-gold); color: #111318; }
-        .ed-btn-gold:hover { background: #C29A58; border-color: #C29A58; color: #111318; }
+        .ed-cta-dark .ed-btn-line:hover { background: rgba(255,255,255,0.14); border-color: #fff; color: #fff; }
+        .ed-btn-gold { background: #C29A58; border-color: #C29A58; color: #111318; }
+        .ed-btn-gold:hover { background: #D4AE6E; border-color: #D4AE6E; color: #111318; }
 
         /* 1. PUV Hero Editorial */
         .ed-hero { padding: clamp(2.6rem, 5vw, 4.4rem) 0 clamp(3.2rem, 6vw, 4.8rem); border-bottom: 1px solid var(--ed-rule); }
@@ -337,6 +339,12 @@
             .ed-pain-col, .ed-process-step, .ed-ethics-col, .ed-ledger-bad { border-right: none; border-bottom: 1px solid var(--ed-rule); }
             .ed-index-row { grid-template-columns: 1fr; gap: 0.45rem; }
             .ed-proof-strip { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .ed-masthead-in { gap: 0.65rem; padding: 0.75rem 0; }
+            .ed-logo { font-size: 1.02rem; min-width: 0; }
+            .ed-logo small { display: none; }
+            .ed-masthead .ed-btn { padding: 0.58rem 0.9rem; font-size: 0.68rem; letter-spacing: 0.06em; }
         }
     </style>
 </head>

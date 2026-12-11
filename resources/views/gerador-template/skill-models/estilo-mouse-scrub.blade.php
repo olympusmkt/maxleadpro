@@ -125,13 +125,13 @@
         .ms-proof-pill strong { color: var(--ms-rose); margin-right: 0.35rem; }
 
         .ms-scrub-bar {
-            display: flex; align-items: center; gap: 1rem;
+            display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;
             background: rgba(10, 8, 12, 0.72); backdrop-filter: blur(12px);
-            border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
-            padding: 0.72rem 1.25rem;
+            border: 1px solid rgba(255,255,255,0.16); border-radius: 22px;
+            padding: 0.72rem 1.15rem;
         }
-        .ms-scrub-bar span { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; white-space: nowrap; color: rgba(255,255,255,0.84); }
-        .ms-track { flex: 1; height: 5px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden; }
+        .ms-scrub-bar span { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: rgba(255,255,255,0.88); }
+        .ms-track { flex: 1; min-width: 110px; height: 5px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden; }
         .ms-fill { height: 100%; width: 42%; background: linear-gradient(90deg, var(--ms-crimson), var(--ms-rose)); }
 
         /* Opaque Narrative Beats — Starkly Contrasting Color Identities */

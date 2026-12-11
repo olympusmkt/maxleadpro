@@ -38,7 +38,7 @@
             --gs-surface: #141816;
             --gs-surface-2: #1A201D;
             --gs-sector-raw: {{ $pbSector['accent'] ?: '#D4B475' }};
-            --gs-gold: color-mix(in srgb, var(--gs-sector-raw) 68%, #F4E7C5 32%);
+            --gs-gold: color-mix(in srgb, var(--gs-sector-raw) 30%, #F3DC9B 70%);
             --gs-lime: #D9F99D;
             --gs-ink: #F4F5F0;
             --gs-muted: #9BA39D;
@@ -216,7 +216,7 @@
         .gs-footer strong { color: #fff; font-family: 'Syne', sans-serif; display: block; margin-bottom: 0.4rem; font-size: 0.98rem; }
         .gs-footer-legal {
             margin-top: 1.8rem; padding-top: 1.2rem; border-top: 1px solid var(--gs-line);
-            font-size: 0.74rem; color: #6E7671; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+            font-size: 0.74rem; color: #9BA39E; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
         }
 
         @media (max-width: 900px) {
@@ -227,6 +227,11 @@
             .gs-svg-grid { grid-template-columns: 1fr; }
             .gs-svg-rail { display: none; }
             .gs-hero-metrics { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .gs-nav-in { gap: 0.6rem; padding: 0.72rem 0; }
+            .gs-nav .gs-btn { padding: 0.55rem 0.9rem; font-size: 0.74rem; }
+            .gs-badge { border-radius: 12px; line-height: 1.4; }
         }
     </style>
 </head>
