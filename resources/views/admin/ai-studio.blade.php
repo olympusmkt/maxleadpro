@@ -614,6 +614,103 @@
         color: var(--text-secondary); font-size: 0.56rem;
     }
     .ai-composer-model i { color: var(--accent); font-size: 0.5rem; }
+
+    /* ---------- Fluxo Guiado em Steps (Clean-up do AI Studio) ---------- */
+    .ai-stepper {
+        display: flex; align-items: center; gap: 0.35rem;
+        padding: 0.45rem 0.55rem; border-radius: 10px;
+        background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.07);
+        margin-bottom: 0.25rem;
+    }
+    .ai-stepper-item {
+        flex: 1; display: flex; align-items: center; gap: 0.35rem;
+        font-size: 0.62rem; font-weight: 600; color: var(--text-muted); min-width: 0;
+    }
+    .ai-stepper-dot {
+        width: 18px; height: 18px; border-radius: 999px; flex-shrink: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.58rem; font-weight: 700;
+        background: rgba(255,255,255,0.06); color: var(--text-muted);
+        border: 1px solid rgba(255,255,255,0.12);
+    }
+    .ai-stepper-item.is-done { color: var(--text-primary); }
+    .ai-stepper-item.is-done .ai-stepper-dot {
+        background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.45); color: #6EE7B7;
+    }
+    .ai-stepper-item.is-active { color: #FAF6F0; }
+    .ai-stepper-item.is-active .ai-stepper-dot {
+        background: rgba(200,121,74,0.22); border-color: rgba(200,121,74,0.55); color: var(--accent);
+    }
+    .ai-step-card {
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        padding: 0.72rem 0.75rem;
+        background: rgba(255,255,255,0.018);
+        display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .ai-step-card.is-warning {
+        border-color: rgba(245,158,11,0.38);
+        background: rgba(245,158,11,0.04);
+    }
+    .ai-step-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    .ai-step-title {
+        display: flex; align-items: center; gap: 0.45rem;
+        font-size: 0.72rem; font-weight: 700; color: #FAF6F0;
+    }
+    .ai-step-badge {
+        font-size: 0.56rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+        padding: 0.14rem 0.42rem; border-radius: 999px;
+        background: rgba(255,255,255,0.06); color: var(--text-muted);
+    }
+    .ai-step-badge.is-ok { background: rgba(52,211,153,0.15); color: #6EE7B7; }
+    .ai-step-badge.is-warn { background: rgba(245,158,11,0.16); color: #FCD34D; }
+    .ai-quick-help {
+        display: flex; flex-direction: column; gap: 0.35rem;
+    }
+    .ai-quick-help-btn {
+        width: 100%; display: flex; align-items: center; gap: 0.45rem;
+        padding: 0.44rem 0.58rem; border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.025);
+        color: var(--text-secondary); font-size: 0.7rem; font-weight: 500;
+        text-align: left; cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .ai-quick-help-btn:hover {
+        background: rgba(200,121,74,0.12); border-color: rgba(200,121,74,0.4); color: #FAF6F0;
+    }
+    .ai-quick-help-btn i { color: var(--accent); font-size: 0.68rem; width: 14px; text-align: center; }
+    .ai-advanced-drawer {
+        border: 1px dashed rgba(255,255,255,0.12);
+        border-radius: 11px; padding: 0.5rem 0.65rem;
+        background: rgba(255,255,255,0.01);
+    }
+    .ai-advanced-drawer > summary {
+        cursor: pointer; list-style: none;
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 0.68rem; font-weight: 700; color: var(--text-muted);
+        letter-spacing: 0.04em;
+    }
+    .ai-advanced-drawer > summary::-webkit-details-marker { display: none; }
+    .ai-advanced-drawer[open] > summary { color: #FAF6F0; margin-bottom: 0.55rem; }
+    .ai-advanced-body { display: flex; flex-direction: column; gap: 0.55rem; }
+    .ai-context-banner {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+        padding: 0.52rem 1rem; border-bottom: 1px solid var(--border-color);
+        background: rgba(255,255,255,0.02); font-size: 0.72rem; color: var(--text-secondary);
+        flex-shrink: 0;
+    }
+    .ai-context-banner.is-warn {
+        background: rgba(245,158,11,0.07); border-bottom-color: rgba(245,158,11,0.28); color: #FDE68A;
+    }
+    .ai-context-pills { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .ai-context-pill {
+        display: inline-flex; align-items: center; gap: 0.35rem;
+        padding: 0.18rem 0.5rem; border-radius: 999px;
+        background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+        font-size: 0.66rem; color: #FAF6F0; font-weight: 600;
+    }
+    .ai-context-pill i { color: var(--accent); font-size: 0.6rem; }
 </style>
 @endsection
 
@@ -643,47 +740,71 @@
     <div id="hubPaneChat" class="ai-hub-pane active">
         <div class="studio-workspace">
             <aside class="studio-rail">
-                <div class="rail-section">
-                    <span class="rail-label">Modo de edição</span>
+                {{-- Barra de progresso guiada em 3 passos --}}
+                <div class="ai-stepper" aria-label="Etapas do fluxo guiado">
+                    <div class="ai-stepper-item is-active" id="wizStep1">
+                        <span class="ai-stepper-dot">1</span><span>Alvo</span>
+                    </div>
+                    <div class="ai-stepper-item" id="wizStep2">
+                        <span class="ai-stepper-dot">2</span><span>Estilo</span>
+                    </div>
+                    <div class="ai-stepper-item" id="wizStep3">
+                        <span class="ai-stepper-dot">3</span><span>Chat IA</span>
+                    </div>
+                </div>
+
+                {{-- PASSO 1: O que editar (Alvo) --}}
+                <div class="ai-step-card" id="stepCard1">
+                    <div class="ai-step-head">
+                        <div class="ai-step-title">
+                            <span class="ai-stepper-dot" style="width:19px;height:19px;">1</span>
+                            <span>Escolha o que editar</span>
+                        </div>
+                        <span class="ai-step-badge" id="stepBadge1">Pendente</span>
+                    </div>
+
                     <div class="ai-mode-switch">
                         <button type="button" class="ai-mode-btn active" id="modePage" onclick="setMode('page')">
-                            <i class="fas fa-file-lines"></i> Conteúdo
+                            <i class="fas fa-file-lines"></i> Página
                         </button>
                         <button type="button" class="ai-mode-btn" id="modeApp" onclick="setMode('app')" {{ $isAdmin ? '' : 'disabled title="Somente administradores"' }}>
                             <i class="fas fa-code"></i> Código
                         </button>
                     </div>
-                    <p class="rail-hint">Conteúdo edita a página. Código edita Blade, serviços e views.</p>
-                </div>
 
-                <div class="rail-section" id="pageSelectorSection">
-                    <span class="rail-label">Página alvo</span>
-                    <select id="pageSelect" class="form-select" onchange="setPage(this.value)">
-                        <option value="">Selecione uma página...</option>
-                        @foreach($pageOptions as $page)
-                            <option value="{{ $page['id'] }}">{{ $page['name'] }} · {{ $page['template_name'] }}</option>
-                        @endforeach
-                    </select>
-                    <div class="rail-actions">
-                        <a href="#" id="pagePreviewLink" target="_blank" class="btn btn-ghost btn-sm" style="display:none;">
-                            <i class="fas fa-arrow-up-right-from-square"></i> Preview
-                        </a>
-                        <a href="#" id="oldSiteLink" target="_blank" class="btn btn-ghost btn-sm" style="display:none;">
-                            <i class="fas fa-globe"></i> Site antigo
-                        </a>
-                    </div>
-                    <div class="rail-actions">
-                        <button type="button" class="btn btn-secondary btn-sm" id="editTemplateBtn" style="display:none;" onclick="editTemplateFile()">
-                            <i class="fas fa-code"></i> Editar template
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="saveTemplateBtn" style="display:none;" onclick="saveCurrentPageAsTemplate()">
-                            <i class="fas fa-bookmark"></i> Salvar modelo
-                        </button>
+                    <div id="pageSelectorSection" style="display:flex; flex-direction:column; gap:0.45rem;">
+                        <select id="pageSelect" class="form-select" onchange="setPage(this.value)">
+                            <option value="">Selecione uma página do cliente...</option>
+                            @foreach($pageOptions as $page)
+                                <option value="{{ $page['id'] }}">{{ $page['name'] }} · {{ $page['template_name'] }}</option>
+                            @endforeach
+                        </select>
+                        <div class="rail-actions">
+                            <a href="#" id="pagePreviewLink" target="_blank" class="btn btn-ghost btn-sm" style="display:none;">
+                                <i class="fas fa-arrow-up-right-from-square"></i> Preview
+                            </a>
+                            <a href="#" id="oldSiteLink" target="_blank" class="btn btn-ghost btn-sm" style="display:none;">
+                                <i class="fas fa-globe"></i> Site antigo
+                            </a>
+                            <button type="button" class="btn btn-secondary btn-sm" id="saveTemplateBtn" style="display:none;" onclick="saveCurrentPageAsTemplate()" title="Salvar como modelo reutilizável">
+                                <i class="fas fa-bookmark"></i> Salvar
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="editTemplateBtn" style="display:none;" onclick="editTemplateFile()" title="Editar código Blade do template">
+                                <i class="fas fa-code"></i> Blade
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="rail-section" id="modelSection">
-                    <span class="rail-label">Modelo do site <small style="opacity:0.55; font-weight:400; text-transform:none;">(passe o mouse p/ preview)</small></span>
+                {{-- PASSO 2: Estilo Visual (Modelo do site com hover preview) --}}
+                <div class="ai-step-card" id="modelSection">
+                    <div class="ai-step-head">
+                        <div class="ai-step-title">
+                            <span class="ai-stepper-dot" style="width:19px;height:19px;">2</span>
+                            <span>Modelo do site</span>
+                        </div>
+                        <span class="ai-step-badge is-ok" id="stepBadge2">Pronto</span>
+                    </div>
                     @php
                         $pickerOfficialSlugs = [
                             'estilo-editorial',
@@ -716,7 +837,7 @@
                             <i class="fas fa-chevron-down" style="font-size:0.65rem; opacity:0.65;"></i>
                         </button>
                         <div class="ai-model-picker-menu" id="aiModelPickerMenu">
-                            <input type="text" class="ai-picker-search" id="aiModelPickerSearch" placeholder="Filtrar modelos..." oninput="filterModelPicker(this.value)">
+                            <input type="text" class="ai-picker-search" id="aiModelPickerSearch" placeholder="Filtrar modelos (passe o mouse p/ preview)..." oninput="filterModelPicker(this.value)">
                             <div class="ai-picker-list" id="aiModelPickerList">
                                 @if(count($pickerOfficial) > 0)
                                     <div class="ai-picker-group">6 Estilos Oficiais (Padrão)</div>
@@ -776,16 +897,19 @@
                             </option>
                         @endforeach
                     </select>
-                    <div class="ai-model-card" id="modelInfo"></div>
+                    <div class="ai-model-card" id="modelInfo" style="display:none;"></div>
                     <div class="rail-actions">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="openModelModal()">
-                            <i class="fas fa-layer-group"></i> Catálogo
-                        </button>
                         @if($isAdmin)
-                            <button type="button" class="btn btn-primary btn-sm" id="applyModelBtn" onclick="applyModel()">
-                                <i class="fas fa-check"></i> Aplicar
+                            <button type="button" class="btn btn-primary btn-sm" id="applyModelBtn" onclick="applyModel()" style="flex:1; justify-content:center;">
+                                <i class="fas fa-check"></i> Aplicar na página
                             </button>
                         @endif
+                        <a href="{{ route('admin.ai-studio.models-compare', ['cols' => 2]) }}" class="btn btn-secondary btn-sm" title="Comparar os 6 estilos lado a lado">
+                            <i class="fas fa-columns"></i>
+                        </a>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openModelModal()" title="Abrir catálogo completo">
+                            <i class="fas fa-layer-group"></i>
+                        </button>
                     </div>
                     <div id="cinePromptBox" class="ai-cine-prompt" style="display:none;">
                         <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem; margin-bottom:0.35rem;">
@@ -801,98 +925,136 @@
                     </div>
                 </div>
 
-                <details class="rail-details" id="videoSection">
-                    <summary><i class="fas fa-film"></i> Mídia da abertura</summary>
-                    <select id="videoModelSelect" class="form-select" onchange="setVideoModel(this.value)">
-                        @foreach($videoOptions as $option)
-                            <option value="{{ $option['key'] }}">{{ $option['label'] }} — R$ {{ number_format((float) ($option['estimated_cost_brl'] ?? 0), 2, ',', '.') }}</option>
-                        @endforeach
-                    </select>
-                    <div class="ai-model-card" id="videoModelInfo" style="margin-top:0.45rem;"></div>
-                    <button type="button" class="btn btn-secondary btn-sm" style="width:100%; justify-content:center; margin-top:0.45rem;" onclick="openVideoModal()">
-                        <i class="fas fa-circle-info"></i> Ver modelos e custos
-                    </button>
-                </details>
-
-                <details class="rail-details" id="filesSection" style="display:none;">
-                    <summary><i class="fas fa-code"></i> Arquivos no contexto <span id="fileCount" class="rail-count">0</span></summary>
-                    <input type="text" id="fileFilter" class="form-control" placeholder="Filtrar arquivos..." oninput="renderFiles()" style="margin-bottom:0.45rem;">
-                    <div class="ai-files" id="fileList"></div>
-                </details>
-
-                <div class="rail-section" id="skillsSection">
-                    <div class="ai-skill-picker">
-                        <div class="ai-skill-picker-head">
-                            <strong><i class="fas fa-book-open" style="color:var(--accent);"></i> Skill de criação</strong>
-                            <span class="rail-count" id="skillCount">0</span>
+                {{-- PASSO 3: Pedir à IA / Suporte rápido ao operador --}}
+                <div class="ai-step-card" id="stepCard3">
+                    <div class="ai-step-head">
+                        <div class="ai-step-title">
+                            <span class="ai-stepper-dot" style="width:19px;height:19px;">3</span>
+                            <span>Ações &amp; Suporte IA</span>
                         </div>
-                        <input type="text" id="skillFilter" class="ai-skill-search" placeholder="Buscar skill..." oninput="renderSkills(this.value)" autocomplete="off">
-                        <p class="rail-hint" style="margin:0;">Fixe uma skill para filtrar os modelos e orientar copy, layout e mídia.</p>
-                        <div id="skillModelsBox" style="display:none;">
-                            <span class="rail-label" style="display:block; margin:0.15rem 0 0.35rem;">Modelos desta skill</span>
-                            <div class="ai-skill-models" id="skillModelChips"></div>
-                            @if($isAdmin)
-                                <button type="button" class="btn btn-secondary btn-sm" style="width:100%; justify-content:center; margin-top:0.45rem;" id="skillCreateModelBtn" onclick="createModelFromSkill()">
-                                    <i class="fas fa-clone"></i> Gerar novo modelo da skill
-                                </button>
-                            @endif
-                        </div>
-                        <div class="ai-skill-groups" id="skillList"></div>
+                        <span class="ai-step-badge is-ok">Chat pronto</span>
+                    </div>
+                    <div class="ai-quick-help">
+                        <button type="button" class="ai-quick-help-btn" onclick="askAiOperatorHelp('Me oriente passo a passo: o que devo ajustar primeiro nesta página para deixá-la pronta para apresentar ao cliente?')">
+                            <i class="fas fa-life-ring"></i><span>Pedir auxílio ao assistente IA</span>
+                        </button>
+                        <button type="button" class="ai-quick-help-btn" onclick="askAiOperatorHelp('Aplique o playbook do setor nesta página revisando clareza, copy e compliance.')">
+                            <i class="fas fa-wand-magic-sparkles"></i><span>Aplicar playbook do setor</span>
+                        </button>
+                        <button type="button" class="ai-quick-help-btn" onclick="askAiOperatorHelp('Qual dos 6 Estilos Oficiais combina mais com este nicho e por quê?')">
+                            <i class="fas fa-palette"></i><span>Recomendar melhor estilo</span>
+                        </button>
                     </div>
                 </div>
 
-                <details class="rail-details" id="gapsSection">
-                    <summary><i class="fas fa-circle-exclamation"></i> Dados faltantes <span id="gapScore" class="rail-count">—</span></summary>
-                    <div class="ai-gaps" id="gapList"></div>
-                    <div class="rail-actions">
-                        <button type="button" class="btn btn-secondary btn-sm" id="gapFillBtn" onclick="openGapModal()" disabled>
-                            <i class="fas fa-pen"></i> Preencher
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="gapAskBtn" onclick="askAboutGaps()" disabled>
-                            <i class="fas fa-comment-dots"></i> Perguntar
-                        </button>
-                    </div>
-                </details>
-
-                <details class="rail-details" id="kitSection">
-                    <summary><i class="fas fa-box-open"></i> Kit de mídia do setor</summary>
-                    <div id="kitInfo" style="font-size:0.68rem; color:var(--text-muted); line-height:1.5;">Selecione uma página.</div>
-                    <div class="rail-actions">
-                        <button type="button" class="btn btn-primary btn-sm" id="kitApplyBtn" onclick="applyKitPage()" disabled>
-                            <i class="fas fa-box-open"></i> Reutilizar (R$ 0)
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="kitSaveBtn" onclick="saveKitPage()" disabled>
-                            <i class="fas fa-floppy-disk"></i> Salvar kit
-                        </button>
-                    </div>
-                </details>
-
-                <details class="rail-details">
-                    <summary><i class="fas fa-clock-rotate-left"></i> Histórico de conversas</summary>
-                    <div class="ai-conv-list" id="conversationList" style="margin-top:0.45rem;">
-                        @forelse($conversations as $conv)
-                            <div class="ai-conv" data-conv="{{ $conv->id }}" onclick="loadConversation({{ $conv->id }})">
-                                <span class="ai-conv-title">{{ $conv->title ?: 'Conversa #'.$conv->id }}</span>
-                                <span class="badge badge-neutral" style="font-size:0.52rem;">{{ $conv->mode === 'app' ? 'Código' : 'Conteúdo' }}</span>
+                {{-- OPÇÕES AVANÇADAS (recolhidas por padrão para zero poluição visual) --}}
+                <details class="ai-advanced-drawer" id="aiAdvancedDrawer">
+                    <summary>
+                        <span><i class="fas fa-sliders" style="margin-right:5px; color:var(--accent);"></i> Opções avançadas &amp; Histórico</span>
+                        <i class="fas fa-chevron-down" style="font-size:0.62rem;"></i>
+                    </summary>
+                    <div class="ai-advanced-body">
+                        <details class="rail-details" id="skillsSection">
+                            <summary><i class="fas fa-book-open"></i> Skill de criação <span id="skillCount" class="rail-count">0</span></summary>
+                            <div class="ai-skill-picker" style="margin-top:0.45rem;">
+                                <input type="text" id="skillFilter" class="ai-skill-search" placeholder="Buscar skill..." oninput="renderSkills(this.value)" autocomplete="off">
+                                <div id="skillModelsBox" style="display:none;">
+                                    <span class="rail-label" style="display:block; margin:0.15rem 0 0.35rem;">Modelos desta skill</span>
+                                    <div class="ai-skill-models" id="skillModelChips"></div>
+                                    @if($isAdmin)
+                                        <button type="button" class="btn btn-secondary btn-sm" style="width:100%; justify-content:center; margin-top:0.45rem;" id="skillCreateModelBtn" onclick="createModelFromSkill()">
+                                            <i class="fas fa-clone"></i> Gerar novo modelo da skill
+                                        </button>
+                                    @endif
+                                </div>
+                                <div class="ai-skill-groups" id="skillList"></div>
                             </div>
-                        @empty
-                            <div class="rail-hint">Nenhuma conversa ainda.</div>
-                        @endforelse
+                        </details>
+
+                        <details class="rail-details" id="videoSection">
+                            <summary><i class="fas fa-film"></i> Mídia da abertura</summary>
+                            <select id="videoModelSelect" class="form-select" onchange="setVideoModel(this.value)">
+                                @foreach($videoOptions as $option)
+                                    <option value="{{ $option['key'] }}">{{ $option['label'] }} — R$ {{ number_format((float) ($option['estimated_cost_brl'] ?? 0), 2, ',', '.') }}</option>
+                                @endforeach
+                            </select>
+                            <div class="ai-model-card" id="videoModelInfo" style="margin-top:0.45rem;"></div>
+                            <button type="button" class="btn btn-secondary btn-sm" style="width:100%; justify-content:center; margin-top:0.45rem;" onclick="openVideoModal()">
+                                <i class="fas fa-circle-info"></i> Ver modelos e custos
+                            </button>
+                        </details>
+
+                        <details class="rail-details" id="filesSection" style="display:none;">
+                            <summary><i class="fas fa-code"></i> Arquivos no contexto <span id="fileCount" class="rail-count">0</span></summary>
+                            <input type="text" id="fileFilter" class="form-control" placeholder="Filtrar arquivos..." oninput="renderFiles()" style="margin-bottom:0.45rem;">
+                            <div class="ai-files" id="fileList"></div>
+                        </details>
+
+                        <details class="rail-details" id="gapsSection">
+                            <summary><i class="fas fa-circle-exclamation"></i> Dados faltantes <span id="gapScore" class="rail-count">—</span></summary>
+                            <div class="ai-gaps" id="gapList"></div>
+                            <div class="rail-actions">
+                                <button type="button" class="btn btn-secondary btn-sm" id="gapFillBtn" onclick="openGapModal()" disabled>
+                                    <i class="fas fa-pen"></i> Preencher
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="gapAskBtn" onclick="askAboutGaps()" disabled>
+                                    <i class="fas fa-comment-dots"></i> Perguntar
+                                </button>
+                            </div>
+                        </details>
+
+                        <details class="rail-details" id="kitSection">
+                            <summary><i class="fas fa-box-open"></i> Kit de mídia do setor</summary>
+                            <div id="kitInfo" style="font-size:0.68rem; color:var(--text-muted); line-height:1.5;">Selecione uma página.</div>
+                            <div class="rail-actions">
+                                <button type="button" class="btn btn-primary btn-sm" id="kitApplyBtn" onclick="applyKitPage()" disabled>
+                                    <i class="fas fa-box-open"></i> Reutilizar (R$ 0)
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="kitSaveBtn" onclick="saveKitPage()" disabled>
+                                    <i class="fas fa-floppy-disk"></i> Salvar kit
+                                </button>
+                            </div>
+                        </details>
+
+                        <details class="rail-details">
+                            <summary><i class="fas fa-clock-rotate-left"></i> Histórico de conversas</summary>
+                            <div class="ai-conv-list" id="conversationList" style="margin-top:0.45rem;">
+                                @forelse($conversations as $conv)
+                                    <div class="ai-conv" data-conv="{{ $conv->id }}" onclick="loadConversation({{ $conv->id }})">
+                                        <span class="ai-conv-title">{{ $conv->title ?: 'Conversa #'.$conv->id }}</span>
+                                        <span class="badge badge-neutral" style="font-size:0.52rem;">{{ $conv->mode === 'app' ? 'Código' : 'Conteúdo' }}</span>
+                                    </div>
+                                @empty
+                                    <div class="rail-hint">Nenhuma conversa ainda.</div>
+                                @endforelse
+                            </div>
+                        </details>
                     </div>
                 </details>
             </aside>
 
             <main class="studio-main">
+                {{-- Barra de contexto ao vivo (evita erros de alvo vazio) --}}
+                <div class="ai-context-banner" id="aiContextBanner">
+                    <div class="ai-context-pills">
+                        <span class="ai-context-pill" id="ctxTargetPill"><i class="fas fa-file-lines"></i> Selecione uma página no Passo 1</span>
+                        <span class="ai-context-pill" id="ctxModelPill"><i class="fas fa-layer-group"></i> Modelo</span>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.68rem;" onclick="askAiOperatorHelp('Preciso de suporte para usar o AI Studio nesta página. O que você recomenda fazer agora?')">
+                        <i class="fas fa-headset"></i> Ajuda IA
+                    </button>
+                </div>
+
                 <div class="studio-thread-wrap">
                     <div class="ai-thread" id="aiThread">
                         <div class="ai-empty" id="aiEmpty">
                             <div class="ai-empty-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
-                            <h3>O que você quer resolver?</h3>
-                            <p>Peça uma alteração de conteúdo, uma correção de código ou um diagnóstico. Eu mostro as etapas, o diff e o custo antes de aplicar.</p>
+                            <h3>Passo 3 · Converse com o Assistente IA</h3>
+                            <p>Escolha a página (Passo 1) e o estilo visual (Passo 2), depois peça qualquer ajuste de copy, layout ou tire dúvidas operacionais aqui.</p>
                             <div class="ai-chips" style="justify-content:center; margin-top:0.9rem;">
                                 <button type="button" class="ai-chip" onclick="useSuggestion(this)">Aplique o playbook do setor nesta página</button>
                                 <button type="button" class="ai-chip" onclick="useSuggestion(this)">Revise ortografia e clareza mantendo o tamanho</button>
-                                <button type="button" class="ai-chip" onclick="useSuggestion(this)">Analise o template e proponha melhorias de layout</button>
+                                <button type="button" class="ai-chip" onclick="useSuggestion(this)">Me ajude a escolher o melhor estilo para este cliente</button>
                             </div>
                         </div>
                     </div>
@@ -1959,6 +2121,7 @@
         document.getElementById('modeApp').classList.toggle('active', mode === 'app');
         document.getElementById('filesSection').style.display = mode === 'app' ? '' : 'none';
         document.getElementById('pageSelectorSection').style.display = mode === 'app' ? '' : '';
+        if (typeof syncWizardSteps === 'function') syncWizardSteps();
         document.getElementById('aiModeHint').textContent = mode === 'page'
             ? 'Modo conteúdo · a alteração é aplicada e pode ser desfeita.'
             : 'Modo código · você revisa o diff antes de aplicar (backup automático).';
@@ -1982,6 +2145,7 @@
         } else {
             link.style.display = 'none';
         }
+        if (typeof syncWizardSteps === 'function') syncWizardSteps();
 
         const oldSite = document.getElementById('oldSiteLink');
         if (oldSite) {
@@ -2057,6 +2221,7 @@
         document.querySelectorAll('#aiModelPickerList .ai-picker-item').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.slug === AI.model);
         });
+        if (typeof syncWizardSteps === 'function') syncWizardSteps();
         const info = document.getElementById('modelInfo');
         if (info && option) {
             info.innerHTML = `<strong>${escapeHtml(option.dataset.name || option.textContent.trim())}
@@ -3441,6 +3606,7 @@
         loadGaps();
         loadKit();
         updateEmptyState();
+        syncWizardSteps();
         document.getElementById('aiPrompt').focus();
     }
 
@@ -3585,6 +3751,72 @@
         }
     }
 
+    function syncWizardSteps() {
+        const isCode = AI.mode === 'app';
+        const page = AI.pages.find(p => p.id === AI.pageId);
+        const step1Ok = isCode || Boolean(page);
+
+        const w1 = document.getElementById('wizStep1');
+        const w2 = document.getElementById('wizStep2');
+        const w3 = document.getElementById('wizStep3');
+        const card1 = document.getElementById('stepCard1');
+        const b1 = document.getElementById('stepBadge1');
+        const banner = document.getElementById('aiContextBanner');
+        const targetPill = document.getElementById('ctxTargetPill');
+        const modelPill = document.getElementById('ctxModelPill');
+
+        if (w1) {
+            w1.classList.toggle('is-done', step1Ok);
+            w1.classList.toggle('is-active', !step1Ok);
+        }
+        if (w2) {
+            w2.classList.toggle('is-done', step1Ok && Boolean(AI.model));
+            w2.classList.toggle('is-active', step1Ok && !AI.model);
+        }
+        if (w3) {
+            w3.classList.toggle('is-active', step1Ok);
+            w3.classList.toggle('is-done', false);
+        }
+        if (card1) card1.classList.toggle('is-warning', !step1Ok);
+        if (b1) {
+            b1.textContent = step1Ok ? (isCode ? 'Modo Código' : 'Selecionada') : 'Escolha 1º';
+            b1.className = 'ai-step-badge ' + (step1Ok ? 'is-ok' : 'is-warn');
+        }
+
+        const select = document.getElementById('modelSelect');
+        const opt = select ? select.selectedOptions[0] : null;
+        const modelName = opt?.dataset?.name || AI.model || 'Modelo padrão';
+
+        if (banner) banner.classList.toggle('is-warn', !step1Ok);
+        if (targetPill) {
+            if (isCode) {
+                targetPill.innerHTML = `<i class="fas fa-code"></i> Modo Código (Blade / Serviços)`;
+            } else if (page) {
+                targetPill.innerHTML = `<i class="fas fa-check-circle" style="color:#6EE7B7;"></i> ${escapeHtml(page.name)}`;
+            } else {
+                targetPill.innerHTML = `<i class="fas fa-triangle-exclamation" style="color:#FCD34D;"></i> Passo 1: selecione uma página à esquerda antes de editar`;
+            }
+        }
+        if (modelPill) {
+            modelPill.innerHTML = `<i class="fas fa-layer-group"></i> ${escapeHtml(modelName)}`;
+        }
+    }
+
+    function askAiOperatorHelp(promptText) {
+        if (typeof setHub === 'function') setHub('chat');
+        const input = document.getElementById('aiPrompt');
+        if (!input) return;
+        input.value = promptText;
+        input.focus();
+        if (AI.mode === 'page' && !AI.pageId) {
+            const sel = document.getElementById('pageSelect');
+            if (sel) sel.focus();
+            toast('Selecione uma página no Passo 1 primeiro (ou clique em Enviar para suporte geral).', 'warning');
+            return;
+        }
+        sendPrompt();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         let storedVideo = null;
         try { storedVideo = localStorage.getItem('mlp_ai_video'); } catch (e) {}
@@ -3617,6 +3849,7 @@
         loadGaps();
         loadKit();
         updateEmptyState();
+        syncWizardSteps();
 
         if (AI.conversationId) {
             loadConversation(AI.conversationId);
