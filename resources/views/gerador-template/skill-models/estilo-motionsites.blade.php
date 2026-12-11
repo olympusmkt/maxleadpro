@@ -15,369 +15,389 @@
     $councilBadge = $ctx['council_badge'];
     $heroImg = $ctx['hero_image'];
     $aboutImg = $ctx['about_image'] ?: $heroImg;
+    $servicesImg = $ctx['services_image'] ?: $aboutImg;
+
+    $accentDark = \App\Services\TemplateGeneratorService::readableAccent($pbSector['accent'] ?: '#3B82F6', true);
+    $accentContrast = \App\Services\TemplateGeneratorService::contrastColor($accentDark);
+    $highlights = array_slice($ctx['proof_highlights'] ?? [], 0, 3);
 @endphp
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $brand }} — {{ $pbSector['label'] }} · MotionSites 3D Bento</title>
+    <title>{{ $brand }} — {{ $pbSector['label'] }}</title>
     <meta name="description" content="{{ $ctx['hero_subtitle'] }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style class="skill-model-skin">
         :root {
-            --mt-bg: #050711;
-            --mt-panel: rgba(255, 255, 255, 0.038);
-            --mt-panel-2: rgba(255, 255, 255, 0.06);
-            --mt-border: rgba(255, 255, 255, 0.11);
-            --mt-blue: #3B82F6;
-            --mt-cyan: #22D3EE;
-            --mt-accent: {{ $pbSector['accent'] ?: '#3B82F6' }};
-            --mt-ink: #F8FAFC;
-            --mt-muted: #94A3B8;
-            --pb-accent: var(--mt-blue);
+            --mt-bg: #05070E;
+            --mt-surface: #0B0F1C;
+            --mt-surface-2: #11172A;
+            --mt-ink: #F5F7FC;
+            --mt-muted: #93A0BC;
+            --mt-border: rgba(255, 255, 255, 0.09);
+            --mt-border-hi: rgba(255, 255, 255, 0.22);
+            --mt-accent: {{ $accentDark }};
+            --mt-accent-contrast: {{ $accentContrast }};
+            --pb-accent: var(--mt-accent);
+            --font-display: 'Space Grotesk', system-ui, sans-serif;
+            --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         }
         * { box-sizing: border-box; }
         html { scroll-behavior: smooth; }
         body.skill-model {
             margin: 0;
-            background-color: var(--mt-bg);
+            background: var(--mt-bg);
             color: var(--mt-ink);
-            font-family: 'Space Grotesk', system-ui, sans-serif;
+            font-family: var(--font-body);
             -webkit-font-smoothing: antialiased;
             overflow-x: clip;
-            background-image:
-                radial-gradient(760px 440px at 14% 6%, rgba(59, 130, 246, 0.20), transparent 65%),
-                radial-gradient(660px 420px at 88% 20%, rgba(34, 211, 238, 0.13), transparent 65%),
-                linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
         }
         img { max-width: 100%; display: block; }
-        .mt-wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1.2rem, 3vw, 2rem); }
-        .mt-mono { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; }
+        .mt-wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(1.25rem, 3.5vw, 2.75rem); }
 
-        /* Navbar */
+        /* Ambient architectural mesh */
+        .mt-mesh {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image:
+                radial-gradient(ellipse 60% 42% at 50% -10%, color-mix(in srgb, var(--mt-accent) 22%, transparent), transparent 70%),
+                radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+            background-size: auto, 32px 32px;
+        }
+
+        /* Header */
         .mt-nav {
-            position: sticky; top: 0; z-index: 45;
-            background: rgba(5, 7, 17, 0.78); backdrop-filter: blur(18px);
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(5, 7, 14, 0.78);
+            backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--mt-border);
         }
-        .mt-nav-in { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.9rem 0; }
-        .mt-brand { display: flex; align-items: center; gap: 0.75rem; color: #fff; text-decoration: none; font-weight: 700; font-size: 1rem; }
-        .mt-pill-mono {
-            font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
-            color: var(--mt-cyan); background: rgba(34, 211, 238, 0.10);
-            border: 1px solid rgba(34, 211, 238, 0.25);
-            padding: 0.24rem 0.6rem; border-radius: 8px;
+        .mt-nav-in {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1.5rem; padding: 0.95rem 0;
         }
-        .mt-links { display: flex; gap: 1.5rem; align-items: center; }
+        .mt-brand {
+            font-family: var(--font-display); font-size: 1.28rem; font-weight: 700;
+            letter-spacing: -0.02em; color: #FFFFFF; text-decoration: none;
+        }
+        .mt-brand small {
+            display: block; font-family: var(--font-body); font-size: 0.68rem; font-weight: 500;
+            color: var(--mt-muted); margin-top: 1px;
+        }
+        .mt-links { display: flex; gap: 1.6rem; align-items: center; }
         .mt-links a { font-size: 0.82rem; font-weight: 500; color: var(--mt-muted); text-decoration: none; transition: color .2s ease; }
-        .mt-links a:hover { color: #fff; }
+        .mt-links a:hover { color: #FFFFFF; }
+
+        /* Buttons */
         .mt-btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-            padding: 0.8rem 1.45rem; border-radius: 12px;
-            background: linear-gradient(135deg, var(--mt-blue), #2563EB); color: #fff;
-            text-decoration: none; font-weight: 700; font-size: 0.83rem; border: 1px solid rgba(59,130,246,0.5);
-            box-shadow: 0 0 28px rgba(59, 130, 246, 0.32); cursor: pointer;
-            transition: transform .2s ease, box-shadow .2s ease;
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+            padding: 0.88rem 1.65rem; border-radius: 12px;
+            background: var(--mt-accent); color: var(--mt-accent-contrast);
+            border: 1px solid var(--mt-accent);
+            font-size: 0.82rem; font-weight: 700; text-decoration: none; cursor: pointer;
+            transition: transform .25s ease, filter .25s ease, box-shadow .25s ease;
         }
-        .mt-btn:hover { transform: translateY(-1px); box-shadow: 0 0 36px rgba(34, 211, 238, 0.42); }
-        .mt-btn-ghost { background: var(--mt-panel); border-color: var(--mt-border); box-shadow: none; }
-        .mt-btn-ghost:hover { border-color: var(--mt-cyan); box-shadow: none; }
+        .mt-btn:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 14px 32px -14px var(--mt-accent); }
+        .mt-btn-ghost {
+            background: rgba(255,255,255,0.04); color: #FFFFFF; border-color: var(--mt-border-hi);
+        }
+        .mt-btn-ghost:hover { background: rgba(255,255,255,0.1); box-shadow: none; }
 
-        /* 3D Tilt Glass Card + Specular Glare */
-        .mt-card3d {
-            background: var(--mt-panel); border: 1px solid var(--mt-border);
-            border-radius: 24px; padding: clamp(1.6rem, 3vw, 2.3rem);
-            backdrop-filter: blur(14px);
+        /* Bento 3D Card Primitive */
+        .mt-bento-card {
             position: relative; overflow: hidden;
+            background: linear-gradient(160deg, rgba(17, 23, 42, 0.92), rgba(11, 15, 28, 0.96));
+            border: 1px solid var(--mt-border);
+            border-radius: 22px;
             transform-style: preserve-3d;
+            transition: border-color .28s ease, transform .28s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
-            transition: transform .16s ease-out, border-color .25s ease, box-shadow .25s ease;
         }
-        .mt-card3d::after {
-            content: '';
-            position: absolute; inset: 0; pointer-events: none;
-            background: radial-gradient(320px 320px at var(--gx, 50%) var(--gy, 50%), rgba(34, 211, 238, 0.16), transparent 65%);
-            opacity: 0;
-            transition: opacity .22s ease;
+        .mt-bento-card::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+            background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--mt-accent) 20%, transparent), transparent 65%);
+            transition: opacity .3s ease;
         }
-        .mt-card3d:hover {
-            border-color: rgba(59, 130, 246, 0.62);
-            box-shadow: 0 24px 60px -28px rgba(34, 211, 238, 0.26);
-        }
-        .mt-card3d:hover::after { opacity: 1; }
-        .mt-card3d > * { position: relative; z-index: 1; }
-        .mt-reveal {
-            opacity: 0;
-            transform: perspective(1000px) translateY(28px) rotateX(4deg);
-            transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1), transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .mt-reveal.is-in {
-            opacity: 1;
-            transform: perspective(1000px) translateY(0) rotateX(0deg);
-        }
+        .mt-bento-card:hover { border-color: color-mix(in srgb, var(--mt-accent) 48%, var(--mt-border)); }
+        .mt-bento-card:hover::before { opacity: 1; }
 
-        /* Kinetic Marquee Ticker */
-        .mt-ticker {
-            overflow: hidden;
-            border-top: 1px solid var(--mt-border);
-            border-bottom: 1px solid var(--mt-border);
-            background: rgba(255, 255, 255, 0.02);
-            padding: 0.75rem 0;
-            margin: 0.5rem 0 1.2rem;
+        /* 1. HERO — Dimensional Bento Stage */
+        .mt-hero {
+            position: relative; z-index: 2;
+            padding: clamp(3rem, 6vw, 5.2rem) 0 clamp(4rem, 7vw, 6.2rem);
         }
-        .mt-ticker-track {
-            display: flex; gap: 2.2rem; width: max-content;
-            animation: mtMarquee 26s linear infinite;
-            font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
-            color: rgba(148, 163, 184, 0.85);
+        .mt-hero-grid {
+            display: grid; grid-template-columns: 1.05fr 0.95fr;
+            gap: clamp(2rem, 5vw, 4rem); align-items: center;
         }
-        .mt-ticker-track span { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; }
-        .mt-ticker-track strong { color: var(--mt-cyan); }
-        @keyframes mtMarquee {
-            from { transform: translateX(0); }
-            to { transform: translateX(-50%); }
+        .mt-pill {
+            display: inline-flex; align-items: center; gap: 0.55rem;
+            padding: 0.4rem 0.92rem; border-radius: 999px;
+            background: rgba(255,255,255,0.05); border: 1px solid var(--mt-border);
+            font-size: 0.74rem; font-weight: 600; color: var(--mt-accent); margin-bottom: 1.35rem;
         }
-        @media (prefers-reduced-motion: reduce) {
-            .mt-ticker-track { animation: none; }
-        }
-
-        /* 1. Hero Bento 3D */
-        .mt-hero { padding: clamp(2.8rem, 5vw, 4.5rem) 0 2.5rem; }
-        .mt-bento-top { display: grid; grid-template-columns: 1.32fr 0.68fr; gap: 1.25rem; }
         .mt-hero h1 {
-            font-size: clamp(2.3rem, 4.8vw, 4rem); line-height: 1.03;
-            letter-spacing: -0.03em; margin: 1rem 0 1.15rem; font-weight: 700;
+            font-family: var(--font-display); font-weight: 700;
+            font-size: clamp(2.65rem, 5.4vw, 4.75rem);
+            line-height: 1.02; letter-spacing: -0.035em;
+            margin: 0 0 1.3rem; color: #FFFFFF;
         }
-        .mt-grad {
-            background: linear-gradient(90deg, #FFFFFF 10%, #93C5FD 60%, #22D3EE 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        .mt-mask { display: block; overflow: hidden; padding-bottom: 0.06em; }
+        .mt-mask-in { display: block; will-change: transform, opacity; }
+        .mt-hero-sub { font-size: 1.03rem; line-height: 1.76; color: var(--mt-muted); max-width: 540px; margin: 0 0 2rem; }
+        .mt-hero-actions { display: flex; gap: 0.85rem; flex-wrap: wrap; }
+
+        .mt-hero-bento {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
         }
-        .mt-hero-sub { color: var(--mt-muted); font-size: 1.02rem; line-height: 1.68; max-width: 560px; margin: 0 0 1.8rem; }
-        .mt-hero-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1.8rem; }
-        .mt-kpi-row {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem;
-            padding-top: 1.25rem; border-top: 1px solid var(--mt-border);
+        .mt-hero-visual {
+            grid-column: 1 / -1; aspect-ratio: 16 / 10; position: relative;
         }
-        .mt-kpi-row strong { display: block; font-size: 1.25rem; color: #fff; }
-        .mt-kpi-row span { font-size: 0.74rem; color: var(--mt-muted); }
-        .mt-side-stack { display: flex; flex-direction: column; gap: 1.25rem; }
-        .mt-photo-tile {
-            border-radius: 24px; overflow: hidden; border: 1px solid var(--mt-border);
-            flex: 1; min-height: 240px; position: relative; background: #0B1022;
+        .mt-hero-visual img {
+            width: 100%; height: 114%; object-fit: cover;
+            transform: translateY(-7%) scale(1.06);
+            will-change: transform;
         }
-        .mt-photo-tile img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.78) contrast(1.06); }
-        .mt-telemetry {
-            background: rgba(59, 130, 246, 0.10); border: 1px solid rgba(59, 130, 246, 0.30);
-            border-radius: 22px; padding: 1.45rem;
+        .mt-hero-visual-scrim {
+            position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(180deg, transparent 40%, rgba(5,7,14,0.86) 100%);
         }
+        .mt-hero-visual-cap {
+            position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 2;
+            display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+            font-size: 0.78rem; font-weight: 600; color: rgba(245,247,252,0.88);
+        }
+        .mt-hero-kpi { padding: 1.3rem 1.45rem; }
+        .mt-hero-kpi strong {
+            display: block; font-family: var(--font-display); font-size: 1.85rem; font-weight: 700;
+            color: var(--mt-accent); line-height: 1.05;
+        }
+        .mt-hero-kpi span { display: block; font-size: 0.78rem; color: var(--mt-muted); margin-top: 0.3rem; line-height: 1.45; }
 
         /* Sections */
-        .mt-sec { padding: clamp(3.4rem, 6vw, 5rem) 0; }
-        .mt-sec-head { max-width: 760px; margin-bottom: 2rem; }
-        .mt-sec-head h2 { font-size: clamp(1.85rem, 3.4vw, 2.85rem); line-height: 1.08; letter-spacing: -0.025em; margin: 0.5rem 0 0.7rem; }
-        .mt-sec-head p { margin: 0; color: var(--mt-muted); font-size: 0.96rem; line-height: 1.7; }
+        .mt-sec {
+            position: relative; z-index: 2;
+            padding: clamp(4.2rem, 7.5vw, 6.6rem) 0;
+            border-top: 1px solid var(--mt-border);
+        }
+        .mt-sec-head {
+            display: grid; grid-template-columns: 0.45fr 0.55fr;
+            gap: clamp(1.5rem, 4vw, 3.5rem); align-items: end;
+            margin-bottom: clamp(2.4rem, 4.5vw, 3.6rem);
+        }
+        .mt-sec h2 {
+            font-family: var(--font-display); font-weight: 700;
+            font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.06; letter-spacing: -0.03em;
+            margin: 0; color: #FFFFFF;
+        }
+        .mt-lead { margin: 0; font-size: 0.98rem; line-height: 1.75; color: var(--mt-muted); max-width: 580px; }
 
-        .mt-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-        .mt-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+        /* 2. DOR — Asymmetric 3D Bento Grid */
+        .mt-bento-pain {
+            display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.2rem;
+        }
+        .mt-pain-cell { padding: clamp(1.7rem, 3vw, 2.3rem); grid-column: span 6; }
+        .mt-pain-cell:first-child { grid-column: span 12; display: grid; grid-template-columns: 0.45fr 0.55fr; gap: 1.5rem; align-items: center; }
+        .mt-pain-cell h3 { font-family: var(--font-display); font-size: clamp(1.35rem, 2.1vw, 1.75rem); font-weight: 600; margin: 0 0 0.55rem; color: #FFFFFF; line-height: 1.2; }
+        .mt-pain-cell p { margin: 0; font-size: 0.94rem; line-height: 1.72; color: var(--mt-muted); }
 
-        /* 3. Contrast Diff */
-        .mt-diff-bad { border-color: rgba(244, 63, 94, 0.28); background: rgba(244, 63, 94, 0.05); }
-        .mt-diff-good { border-color: rgba(34, 211, 238, 0.35); background: rgba(34, 211, 238, 0.06); }
-        .mt-list { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; gap: 0.75rem; font-size: 0.91rem; line-height: 1.6; color: #CBD5E1; }
-        .mt-list li { display: grid; grid-template-columns: 20px 1fr; gap: 0.6rem; }
+        /* 3. INFLUENCIAR A DOR — Split Glass Board */
+        .mt-split-board {
+            position: relative;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;
+        }
+        .mt-split-col { padding: clamp(1.9rem, 3.5vw, 2.6rem); }
+        .mt-split-col.is-good { border-color: color-mix(in srgb, var(--mt-accent) 45%, var(--mt-border)); }
+        .mt-split-tag {
+            font-size: 0.78rem; font-weight: 700; display: block;
+            padding-bottom: 0.85rem; margin-bottom: 1.35rem;
+            border-bottom: 1px solid var(--mt-border);
+        }
+        .mt-split-col.is-bad .mt-split-tag { color: #F2A2A2; }
+        .mt-split-col.is-good .mt-split-tag { color: var(--mt-accent); }
+        .mt-split-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.95rem; }
+        .mt-split-col li { display: grid; grid-template-columns: 20px 1fr; gap: 0.75rem; font-size: 0.94rem; line-height: 1.66; color: rgba(245,247,252,0.88); }
         .mt-bridge {
-            margin-top: 1.25rem; padding: 1.25rem 1.6rem; border-radius: 18px;
-            background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.32);
-            display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
-        }
-        .mt-bridge a { color: var(--mt-cyan); font-weight: 700; text-decoration: none; font-size: 0.84rem; }
-
-        /* 4. Interactive Tabs for Solução */
-        .mt-tabs { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
-        .mt-tab {
-            padding: 0.68rem 1.2rem; border-radius: 12px;
-            border: 1px solid var(--mt-border); background: var(--mt-panel);
-            color: var(--mt-muted); font: inherit; font-size: 0.84rem; font-weight: 600;
-            cursor: pointer; transition: all .2s ease;
-        }
-        .mt-tab.active, .mt-tab:hover { background: var(--mt-blue); border-color: var(--mt-blue); color: #fff; }
-        .mt-tab-panel {
-            display: none; grid-template-columns: 1.15fr 0.85fr; gap: 1.5rem;
-            background: var(--mt-panel); border: 1px solid var(--mt-border);
-            border-radius: 26px; padding: clamp(1.6rem, 3vw, 2.4rem); align-items: center;
-            backdrop-filter: blur(16px);
-        }
-        .mt-tab-panel.active { display: grid; }
-        .mt-tab-panel h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0.45rem 0 0.7rem; }
-
-        /* Sector Extras */
-        .mt-media-card {
-            background: var(--mt-panel); border: 1px solid var(--mt-border);
-            border-radius: 22px; overflow: hidden;
-        }
-        .mt-media-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-        .mt-media-body { padding: 1.4rem; }
-        .mt-media-body h3 { margin: 0.4rem 0 0.4rem; font-size: 1.14rem; }
-        .mt-media-body p { margin: 0; font-size: 0.88rem; color: var(--mt-muted); line-height: 1.6; }
-
-        /* 5. Autoridade */
-        .mt-split { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(1.8rem, 4.5vw, 3.5rem); align-items: center; }
-        .mt-diff-mini { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; margin: 1.4rem 0; }
-        .mt-diff-mini div { padding: 0.95rem 1.05rem; border-radius: 14px; background: var(--mt-panel-2); border: 1px solid var(--mt-border); }
-        .mt-diff-mini strong { display: block; font-size: 0.86rem; color: #fff; margin-bottom: 0.2rem; }
-        .mt-diff-mini span { font-size: 0.8rem; color: var(--mt-muted); line-height: 1.5; }
-        .mt-compliance {
-            padding: 1rem 1.25rem; border-radius: 14px;
-            background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.25);
-            font-size: 0.81rem; color: #CBD5E1; line-height: 1.6;
+            margin-top: 1.6rem; padding: 1.5rem 2rem; border-radius: 18px;
+            background: rgba(255,255,255,0.03); border: 1px solid var(--mt-border);
+            border-left: 3px solid var(--mt-accent);
+            display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+            font-size: 1.05rem; font-weight: 500; color: #FFFFFF;
         }
 
-        /* 7. FAQ */
-        .mt-faq-grid { display: grid; gap: 0.85rem; }
-        .mt-faq-item {
-            background: var(--mt-panel); border: 1px solid var(--mt-border);
-            border-radius: 16px; padding: 1.2rem 1.45rem;
+        /* 4. SOLUÇÃO — Interactive Morph Tabs + Bento Stage + SVG Process */
+        .mt-sol-grid {
+            display: grid; grid-template-columns: 0.44fr 0.56fr; gap: 1.5rem; align-items: start;
         }
-        .mt-faq-item summary {
-            font-weight: 600; font-size: 0.98rem; cursor: pointer; list-style: none;
-            display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+        .mt-tab-list { display: grid; gap: 0.75rem; }
+        .mt-tab-btn {
+            width: 100%; text-align: left; padding: 1.35rem 1.45rem; border-radius: 16px;
+            background: rgba(255,255,255,0.025); border: 1px solid var(--mt-border);
+            color: var(--mt-ink); cursor: pointer;
+            transition: background .25s ease, border-color .25s ease, transform .25s ease;
         }
-        .mt-faq-item summary::-webkit-details-marker { display: none; }
-        .mt-faq-item summary::after { content: '+'; color: var(--mt-cyan); font-size: 1.2rem; }
-        .mt-faq-item[open] summary::after { content: '−'; }
-        .mt-faq-item p { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--mt-muted); line-height: 1.68; }
+        .mt-tab-btn:hover { background: rgba(255,255,255,0.05); transform: translateX(4px); }
+        .mt-tab-btn.is-active {
+            background: color-mix(in srgb, var(--mt-accent) 14%, var(--mt-surface));
+            border-color: var(--mt-accent);
+        }
+        .mt-tab-btn strong { display: block; font-family: var(--font-display); font-size: 1.18rem; font-weight: 600; color: #FFFFFF; margin-bottom: 0.3rem; }
+        .mt-tab-btn p { margin: 0; font-size: 0.85rem; line-height: 1.58; color: var(--mt-muted); }
 
-        /* 8. CTA / Briefing */
+        .mt-sol-stage { position: sticky; top: 96px; }
+        .mt-sol-media { aspect-ratio: 16 / 9; overflow: hidden; background: #020307; position: relative; }
+        .mt-sol-media img { width: 100%; height: 100%; object-fit: cover; opacity: 0.72; transition: transform .6s cubic-bezier(0.22, 1, 0.36, 1); }
+        .mt-sol-body { padding: 1.85rem 2rem 2.1rem; }
+        .mt-sol-body h3 { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; margin: 0 0 0.7rem; color: #FFFFFF; }
+        .mt-sol-body p { margin: 0 0 1.45rem; font-size: 0.96rem; line-height: 1.74; color: var(--mt-muted); }
+
+        .mt-process { margin-top: clamp(3rem, 5vw, 4.4rem); }
+        .mt-process-svg { width: 100%; height: 18px; display: block; margin-bottom: 1.35rem; }
+        .mt-process-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+        .mt-process-card { padding: 1.6rem; }
+        .mt-process-card h4 { font-family: var(--font-display); font-size: 1.22rem; font-weight: 600; margin: 0 0 0.45rem; color: #FFFFFF; }
+        .mt-process-card p { margin: 0; font-size: 0.9rem; line-height: 1.68; color: var(--mt-muted); }
+
+        /* 5. AUTORIDADE */
+        .mt-about-grid { display: grid; grid-template-columns: 0.88fr 1.12fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+        .mt-about-media { border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 4.4; border: 1px solid var(--mt-border); }
+        .mt-about-media img { width: 100%; height: 114%; object-fit: cover; transform: translateY(-7%) scale(1.06); will-change: transform; }
+        .mt-diff-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.65rem 0; }
+        .mt-diff-card { padding: 1.15rem 1.25rem; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--mt-border); }
+        .mt-diff-card strong { display: block; font-size: 0.9rem; color: #FFFFFF; margin-bottom: 0.25rem; }
+        .mt-diff-card span { font-size: 0.84rem; color: var(--mt-muted); line-height: 1.56; }
+        .mt-compliance { padding: 1.05rem 1.3rem; border-radius: 12px; border-left: 3px solid var(--mt-accent); background: rgba(255,255,255,0.035); font-size: 0.84rem; color: var(--mt-muted); line-height: 1.66; }
+
+        /* Grids 3 */
+        .mt-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.35rem; }
+        .mt-card-pad { padding: 1.8rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1.15rem; }
+        .mt-media-box { aspect-ratio: 16 / 10; overflow: hidden; background: #020307; }
+        .mt-media-box img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(0.22, 1, 0.36, 1); }
+        .mt-bento-card:hover .mt-media-box img { transform: scale(1.06); }
+        .mt-media-cap { padding: 1.35rem 1.5rem 1.6rem; }
+        .mt-media-cap small { font-size: 0.72rem; font-weight: 700; color: var(--mt-accent); }
+        .mt-media-cap strong { display: block; font-family: var(--font-display); font-size: 1.26rem; font-weight: 600; margin: 0.3rem 0 0.4rem; color: #FFFFFF; }
+        .mt-quote p { margin: 0; font-size: 1.02rem; line-height: 1.68; color: rgba(245,247,252,0.9); }
+        .mt-quote footer { font-size: 0.76rem; font-weight: 600; color: var(--mt-accent); border-top: 1px solid var(--mt-border); padding-top: 0.85rem; }
+        .mt-capture {
+            margin-top: 1.8rem; padding: 2rem 2.3rem;
+            display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+        }
+        .mt-capture h3 { font-family: var(--font-display); font-size: 1.65rem; font-weight: 700; margin: 0 0 0.35rem; color: #FFFFFF; }
+        .mt-capture p { margin: 0; color: var(--mt-muted); font-size: 0.92rem; max-width: 580px; }
+
+        /* FAQ */
+        .mt-faq { display: grid; gap: 0.85rem; }
+        .mt-faq details { background: var(--mt-surface); border: 1px solid var(--mt-border); border-radius: 14px; padding: 1.25rem 1.5rem; }
+        .mt-faq summary { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; color: #FFFFFF; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+        .mt-faq summary::-webkit-details-marker { display: none; }
+        .mt-faq summary::after { content: '+'; color: var(--mt-accent); font-size: 1.25rem; }
+        .mt-faq details[open] summary::after { content: '—'; }
+        .mt-faq p { margin: 0.85rem 0 0; color: var(--mt-muted); font-size: 0.93rem; line-height: 1.72; max-width: 780px; }
+
+        /* Briefing / CTA / Footer */
+        .mt-briefing-grid { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 3rem; align-items: start; }
+        .mt-form { display: grid; gap: 1rem; padding: 2rem; }
+        .mt-form input { width: 100%; padding: 0.9rem 1rem; border: 1px solid var(--mt-border); border-radius: 10px; background: rgba(5,7,14,0.8); color: #FFFFFF; font-family: var(--font-body); font-size: 0.92rem; }
         .mt-cta-box {
-            border-radius: 28px; padding: clamp(2.2rem, 5vw, 3.8rem);
-            background: linear-gradient(135deg, rgba(59,130,246,0.22), rgba(34,211,238,0.10) 55%, rgba(255,255,255,0.03));
-            border: 1px solid rgba(59,130,246,0.38);
-            display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap;
+            padding: clamp(2.6rem, 5vw, 4.2rem);
+            display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap;
         }
-        .mt-form { display: grid; gap: 0.85rem; }
-        .mt-form input {
-            width: 100%; padding: 0.88rem 1rem; border-radius: 12px;
-            background: rgba(5, 7, 17, 0.75); border: 1px solid var(--mt-border);
-            color: #fff; font-family: inherit; font-size: 0.9rem;
-        }
+        .mt-cta-box h2 { max-width: 680px; margin-bottom: 0.85rem; }
 
-        /* 9. Footer */
-        .mt-footer { border-top: 1px solid var(--mt-border); padding: 3rem 0 2.4rem; margin-top: 2rem; color: var(--mt-muted); font-size: 0.83rem; }
-        .mt-footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2rem; }
-        .mt-footer strong { color: #fff; display: block; margin-bottom: 0.4rem; font-size: 0.96rem; }
-        .mt-footer-legal {
-            margin-top: 1.8rem; padding-top: 1.2rem; border-top: 1px solid var(--mt-border);
-            font-size: 0.74rem; color: #94A3B8; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
-        }
+        .mt-footer { position: relative; z-index: 2; background: #03040A; color: var(--mt-muted); padding: 3.4rem 0 2.5rem; border-top: 1px solid var(--mt-border); }
+        .mt-footer-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--mt-border); }
+        .mt-footer strong { display: block; font-family: var(--font-display); font-size: 1.22rem; font-weight: 700; color: #FFFFFF; margin-bottom: 0.45rem; }
+        .mt-footer span { font-size: 0.86rem; line-height: 1.66; display: block; }
+        .mt-footer-legal { padding-top: 1.35rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 0.76rem; color: rgba(147,160,188,0.62); }
 
-        @media (prefers-reduced-motion: reduce) {
-            .mt-card3d { transform: none !important; transition: none !important; }
-        }
         @media (max-width: 960px) {
             .mt-links { display: none; }
-            .mt-bento-top, .mt-grid-3, .mt-grid-2, .mt-tab-panel, .mt-split, .mt-diff-mini, .mt-kpi-row, .mt-footer-grid { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 640px) {
-            .mt-pill-mono { display: none; }
-            .mt-nav-in { gap: 0.6rem; padding: 0.75rem 0; }
-            .mt-nav .mt-btn { padding: 0.55rem 0.9rem; font-size: 0.74rem; }
+            .mt-hero-grid, .mt-sec-head, .mt-split-board, .mt-sol-grid,
+            .mt-process-grid, .mt-about-grid, .mt-grid-3, .mt-briefing-grid, .mt-footer-grid { grid-template-columns: 1fr; }
+            .mt-pain-cell, .mt-pain-cell:first-child { grid-column: span 12; display: block; }
+            .mt-sol-stage { position: static; }
+            .mt-diff-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
-<body class="skill-model estilo-motionsites" data-sector="{{ $pbSector['slug'] }}" data-style="estilo-motionsites">
-    <a href="#conteudo-principal" class="pb-skip-link">Pular para o conteúdo</a>
+<body class="skill-model" data-sector="{{ $pbSector['slug'] }}" data-style="estilo-motionsites" data-style-label="ESTILO MOTIONSITES 3D BENTO" data-flagship="5k">
+    <a class="pb-skip-link" href="#conteudo-principal">Ir para o conteúdo principal</a>
+    <div class="mt-mesh" aria-hidden="true"></div>
 
-    <!-- AI-SECTION:navbar:start -->
+    <!-- AI-SECTION:header:start -->
     <header class="mt-nav">
         <div class="mt-wrap mt-nav-in">
             <a href="#inicio" class="mt-brand">
-                <span>{{ $brand }}</span>
-                @if($councilBadge)<span class="mt-pill-mono">{{ $councilBadge }}</span>@endif
+                {{ $brand }}
+                <small>{{ $councilBadge ?: $pbSector['label'] }}</small>
             </a>
             <nav class="mt-links" aria-label="Navegação principal">
                 @foreach($navLinks as $link)
                     <a href="{{ $link['href'] }}">{{ $link['label'] }}</a>
                 @endforeach
             </nav>
-            <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="mt-btn">{{ $pbSector['cta_principal'] }} →</a>
+            <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="mt-btn">{{ $pbSector['cta_principal'] }}</a>
         </div>
     </header>
-    <!-- AI-SECTION:navbar:end -->
+    <!-- AI-SECTION:header:end -->
 
     <main id="conteudo-principal">
         <!-- AI-SECTION:hero:start -->
         <section id="inicio" class="mt-hero" data-section-type="hero" data-section-order="1">
-            <div class="mt-wrap mt-bento-top">
-                <div class="mt-card3d" data-tilt>
-                    <span class="mt-mono" style="color:var(--mt-cyan);">ESTILO MOTIONSITES 3D BENTO · {{ mb_strtoupper($pbSector['label'], 'UTF-8') }}</span>
-                    <h1><span class="mt-grad">{{ $ctx['hero_title'] }}</span></h1>
-                    <p class="mt-hero-sub">{{ $ctx['hero_subtitle'] }}</p>
-                    <div class="mt-hero-actions">
-                        <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="mt-btn">{{ $pbSector['cta_principal'] }}</a>
-                        <a href="#servicos" class="mt-btn mt-btn-ghost">{{ $pbSector['cta_secundario'] }}</a>
-                    </div>
-                    <div class="mt-kpi-row">
-                        @foreach($ctx['proof_highlights'] as $hl)
-                            <div>
-                                <strong>{{ $hl['value'] }}</strong>
-                                <span>{{ $hl['label'] }}</span>
-                            </div>
-                        @endforeach
+            <div class="mt-wrap mt-hero-grid">
+                <div>
+                    <span class="mt-pill">{{ $pbSector['label'] }}@if($councilBadge) · {{ $councilBadge }}@endif</span>
+                    <h1>
+                        <span class="mt-mask"><span class="mt-mask-in">{{ $ctx['hero_title'] }}</span></span>
+                    </h1>
+                    <p class="mt-hero-sub mt-hero-fade">{{ $ctx['hero_subtitle'] }}</p>
+                    <div class="mt-hero-actions mt-hero-fade">
+                        <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="mt-btn">{{ $pbSector['cta_principal'] }} →</a>
+                        <a href="#servicos" class="mt-btn mt-btn-ghost">{{ $pbSector['cta_secundario'] ?? 'Ver especialidades' }}</a>
                     </div>
                 </div>
-                <div class="mt-side-stack">
-                    <div class="mt-photo-tile">
+
+                <div class="mt-hero-bento">
+                    <div class="mt-bento-card mt-hero-visual mt-tilt" id="mtHeroVisual">
                         @if($heroImg)
-                            <img src="{{ $heroImg }}" alt="{{ $brand }}">
+                            <img src="{{ $heroImg }}" alt="{{ $brand }}" id="mtHeroImg">
                         @endif
+                        <div class="mt-hero-visual-scrim"></div>
+                        <div class="mt-hero-visual-cap">
+                            <span>{{ $brand }}</span>
+                            <span>{{ $councilBadge ?: $pbSector['label'] }}</span>
+                        </div>
                     </div>
-                    <div class="mt-telemetry mt-card3d" data-tilt>
-                        <div class="mt-mono" style="color:var(--mt-cyan); margin-bottom:0.35rem;">COMPLIANCE · {{ $pbSector['council']['sigla'] ?: 'VERIFICADO' }}</div>
-                        <strong style="font-size:1.1rem; display:block; margin-bottom:0.25rem;">{{ $councilBadge ?: $pbSector['label'] }}</strong>
-                        <span style="font-size:0.82rem; color:var(--mt-muted); line-height:1.5; display:block;">{{ $address }}</span>
-                    </div>
+                    @foreach(array_slice($highlights, 0, 2) as $hl)
+                        <div class="mt-bento-card mt-hero-kpi mt-tilt mt-hero-fade">
+                            <strong>{{ $hl['value'] }}</strong>
+                            <span>{{ $hl['label'] }}</span>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </section>
         <!-- AI-SECTION:hero:end -->
 
-        <div class="mt-ticker" aria-hidden="true">
-            <div class="mt-ticker-track">
-                @for($loopCopy = 0; $loopCopy < 2; $loopCopy++)
-                    <span><strong>✦</strong> {{ $brand }}</span>
-                    <span><strong>✦</strong> {{ $pbSector['label'] }}</span>
-                    @if($councilBadge)<span><strong>✦</strong> {{ $councilBadge }}</span>@endif
-                    @foreach($ctx['proof_highlights'] as $hl)
-                        <span><strong>{{ $hl['value'] }}</strong> {{ $hl['label'] }}</span>
-                    @endforeach
-                @endfor
-            </div>
-        </div>
-
         @foreach($pbSections as $sec)
             @continue($sec['type'] === 'hero')
-            @php $numStr = str_pad((string) $sec['order'], 2, '0', STR_PAD_LEFT); @endphp
-
             <!-- AI-SECTION:{{ $sec['id'] }}:start -->
             @if($sec['type'] === 'dor')
                 <section id="{{ $sec['id'] }}" class="mt-sec" data-section-type="dor" data-section-order="{{ $sec['order'] }}">
                     <div class="mt-wrap">
                         <div class="mt-sec-head">
-                            <span class="mt-mono" style="color:var(--mt-cyan);">{{ $numStr }} · DIAGNÓSTICO DE CENÁRIO (DOR)</span>
                             <h2>{{ $sec['title'] }}</h2>
-                            <p>{{ $sec['description'] }}</p>
+                            <p class="mt-lead">{{ $sec['description'] }}</p>
                         </div>
-                        <div class="mt-grid-3">
-                            @foreach($sec['items'] as $idx => $pain)
-                                <article class="mt-card3d" data-tilt>
-                                    <span class="mt-mono" style="color:var(--mt-cyan);">SIGNAL_0{{ $idx + 1 }}</span>
-                                    <h3 style="margin:0.65rem 0 0.55rem; font-size:1.22rem;">{{ $pain['titulo'] ?? ($pain['title'] ?? '') }}</h3>
-                                    <p style="margin:0; color:var(--mt-muted); font-size:0.9rem; line-height:1.68;">{{ $pain['texto'] ?? ($pain['text'] ?? '') }}</p>
+                        <div class="mt-bento-pain">
+                            @foreach($sec['items'] as $pain)
+                                <article class="mt-bento-card mt-pain-cell mt-tilt mt-reveal">
+                                    <h3>{{ $pain['titulo'] ?? ($pain['title'] ?? '') }}</h3>
+                                    <p>{{ $pain['texto'] ?? ($pain['text'] ?? '') }}</p>
                                 </article>
                             @endforeach
                         </div>
@@ -393,77 +413,85 @@
                 <section id="{{ $sec['id'] }}" class="mt-sec" data-section-type="influenciar_dor" data-section-order="{{ $sec['order'] }}">
                     <div class="mt-wrap">
                         <div class="mt-sec-head">
-                            <span class="mt-mono" style="color:var(--mt-cyan);">{{ $numStr }} · COMPARATIVO DE RISCO</span>
                             <h2>{{ $sec['title'] }}</h2>
-                            <p>{{ $sec['description'] }}</p>
+                            <p class="mt-lead">{{ $sec['description'] }}</p>
                         </div>
-                        <div class="mt-grid-2">
-                            <div class="mt-card3d mt-diff-bad" data-tilt>
-                                <span class="mt-mono" style="color:#FDA4AF;">SEM ACOMPANHAMENTO ESPECIALIZADO</span>
-                                <ul class="mt-list">
+                        <div class="mt-split-board">
+                            <div class="mt-bento-card mt-split-col is-bad mt-reveal">
+                                <span class="mt-split-tag">Sem acompanhamento especializado</span>
+                                <ul>
                                     @foreach($sem as $row)
-                                        <li><span style="color:#FDA4AF;">✕</span><span>{{ $row }}</span></li>
+                                        <li><span style="color:#F2A2A2;">✕</span><span>{{ $row }}</span></li>
                                     @endforeach
                                 </ul>
                             </div>
-                            <div class="mt-card3d mt-diff-good" data-tilt>
-                                <span class="mt-mono" style="color:var(--mt-cyan);">COM MÉTODO PROFISSIONAL · {{ mb_strtoupper($brand, 'UTF-8') }}</span>
-                                <ul class="mt-list">
+                            <div class="mt-bento-card mt-split-col is-good mt-reveal">
+                                <span class="mt-split-tag">Com {{ $brand }}</span>
+                                <ul>
                                     @foreach($com as $row)
-                                        <li><span style="color:var(--mt-cyan);">✓</span><span>{{ $row }}</span></li>
+                                        <li><span style="color:var(--mt-accent);">✓</span><span>{{ $row }}</span></li>
                                     @endforeach
                                 </ul>
                             </div>
                         </div>
                         @if(!empty($inf['ponte_solucao']))
                             <div class="mt-bridge">
-                                <span style="font-size:0.93rem;">{{ $inf['ponte_solucao'] }}</span>
-                                <a href="#servicos">Inspecionar soluções ↓</a>
+                                <span>{{ $inf['ponte_solucao'] }}</span>
+                                <a href="#servicos" class="mt-btn">Conhecer a solução ↓</a>
                             </div>
                         @endif
                     </div>
                 </section>
 
             @elseif($sec['type'] === 'services_grid')
+                @php $firstService = $sec['items'][0] ?? ['title' => $sec['title'], 'text' => $sec['description']]; @endphp
                 <section id="{{ $sec['id'] }}" class="mt-sec" data-section-type="services_grid" data-section-order="{{ $sec['order'] }}">
                     <div class="mt-wrap">
                         <div class="mt-sec-head">
-                            <span class="mt-mono" style="color:var(--mt-cyan);">{{ $numStr }} · SELETOR INTERATIVO DE SOLUÇÕES</span>
                             <h2>{{ $sec['title'] }}</h2>
-                            <p>{{ $sec['description'] }}</p>
+                            <p class="mt-lead">{{ $sec['description'] }}</p>
                         </div>
-                        <div class="mt-tabs" role="tablist">
-                            @foreach($sec['items'] as $idx => $item)
-                                <button type="button" class="mt-tab {{ $idx === 0 ? 'active' : '' }}" role="tab" aria-selected="{{ $idx === 0 ? 'true' : 'false' }}" onclick="openMtTab({{ $idx }}, this)">
-                                    0{{ $idx + 1 }} · {{ $item['title'] }}
-                                </button>
-                            @endforeach
-                        </div>
-                        @foreach($sec['items'] as $idx => $item)
-                            <div class="mt-tab-panel {{ $idx === 0 ? 'active' : '' }}" data-mt-panel="{{ $idx }}">
-                                <div>
-                                    <span class="mt-mono" style="color:var(--mt-blue);">SOLUÇÃO 0{{ $idx + 1 }} · {{ mb_strtoupper($pbSector['label'], 'UTF-8') }}</span>
-                                    <h3>{{ $item['title'] }}</h3>
-                                    <p style="color:var(--mt-muted); line-height:1.72; margin:0 0 1.4rem;">{{ $item['text'] }}</p>
+                        <div class="mt-sol-grid">
+                            <div class="mt-tab-list" id="mtTabList">
+                                @foreach($sec['items'] as $idx => $item)
+                                    <button type="button"
+                                            class="mt-tab-btn {{ $idx === 0 ? 'is-active' : '' }}"
+                                            data-title="{{ $item['title'] }}"
+                                            data-text="{{ $item['text'] }}">
+                                        <strong>{{ $item['title'] }}</strong>
+                                        <p>{{ $item['text'] }}</p>
+                                    </button>
+                                @endforeach
+                            </div>
+
+                            <aside class="mt-bento-card mt-sol-stage mt-tilt" aria-live="polite">
+                                <div class="mt-sol-media">
+                                    @if($servicesImg)
+                                        <img src="{{ $servicesImg }}" alt="{{ $brand }}" id="mtSolImg" loading="lazy">
+                                    @endif
+                                </div>
+                                <div class="mt-sol-body">
+                                    <h3 id="mtSolTitle">{{ $firstService['title'] }}</h3>
+                                    <p id="mtSolText">{{ $firstService['text'] }}</p>
                                     <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="mt-btn">{{ $pbSector['cta_principal'] }} →</a>
                                 </div>
-                                <div class="mt-card3d" data-tilt style="background:rgba(59,130,246,0.09);">
-                                    <span class="mt-mono" style="color:var(--mt-cyan);">ATENDIMENTO {{ $pbSector['council']['sigla'] ?: 'DIRETO' }}</span>
-                                    <h4 style="font-size:1.25rem; margin:0.55rem 0 0.5rem;">Escopo claro desde o primeiro contato</h4>
-                                    <p style="color:var(--mt-muted); font-size:0.88rem; line-height:1.65; margin:0;">Condução personalizada por {{ $brand }} com comunicação transparente em cada etapa.</p>
-                                </div>
-                            </div>
-                        @endforeach
+                            </aside>
+                        </div>
 
                         @if(!empty($sec['extra']['processo']))
-                            <div class="mt-grid-3" style="margin-top:1.5rem;">
-                                @foreach(array_slice($sec['extra']['processo'], 0, 3) as $idx => $step)
-                                    <div class="mt-card3d" data-tilt>
-                                        <span class="mt-mono" style="color:var(--mt-cyan);">STEP_0{{ $idx + 1 }}</span>
-                                        <h4 style="margin:0.55rem 0 0.45rem; font-size:1.12rem;">{{ $step['titulo'] ?? ($step['title'] ?? 'Etapa '.($idx + 1)) }}</h4>
-                                        <p style="margin:0; color:var(--mt-muted); font-size:0.88rem; line-height:1.65;">{{ $step['texto'] ?? ($step['text'] ?? '') }}</p>
-                                    </div>
-                                @endforeach
+                            <div class="mt-process" id="mtProcessWrap">
+                                <svg class="mt-process-svg" viewBox="0 0 1200 18" preserveAspectRatio="none" aria-hidden="true">
+                                    <line x1="0" y1="9" x2="1200" y2="9" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" />
+                                    <line id="mtProcessLine" x1="0" y1="9" x2="1200" y2="9" stroke="{{ $accentDark }}" stroke-width="2.5" />
+                                </svg>
+                                <div class="mt-process-grid">
+                                    @foreach(array_slice($sec['extra']['processo'], 0, 3) as $step)
+                                        <div class="mt-bento-card mt-process-card mt-tilt mt-reveal">
+                                            <h4>{{ $step['titulo'] ?? ($step['title'] ?? '') }}</h4>
+                                            <p>{{ $step['texto'] ?? ($step['text'] ?? '') }}</p>
+                                        </div>
+                                    @endforeach
+                                </div>
                             </div>
                         @endif
                     </div>
@@ -473,33 +501,28 @@
                 <section id="{{ $sec['id'] }}" class="mt-sec" data-section-type="property_showcase" data-section-order="{{ $sec['order'] }}">
                     <div class="mt-wrap">
                         <div class="mt-sec-head">
-                            <span class="mt-mono" style="color:var(--mt-cyan);">{{ $numStr }} · VITRINE DE IMÓVEIS</span>
                             <h2>{{ $sec['title'] }}</h2>
-                            <p>{{ $sec['description'] }}</p>
+                            <p class="mt-lead">{{ $sec['description'] }}</p>
                         </div>
                         <div class="mt-grid-3">
                             @foreach($sec['items'] as $item)
-                                <article class="mt-media-card" data-tilt>
-                                    @if(!empty($item['image']))
-                                        <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" loading="lazy">
-                                    @endif
-                                    <div class="mt-media-body">
-                                        <span class="mt-mono" style="color:var(--mt-cyan);">{{ $item['tag'] ?? 'Selecionado' }}</span>
-                                        <h3>{{ $item['title'] }}</h3>
-                                        <p>{{ $item['meta'] }}</p>
-                                        <div style="margin-top:0.85rem;">
-                                            <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" style="color:var(--mt-cyan); font-weight:700; font-size:0.82rem; text-decoration:none;">Solicitar ficha →</a>
-                                        </div>
-                                    </div>
-                                </article>
+                                <figure class="mt-bento-card mt-tilt mt-reveal" style="margin:0;">
+                                    <div class="mt-media-box">@if(!empty($item['image']))<img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" loading="lazy">@endif</div>
+                                    <figcaption class="mt-media-cap">
+                                        <small>{{ $item['tag'] ?? 'Destaque' }}</small>
+                                        <strong>{{ $item['title'] }}</strong>
+                                        <div style="font-size:0.86rem; color:var(--mt-muted); margin-bottom:0.85rem;">{{ $item['meta'] }}</div>
+                                        <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem; font-weight:700; color:var(--mt-accent); text-decoration:none;">Solicitar ficha →</a>
+                                    </figcaption>
+                                </figure>
                             @endforeach
                         </div>
                         @if(!empty($sec['extra']['owner_capture']))
-                            <div class="mt-cta-box" style="margin-top:1.5rem;">
+                            <div class="mt-bento-card mt-capture">
                                 <div>
-                                    <span class="mt-mono" style="color:var(--mt-cyan);">Captação de Proprietários</span>
-                                    <h3 style="font-size:1.65rem; margin:0.35rem 0 0.4rem;">Quer vender ou alugar seu imóvel com destaque?</h3>
-                                    <p style="margin:0; color:var(--mt-muted); max-width:560px;">Avaliação técnica de mercado, fotos profissionais e assessoria documental completa.</p>
+                                    <span style="font-size:0.74rem; font-weight:700; color:var(--mt-accent); display:block; margin-bottom:0.35rem;">Captação de Proprietários</span>
+                                    <h3>Quer vender ou alugar seu imóvel com segurança?</h3>
+                                    <p>Avaliação técnica de mercado, produção fotográfica profissional e assessoria documental completa.</p>
                                 </div>
                                 <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="mt-btn">Avaliar meu imóvel</a>
                             </div>
@@ -511,21 +534,15 @@
                 <section id="{{ $sec['id'] }}" class="mt-sec" data-section-type="portfolio_gallery" data-section-order="{{ $sec['order'] }}">
                     <div class="mt-wrap">
                         <div class="mt-sec-head">
-                            <span class="mt-mono" style="color:var(--mt-cyan);">{{ $numStr }} · PORTFÓLIO SELECIONADO</span>
                             <h2>{{ $sec['title'] }}</h2>
-                            <p>{{ $sec['description'] }}</p>
+                            <p class="mt-lead">{{ $sec['description'] }}</p>
                         </div>
                         <div class="mt-grid-3">
                             @foreach($sec['items'] as $item)
-                                <article class="mt-media-card" data-tilt>
-                                    @if(!empty($item['image']))
-                                        <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" loading="lazy">
-                                    @endif
-                                    <div class="mt-media-body">
-                                        <span class="mt-mono" style="color:var(--mt-cyan);">{{ $item['meta'] }}</span>
-                                        <h3>{{ $item['title'] }}</h3>
-                                    </div>
-                                </article>
+                                <figure class="mt-bento-card mt-tilt mt-reveal" style="margin:0;">
+                                    <div class="mt-media-box">@if(!empty($item['image']))<img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" loading="lazy">@endif</div>
+                                    <figcaption class="mt-media-cap"><small>{{ $item['meta'] }}</small><strong>{{ $item['title'] }}</strong></figcaption>
+                                </figure>
                             @endforeach
                         </div>
                     </div>
@@ -535,16 +552,14 @@
                 <section id="{{ $sec['id'] }}" class="mt-sec" data-section-type="insurances_convenios" data-section-order="{{ $sec['order'] }}">
                     <div class="mt-wrap">
                         <div class="mt-sec-head">
-                            <span class="mt-mono" style="color:var(--mt-cyan);">{{ $numStr }} · CONVÊNIOS & ESTRUTURA</span>
                             <h2>{{ $sec['title'] }}</h2>
-                            <p>{{ $sec['description'] }}</p>
+                            <p class="mt-lead">{{ $sec['description'] }}</p>
                         </div>
                         <div class="mt-grid-3">
-                            @foreach($sec['items'] as $idx => $item)
-                                <article class="mt-card3d" data-tilt>
-                                    <span class="mt-mono" style="color:var(--mt-cyan);">MOD_0{{ $idx + 1 }}</span>
-                                    <h3 style="margin:0.6rem 0 0.45rem; font-size:1.18rem;">{{ $item['title'] ?? ($item['titulo'] ?? '') }}</h3>
-                                    <p style="margin:0; color:var(--mt-muted); font-size:0.89rem; line-height:1.65;">{{ $item['text'] ?? ($item['texto'] ?? '') }}</p>
+                            @foreach($sec['items'] as $item)
+                                <article class="mt-bento-card mt-card-pad mt-tilt mt-reveal">
+                                    <h3 style="font-family:var(--font-display); font-size:1.3rem; font-weight:600; margin:0; color:#FFFFFF;">{{ $item['title'] ?? ($item['titulo'] ?? '') }}</h3>
+                                    <p style="margin:0; font-size:0.92rem; line-height:1.7; color:var(--mt-muted);">{{ $item['text'] ?? ($item['texto'] ?? '') }}</p>
                                 </article>
                             @endforeach
                         </div>
@@ -553,23 +568,18 @@
 
             @elseif($sec['type'] === 'about_credentials')
                 <section id="{{ $sec['id'] }}" class="mt-sec" data-section-type="about_credentials" data-section-order="{{ $sec['order'] }}">
-                    <div class="mt-wrap mt-split">
-                        <div class="mt-photo-tile" style="min-height:360px;">
-                            @if($aboutImg)
-                                <img src="{{ $aboutImg }}" alt="{{ $brand }}" loading="lazy">
-                            @endif
+                    <div class="mt-wrap mt-about-grid">
+                        <div class="mt-about-media" id="mtAboutMedia">
+                            @if($aboutImg)<img src="{{ $aboutImg }}" alt="{{ $brand }}" id="mtAboutImg" loading="lazy">@endif
                         </div>
                         <div>
-                            <span class="mt-mono" style="color:var(--mt-cyan);">{{ $numStr }} · AUTORIDADE & CREDENCIAIS</span>
-                            <h2 style="font-size:clamp(1.85rem,3.3vw,2.75rem); margin:0.5rem 0 0.9rem; line-height:1.08;">{{ $ctx['sobre_titulo'] }}</h2>
-                            <p style="color:var(--mt-muted); line-height:1.72; margin:0 0 0.85rem;">{{ $ctx['sobre_texto'] }}</p>
-                            @if($ctx['sobre_texto_2'])
-                                <p style="color:var(--mt-muted); line-height:1.72; margin:0;">{{ $ctx['sobre_texto_2'] }}</p>
-                            @endif
+                            <h2 style="margin-bottom:1rem;">{{ $ctx['sobre_titulo'] }}</h2>
+                            <p class="mt-lead" style="margin-bottom:0.95rem;">{{ $ctx['sobre_texto'] }}</p>
+                            @if($ctx['sobre_texto_2'])<p style="font-size:0.94rem; line-height:1.74; color:var(--mt-muted); margin:0;">{{ $ctx['sobre_texto_2'] }}</p>@endif
                             @if(!empty($sec['extra']['diferenciais']))
-                                <div class="mt-diff-mini">
+                                <div class="mt-diff-grid">
                                     @foreach(array_slice($sec['extra']['diferenciais'], 0, 4) as $diff)
-                                        <div>
+                                        <div class="mt-diff-card">
                                             <strong>✓ {{ $diff['titulo'] ?? ($diff['title'] ?? '') }}</strong>
                                             <span>{{ $diff['texto'] ?? ($diff['text'] ?? '') }}</span>
                                         </div>
@@ -578,8 +588,8 @@
                             @endif
                             @if(!empty($pbSector['compliance']))
                                 <div class="mt-compliance">
-                                    <strong style="color:var(--mt-cyan);">Conformidade {{ $pbSector['council']['sigla'] ?: $pbSector['label'] }}:</strong>
-                                    {{ $pbSector['compliance'] }} @if($councilBadge)· {{ $councilBadge }}.@endif
+                                    <strong style="color:#FFFFFF;">Conformidade {{ $pbSector['council']['sigla'] ?: $pbSector['label'] }}:</strong>
+                                    {{ $pbSector['compliance'] }}@if($councilBadge) · {{ $councilBadge }}.@endif
                                 </div>
                             @endif
                         </div>
@@ -590,16 +600,14 @@
                 <section id="{{ $sec['id'] }}" class="mt-sec" data-section-type="ethics_trust" data-section-order="{{ $sec['order'] }}">
                     <div class="mt-wrap">
                         <div class="mt-sec-head">
-                            <span class="mt-mono" style="color:var(--mt-cyan);">{{ $numStr }} · ÉTICA, SIGILO E ACOLHIMENTO (CFP)</span>
                             <h2>{{ $sec['title'] }}</h2>
-                            <p>{{ $sec['description'] }}</p>
+                            <p class="mt-lead">{{ $sec['description'] }}</p>
                         </div>
                         <div class="mt-grid-3">
-                            @foreach($sec['items'] as $idx => $eth)
-                                <article class="mt-card3d" data-tilt>
-                                    <span class="mt-mono" style="color:var(--mt-cyan);">CFP_0{{ $idx + 1 }}</span>
-                                    <h3 style="margin:0.6rem 0 0.45rem; font-size:1.18rem;">{{ $eth['title'] }}</h3>
-                                    <p style="margin:0; color:var(--mt-muted); font-size:0.9rem; line-height:1.68;">{{ $eth['text'] }}</p>
+                            @foreach($sec['items'] as $eth)
+                                <article class="mt-bento-card mt-card-pad mt-tilt mt-reveal">
+                                    <h3 style="font-family:var(--font-display); font-size:1.3rem; font-weight:600; margin:0; color:#FFFFFF;">{{ $eth['title'] }}</h3>
+                                    <p style="margin:0; font-size:0.92rem; line-height:1.7; color:var(--mt-muted);">{{ $eth['text'] }}</p>
                                 </article>
                             @endforeach
                         </div>
@@ -610,18 +618,14 @@
                 <section id="{{ $sec['id'] }}" class="mt-sec" data-section-type="testimonials" data-section-order="{{ $sec['order'] }}">
                     <div class="mt-wrap">
                         <div class="mt-sec-head">
-                            <span class="mt-mono" style="color:var(--mt-cyan);">{{ $numStr }} · PROVA SOCIAL VERIFICADA</span>
                             <h2>{{ $sec['title'] }}</h2>
-                            <p>{{ $sec['description'] }}</p>
+                            <p class="mt-lead">{{ $sec['description'] }}</p>
                         </div>
                         <div class="mt-grid-3">
                             @foreach($sec['items'] as $quote)
-                                <blockquote class="mt-card3d" data-tilt style="margin:0; display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
-                                    <div>
-                                        <div style="color:var(--mt-cyan); margin-bottom:0.65rem;">★★★★★</div>
-                                        <p style="margin:0; color:#E2E8F0; line-height:1.68; font-size:0.94rem;">“{{ $quote['text'] }}”</p>
-                                    </div>
-                                    <footer class="mt-mono" style="color:var(--mt-muted);">{{ $quote['author'] }}</footer>
+                                <blockquote class="mt-bento-card mt-card-pad mt-quote mt-tilt mt-reveal" style="margin:0;">
+                                    <p>“{{ $quote['text'] }}”</p>
+                                    <footer>★★★★★ · {{ $quote['author'] }}</footer>
                                 </blockquote>
                             @endforeach
                         </div>
@@ -632,13 +636,12 @@
                 <section id="{{ $sec['id'] }}" class="mt-sec" data-section-type="faq_accordion" data-section-order="{{ $sec['order'] }}">
                     <div class="mt-wrap">
                         <div class="mt-sec-head">
-                            <span class="mt-mono" style="color:var(--mt-cyan);">{{ $numStr }} · PERGUNTAS FREQUENTES</span>
                             <h2>{{ $sec['title'] }}</h2>
-                            <p>{{ $sec['description'] }}</p>
+                            <p class="mt-lead">{{ $sec['description'] }}</p>
                         </div>
-                        <div class="mt-faq-grid">
+                        <div class="mt-faq">
                             @foreach($sec['items'] as $idx => $qa)
-                                <details class="mt-faq-item" {{ $idx === 0 ? 'open' : '' }}>
+                                <details {{ $idx === 0 ? 'open' : '' }}>
                                     <summary>{{ is_array($qa) ? ($qa[0] ?? '') : '' }}</summary>
                                     <p>{{ is_array($qa) ? ($qa[1] ?? '') : '' }}</p>
                                 </details>
@@ -649,35 +652,32 @@
 
             @elseif($sec['type'] === 'briefing_form')
                 <section id="{{ $sec['id'] }}" class="mt-sec" data-section-type="briefing_form" data-section-order="{{ $sec['order'] }}">
-                    <div class="mt-wrap">
-                        <div class="mt-card3d mt-split">
-                            <div>
-                                <span class="mt-mono" style="color:var(--mt-cyan);">{{ $numStr }} · Formulário de Briefing</span>
-                                <h2 style="font-size:clamp(1.85rem,3.3vw,2.7rem); margin:0.5rem 0 0.75rem;">{{ $sec['title'] }}</h2>
-                                <p style="color:var(--mt-muted); line-height:1.7; margin:0 0 1.2rem;">{{ $sec['description'] }}</p>
-                                <p style="font-size:0.88rem; margin:0;">{{ $address }}<br><span style="color:var(--mt-muted);">{{ $phone }} · {{ $email }}</span></p>
-                            </div>
-                            <form class="mt-form" onsubmit="event.preventDefault(); window.open('{{ $waLink }}', '_blank', 'noopener');">
-                                <input type="text" placeholder="Seu nome completo" aria-label="Seu nome completo" required>
-                                <input type="text" placeholder="Tipo de projeto (Residencial, Reforma, Interiores, Comercial)" aria-label="Tipo de projeto" required>
-                                <input type="text" placeholder="Metragem aproximada e cidade/bairro" aria-label="Metragem e localização">
-                                <button type="submit" class="mt-btn" style="width:100%;">{{ $pbSector['cta_final'] }}</button>
-                            </form>
+                    <div class="mt-wrap mt-briefing-grid">
+                        <div>
+                            <span style="font-size:0.78rem; font-weight:700; color:var(--mt-accent); display:block; margin-bottom:0.5rem;">Formulário de Briefing</span>
+                            <h2 style="margin-bottom:0.85rem;">{{ $sec['title'] }}</h2>
+                            <p class="mt-lead">{{ $sec['description'] }}</p>
+                            <p style="margin-top:1.4rem; font-size:0.92rem; color:#FFFFFF;"><strong>{{ $address }}</strong><br><span style="color:var(--mt-muted);">{{ $phone }} · {{ $email }}</span></p>
                         </div>
+                        <form class="mt-bento-card mt-form" onsubmit="event.preventDefault(); window.open('{{ $waLink }}', '_blank', 'noopener');">
+                            <input type="text" placeholder="Seu nome completo" aria-label="Seu nome completo" required>
+                            <input type="text" placeholder="Tipo de projeto (Residencial, Reforma, Interiores, Comercial)" aria-label="Tipo de projeto" required>
+                            <input type="text" placeholder="Metragem aproximada e bairro/cidade" aria-label="Metragem e localização">
+                            <button type="submit" class="mt-btn" style="width:100%;">{{ $pbSector['cta_final'] }}</button>
+                        </form>
                     </div>
                 </section>
 
             @elseif($sec['type'] === 'map_location')
                 <section id="{{ $sec['id'] }}" class="mt-sec" data-section-type="map_location" data-section-order="{{ $sec['order'] }}">
                     <div class="mt-wrap">
-                        <div class="mt-cta-box">
+                        <div class="mt-bento-card mt-cta-box">
                             <div>
-                                <span class="mt-mono" style="color:var(--mt-cyan);">{{ $numStr }} · LOCALIZAÇÃO & AGENDAMENTO</span>
-                                <h2 style="font-size:clamp(1.85rem,3.5vw,2.8rem); margin:0.4rem 0 0.6rem;">{{ $sec['title'] }}</h2>
-                                <p style="margin:0; color:#CBD5E1; max-width:560px;">{{ $address }} · {{ $phone }}<br>{{ $sec['description'] }}</p>
+                                <h2>{{ $sec['title'] }}</h2>
+                                <p class="mt-lead">{{ $address }} · {{ $phone }}<br>{{ $sec['description'] }}</p>
                             </div>
-                            <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
-                                <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="mt-btn">{{ $pbSector['cta_final'] }}</a>
+                            <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
+                                <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="mt-btn">{{ $pbSector['cta_final'] }} →</a>
                                 <a href="{{ $mapsLink }}" target="_blank" rel="noopener noreferrer" class="mt-btn mt-btn-ghost">Abrir no Mapa</a>
                             </div>
                         </div>
@@ -687,14 +687,13 @@
             @else
                 <section id="{{ $sec['id'] }}" class="mt-sec" data-section-type="final_cta" data-section-order="{{ $sec['order'] }}">
                     <div class="mt-wrap">
-                        <div class="mt-cta-box">
+                        <div class="mt-bento-card mt-cta-box">
                             <div>
-                                <span class="mt-mono" style="color:var(--mt-cyan);">{{ $numStr }} · PRÓXIMO PASSO</span>
-                                <h2 style="font-size:clamp(1.9rem,3.6vw,2.9rem); margin:0.4rem 0 0.6rem;">{{ $pbSector['cta_final'] }}</h2>
-                                <p style="margin:0; color:#CBD5E1; max-width:560px;">{{ $pbSector['objetivo_conversao'] ?: $sec['description'] }}</p>
+                                <h2>{{ $pbSector['cta_final'] }}</h2>
+                                <p class="mt-lead">{{ $pbSector['objetivo_conversao'] ?: $sec['description'] }}</p>
                             </div>
-                            <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
-                                <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="mt-btn">{{ $pbSector['cta_principal'] }}</a>
+                            <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
+                                <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="mt-btn">{{ $pbSector['cta_principal'] }} →</a>
                                 <a href="tel:{{ preg_replace('/\D+/', '', $phone) }}" class="mt-btn mt-btn-ghost">{{ $phone }}</a>
                             </div>
                         </div>
@@ -709,18 +708,9 @@
     <footer class="mt-footer" data-section-type="footer">
         <div class="mt-wrap">
             <div class="mt-footer-grid">
-                <div>
-                    <strong>{{ $brand }}</strong>
-                    <span>{{ $address }}</span>
-                </div>
-                <div>
-                    <strong>Contato</strong>
-                    <span>{{ $phone }}<br>{{ $email }}</span>
-                </div>
-                <div>
-                    <strong>Registro Profissional</strong>
-                    <span>{{ $councilBadge ?: $pbSector['council']['label'] }}</span>
-                </div>
+                <div><strong>{{ $brand }}</strong><span>{{ $address }}</span></div>
+                <div><strong>Atendimento</strong><span>{{ $phone }}<br>{{ $email }}</span></div>
+                <div><strong>Registro Profissional</strong><span>{{ $councilBadge ?: $pbSector['council']['label'] }}</span></div>
             </div>
             <div class="mt-footer-legal">
                 <span>{{ $pbSector['compliance'] ?: ($brand.' · Todos os direitos reservados.') }}</span>
@@ -732,60 +722,108 @@
 
     @include('gerador-template.partials.playbook-intrinsic', ['waLink' => $waLink, 'brand' => $brand])
 
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
     <script>
-        function openMtTab(idx, btn) {
-            document.querySelectorAll('.mt-tab').forEach((b) => {
-                const isTarget = b === btn;
-                b.classList.toggle('active', isTarget);
-                b.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+        window.addEventListener('DOMContentLoaded', function () {
+            // Interactive Services Morph Tabs
+            const tabBtns = document.querySelectorAll('#mtTabList .mt-tab-btn');
+            const solTitle = document.getElementById('mtSolTitle');
+            const solText = document.getElementById('mtSolText');
+            const solImg = document.getElementById('mtSolImg');
+            tabBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    tabBtns.forEach(b => b.classList.remove('is-active'));
+                    btn.classList.add('is-active');
+                    if (solTitle) solTitle.textContent = btn.dataset.title || '';
+                    if (solText) solText.textContent = btn.dataset.text || '';
+                    if (solImg) {
+                        solImg.style.transform = 'scale(1.06)';
+                        setTimeout(() => { solImg.style.transform = 'scale(1)'; }, 220);
+                    }
+                });
             });
-            document.querySelectorAll('[data-mt-panel]').forEach((p) => {
-                p.classList.toggle('active', Number(p.dataset.mtPanel) === idx);
-            });
-        }
 
-        (function () {
             const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduced) return;
 
-            document.querySelectorAll('[data-tilt]').forEach((card) => {
-                card.addEventListener('pointermove', (e) => {
-                    const r = card.getBoundingClientRect();
-                    const px = (e.clientX - r.left) / Math.max(r.width, 1);
-                    const py = (e.clientY - r.top) / Math.max(r.height, 1);
-                    const x = px - 0.5;
-                    const y = py - 0.5;
-                    card.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
-                    card.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
-                    card.style.transform = `perspective(1050px) rotateX(${(-y * 8.5).toFixed(2)}deg) rotateY(${(x * 8.5).toFixed(2)}deg) translateY(-2px)`;
-                });
-                card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-            });
-
-            if ('IntersectionObserver' in window) {
-                const cards = Array.from(document.querySelectorAll('.mt-sec .mt-card3d'));
-                const revealCards = () => {
-                    const limit = window.innerHeight + 140;
-                    cards.forEach((el) => { if (el.getBoundingClientRect().top < limit) el.classList.add('is-in'); });
-                };
-                cards.forEach((el, idx) => {
-                    el.classList.add('mt-reveal');
-                    el.style.transitionDelay = ((idx % 3) * 75) + 'ms';
-                });
-                const io = new IntersectionObserver((entries) => {
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('is-in');
-                            io.unobserve(entry.target);
-                        }
+            // Real 3D Tilt + Cursor Spotlight on Bento Cards (Desktop fine pointer only)
+            if (window.matchMedia('(min-width: 960px) and (pointer: fine)').matches) {
+                document.querySelectorAll('.mt-tilt').forEach((card) => {
+                    card.addEventListener('pointermove', (e) => {
+                        const r = card.getBoundingClientRect();
+                        const x = (e.clientX - r.left) / r.width;
+                        const y = (e.clientY - r.top) / r.height;
+                        card.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+                        card.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+                        const rx = (0.5 - y) * 6;
+                        const ry = (x - 0.5) * 6;
+                        card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
                     });
-                }, { threshold: 0.01, rootMargin: '100px 0px' });
-                cards.forEach((el) => io.observe(el));
-                revealCards();
-                window.addEventListener('scroll', revealCards, { passive: true });
-                setTimeout(() => cards.forEach((el) => el.classList.add('is-in')), 1600);
+                    card.addEventListener('pointerleave', () => {
+                        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+                    });
+                });
             }
-        })();
+
+            const initGsap = () => {
+                if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+                gsap.registerPlugin(ScrollTrigger);
+
+                gsap.context(() => {
+                    gsap.timeline({ defaults: { ease: 'power3.out' } })
+                        .from('.mt-mask-in', { yPercent: 106, duration: 0.9 })
+                        .from('.mt-hero-fade', { y: 20, opacity: 0, duration: 0.7, stagger: 0.1 }, '-=0.5')
+                        .from('#mtHeroVisual', { clipPath: 'inset(10% 0% 0% 0%)', opacity: 0, duration: 0.9 }, '-=0.65');
+
+                    const heroImg = document.getElementById('mtHeroImg');
+                    if (heroImg) {
+                        gsap.to(heroImg, {
+                            yPercent: 10, scale: 1.0, ease: 'none',
+                            scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true },
+                        });
+                    }
+
+                    const procLine = document.getElementById('mtProcessLine');
+                    if (procLine && typeof procLine.getTotalLength === 'function') {
+                        const len = procLine.getTotalLength();
+                        gsap.set(procLine, { strokeDasharray: len, strokeDashoffset: len });
+                        gsap.to(procLine, {
+                            strokeDashoffset: 0, ease: 'none',
+                            scrollTrigger: { trigger: '#mtProcessWrap', start: 'top 82%', end: 'bottom 68%', scrub: 0.6 },
+                        });
+                    }
+
+                    const aboutMedia = document.getElementById('mtAboutMedia');
+                    const aboutImg = document.getElementById('mtAboutImg');
+                    if (aboutMedia) {
+                        gsap.from(aboutMedia, {
+                            clipPath: 'inset(12% 0% 0% 0%)', opacity: 0, duration: 0.9, ease: 'power3.out',
+                            scrollTrigger: { trigger: aboutMedia, start: 'top 82%', once: true },
+                        });
+                    }
+                    if (aboutImg) {
+                        gsap.to(aboutImg, {
+                            yPercent: 10, scale: 1.0, ease: 'none',
+                            scrollTrigger: { trigger: '#mtAboutMedia', start: 'top bottom', end: 'bottom top', scrub: true },
+                        });
+                    }
+
+                    gsap.utils.toArray('.mt-reveal').forEach((card, i) => {
+                        gsap.from(card, {
+                            y: 22, opacity: 0, duration: 0.68, delay: (i % 3) * 0.06, ease: 'power2.out',
+                            scrollTrigger: { trigger: card, start: 'top 86%', once: true },
+                        });
+                    });
+                });
+            };
+
+            if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+                initGsap();
+            } else {
+                window.addEventListener('load', initGsap, { once: true });
+            }
+        });
     </script>
 </body>
 </html>
