@@ -2,8 +2,8 @@
     $c = $copyData ?? $copy ?? [];
     $brand = $c['NOME_EMPRESA'] ?? ($lead?->name ?? 'Sua Empresa');
     $niche = $c['NICHO_EMPRESA'] ?? ($lead?->niche ?? 'Serviços Especializados');
-    $primary = \App\Services\TemplateGeneratorService::readableAccent($c['PRIMARY_COLOR'] ?? '#C8A46A', true);
-    $accentText = \App\Services\TemplateGeneratorService::contrastColor($primary, '#FFFFFF', '#0B0A09');
+    $primary = $c['PRIMARY_COLOR'] ?? '#C8A46A';
+    $accentText = $c['PRIMARY_CONTRAST'] ?? \App\Services\TemplateGeneratorService::contrastColor($primary, '#FFFFFF', '#0B0A09');
 
     $heroImage = $c['MEDIA_HERO_IMAGE'] ?? $c['HERO_IMAGE'] ?? '/images/setores/generico-hero.jpg';
     $aboutImage = $c['MEDIA_ABOUT_IMAGE'] ?? $c['ABOUT_IMAGE'] ?? $heroImage;

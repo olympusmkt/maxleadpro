@@ -1,8 +1,8 @@
 @php
     $c = $copyData ?? $copy ?? [];
-    $primary = \App\Services\TemplateGeneratorService::readableAccent($c['PRIMARY_COLOR'] ?? ($c['scraped_colors'][0] ?? '#7C5CFF'), true);
+    $primary = $c['PRIMARY_COLOR'] ?? ($c['scraped_colors'][0] ?? '#7C5CFF');
     $secondary = $c['SECONDARY_COLOR'] ?? ($c['scraped_colors'][1] ?? '#06B6D4');
-    $contrast = \App\Services\TemplateGeneratorService::contrastColor($primary);
+    $contrast = $c['PRIMARY_CONTRAST'] ?? \App\Services\TemplateGeneratorService::contrastColor($primary);
     $brandName = $c['NOME_EMPRESA'] ?? ($lead->name ?? 'Sua Empresa');
     $niche = $c['NICHO_EMPRESA'] ?? ($lead->niche ?? 'Consultoria & Soluções');
     $logoUrl = $c['LOGO_URL'] ?? null;

@@ -1851,5 +1851,4 @@ input[type="range"].explode-slider::-webkit-slider-thumb:hover {
 @media (max-width: 768px) {
     .slider-box { min-width: 0 !important; width: 100%; }
     .popular-ribbon { white-space: normal !important; max-width: 90%; text-align: center; }
-    .hero-price-old, .stage-drag-hint { color: #4B5563 !important; }
 }

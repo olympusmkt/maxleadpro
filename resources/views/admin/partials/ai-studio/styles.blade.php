@@ -106,6 +106,7 @@
         background: var(--bg-card);
         border: 1px solid var(--border-color);
         border-radius: 11px;
+        color: var(--text-primary);
         cursor: pointer;
         text-align: left;
         transition: all 0.16s ease;
@@ -303,6 +304,7 @@
         border-radius: 10px;
         border: 1px solid var(--border-color);
         background: rgba(255, 255, 255, 0.02);
+        color: var(--text-primary);
         cursor: pointer;
         text-align: left;
         width: 100%;
@@ -371,10 +373,15 @@
         border-radius: 11px;
         border: 1px solid var(--border-color);
         background: rgba(255, 255, 255, 0.02);
+        color: var(--text-primary);
         overflow: hidden;
         cursor: pointer;
         text-align: left;
         transition: all 0.15s ease;
+    }
+    .ais-shell select option {
+        background: #14110F;
+        color: #F5EFE7;
     }
     .ais-visual-card:hover {
         border-color: rgba(231, 178, 106, 0.55);
