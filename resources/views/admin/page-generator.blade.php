@@ -320,7 +320,7 @@
                     <div class="tpl-grid" id="templateGrid">
                         @foreach($orderedTemplates as $slug => $tpl)
                             @php $group = $tpl['studio_group'] ?? 'legacy'; @endphp
-                            <div class="tpl-card {{ $slug === $defaultSlug ? 'active' : '' }}" data-slug="{{ $slug }}" data-name="{{ $tpl['name'] }}" data-kind="{{ $group }}" style="--tpl-accent: {{ $tpl['accent'] ?? '#C8794A' }}; {{ $group !== 'official' ? 'display:none;' : '' }}" onclick="selectTemplate('{{ $slug }}', this)">
+                            <div class="tpl-card {{ $slug === $defaultSlug ? 'active' : '' }}" data-slug="{{ $slug }}" data-name="{{ $tpl['name'] }}" data-preview-url="{{ route('admin.page-generator.mockup', $slug) }}" data-kind="{{ $group }}" style="--tpl-accent: {{ $tpl['accent'] ?? '#C8794A' }}; {{ $group !== 'official' ? 'display:none;' : '' }}" onclick="selectTemplate('{{ $slug }}', this)">
                                 <div class="tpl-top">
                                     <div class="tpl-icon"><i class="fas {{ $tpl['icon'] ?? 'fa-layer-group' }}"></i></div>
                                     <div style="display:flex; gap:0.25rem; align-items:center;">
@@ -774,4 +774,5 @@
         syncSelected();
     });
 </script>
+@include('admin.partials.hover-preview-stage')
 @endsection

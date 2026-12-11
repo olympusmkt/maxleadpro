@@ -882,4 +882,5 @@
     window.addEventListener('resize', scaleOfficialThumbs);
     document.addEventListener('DOMContentLoaded', scaleOfficialThumbs);
 </script>
+@include('admin.partials.hover-preview-stage')
 @endsection
