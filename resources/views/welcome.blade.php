@@ -37,8 +37,12 @@
             </div>
 
             <div class="lp-nav-actions">
-                <a href="{{ route('login') }}" class="btn btn-ghost btn-sm">Entrar</a>
-                <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Acessar o sistema</a>
+                @auth
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-primary btn-sm">Ir para o Painel</a>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-ghost btn-sm">Entrar</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Acessar o sistema</a>
+                @endauth
             </div>
         </div>
     </nav>
@@ -58,8 +62,13 @@
                         </p>
 
                         <div class="lp-cta-row">
-                            <a href="{{ route('register') }}" class="btn btn-primary">Assumir o controle</a>
-                            <a href="{{ route('login') }}" class="btn btn-secondary">Já tenho acesso</a>
+                            @auth
+                                <a href="{{ route('admin.dashboard') }}" class="btn btn-primary">Ir para o Painel</a>
+                                <a href="{{ route('admin.ai-studio') }}" class="btn btn-secondary">Abrir AI Studio</a>
+                            @else
+                                <a href="{{ route('register') }}" class="btn btn-primary">Assumir o controle</a>
+                                <a href="{{ route('login') }}" class="btn btn-secondary">Já tenho acesso</a>
+                            @endauth
                         </div>
 
                         <div class="lp-hero-note">
@@ -333,7 +342,11 @@
                 <span class="lp-eyebrow" style="justify-content: center;">A próxima oportunidade já existe</span>
                 <h2>O próximo cliente não vai <em>esperar</em>.</h2>
                 <p>A infraestrutura está pronta. A inteligência está treinada. Falta você colocar as oportunidades certas no funil.</p>
-                <a href="{{ route('register') }}" class="btn btn-primary">Criar minha máquina de vendas</a>
+                @auth
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-primary">Voltar para o Painel</a>
+                @else
+                    <a href="{{ route('register') }}" class="btn btn-primary">Criar minha máquina de vendas</a>
+                @endauth
                 <div class="lp-final-note">Sem cartão de crédito · Acesso imediato · Dados protegidos</div>
             </div>
         </section>
@@ -355,7 +368,11 @@
             <div class="lp-footer-links">
                 <a href="#">Privacidade e LGPD</a>
                 <a href="#">Termos de uso</a>
-                <a href="{{ route('login') }}">Entrar</a>
+                @auth
+                    <a href="{{ route('admin.dashboard') }}">Painel</a>
+                @else
+                    <a href="{{ route('login') }}">Entrar</a>
+                @endauth
             </div>
         </div>
     </footer>
