@@ -758,6 +758,56 @@
     }
     .ai-pm-stage.vp-tablet .ai-pm-iframe { width: 768px; border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,0.65); }
     .ai-pm-stage.vp-mobile .ai-pm-iframe { width: 390px; border-radius: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.7); }
+
+    /* Mini-preview ao vivo dentro do Passo 2 */
+    .ai-live-thumb {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border-radius: 9px;
+        overflow: hidden;
+        background: #08080A;
+        border: 1px solid rgba(255,255,255,0.1);
+        cursor: pointer;
+    }
+    .ai-live-thumb-iframe {
+        position: absolute;
+        top: 0; left: 0;
+        width: 1280px; height: 800px;
+        border: 0;
+        background: #FFFFFF;
+        transform-origin: top left;
+        pointer-events: none;
+    }
+    .ai-live-thumb-cta {
+        position: absolute; inset: 0;
+        display: flex; align-items: flex-end; justify-content: space-between;
+        padding: 0.45rem 0.55rem;
+        background: linear-gradient(180deg, transparent 48%, rgba(0,0,0,0.78) 100%);
+        color: #FAF6F0;
+        font-size: 0.66rem; font-weight: 600;
+        transition: background 0.18s ease;
+    }
+    .ai-live-thumb:hover .ai-live-thumb-cta {
+        background: linear-gradient(180deg, rgba(0,0,0,0.12) 20%, rgba(0,0,0,0.85) 100%);
+    }
+    .ai-live-thumb-pill {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 0.18rem 0.48rem; border-radius: 999px;
+        background: rgba(244,238,228,0.16); backdrop-filter: blur(6px);
+        border: 1px solid rgba(244,238,228,0.28);
+        font-size: 0.62rem;
+    }
+    .ai-pm-nav {
+        display: inline-flex; align-items: center; gap: 3px;
+    }
+    .ai-pm-nav button {
+        width: 26px; height: 26px; border-radius: 6px;
+        border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.04);
+        color: #FAF6F0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.68rem;
+    }
+    .ai-pm-nav button:hover { background: rgba(255,255,255,0.12); }
 </style>
 @endsection
 
@@ -945,17 +995,21 @@
                         @endforeach
                     </select>
                     <div class="ai-model-card" id="modelInfo" style="display:none;"></div>
+                    <div class="ai-live-thumb" id="aiLiveThumb" onclick="openSelectedModelPreviewModal()" title="Clique para abrir em tela cheia (Desktop / Tablet / Mobile)">
+                        <iframe id="aiLiveThumbIframe" class="ai-live-thumb-iframe" title="Preview ao vivo do estilo selecionado" tabindex="-1"></iframe>
+                        <div class="ai-live-thumb-cta">
+                            <span id="aiLiveThumbLabel">Preview ao vivo</span>
+                            <span class="ai-live-thumb-pill"><i class="fas fa-expand"></i> Expandir</span>
+                        </div>
+                    </div>
                     <div class="rail-actions">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="openSelectedModelPreviewModal()" title="Abrir preview real do modelo na modal">
-                            <i class="fas fa-eye"></i> Ver modelo
-                        </button>
                         @if($isAdmin)
                             <button type="button" class="btn btn-primary btn-sm" id="applyModelBtn" onclick="applyModel()" style="flex:1; justify-content:center;">
-                                <i class="fas fa-check"></i> Aplicar
+                                <i class="fas fa-check"></i> Aplicar estilo
                             </button>
                         @endif
                         <a href="{{ route('admin.ai-studio.models-compare', ['cols' => 2]) }}" class="btn btn-secondary btn-sm" title="Comparar os 6 estilos lado a lado">
-                            <i class="fas fa-columns"></i>
+                            <i class="fas fa-columns"></i> Comparar
                         </a>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="openModelModal()" title="Abrir catálogo completo">
                             <i class="fas fa-layer-group"></i>
@@ -1112,9 +1166,17 @@
                         <span class="ai-context-pill" id="ctxTargetPill"><i class="fas fa-file-lines"></i> Selecione uma página no Passo 1</span>
                         <span class="ai-context-pill" id="ctxModelPill"><i class="fas fa-layer-group"></i> Modelo</span>
                     </div>
-                    <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.68rem;" onclick="askAiOperatorHelp('Preciso de suporte para usar o AI Studio nesta página. O que você recomenda fazer agora?')">
-                        <i class="fas fa-headset"></i> Ajuda IA
-                    </button>
+                    <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-secondary btn-sm" id="ctxPreviewBtn" style="font-size:0.68rem;" onclick="openCurrentPagePreviewModal()" title="Abrir preview da página gerada em tela cheia">
+                            <i class="fas fa-eye"></i> Ver página
+                        </button>
+                        <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.68rem;" onclick="openModelHistoryShortcut()" title="Abrir Histórico de modelos">
+                            <i class="fas fa-clock-rotate-left"></i> Histórico
+                        </button>
+                        <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.68rem;" onclick="askAiOperatorHelp('Preciso de suporte para usar o AI Studio nesta página. O que você recomenda fazer agora?')">
+                            <i class="fas fa-headset"></i> Ajuda IA
+                        </button>
+                    </div>
                 </div>
 
                 <div class="studio-thread-wrap">
@@ -1436,6 +1498,10 @@
     <div class="modal-box ai-preview-modal-box">
         <div class="ai-pm-bar">
             <div class="ai-pm-title">
+                <div class="ai-pm-nav" id="aiPmNav">
+                    <button type="button" onclick="stepPreviewModalStyle(-1)" title="Estilo anterior (←)"><i class="fas fa-chevron-left"></i></button>
+                    <button type="button" onclick="stepPreviewModalStyle(1)" title="Próximo estilo (→)"><i class="fas fa-chevron-right"></i></button>
+                </div>
                 <span class="badge badge-primary" id="aiPmBadge" style="font-size:0.6rem;">Preview</span>
                 <strong id="aiPmTitle">Visualização do modelo</strong>
             </div>
@@ -2304,6 +2370,64 @@
     }
 
     let aiPreviewModalSlug = null;
+    const AI_OFFICIAL_STYLE_CYCLE = [
+        'estilo-editorial',
+        'estilo-cinematografico',
+        'estilo-scroll-craft',
+        'estilo-mouse-scrub',
+        'estilo-motionsites',
+        'estilo-gsap',
+    ];
+
+    function syncLiveMiniPreview() {
+        const wrap = document.getElementById('aiLiveThumb');
+        const iframe = document.getElementById('aiLiveThumbIframe');
+        const label = document.getElementById('aiLiveThumbLabel');
+        if (!wrap || !iframe) return;
+
+        const scale = Math.max(0.15, wrap.clientWidth / 1280);
+        iframe.style.transform = `scale(${scale.toFixed(4)})`;
+
+        const slug = AI.model || document.getElementById('modelSelect')?.value;
+        if (!slug) return;
+        const tpl = AI.templates && AI.templates[slug];
+        const page = AI.pages.find(p => p.id === AI.pageId);
+        const mockupBase = @json(route('admin.page-generator.mockup', 'SLUG'));
+        const sectorQuery = page && page.sector ? ('?sector=' + encodeURIComponent(page.sector)) : '';
+        const targetUrl = (page && page.template === slug && page.url)
+            ? withCacheBust(page.url)
+            : (mockupBase.replace('SLUG', encodeURIComponent(slug)) + sectorQuery);
+
+        if (label) {
+            label.textContent = (page && page.template === slug)
+                ? 'Página atual · ' + ((tpl && tpl.name) || slug)
+                : ((tpl && tpl.name) || slug);
+        }
+        if (iframe.dataset.loadedUrl !== targetUrl) {
+            iframe.dataset.loadedUrl = targetUrl;
+            iframe.src = targetUrl;
+        }
+    }
+
+    function openModelHistoryShortcut() {
+        const adv = document.getElementById('aiAdvancedDrawer');
+        const hist = document.getElementById('modelHistorySection');
+        if (adv) adv.open = true;
+        if (hist) {
+            hist.open = true;
+            hist.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }
+
+    function stepPreviewModalStyle(delta) {
+        const pool = AI_OFFICIAL_STYLE_CYCLE.filter(s => AI.templates && AI.templates[s]);
+        if (!pool.length) return;
+        const idx = pool.indexOf(aiPreviewModalSlug);
+        const nextIdx = idx === -1 ? 0 : (idx + delta + pool.length) % pool.length;
+        const nextSlug = pool[nextIdx];
+        setModel(nextSlug, true);
+        openSelectedModelPreviewModal();
+    }
 
     function openAiPreviewModal({ url, title, badge = 'Modelo', slug = null }) {
         if (!url) return;
@@ -2316,11 +2440,13 @@
         const badgeEl = document.getElementById('aiPmBadge');
         const ext = document.getElementById('aiPmExternal');
         const applyBtn = document.getElementById('aiPmApplyBtn');
+        const nav = document.getElementById('aiPmNav');
 
         if (titleEl) titleEl.textContent = title || 'Preview';
         if (badgeEl) badgeEl.textContent = badge || 'Preview';
         if (ext) ext.href = url;
         if (applyBtn) applyBtn.style.display = slug ? '' : 'none';
+        if (nav) nav.style.display = slug ? 'inline-flex' : 'none';
         if (iframe) iframe.src = withCacheBust(url);
 
         setAiPreviewViewport('desktop');
@@ -2394,8 +2520,12 @@
     }
 
     document.addEventListener('keydown', (e) => {
+        const modalOpen = document.getElementById('aiPreviewModal')?.classList.contains('open');
         if (e.key === 'Escape') closeAiPreviewModal();
+        if (modalOpen && aiPreviewModalSlug && e.key === 'ArrowRight') stepPreviewModalStyle(1);
+        if (modalOpen && aiPreviewModalSlug && e.key === 'ArrowLeft') stepPreviewModalStyle(-1);
     });
+    window.addEventListener('resize', syncLiveMiniPreview);
 
     function selectModelFromHistory(slug, pageId = null) {
         if (typeof window.mlpHideHoverPreview === 'function') window.mlpHideHoverPreview();
@@ -2600,10 +2730,13 @@
             const link = document.getElementById('pagePreviewLink');
             link.href = withCacheBust(data.page_url);
             link.style.display = '';
-            link.innerHTML = '<i class="fas fa-up-right-from-square"></i> Abrir preview do novo layout';
-            toast(data.message + ' Abra o preview para conferir.', 'success');
+            link.innerHTML = '<i class="fas fa-eye"></i> Preview';
+            toast(data.message, 'success');
             if (data.media_note) setTimeout(() => toast(data.media_note, 'info'), 500);
             setModel(key);
+            recordModelHistoryEntry(key, 'Aplicado');
+            syncLiveMiniPreview();
+            openCurrentPagePreviewModal();
         } catch (error) {
             toast(error.message, 'error');
         } finally {
@@ -4050,6 +4183,11 @@
         if (modelPill) {
             modelPill.innerHTML = `<i class="fas fa-layer-group"></i> ${escapeHtml(modelName)}`;
         }
+        const ctxPreviewBtn = document.getElementById('ctxPreviewBtn');
+        if (ctxPreviewBtn) {
+            ctxPreviewBtn.style.display = page ? '' : 'none';
+        }
+        if (typeof syncLiveMiniPreview === 'function') syncLiveMiniPreview();
     }
 
     function askAiOperatorHelp(promptText) {
