@@ -102,6 +102,7 @@ class PlaybookSectionBuilder
             (string) ($copyData['NICHO_EMPRESA'] ?? ''),
             (string) ($copyData['NOME_EMPRESA'] ?? ''),
             (string) ($copyData['HERO_TITULO'] ?? ''),
+            (string) ($copyData['WEBSITE'] ?? ($copyData['SITE_EMPRESA'] ?? '')),
         ])))));
 
         if ($haystack !== '') {
@@ -109,7 +110,15 @@ class PlaybookSectionBuilder
                 $aliases = array_merge([$slug, (string) ($guide['label'] ?? '')], (array) ($guide['aliases'] ?? []));
                 foreach ($aliases as $alias) {
                     $needle = Str::lower(Str::ascii(trim((string) $alias)));
-                    if ($needle !== '' && str_contains($haystack, $needle)) {
+                    if ($needle === '') {
+                        continue;
+                    }
+                    // Aliases curtos (ex: "cao", "vet", "pet", "spa", "oab") exigem fronteira de palavra
+                    // para evitar falsos positivos como "cao" dentro de "recuperacao".
+                    $matched = mb_strlen($needle) <= 4
+                        ? (bool) preg_match('/(?<![a-z0-9])'.preg_quote($needle, '/').'(?![a-z0-9])/u', $haystack)
+                        : str_contains($haystack, $needle);
+                    if ($matched) {
                         return $slug;
                     }
                 }
@@ -117,6 +126,39 @@ class PlaybookSectionBuilder
         }
 
         return array_key_exists('advocacia', $all) ? 'advocacia' : (string) array_key_first($all);
+    }
+
+    /**
+     * Verifica se o setor advocacia foi realmente solicitado/detectado ou se veio apenas como fallback genérico
+     * para um lead real de outro segmento (ex: finanças, tecnologia, tráfego pago, e-commerce).
+     */
+    protected function isNeutralSectorFallback(string $slug, array $copyData, ?string $forcedSector): bool
+    {
+        if ($slug !== 'advocacia' || ! empty($forcedSector)) {
+            return false;
+        }
+        $fromCopy = Str::slug((string) ($copyData['SECTOR_PLAYBOOK_SLUG'] ?? ($copyData['SECTOR_SLUG'] ?? '')));
+        if ($fromCopy === 'advocacia') {
+            return false;
+        }
+
+        $niche = trim((string) ($copyData['NICHO_EMPRESA'] ?? ''));
+        $brand = trim((string) ($copyData['NOME_EMPRESA'] ?? ''));
+        if ($niche === '' && $brand === '') {
+            return false;
+        }
+
+        $haystack = Str::lower(Str::ascii($niche.' '.$brand.' '.(string) ($copyData['HERO_TITULO'] ?? '')));
+        foreach (['advocacia', 'advogado', 'advogada', 'juridic', 'direito', 'escritorio de advocacia', 'oab', 'previdenciario', 'trabalhista', 'tributario'] as $kw) {
+            $matched = mb_strlen($kw) <= 4
+                ? (bool) preg_match('/(?<![a-z0-9])'.preg_quote($kw, '/').'(?![a-z0-9])/u', $haystack)
+                : str_contains($haystack, $kw);
+            if ($matched) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -129,6 +171,20 @@ class PlaybookSectionBuilder
         $all = $this->all();
         $slug = $this->resolveSectorSlug($copyData, $forcedSector);
         $guide = $all[$slug] ?? [];
+        $isNeutralFallback = $this->isNeutralSectorFallback($slug, $copyData, $forcedSector);
+        if ($isNeutralFallback) {
+            $realNiche = trim((string) ($copyData['NICHO_EMPRESA'] ?? ''));
+            $guide['label'] = $realNiche !== '' ? $realNiche : 'Serviços Especializados';
+            $guide['menus'] = ['Soluções', 'Como Funciona', 'Sobre', 'Dúvidas'];
+            $guide['compliance'] = '';
+            $guide['cta_principal'] = 'Falar com Especialista';
+            $guide['cta_secundario'] = 'Conhecer Soluções';
+            $guide['processo'] = [
+                ['titulo' => 'Diagnóstico inicial', 'texto' => 'Entendemos seu cenário, prioridades e metas para desenhar um plano objetivo desde o primeiro contato.'],
+                ['titulo' => 'Estratégia sob medida', 'texto' => 'Estruturamos a solução ideal com clareza de escopo, prazos e entregas antes de qualquer avanço.'],
+                ['titulo' => 'Execução e acompanhamento', 'texto' => 'Implementação dedicada com comunicação transparente e acompanhamento contínuo de resultados.'],
+            ];
+        }
 
         $palette = is_array($guide['paleta_hex'] ?? null) && ! empty($guide['paleta_hex'])
             ? array_values($guide['paleta_hex'])
@@ -149,7 +205,9 @@ class PlaybookSectionBuilder
             ? array_values($guide['menus'])
             : ['Serviços', 'Como Funciona', 'Sobre', 'Dúvidas'];
 
-        $council = $this->councilMeta($slug);
+        $council = $isNeutralFallback
+            ? ['sigla' => 'EXPERT', 'label' => 'Atendimento Especializado']
+            : $this->councilMeta($slug);
         $allowTestimonials = ! in_array($slug, ['psicologia'], true);
 
         $rawSections = is_array($guide['secoes_detalhadas'] ?? null) ? $guide['secoes_detalhadas'] : [];
@@ -162,7 +220,14 @@ class PlaybookSectionBuilder
                 continue;
             }
             $title = trim((string) ($raw['titulo'] ?? ''));
+            $title = trim((string) preg_replace('/^Solu[cç][aã]o\s*[·•:\-]\s*/iu', '', $title));
+            if ($isNeutralFallback && Str::lower(Str::ascii($title)) === 'areas de atuacao') {
+                $title = 'Soluções Principais';
+            }
             $text = trim((string) ($raw['texto'] ?? ''));
+            if (preg_match('/\b(sniffer|playbook)\b/i', $text)) {
+                $text = 'Soluções estruturadas sob medida, com clareza em cada etapa do atendimento.';
+            }
             $media = $raw['midia'] ?? null;
             $etapa = trim((string) ($raw['etapa'] ?? ''));
 
@@ -602,10 +667,13 @@ class PlaybookSectionBuilder
                 : '#contato';
         }
 
+        $isMockup = trim((string) ($copyData['NOME_EMPRESA'] ?? '')) === ''
+            || trim((string) ($copyData['NOME_EMPRESA'] ?? '')) === trim((string) ($preset['name'] ?? ''));
+
         $councilNumber = trim((string) (
             $copyData['REGISTRO_PROFISSIONAL']
             ?? $copyData['REGISTRO_CONSELHO']
-            ?? ($preset['council_number'] ?? '')
+            ?? ($isMockup ? ($preset['council_number'] ?? '') : '')
         ));
         $councilBadge = $councilNumber !== ''
             ? $councilNumber

@@ -881,7 +881,7 @@
                             </figcaption>
                         </figure>
                         <div>
-                            <div class="ed-kicker">{{ $numStr }} · Autoridade &amp; Credenciais</div>
+                            <div class="ed-kicker">{{ $pbSector['label'] }}</div>
                             <h2 style="margin-bottom:1.25rem;">{{ $ctx['sobre_titulo'] }}</h2>
                             <p class="ed-dropcap">{{ $ctx['sobre_texto'] }}</p>
                             @if($ctx['sobre_texto_2'])
@@ -1000,7 +1000,7 @@
                 <section id="{{ $sec['id'] }}" class="ed-cta-dark" data-section-type="map_location" data-section-order="{{ $sec['order'] }}">
                     <div class="ed-wrap ed-cta-flex">
                         <div>
-                            <div class="ed-kicker" style="color:var(--ed-accent-dark);">{{ $numStr }} · Localização &amp; Agendamento</div>
+                            <div class="ed-kicker" style="color:var(--ed-accent-dark);">{{ $pbSector['label'] }} · Localização</div>
                             <h2>{{ $sec['title'] }}</h2>
                             <p>{{ $address }} · {{ $phone }}<br>{{ $sec['description'] }}</p>
                         </div>
@@ -1015,7 +1015,7 @@
                 <section id="{{ $sec['id'] }}" class="ed-cta-dark" data-section-type="final_cta" data-section-order="{{ $sec['order'] }}">
                     <div class="ed-wrap ed-cta-flex">
                         <div>
-                            <div class="ed-kicker" style="color:var(--ed-accent-dark);">{{ $numStr }} · Próximo Passo</div>
+                            <div class="ed-kicker" style="color:var(--ed-accent-dark);">{{ $pbSector['label'] }}</div>
                             <h2>{{ $pbSector['cta_final'] }}</h2>
                             <p>{{ $pbSector['objetivo_conversao'] ?: $sec['description'] }}</p>
                         </div>

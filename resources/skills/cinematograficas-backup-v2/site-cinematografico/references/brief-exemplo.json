@@ -1,0 +1,53 @@
+{
+  "nome": "Brasa Aberta",
+  "slug": "brasa-aberta",
+  "negocio": "Restaurante de cozinha aberta com fogo, menu degustação",
+  "publico": "Casais e executivos, 30 a 55 anos, Pinheiros, São Paulo",
+  "identidade": {
+    "cores": {
+      "fundo": "#0b0a09",
+      "texto": "#f2ede4",
+      "acento": "#c8a46a"
+    },
+    "fontes": {
+      "titulo": "Fraunces",
+      "texto": "Inter Tight"
+    },
+    "clima": [
+      "íntimo",
+      "quente",
+      "artesanal"
+    ],
+    "tema": "escuro"
+  },
+  "logo": "/Users/exemplo/Downloads/brasa-logo.svg",
+  "copy": {
+    "frase_abertura": "",
+    "diferenciais": [
+      "tudo passa pelo fogo",
+      "menu muda toda semana"
+    ],
+    "textos_prontos": "",
+    "depoimentos_reais": []
+  },
+  "referencias": [
+    "Chef's Table (Netflix)",
+    "https://exemplo.com"
+  ],
+  "whatsapp": {
+    "numero": "5511999998888",
+    "mensagem": "Olá! Quero reservar uma mesa."
+  },
+  "email_contato": "reservas@exemplo.com.br",
+  "secoes": [
+    "sobre",
+    "menu",
+    "como reservar",
+    "contato"
+  ],
+  "conceito": "",
+  "modelos": {
+    "video": "google/veo-3.1",
+    "imagem": "google/gemini-3-pro-image"
+  }
+}

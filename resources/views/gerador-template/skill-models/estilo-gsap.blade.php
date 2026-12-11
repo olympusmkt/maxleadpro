@@ -130,6 +130,12 @@
             border: 1px solid var(--gs-line);
             will-change: clip-path, transform;
         }
+        .gs-hero-stage::after {
+            content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            background:
+                radial-gradient(ellipse 85% 75% at 50% 45%, transparent 45%, rgba(10,12,11,0.72) 100%),
+                linear-gradient(to top, rgba(10,12,11,0.92) 0%, rgba(10,12,11,0.18) 42%, rgba(10,12,11,0.35) 100%);
+        }
         .gs-hero-stage img {
             width: 100%; height: 118%; object-fit: cover;
             transform: translateY(-9%) scale(1.08);

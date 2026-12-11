@@ -319,7 +319,7 @@
             .mt-hero-grid, .mt-sec-head, .mt-split-board, .mt-sol-grid,
             .mt-process-grid, .mt-about-grid, .mt-grid-3, .mt-briefing-grid, .mt-footer-grid { grid-template-columns: 1fr; }
             .mt-pain-cell, .mt-pain-cell:first-child { grid-column: span 12; display: block; }
-            .mt-sol-stage { position: static; }
+            .mt-sol-stage { position: relative; top: auto; }
             .mt-diff-grid { grid-template-columns: 1fr; }
         }
     </style>

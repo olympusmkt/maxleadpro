@@ -1,0 +1,64 @@
+{
+    "container_max_width": "1200px a 1280px (max-w-7xl)",
+    "section_spacing": "padding vertical de 64px a 96px (py-16 ou py-24) entre seções",
+    "typography": {
+        "serif_sectors": [
+            "advocacia",
+            "saude",
+            "arquitetura",
+            "contabilidade"
+        ],
+        "serif": "Títulos em serifada elegante (Playfair Display, Cormorant ou Lora) + corpo em sans-serif limpa (Inter ou Plus Jakarta Sans).",
+        "sans_sectors": [
+            "odontologia",
+            "estetica",
+            "psicologia",
+            "beleza",
+            "imoveis",
+            "fisioterapia",
+            "nutricao",
+            "veterinaria",
+            "construcao",
+            "educacao"
+        ],
+        "sans": "Títulos e corpo em sans-serif geométrica ou humanista (Plus Jakarta Sans, DM Sans ou Outfit)."
+    },
+    "cta": {
+        "contraste": "Alto contraste em relação ao fundo da seção.",
+        "forma": "Bordas arredondadas consistentes (rounded-lg ou rounded-full).",
+        "microcopy": "Orientada à ação e específica do setor; link direto para WhatsApp ou rolagem suave até o formulário.",
+        "whatsapp_flutuante": "Botão flutuante discreto no canto inferior direito (fixed bottom-6 right-6)."
+    },
+    "responsividade": "Mobile-first: grids empilhados, menu colapsável (drawer/hamburger) e CTAs acessíveis sem zoom.",
+    "midia": {
+        "regra_de_ouro": "Nunca force fotos genéricas em seções analíticas/processuais. Use as fotos reais do acervo exclusivamente nos slots marcados como [FOTO].",
+        "slots": "Cada setor define os slots de foto real (hero, sobre, serviços/portfólio). O restante usa ícones, números ou painéis.",
+        "provas": "Nunca invente depoimentos, prêmios, números, registros ou resultados. Só use provas reais fornecidas pelo cliente."
+    },
+    "compliance": {
+        "advocacia": "OAB — Provimento 205/2021: sem promessa de resultado, mercantilização ou sensacionalismo.",
+        "odontologia": "CFO — sem antes/depois sem CRO e termos; sem preços/parcelamentos de procedimentos clínicos.",
+        "estetica": "Conselho de classe — biossegurança, credenciais, sem promessa de resultado ou antes/depois fora das normas.",
+        "psicologia": "CFP — sem promessa de cura, escassez agressiva ou depoimentos de pacientes; sigilo.",
+        "saude": "CFM 2.336/2023 — CRM e RQE visíveis ao divulgar especialidade; sem sensacionalismo ou promessa de cura.",
+        "beleza": "Fotos reais dos trabalhos; não usar banco de imagens como se fosse do salão.",
+        "arquitetura": "CAU real; portfólio e prêmios reais.",
+        "imoveis": "CRECI obrigatório em todas as peças e no rodapé; dados dos imóveis verdadeiros.",
+        "fisioterapia": "CREFITO — sem promessa de cura, prazo exato de alta ou antes/depois sensacionalista.",
+        "nutricao": "CRN — sem antes/depois, sem promessa de quilos/dias e sem dieta genérica.",
+        "veterinaria": "CRMV — responsável técnico visível; sem preços de procedimentos clínicos como promoção.",
+        "contabilidade": "CRC — sem sonegação, isenção fiscal inexistente ou aliciamento ilegal.",
+        "construcao": "CREA/CAU — responsável técnico visível; foco em segurança, cronograma e custos reais.",
+        "educacao": "Sem provas sociais inventadas ou taxas de aprovação não comprovadas; destacar metodologia, estrutura e corpo docente reais."
+    },
+    "ordem_recomendada": [
+        "Hero com promessa específica + CTA principal",
+        "Serviços/áreas de atuação/protocolos em cards",
+        "Processo, metodologia ou etapas com 3 a 4 passos",
+        "Diferenciais ou tecnologia",
+        "Sobre/profissional com credenciais e registro real",
+        "Prova social ou portfólio real",
+        "FAQ para quebra de objeções",
+        "CTA final + rodapé com contato, endereço e registro profissional"
+    ]
+}

@@ -100,6 +100,7 @@
         .sc-brand {
             font-family: var(--font-display); font-size: 1.55rem; color: var(--sc-ink);
             text-decoration: none; line-height: 1;
+            min-width: 0; max-width: clamp(180px, 55vw, 340px);
         }
         .sc-brand small {
             display: block; font-family: var(--font-mono); font-size: 0.58rem;
@@ -400,8 +401,8 @@
             .sc-links, .sc-edge-rail { display: none; }
             .sc-hero-grid, .sc-story-grid, .sc-sec-head, .sc-about-grid,
             .sc-grid-3, .sc-briefing-grid, .sc-footer-grid { grid-template-columns: 1fr; }
-            .sc-sticky-stage { position: static; min-height: 300px; }
-            .sc-float-card { position: static; margin-top: 1rem; max-width: none; }
+            .sc-sticky-stage { position: relative; top: auto; min-height: 300px; }
+            .sc-float-card { position: relative; left: auto; bottom: auto; margin-top: 1rem; max-width: none; }
             .sc-hero-stats, .sc-diff-grid { grid-template-columns: 1fr; }
         }
     </style>
@@ -589,7 +590,7 @@
                                             </svg>
                                             @foreach(array_slice($sec['extra']['processo'], 0, 3) as $idx => $step)
                                                 <div class="sc-process-item">
-                                                    <small>ETAPA 0{{ $idx + 1 }}</small>
+                                                    <small>0{{ $idx + 1 }}</small>
                                                     <h4>{{ $step['titulo'] ?? ($step['title'] ?? 'Etapa '.($idx + 1)) }}</h4>
                                                     <p>{{ $step['texto'] ?? ($step['text'] ?? '') }}</p>
                                                 </div>
@@ -685,7 +686,7 @@
                             <span class="sc-hero-frame-tag">{{ $councilBadge ?: $pbSector['label'] }}</span>
                         </div>
                         <div>
-                            <span class="sc-kicker">{{ $numStr }} · Autoridade &amp; Credenciais</span>
+                            <span class="sc-kicker">{{ $pbSector['label'] }}</span>
                             <h2>{{ $ctx['sobre_titulo'] }}</h2>
                             <p class="sc-lead" style="margin-bottom:1rem;">{{ $ctx['sobre_texto'] }}</p>
                             @if($ctx['sobre_texto_2'])<p style="font-size:0.94rem; line-height:1.76; color:var(--sc-muted); margin:0;">{{ $ctx['sobre_texto_2'] }}</p>@endif
@@ -786,7 +787,7 @@
                 <section id="{{ $sec['id'] }}" class="sc-cta-dark" data-section-type="map_location" data-section-order="{{ $sec['order'] }}">
                     <div class="sc-wrap sc-cta-flex">
                         <div>
-                            <span class="sc-stage-kicker">{{ $numStr }} · Localização &amp; Agendamento</span>
+                            <span class="sc-stage-kicker">{{ $pbSector['label'] }} · Localização</span>
                             <h2>{{ $sec['title'] }}</h2>
                             <p>{{ $address }} · {{ $phone }}<br>{{ $sec['description'] }}</p>
                         </div>
@@ -801,7 +802,7 @@
                 <section id="{{ $sec['id'] }}" class="sc-cta-dark" data-section-type="final_cta" data-section-order="{{ $sec['order'] }}">
                     <div class="sc-wrap sc-cta-flex">
                         <div>
-                            <span class="sc-stage-kicker">{{ $numStr }} · Próximo Passo</span>
+                            <span class="sc-stage-kicker">{{ $pbSector['label'] }}</span>
                             <h2>{{ $pbSector['cta_final'] }}</h2>
                             <p>{{ $pbSector['objetivo_conversao'] ?: $sec['description'] }}</p>
                         </div>

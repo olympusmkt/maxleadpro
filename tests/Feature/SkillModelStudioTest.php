@@ -575,4 +575,28 @@ class SkillModelStudioTest extends TestCase
             $this->assertStringContainsString('Contrato Flagship R$ 5.000+', file_get_contents($entryPath), "Missing Flagship 5k+ contract block in {$id}");
         }
     }
+
+    public function test_flagship_real_leads_never_invent_councils_or_leak_sniffer_copy(): void
+    {
+        $builder = app(\App\Services\Ai\PlaybookSectionBuilder::class);
+
+        // "Recuperação de Crédito" contém "cao" mas NUNCA pode ser classificado como veterinaria / CRMV
+        $financeBuilt = $builder->build([
+            'NOME_EMPRESA' => 'LF Resolve — Consultoria Financeira',
+            'NICHO_EMPRESA' => 'Consultoria Financeira & Recuperação de Crédito',
+            'HERO_TITULO' => 'Recupere seu crédito com segurança',
+        ]);
+
+        $this->assertNotSame('veterinaria', $financeBuilt['sector']['slug']);
+        $this->assertSame('Consultoria Financeira & Recuperação de Crédito', $financeBuilt['sector']['label']);
+        $this->assertSame('', $financeBuilt['context']['council_number']);
+        $this->assertStringNotContainsString('CRMV', $financeBuilt['context']['council_badge']);
+        $this->assertStringNotContainsString('OAB', $financeBuilt['context']['council_badge']);
+
+        foreach ($financeBuilt['sections'] as $sec) {
+            $this->assertStringNotContainsString('Sniffer', (string) ($sec['description'] ?? ''));
+            $this->assertStringNotContainsString('playbook', strtolower((string) ($sec['description'] ?? '')));
+            $this->assertStringNotContainsString('Solução ·', (string) ($sec['title'] ?? ''));
+        }
+    }
 }

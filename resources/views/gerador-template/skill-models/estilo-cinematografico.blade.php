@@ -98,8 +98,10 @@
         }
         .cn-brand {
             font-family: var(--font-display);
-            font-size: 1.4rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+            font-size: clamp(1.05rem, 1.8vw, 1.35rem); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
             color: var(--cn-ink); text-decoration: none; white-space: nowrap;
+            min-width: 0; max-width: clamp(180px, 34vw, 340px);
+            overflow: hidden; text-overflow: ellipsis;
         }
         .cn-nav-center { display: flex; align-items: center; gap: 1.6rem; }
         .cn-hud {
@@ -458,7 +460,7 @@
                 grid-template-columns: 1fr;
             }
             .cn-montage-spine { display: none; }
-            .cn-scene-monitor { position: static; }
+            .cn-scene-monitor { position: relative; top: auto; }
             .cn-hero-metrics { grid-template-columns: 1fr; gap: 0.9rem; }
             .cn-diff-grid { grid-template-columns: 1fr; }
             .cn-timecode-bar { bottom: 18px; }
@@ -887,7 +889,7 @@
                 <section id="{{ $sec['id'] }}" class="cn-finale" data-section-type="map_location" data-section-order="{{ $sec['order'] }}" data-scene="{{ $sceneTag }}">
                     <div class="cn-wrap cn-finale-flex">
                         <div>
-                            <span class="cn-act-tag">{{ $numStr }} · Localização &amp; Agendamento</span>
+                            <span class="cn-act-tag">{{ $pbSector['label'] }} · Localização</span>
                             <h2>{{ $sec['title'] }}</h2>
                             <p>{{ $address }} · {{ $phone }}<br>{{ $sec['description'] }}</p>
                         </div>

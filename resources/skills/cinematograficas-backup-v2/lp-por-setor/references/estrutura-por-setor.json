@@ -1,0 +1,3247 @@
+{
+    "advocacia": {
+        "label": "Advocacia",
+        "aliases": [
+            "advogado",
+            "advogada",
+            "advocacia",
+            "juridico",
+            "juridica",
+            "direito",
+            "escritorio de advocacia",
+            "oab"
+        ],
+        "objetivo": "Transmitir autoridade, segurança jurídica e discrição.",
+        "objetivo_conversao": "Agendamento de consulta ou análise de caso via WhatsApp/formulário de triagem, qualificando o lead com dor jurídica urgente ou patrimonial.",
+        "compliance": "Provimento 205/2021 da OAB: proibido prometer resultado, usar mercantilização explícita (\"desconto\", \"promoção\", \"consulta grátis\" como isca) ou sensacionalismo. Tom sóbrio, técnico e informativo. Exibir OAB no hero e no rodapé.",
+        "tipografia": "serif",
+        "fonte_titulo": "Playfair Display, Cormorant ou Lora",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Falar com Especialista",
+        "cta_secundario": "Ver Áreas de Atuação",
+        "cta_final": "Agendar Análise de Caso",
+        "menus": [
+            "Áreas de Atuação",
+            "O Escritório",
+            "Dúvidas"
+        ],
+        "paleta": "Azul-marinho, grafite, dourado sóbrio ou bordô; fundo claro ou dark mode institucional.",
+        "paleta_hex": [
+            "#1E3A5F",
+            "#374151",
+            "#C8A46A"
+        ],
+        "rotulos": {
+            "servicos": "Áreas de Atuação",
+            "processo": "Como Funciona o Atendimento",
+            "diferenciais": "Diferenciais do Escritório",
+            "sobre": "Sobre o Escritório",
+            "prova": "Conteúdo e Credibilidade",
+            "faq": "Perguntas Frequentes"
+        },
+        "secoes": [
+            "PUV (Hero) · Advocacia: Proposta Única de Valor clara + subheadline + CTA principal (Falar com Especialista) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Advocacia.",
+            "Adiar a orientação jurídica costuma custar mais caro do que prevenir: Quando um conflito societário, contratual ou patrimonial se agrava, as alternativas ficam menores e mais lentas. Informação técnica no momento certo muda o cenário.",
+            "Solução · Áreas de Atuação: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Autoridade · Sobre o Escritório: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Credibilidade & Conteúdo Técnico: Orientações educativas e avaliações reais de atendimento, sempre em conformidade com o Provimento 205/2021 da OAB.",
+            "Perguntas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "CTA Final · Análise de Caso: Agendamento de consulta ou análise de caso via WhatsApp/formulário de triagem, qualificando o lead com dor jurídica urgente ou patrimonial.",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Advocacia",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Falar com Especialista) + registro profissional quando aplicável.",
+                "midia": "Retrato corporativo do(s) sócio(s) no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Advocacia.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Adiar a orientação jurídica costuma custar mais caro do que prevenir",
+                "texto": "Quando um conflito societário, contratual ou patrimonial se agrava, as alternativas ficam menores e mais lentas. Informação técnica no momento certo muda o cenário.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Áreas de Atuação",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · Sobre o Escritório",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Foto em ambiente de trabalho ou reunião na seção Sobre"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Credibilidade & Conteúdo Técnico",
+                "texto": "Orientações educativas e avaliações reais de atendimento, sempre em conformidade com o Provimento 205/2021 da OAB.",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Perguntas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "CTA Final · Análise de Caso",
+                "texto": "Agendamento de consulta ou análise de caso via WhatsApp/formulário de triagem, qualificando o lead com dor jurídica urgente ou patrimonial.",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Relato e triagem sigilosa",
+                "texto": "Você conta o que aconteceu e a equipe identifica a área do direito e a urgência do caso, com sigilo desde o primeiro contato."
+            },
+            {
+                "titulo": "Análise documental e estratégia",
+                "texto": "Os documentos são analisados e o escritório apresenta os caminhos possíveis, prazos e riscos de forma técnica e transparente."
+            },
+            {
+                "titulo": "Acompanhamento transparente",
+                "texto": "O caso segue com comunicação clara sobre cada etapa, decisões e próximos passos, sem promessa de resultado."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Atendimento humanizado",
+                "texto": "Escuta atenta e linguagem acessível para entender o seu caso antes de qualquer decisão."
+            },
+            {
+                "titulo": "Sigilo absoluto",
+                "texto": "Informações e documentos tratados com confidencialidade durante todo o atendimento."
+            },
+            {
+                "titulo": "Atuação digital e presencial",
+                "texto": "Reuniões por vídeo ou no escritório, com a mesma seriedade e acompanhamento."
+            },
+            {
+                "titulo": "Comunicação clara",
+                "texto": "Prazos, etapas e possibilidades explicados sem juridiquês e sem promessas vazias."
+            }
+        ],
+        "faq": [
+            [
+                "Como funciona a primeira consulta?",
+                "A primeira conversa serve para entender o seu caso, explicar os caminhos possíveis e combinar os próximos passos, sempre com sigilo profissional."
+            ],
+            [
+                "Quais documentos devo levar?",
+                "Documentos pessoais e tudo o que estiver relacionado ao caso, como contratos, mensagens e notificações. A lista final é confirmada no atendimento."
+            ],
+            [
+                "O atendimento pode ser online?",
+                "Sim. Reuniões e consultas podem ser feitas por vídeo, mantendo o mesmo sigilo e acompanhamento do atendimento presencial."
+            ],
+            [
+                "Como funciona o sigilo das informações?",
+                "O sigilo profissional protege tudo o que é compartilhado no atendimento. Documentos e relatos não são divulgados sem autorização."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "escritório de advocacia elegante com estantes de livros jurídicos",
+                "advogado em reunião com cliente, luz natural suave",
+                "mesa de trabalho com contrato, caneta e óculos"
+            ],
+            "slots": [
+                "Retrato corporativo do(s) sócio(s) no hero",
+                "Foto em ambiente de trabalho ou reunião na seção Sobre",
+                "Fachada ou sala do escritório para reforçar segurança"
+            ],
+            "clima": "autoridade, discrição e segurança jurídica",
+            "evitar": "martelo de juiz genérico, algemas, maços de dinheiro",
+            "clima_en": "authority, discretion and legal confidence",
+            "sujeitos_en": [
+                "elegant law office with shelves of legal books",
+                "lawyer meeting a client, soft natural light",
+                "desk detail with contract, pen and glasses"
+            ],
+            "evitar_en": "generic judge gavel, handcuffs, stacks of cash"
+        },
+        "cuidados": "Sem promessa de resultado. Aviso legal e conformidade com o Código de Ética da OAB.",
+        "dores": [
+            {
+                "titulo": "Insegurança diante de contratos ou conflitos",
+                "texto": "Assinar acordos sem revisão técnica ou adiar uma medida jurídica pode gerar exposição patrimonial difícil de reverter."
+            },
+            {
+                "titulo": "Falta de clareza e excesso de juridiquês",
+                "texto": "Muitos clientes ficam sem saber quais são os riscos reais, prazos e caminhos possíveis para o próprio caso."
+            },
+            {
+                "titulo": "Atendimento distante e pouca atualização",
+                "texto": "Ficar semanas sem resposta ou sem entender o andamento do processo aumenta a ansiedade em momentos críticos."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Adiar a orientação jurídica costuma custar mais caro do que prevenir",
+            "subtitulo": "Quando um conflito societário, contratual ou patrimonial se agrava, as alternativas ficam menores e mais lentas. Informação técnica no momento certo muda o cenário.",
+            "sem_especialista": [
+                "Prazos perdidos e provas mal documentadas",
+                "Cláusulas desfavoráveis descobertas tarde demais",
+                "Decisões tomadas no escuro e sem cálculo de risco"
+            ],
+            "com_especialista": [
+                "Análise documental criteriosa antes de qualquer passo",
+                "Estratégia transparente explicada em linguagem clara",
+                "Sigilo integral e acompanhamento direto com os sócios"
+            ],
+            "ponte_solucao": "Conheça as frentes jurídicas em que atuamos para proteger seus direitos e decisões."
+        }
+    },
+    "odontologia": {
+        "label": "Odontologia",
+        "aliases": [
+            "odontologia",
+            "dentista",
+            "odontologico",
+            "clinica odontologica",
+            "implante",
+            "implante dentario",
+            "ortodontia",
+            "cro"
+        ],
+        "objetivo": "Gerar confiança, reduzir medo/ansiedade e destacar tecnologia e estética.",
+        "objetivo_conversao": "Agendamento de avaliação presencial na clínica.",
+        "compliance": "Normas do CFO: não exibir antes e depois sem identificação do CRO do responsável e termos específicos; não divulgar preços ou parcelamentos de procedimentos clínicos. Foco em tecnologia, conforto e saúde. Exibir CRO da clínica/responsável técnico.",
+        "tipografia": "sans",
+        "fonte_titulo": "Plus Jakarta Sans, DM Sans ou Outfit",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Agendar Avaliação",
+        "cta_secundario": "Conhecer Tratamentos",
+        "cta_final": "Agendar Avaliação",
+        "menus": [
+            "Tratamentos",
+            "A Clínica",
+            "Corpo Clínico",
+            "Localização"
+        ],
+        "paleta": "Branco, azul-celeste, verde-água ou neutros sofisticados (off-white/dourado).",
+        "paleta_hex": [
+            "#0EA5E9",
+            "#E0F2FE",
+            "#FFFFFF"
+        ],
+        "rotulos": {
+            "servicos": "Tratamentos",
+            "processo": "Como Funciona a Avaliação",
+            "diferenciais": "Tecnologia e Conforto",
+            "sobre": "Corpo Clínico",
+            "prova": "Avaliações de Pacientes",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "PUV (Hero) · Odontologia: Proposta Única de Valor clara + subheadline + CTA principal (Agendar Avaliação) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Odontologia.",
+            "Pequenos desconfortos bucais evoluem em silêncio quando ignorados: Postergar uma avaliação preventiva transforma ajustes simples em tratamentos mais longos. Com odontologia digital 3D, o cuidado hoje é previsível e confortável.",
+            "Solução · Tratamentos: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Autoridade · Corpo Clínico: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Prova Social · Avaliações de Pacientes: Relatos reais de pacientes sobre conforto, acolhimento e clareza no atendimento (respeitando normas do CFO).",
+            "Dúvidas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "CTA + Mapa e Localização: Agendamento de avaliação presencial na clínica.",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Odontologia",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Agendar Avaliação) + registro profissional quando aplicável.",
+                "midia": "Sorriso natural ou dentista no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Odontologia.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Pequenos desconfortos bucais evoluem em silêncio quando ignorados",
+                "texto": "Postergar uma avaliação preventiva transforma ajustes simples em tratamentos mais longos. Com odontologia digital 3D, o cuidado hoje é previsível e confortável.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Tratamentos",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · Corpo Clínico",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Detalhe tecnológico na seção de tratamentos"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Prova Social · Avaliações de Pacientes",
+                "texto": "Relatos reais de pacientes sobre conforto, acolhimento e clareza no atendimento (respeitando normas do CFO).",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Dúvidas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "CTA + Mapa e Localização",
+                "texto": "Agendamento de avaliação presencial na clínica.",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Avaliação clínica",
+                "texto": "Exame clínico e registro fotográfico quando necessário para entender o seu sorriso e as suas necessidades."
+            },
+            {
+                "titulo": "Plano de tratamento",
+                "texto": "O dentista explica etapas, alternativas, tempo de tratamento e cuidados antes de iniciar."
+            },
+            {
+                "titulo": "Execução e acompanhamento",
+                "texto": "O tratamento segue com técnicas de conforto e retornos de acompanhamento para ajustar o que for preciso."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Biossegurança rigorosa",
+                "texto": "Protocolos de esterilização e cuidado em cada atendimento."
+            },
+            {
+                "titulo": "Planejamento digital",
+                "texto": "Escaneamento e planejamento do sorriso para previsibilidade e conforto."
+            },
+            {
+                "titulo": "Atendimento sem dor",
+                "texto": "Técnicas e anestesia adequadas para reduzir a ansiedade durante o procedimento."
+            },
+            {
+                "titulo": "Estrutura e localização",
+                "texto": "Ambiente acolhedor, acessibilidade e estacionamento para facilitar a sua visita."
+            }
+        ],
+        "faq": [
+            [
+                "Como funciona a avaliação?",
+                "A avaliação inclui exame clínico, registro fotográfico quando necessário e um plano de tratamento explicado etapa por etapa."
+            ],
+            [
+                "O tratamento dói?",
+                "Usamos técnicas e anestesia adequadas para o máximo de conforto. Qualquer desconforto é acompanhado e ajustado durante o tratamento."
+            ],
+            [
+                "Vocês atendem convênio?",
+                "Os convênios aceitos são confirmados no agendamento. Também atendemos particular e informamos as formas de pagamento antes de iniciar."
+            ],
+            [
+                "Quanto tempo dura a primeira avaliação?",
+                "A primeira avaliação costuma levar cerca de 40 a 60 minutos, incluindo exame, conversa sobre o plano e orientações."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "consultório odontológico moderno e acolhedor",
+                "dentista atendendo paciente com luz suave",
+                "close de sorriso natural com estética limpa"
+            ],
+            "slots": [
+                "Sorriso natural ou dentista no hero",
+                "Detalhe tecnológico na seção de tratamentos",
+                "Retrato do profissional no corpo clínico"
+            ],
+            "clima": "confiança, conforto e tecnologia",
+            "evitar": "dentes irreais, antes e depois agressivo, sangue, instrumentos em destaque",
+            "clima_en": "trust, comfort and modern technology",
+            "sujeitos_en": [
+                "modern welcoming dental clinic",
+                "dentist treating a patient under soft light",
+                "natural smile close-up, clean aesthetic"
+            ],
+            "evitar_en": "unrealistic teeth, aggressive before-and-after, blood, close-up instruments"
+        },
+        "cuidados": "Respeitar normas do CFO para antes e depois e publicidade.",
+        "dores": [
+            {
+                "titulo": "Insegurança ao sorrir ou desconforto ao mastigar",
+                "texto": "Dentes desgastados, ausentes ou desalinhados afetam a autoestima e a rotina alimentar todos os dias."
+            },
+            {
+                "titulo": "Medo de dor e experiências ruins no passado",
+                "texto": "Muitos pacientes adiam o tratamento por receio de procedimentos desconfortáveis ou falta de explicação prévia."
+            },
+            {
+                "titulo": "Orçamentos confusos sem planejamento visual",
+                "texto": "Iniciar um tratamento sem entender etapas, prazos e resultados esperados gera insegurança."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Pequenos desconfortos bucais evoluem em silêncio quando ignorados",
+            "subtitulo": "Postergar uma avaliação preventiva transforma ajustes simples em tratamentos mais longos. Com odontologia digital 3D, o cuidado hoje é previsível e confortável.",
+            "sem_especialista": [
+                "Desgaste progressivo e sensibilidade crescente",
+                "Tratamentos improvisados sem diagnóstico digital",
+                "Ansiedade em cada retorno ao consultório"
+            ],
+            "com_especialista": [
+                "Escaneamento 3D e plano completo desde a avaliação",
+                "Biossegurança rigorosa e atendimento humanizado",
+                "Previsibilidade de etapas e acompanhamento próximo"
+            ],
+            "ponte_solucao": "Veja os tratamentos principais que unem tecnologia, saúde e conforto."
+        }
+    },
+    "estetica": {
+        "label": "Estética e harmonização",
+        "aliases": [
+            "estetica",
+            "harmonizacao",
+            "harmonização",
+            "botox",
+            "preenchimento",
+            "biomedico",
+            "biomédico",
+            "clinica de estetica",
+            "esteticista"
+        ],
+        "objetivo": "Despertar desejo, mostrar resultados naturais e transmitir segurança técnica.",
+        "objetivo_conversao": "Agendamento de avaliação estética para protocolo personalizado.",
+        "compliance": "Biossegurança, credenciais e conformidade com o conselho de classe. Não prometer resultado ou padronizar rostos. Antes e depois apenas com autorização e dentro das normas do conselho. Exibir registro profissional quando houver.",
+        "tipografia": "sans",
+        "fonte_titulo": "Plus Jakarta Sans, DM Sans ou Outfit",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Agendar Avaliação",
+        "cta_secundario": "Conhecer Protocolos",
+        "cta_final": "Agendar Avaliação Personalizada",
+        "menus": [
+            "Protocolos",
+            "Tecnologias",
+            "Resultados",
+            "A Clínica"
+        ],
+        "paleta": "Rose gold, nude, bege, champagne e branco.",
+        "paleta_hex": [
+            "#C2557A",
+            "#E8C9B8",
+            "#F7EFE9"
+        ],
+        "rotulos": {
+            "servicos": "Protocolos",
+            "processo": "Metodologia",
+            "diferenciais": "Protocolo Exclusivo",
+            "sobre": "Especialista Responsável",
+            "prova": "Resultados e Ambiente",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "PUV (Hero) · Estética e harmonização: Proposta Única de Valor clara + subheadline + CTA principal (Agendar Avaliação) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Estética e harmonização.",
+            "Escolher pelo preço mais baixo na estética pode custar sua naturalidade: Aplicações sem planejamento anatômico exigem correções demoradas. O resultado elegante nasce de diagnóstico técnico, produtos certificados e mão leve.",
+            "Solução · Protocolos: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Galeria de Ambiente & Experiência: Espaço acolhedor, reservado e preparado dentro dos padrões de biossegurança.",
+            "Autoridade · Especialista Responsável: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Prova Social · Experiência das Clientes: Avaliações reais sobre naturalidade, acolhimento e cuidado técnico da equipe.",
+            "Dúvidas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "CTA Final · Agendar Avaliação: Agendamento de avaliação estética para protocolo personalizado.",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Estética e harmonização",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Agendar Avaliação) + registro profissional quando aplicável.",
+                "midia": "Retrato editorial de pele/ambiente no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Estética e harmonização.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Escolher pelo preço mais baixo na estética pode custar sua naturalidade",
+                "texto": "Aplicações sem planejamento anatômico exigem correções demoradas. O resultado elegante nasce de diagnóstico técnico, produtos certificados e mão leve.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Protocolos",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "titulo": "Galeria de Ambiente & Experiência",
+                "texto": "Espaço acolhedor, reservado e preparado dentro dos padrões de biossegurança.",
+                "midia": "Ambiente clínico elegante, iluminação suave e sala de atendimento.",
+                "etapa": "setor_extra"
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · Especialista Responsável",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Aplicação de procedimento ou equipamento na seção de protocolos"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Prova Social · Experiência das Clientes",
+                "texto": "Avaliações reais sobre naturalidade, acolhimento e cuidado técnico da equipe.",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Dúvidas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "CTA Final · Agendar Avaliação",
+                "texto": "Agendamento de avaliação estética para protocolo personalizado.",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Avaliação individualizada",
+                "texto": "Análise dos traços, da pele e dos objetivos para indicar o protocolo mais adequado."
+            },
+            {
+                "titulo": "Planejamento",
+                "texto": "Definição de técnicas, quantidades e cuidados, com expectativas realistas e naturais."
+            },
+            {
+                "titulo": "Execução",
+                "texto": "Procedimento realizado com biossegurança, produtos certificados e acompanhamento professional."
+            },
+            {
+                "titulo": "Acompanhamento",
+                "texto": "Retornos para avaliar a evolução e ajustar os cuidados pós-procedimento."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Naturalidade",
+                "texto": "Protocolos pensados para valorizar os traços de cada pessoa, sem padronização."
+            },
+            {
+                "titulo": "Tecnologia certificada",
+                "texto": "Equipamentos e produtos com registro e manutenção adequada."
+            },
+            {
+                "titulo": "Biossegurança",
+                "texto": "Protocolos de higiene e descarte em todas as etapas do atendimento."
+            },
+            {
+                "titulo": "Acompanhamento próximo",
+                "texto": "Retornos e orientações para preservar o resultado e a saúde da pele."
+            }
+        ],
+        "faq": [
+            [
+                "Os resultados são naturais?",
+                "Sim. O protocolo é planejado para valorizar os traços de cada pessoa, com ajustes graduais e acompanhamento."
+            ],
+            [
+                "Quanto tempo dura o resultado?",
+                "A durabilidade varia conforme o procedimento, a resposta individual e os cuidados pós. O prazo é explicado na avaliação."
+            ],
+            [
+                "Preciso de avaliação antes?",
+                "Sim. A avaliação individualizada define indicação, quantidade e cuidados antes de qualquer procedimento."
+            ],
+            [
+                "Preciso me afastar do trabalho?",
+                "Na maioria dos protocolos a rotina pode ser retomada no mesmo dia ou no dia seguinte, com orientações específicas de cuidado."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "pele luminosa em close, luz suave e natural",
+                "sala de estética clean em tons nude e champagne",
+                "profissional de estética com jaleco em ambiente claro"
+            ],
+            "slots": [
+                "Retrato editorial de pele/ambiente no hero",
+                "Aplicação de procedimento ou equipamento na seção de protocolos",
+                "Retrato da especialista na seção Sobre"
+            ],
+            "clima": "beleza natural, sofisticação e biossegurança",
+            "evitar": "rostos exageradamente editados, antes e depois chocante, seringas em destaque",
+            "clima_en": "natural beauty, sophistication and safety",
+            "sujeitos_en": [
+                "luminous skin close-up with soft natural light",
+                "clean aesthetic room in nude and champagne tones",
+                "aesthetic professional in a light environment"
+            ],
+            "evitar_en": "over-edited faces, shocking before-and-after, syringes in focus"
+        },
+        "cuidados": "Biossegurança, credenciais e conformidade do conselho de classe.",
+        "dores": [
+            {
+                "titulo": "Receio de resultados artificiais ou exagerados",
+                "texto": "O maior medo de quem busca estética facial é perder a naturalidade e a própria expressão."
+            },
+            {
+                "titulo": "Protocolos genéricos sem diagnóstico individual",
+                "texto": "Procedimentos padronizados ignoram a anatomia do rosto, qualidade da pele e rotina de cada pessoa."
+            },
+            {
+                "titulo": "Insegurança sobre procedência e biossegurança",
+                "texto": "Falta de transparência sobre produtos certificados e qualificação técnica afasta a confiança."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Escolher pelo preço mais baixo na estética pode custar sua naturalidade",
+            "subtitulo": "Aplicações sem planejamento anatômico exigem correções demoradas. O resultado elegante nasce de diagnóstico técnico, produtos certificados e mão leve.",
+            "sem_especialista": [
+                "Aspecto artificial e desproporção facial",
+                "Produtos sem rastreabilidade clara",
+                "Falta de acompanhamento pós-procedimento"
+            ],
+            "com_especialista": [
+                "Mapeamento facial individualizado e sutil",
+                "Insumos aprovados pela Anvisa e biossegurança",
+                "Acompanhamento completo antes e depois"
+            ],
+            "ponte_solucao": "Conheça nossos protocolos planejados para realçar sua beleza com naturalidade."
+        }
+    },
+    "psicologia": {
+        "label": "Psicologia",
+        "aliases": [
+            "psicologia",
+            "psicologo",
+            "psicóloga",
+            "psicologa",
+            "terapia",
+            "psicanalise",
+            "psicanálise",
+            "crp",
+            "saude mental"
+        ],
+        "objetivo": "Acolhimento imediato, empatia, quebra de estigmas e primeiro contato fácil.",
+        "objetivo_conversao": "Agendamento da primeira sessão, online ou presencial.",
+        "compliance": "Código de Ética do CFP: proibido prometer cura, usar gatilhos de escassez agressivos ou expor depoimentos de pacientes. Tom acolhedor, ético e seguro. Exibir CRP ativo.",
+        "tipografia": "sans",
+        "fonte_titulo": "Plus Jakarta Sans, DM Sans ou Outfit",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Agendar Sessão",
+        "cta_secundario": "Entender a Abordagem",
+        "cta_final": "Conversar com o Psicólogo",
+        "menus": [
+            "Abordagem",
+            "Como Funciona",
+            "Sobre Mim",
+            "Dúvidas"
+        ],
+        "paleta": "Pastéis e terrosos suaves (verde-sálvia, lavanda claro, areia, azul-sereno).",
+        "paleta_hex": [
+            "#7C6FA8",
+            "#A8BFA3",
+            "#F3EDE4"
+        ],
+        "rotulos": {
+            "servicos": "Como posso ajudar",
+            "processo": "Como Funciona a Sessão",
+            "diferenciais": "Um Espaço Seguro",
+            "sobre": "Sobre o Psicólogo",
+            "prova": "Formato do Atendimento",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "PUV (Hero) · Psicologia: Proposta Única de Valor clara + subheadline + CTA principal (Agendar Sessão) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Psicologia.",
+            "Empurrar o cansaço emocional para depois só aumenta o peso da rotina: Você não precisa esperar chegar ao limite para pedir ajuda. A psicoterapia oferece um espaço ético, sigiloso e sem julgamentos para reorganizar suas emoções no seu ritmo.",
+            "Solução · Como posso ajudar: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Autoridade · Sobre o Psicólogo: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Ética, Sigilo e Acolhimento (CFP): Em respeito ao Código de Ética do CFP, não exibimos depoimentos de pacientes. Nosso compromisso é com sigilo absoluto, formação contínua e escuta responsável.",
+            "Dúvidas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "CTA Final · Agendar Primeira Sessão: Agendamento da primeira sessão, online ou presencial.",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Psicologia",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Agendar Sessão) + registro profissional quando aplicável.",
+                "midia": "Retrato acolhedor do psicólogo no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Psicologia.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Empurrar o cansaço emocional para depois só aumenta o peso da rotina",
+                "texto": "Você não precisa esperar chegar ao limite para pedir ajuda. A psicoterapia oferece um espaço ético, sigiloso e sem julgamentos para reorganizar suas emoções no seu ritmo.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Como posso ajudar",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · Sobre o Psicólogo",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Consultório ou detalhe de escuta na seção Sobre"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Ética, Sigilo e Acolhimento (CFP)",
+                "texto": "Em respeito ao Código de Ética do CFP, não exibimos depoimentos de pacientes. Nosso compromisso é com sigilo absoluto, formação contínua e escuta responsável.",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Dúvidas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "CTA Final · Agendar Primeira Sessão",
+                "texto": "Agendamento da primeira sessão, online ou presencial.",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Primeiro contato",
+                "texto": "Você chama no WhatsApp ou preenche o formulário. A conversa inicial serve para alinhar horários, formato e expectativas."
+            },
+            {
+                "titulo": "Primeira sessão",
+                "texto": "Um espaço de escuta, sem julgamento, para entender o que você busca e como o acompanhamento pode ajudar."
+            },
+            {
+                "titulo": "Acompanhamento",
+                "texto": "As sessões seguem com frequência combinada, sigilo absoluto e objetivos construídos junto com você."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Sigilo absoluto",
+                "texto": "Tudo o que é trazido na sessão é protegido pelo sigilo ético profissional."
+            },
+            {
+                "titulo": "Atendimento online e presencial",
+                "texto": "Você escolhe o formato que faz sentido para a sua rotina, com o mesmo cuidado."
+            },
+            {
+                "titulo": "Escuta sem julgamento",
+                "texto": "Um espaço seguro para falar sobre ansiedade, relações, trabalho e o que mais pesar."
+            },
+            {
+                "titulo": "Abordagem clara",
+                "texto": "A linha teórica e o funcionamento das sessões são explicados antes de começar."
+            }
+        ],
+        "faq": [
+            [
+                "O que é dito na sessão fica em sigilo?",
+                "Sim. O sigilo é um princípio ético da profissão e protege tudo o que é trazido no atendimento."
+            ],
+            [
+                "Você atende online?",
+                "Sim. As sessões online têm o mesmo cuidado, duração e sigilo do atendimento presencial."
+            ],
+            [
+                "Como agendar?",
+                "Você pode chamar no WhatsApp ou preencher o formulário da página. A primeira conversa serve para alinhar horários e expectativas."
+            ],
+            [
+                "Nunca fiz terapia. Como é a primeira sessão?",
+                "A primeira sessão é uma conversa acolhedora para entender o seu momento, sem cobrança de desempenho e no seu ritmo."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "consultório acolhedor com poltronas e luz natural",
+                "detalhe de plantas e livros em tons pastéis",
+                "pessoa em momento de reflexão, luz suave"
+            ],
+            "slots": [
+                "Retrato acolhedor do psicólogo no hero",
+                "Consultório ou detalhe de escuta na seção Sobre"
+            ],
+            "clima": "acolhimento, calma e privacidade",
+            "evitar": "pessoas em sofrimento explícito, estereótipos, textos na imagem",
+            "clima_en": "warmth, calm and privacy",
+            "sujeitos_en": [
+                "cozy therapy room with armchairs and natural light",
+                "plants and books detail in soft pastel tones",
+                "person in a quiet reflective moment, soft light"
+            ],
+            "evitar_en": "explicit distress, stereotypes, text in image"
+        },
+        "cuidados": "Sigilo profissional e linguagem acolhedora; sem promessa de cura.",
+        "dores": [
+            {
+                "titulo": "Ansiedade constante e mente que não desliga",
+                "texto": "A sensação de estar sempre em alerta consome energia, prejudica o sono e dificulta aproveitar o presente."
+            },
+            {
+                "titulo": "Sobrecarga emocional e dificuldade em impor limites",
+                "texto": "Carregar tudo sozinho acaba levando ao esgotamento físico, irritabilidade e distanciamento afetivo."
+            },
+            {
+                "titulo": "Ciclos repetitivos nas relações ou na carreira",
+                "texto": "Perceber os mesmos padrões se repetindo sem conseguir reorganizar escolhas com clareza."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Empurrar o cansaço emocional para depois só aumenta o peso da rotina",
+            "subtitulo": "Você não precisa esperar chegar ao limite para pedir ajuda. A psicoterapia oferece um espaço ético, sigiloso e sem julgamentos para reorganizar suas emoções no seu ritmo.",
+            "sem_especialista": [
+                "Acúmulo de tensão e exaustão silenciosa",
+                "Decisões tomadas sob pressão emocional",
+                "Sensação de solidão mesmo cercado de pessoas"
+            ],
+            "com_especialista": [
+                "Escuta clínica qualificada e sigilo profissional (CFP)",
+                "Clareza emocional e ferramentas para o dia a dia",
+                "Atendimento presencial ou online no seu ritmo"
+            ],
+            "ponte_solucao": "Entenda como a psicoterapia e o acompanhamento clínico podem ajudar você."
+        }
+    },
+    "saude": {
+        "label": "Saúde e medicina",
+        "aliases": [
+            "saude",
+            "saúde",
+            "medico",
+            "médico",
+            "medica",
+            "médica",
+            "clinica medica",
+            "clínica médica",
+            "crm",
+            "rqe",
+            "cardiologia",
+            "cardiologista",
+            "dermatologia",
+            "dermatologista",
+            "pediatra",
+            "pediatria",
+            "ginecologista",
+            "ginecologia",
+            "ortopedista",
+            "ortopedia",
+            "neurologista",
+            "neurologia",
+            "psiquiatra",
+            "psiquiatria",
+            "oftalmologista",
+            "oftalmologia",
+            "otorrino",
+            "otorrinolaringologista",
+            "urologista",
+            "urologia",
+            "endocrinologista",
+            "endocrinologia",
+            "geriatra",
+            "geriatria",
+            "reumatologista",
+            "oncologista",
+            "oncologia",
+            "clinico geral",
+            "clínico geral",
+            "exames"
+        ],
+        "objetivo": "Credibilidade científica, clareza no diagnóstico/tratamento e agilidade no agendamento.",
+        "objetivo_conversao": "Agendamento de consulta médica particular ou via convênio.",
+        "compliance": "Resolução CFM 2.336/2023: exibir CRM e RQE sempre que divulgar especialidade. Proibido sensacionalismo ou garantia de cura. Informar o responsável técnico no rodapé.",
+        "tipografia": "serif",
+        "fonte_titulo": "Playfair Display, Cormorant ou Lora",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Marcar Consulta",
+        "cta_secundario": "Ver Especialidades",
+        "cta_final": "Agendar Consulta",
+        "menus": [
+            "Especialidades",
+            "Corpo Médico",
+            "Exames",
+            "Convênios"
+        ],
+        "paleta": "Azul-clínico, branco, cinza-claro e verde-esmeralda suave.",
+        "paleta_hex": [
+            "#0D9488",
+            "#E2E8F0",
+            "#FFFFFF"
+        ],
+        "rotulos": {
+            "servicos": "Especialidades e Procedimentos",
+            "processo": "Como Funciona a Consulta",
+            "diferenciais": "Estrutura e Cuidado",
+            "sobre": "Corpo Médico",
+            "prova": "Convênios e Facilidades",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "PUV (Hero) · Saúde e medicina: Proposta Única de Valor clara + subheadline + CTA principal (Marcar Consulta) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Saúde e medicina.",
+            "Tratar apenas sintomas pontuais adia o diagnóstico que realmente importa: A medicina preventiva e baseada em evidências economiza tempo, evita complicações futuras e devolve previsibilidade à sua saúde.",
+            "Solução · Especialidades e Procedimentos: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Convênios, Reembolso e Estrutura: Facilidades de atendimento, exames integrados e suporte completo para reembolso.",
+            "Autoridade · Corpo Médico: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Prova Social · Avaliações de Pacientes: Experiência real de pacientes atendidos sobre pontualidade, escuta médica e estrutura.",
+            "Dúvidas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "CTA + Localização e Mapa: Agendamento de consulta médica particular ou via convênio.",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Saúde e medicina",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Marcar Consulta) + registro profissional quando aplicável.",
+                "midia": "Médico em atendimento ou retrato institucional no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Saúde e medicina.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Tratar apenas sintomas pontuais adia o diagnóstico que realmente importa",
+                "texto": "A medicina preventiva e baseada em evidências economiza tempo, evita complicações futuras e devolve previsibilidade à sua saúde.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Especialidades e Procedimentos",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "titulo": "Convênios, Reembolso e Estrutura",
+                "texto": "Facilidades de atendimento, exames integrados e suporte completo para reembolso.",
+                "midia": null,
+                "etapa": "setor_extra"
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · Corpo Médico",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Ambiente clínico/equipamento na seção de estrutura"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Prova Social · Avaliações de Pacientes",
+                "texto": "Experiência real de pacientes atendidos sobre pontualidade, escuta médica e estrutura.",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Dúvidas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "CTA + Localização e Mapa",
+                "texto": "Agendamento de consulta médica particular ou via convênio.",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Agendamento",
+                "texto": "Escolha o horário pelo WhatsApp ou formulário, com confirmação e orientações prévias."
+            },
+            {
+                "titulo": "Consulta",
+                "texto": "O médico ouve o histórico, examina e explica as hipóteses e os próximos passos com clareza."
+            },
+            {
+                "titulo": "Exames e retorno",
+                "texto": "Quando necessário, os exames são solicitados e o retorno é agendado para revisar os resultados."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Credibilidade científica",
+                "texto": "Formação, residência e título de especialista (RQE) informados com transparência."
+            },
+            {
+                "titulo": "Estrutura completa",
+                "texto": "Consultório equipado, acessibilidade e conforto na recepção."
+            },
+            {
+                "titulo": "Agilidade no atendimento",
+                "texto": "Agendamento simples e orientações claras antes e depois da consulta."
+            },
+            {
+                "titulo": "Cuidado humanizado",
+                "texto": "Escuta atenta e linguagem acessível em cada etapa do atendimento."
+            }
+        ],
+        "faq": [
+            [
+                "Como agendar uma consulta?",
+                "O agendamento pode ser feito pelo WhatsApp ou formulário da página, com confirmação de horário e orientações prévias."
+            ],
+            [
+                "Quais convênios são aceitos?",
+                "Os convênios atendidos são informados no agendamento. Também há atendimento particular com recibo para reembolso quando aplicável."
+            ],
+            [
+                "Preciso de pedido médico para agendar exames?",
+                "Alguns exames exigem pedido médico e outros não. A equipe confirma a necessidade no momento do agendamento."
+            ],
+            [
+                "O retorno está incluso na consulta?",
+                "O retorno é combinado conforme a especialidade e o motivo da consulta. A recepção informa as condições antes do agendamento."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "consultório médico claro e organizado",
+                "médico conversando com paciente, postura acolhedora",
+                "equipamentos médicos em detalhe, luz limpa"
+            ],
+            "slots": [
+                "Médico em atendimento ou retrato institucional no hero",
+                "Ambiente clínico/equipamento na seção de estrutura",
+                "Retrato do médico no corpo clínico"
+            ],
+            "clima": "credibilidade científica, clareza e cuidado",
+            "evitar": "batas com marcas, procedimentos invasivos, gráficos inventados",
+            "clima_en": "scientific credibility, clarity and care",
+            "sujeitos_en": [
+                "bright organized medical office",
+                "doctor talking to a patient, welcoming posture",
+                "medical equipment detail, clean light"
+            ],
+            "evitar_en": "branded coats, invasive procedures, invented charts"
+        },
+        "cuidados": "CRM/RQE reais e linguagem sem promessa de cura.",
+        "dores": [
+            {
+                "titulo": "Consultas apressadas que não investigam a causa",
+                "texto": "Sair do consultório em poucos minutos com dúvidas sem resposta impede um tratamento consistente."
+            },
+            {
+                "titulo": "Demora entre consulta, exames e retorno",
+                "texto": "Fragmentar o cuidado em vários locais atrasa diagnósticos e prolonga o desconforto."
+            },
+            {
+                "titulo": "Falta de clareza sobre o plano terapêutico",
+                "texto": "Sem entender o porquê de cada exame ou conduta, fica difícil manter constância no cuidado."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Tratar apenas sintomas pontuais adia o diagnóstico que realmente importa",
+            "subtitulo": "A medicina preventiva e baseada em evidências economiza tempo, evita complicações futuras e devolve previsibilidade à sua saúde.",
+            "sem_especialista": [
+                "Consultas corridas e histórico fragmentado",
+                "Exames sem integração nem acompanhamento",
+                "Insegurança sobre próximos passos clínicos"
+            ],
+            "com_especialista": [
+                "Consulta com tempo real de escuta e investigação",
+                "Conduta baseada em evidências e CRM/RQE ativo",
+                "Documentação para reembolso e acompanhamento contínuo"
+            ],
+            "ponte_solucao": "Conheça nossas especialidades, check-ups e frentes de cuidado clínico."
+        }
+    },
+    "beleza": {
+        "label": "Beleza e salão",
+        "aliases": [
+            "salao",
+            "salão",
+            "salao de beleza",
+            "cabelo",
+            "cabeleireiro",
+            "cabelereiro",
+            "manicure",
+            "unhas",
+            "maquiagem",
+            "sobrancelha",
+            "noiva",
+            "barbearia"
+        ],
+        "objetivo": "Mostrar estilo, portfólio visual forte e facilitar o agendamento rápido.",
+        "objetivo_conversao": "Agendamento rápido de horário via WhatsApp ou sistema de agenda (Trinks, Booksy, AppBarber).",
+        "compliance": "Usar fotos reais dos trabalhos do salão; não usar imagens de banco como se fossem do próprio salão. Informar produtos profissionais utilizados e tempo médio dos serviços.",
+        "tipografia": "sans",
+        "fonte_titulo": "Plus Jakarta Sans, DM Sans ou Outfit",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Agendar Horário",
+        "cta_secundario": "Ver Portfólio",
+        "cta_final": "Agendar Horário",
+        "menus": [
+            "Serviços",
+            "Portfólio",
+            "O Espaço",
+            "Localização"
+        ],
+        "paleta": "Preto e dourado, terracota, rosê ou estética editorial minimalista (preto e branco).",
+        "paleta_hex": [
+            "#C084FC",
+            "#111111",
+            "#D4AF37"
+        ],
+        "rotulos": {
+            "servicos": "Menu de Serviços",
+            "processo": "Como Agendar",
+            "diferenciais": "Experiência no Salão",
+            "sobre": "Sobre o Salão",
+            "prova": "Portfólio e Avaliações",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "PUV (Hero) · Beleza e salão: Proposta Única de Valor clara + subheadline + CTA principal (Agendar Horário) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Beleza e salão.",
+            "Recuperar fios danificados leva meses — prevenir leva um diagnóstico: Visagismo real, produtos profissionais e horário respeitado transformam a ida ao salão em resultado duradouro e prazeroso.",
+            "Solução · Menu de Serviços: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Vitrine de Trabalhos: Seleção de produções reais, mechas, cortes e finalizações executadas no espaço.",
+            "Autoridade · Sobre o Salão: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Prova Social · Avaliações de Clientes: O que nossas clientes dizem sobre o cuidado, acabamento e experiência no espaço.",
+            "Dúvidas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "CTA Final · Agendar Horário: Agendamento rápido de horário via WhatsApp ou sistema de agenda (Trinks, Booksy, AppBarber).",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Beleza e salão",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Agendar Horário) + registro profissional quando aplicável.",
+                "midia": "Produção/cabelo ou ambiente no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Beleza e salão.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Recuperar fios danificados leva meses — prevenir leva um diagnóstico",
+                "texto": "Visagismo real, produtos profissionais e horário respeitado transformam a ida ao salão em resultado duradouro e prazeroso.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Menu de Serviços",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "titulo": "Vitrine de Trabalhos",
+                "texto": "Seleção de produções reais, mechas, cortes e finalizações executadas no espaço.",
+                "midia": "Portfólio visual com cabelos iluminados, cortes e acabamento editorial.",
+                "etapa": "setor_extra"
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · Sobre o Salão",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Trabalho finalizado e profissional em ação no portfólio"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Prova Social · Avaliações de Clientes",
+                "texto": "O que nossas clientes dizem sobre o cuidado, acabamento e experiência no espaço.",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Dúvidas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "CTA Final · Agendar Horário",
+                "texto": "Agendamento rápido de horário via WhatsApp ou sistema de agenda (Trinks, Booksy, AppBarber).",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Escolha o serviço",
+                "texto": "Veja o menu com tempo médio e escolha o serviço ou combo mais adequado."
+            },
+            {
+                "titulo": "Agende o horário",
+                "texto": "Chame no WhatsApp ou use o link da agenda para escolher profissional, dia e horário."
+            },
+            {
+                "titulo": "Confirme e venha",
+                "texto": "A equipe confirma o agendamento e passa as orientações de preparo quando necessário."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Profissionais especializados",
+                "texto": "Equipe treinada em cortes, coloração, unhas e produção de noiva."
+            },
+            {
+                "titulo": "Produtos profissionais",
+                "texto": "Linhas profissionais escolhidas para preservar a saúde dos fios e a durabilidade do resultado."
+            },
+            {
+                "titulo": "Ambiente confortável",
+                "texto": "Espaço pensado para você relaxar durante o atendimento."
+            },
+            {
+                "titulo": "Portfólio real",
+                "texto": "Fotos dos trabalhos feitos no salão, sem imagens genéricas de banco."
+            }
+        ],
+        "faq": [
+            [
+                "Como agendar horário?",
+                "O agendamento é feito pelo WhatsApp ou pelo link de agenda da página, com confirmação do profissional e do serviço."
+            ],
+            [
+                "Usam produtos profissionais?",
+                "Sim. Trabalhamos com linhas profissionais e explicamos os produtos indicados para o seu tipo de cabelo ou pele."
+            ],
+            [
+                "Fazem teste de mecha?",
+                "Quando o serviço envolve coloração, o teste de mecha é avaliado na consultoria para preservar a saúde dos fios."
+            ],
+            [
+                "Quanto tempo dura o atendimento?",
+                "O tempo varia conforme o serviço. O menu e a confirmação do agendamento informam a duração média."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "salão de beleza com espelhos e iluminação quente",
+                "profissional finalizando penteado, close nas mãos",
+                "detalhe de produtos e ferramentas sobre bancada"
+            ],
+            "slots": [
+                "Produção/cabelo ou ambiente no hero",
+                "Trabalho finalizado e profissional em ação no portfólio"
+            ],
+            "clima": "estilo, portfólio e sofisticação",
+            "evitar": "fotos de banco genéricas, pessoas sem rosto, excesso de filtro",
+            "clima_en": "style, portfolio and sophistication",
+            "sujeitos_en": [
+                "beauty salon with mirrors and warm lighting",
+                "stylist finishing a hairstyle, hands close-up",
+                "products and tools on a counter detail"
+            ],
+            "evitar_en": "generic stock photos, faceless people, heavy filters"
+        },
+        "cuidados": "Usar fotos reais dos trabalhos; não usar imagens de banco como se fossem do salão.",
+        "dores": [
+            {
+                "titulo": "Resultados que não combinam com seu estilo nem rotina",
+                "texto": "Sair do salão com um visual difícil de manter em casa gera frustração logo na primeira semana."
+            },
+            {
+                "titulo": "Cabelos sensibilizados por químicas sem diagnóstico",
+                "texto": "Procedimentos feitos sem avaliar a saúde dos fios comprometem brilho, maciez e resistência."
+            },
+            {
+                "titulo": "Atrasos e atendimento impessoal",
+                "texto": "Seu momento de cuidado não deveria ser corrido nem desorganizado."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Recuperar fios danificados leva meses — prevenir leva um diagnóstico",
+            "subtitulo": "Visagismo real, produtos profissionais e horário respeitado transformam a ida ao salão em resultado duradouro e prazeroso.",
+            "sem_especialista": [
+                "Corte ou cor que desvalorizam seu rosto",
+                "Fios ressecados por processos agressivos",
+                "Espera longa e atendimento apressado"
+            ],
+            "com_especialista": [
+                "Diagnóstico capilar e visagismo personalizado",
+                "Linhas profissionais e técnicas que preservam o fio",
+                "Agendamento rápido e experiência acolhedora"
+            ],
+            "ponte_solucao": "Explore nosso menu de serviços e escolha a transformação ideal para você."
+        }
+    },
+    "arquitetura": {
+        "label": "Arquitetura e interiores",
+        "aliases": [
+            "arquitetura",
+            "arquiteto",
+            "arquiteta",
+            "interiores",
+            "design de interiores",
+            "cau",
+            "obra",
+            "reforma"
+        ],
+        "objetivo": "Encantamento visual com portfólio protagonista, alto valor e processo criativo claro.",
+        "objetivo_conversao": "Solicitação de orçamento de projeto ou agendamento de reunião de briefing.",
+        "compliance": "Portfólio e prêmios reais. Exibir registro no CAU. Não inventar publicações, metragens ou obras. O design deve dar protagonismo às fotos dos projetos.",
+        "tipografia": "serif",
+        "fonte_titulo": "Playfair Display, Cormorant ou Lora",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Solicitar Orçamento",
+        "cta_secundario": "Ver Projetos",
+        "cta_final": "Solicitar Orçamento",
+        "menus": [
+            "Projetos",
+            "Etapas",
+            "O Escritório",
+            "Contato"
+        ],
+        "paleta": "Minimalista (branco, off-white, cinza-concreto, preto) para não competir com as fotos.",
+        "paleta_hex": [
+            "#4B5563",
+            "#E7E5E4",
+            "#111827"
+        ],
+        "rotulos": {
+            "servicos": "Tipos de Projeto",
+            "processo": "Etapas do Projeto",
+            "diferenciais": "Processo Criativo",
+            "sobre": "O Escritório",
+            "prova": "Portfólio Selecionado",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "PUV (Hero) · Arquitetura e interiores: Proposta Única de Valor clara + subheadline + CTA principal (Solicitar Orçamento) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Arquitetura e interiores.",
+            "Improvisar na obra custa muito mais do que investir em um projeto completo: Cada decisão bem resolvida no papel evita quebras, atrasos e compras erradas — garantindo fidelidade estética e valorização patrimonial do imóvel.",
+            "Solução · Tipos de Projeto: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Portfólio Selecionado: Projetos residenciais, reformas e interiores autorais entregues com rigor técnico.",
+            "Autoridade · O Escritório: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Prova Social · Clientes Atendidos: Depoimentos reais sobre cumprimento de etapas, estética e funcionalidade pós-entrega.",
+            "Dúvidas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "Formulário de Briefing + Contato: Solicitação de orçamento de projeto ou agendamento de reunião de briefing.",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Arquitetura e interiores",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Solicitar Orçamento) + registro profissional quando aplicável.",
+                "midia": "Projeto autoral em tela cheia no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Arquitetura e interiores.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Improvisar na obra custa muito mais do que investir em um projeto completo",
+                "texto": "Cada decisão bem resolvida no papel evita quebras, atrasos e compras erradas — garantindo fidelidade estética e valorização patrimonial do imóvel.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Tipos de Projeto",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "titulo": "Portfólio Selecionado",
+                "texto": "Projetos residenciais, reformas e interiores autorais entregues com rigor técnico.",
+                "midia": "Fotografias autorais de interiores e arquitetura com luz natural.",
+                "etapa": "setor_extra"
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · O Escritório",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Ambientes internos no portfólio"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Prova Social · Clientes Atendidos",
+                "texto": "Depoimentos reais sobre cumprimento de etapas, estética e funcionalidade pós-entrega.",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Dúvidas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "Formulário de Briefing + Contato",
+                "texto": "Solicitação de orçamento de projeto ou agendamento de reunião de briefing.",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Briefing e viabilidade",
+                "texto": "Conversa sobre o espaço, o estilo de vida e o investimento, com estudo de viabilidade."
+            },
+            {
+                "titulo": "Anteprojeto e 3D",
+                "texto": "Estudo preliminar e maquete 3D realista para visualizar e ajustar o projeto."
+            },
+            {
+                "titulo": "Projeto executivo",
+                "texto": "Detalhamento técnico de materiais, marcenaria, iluminação e instalações."
+            },
+            {
+                "titulo": "Gestão e entrega",
+                "texto": "Acompanhamento de obra e orientação aos fornecedores para preservar o projeto."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Projeto autoral",
+                "texto": "Cada projeto nasce do espaço, do cliente e do modo de viver — sem soluções prontas."
+            },
+            {
+                "titulo": "Visualização 3D",
+                "texto": "Maquete realista para decidir com segurança antes da obra."
+            },
+            {
+                "titulo": "Detalhamento executivo",
+                "texto": "Projeto completo para orientar a execução e evitar improvisos."
+            },
+            {
+                "titulo": "Acompanhamento de obra",
+                "texto": "Visitas e orientação para manter a fidelidade ao projeto e ao orçamento."
+            }
+        ],
+        "faq": [
+            [
+                "Como começa um projeto?",
+                "Começa com um briefing e uma conversa sobre o espaço, o estilo e o investimento. Depois vem o estudo preliminar e a proposta."
+            ],
+            [
+                "Vocês acompanham a obra?",
+                "Sim. O acompanhamento pode ser contratado para preservar o projeto durante a execução, com visitas e orientação aos fornecedores."
+            ],
+            [
+                "Atendem reforma?",
+                "Sim. Reformas são planejadas com levantamento do espaço, escopo e cronograma, respeitando as condições do imóvel."
+            ],
+            [
+                "Qual o prazo de um projeto?",
+                "O prazo depende da metragem e do escopo. O cronograma é apresentado junto com a proposta, após o briefing."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "interior residencial autoral com luz natural",
+                "arquiteta revisando plantas em mesa de trabalho",
+                "detalhe de materiais, madeira e concreto"
+            ],
+            "slots": [
+                "Projeto autoral em tela cheia no hero",
+                "Ambientes internos no portfólio",
+                "Arquiteto ou detalhe de materiais na seção Sobre"
+            ],
+            "clima": "minimalismo, autoral e alto valor",
+            "evitar": "render genérico com marca d'água, excesso de móveis, cores saturadas",
+            "clima_en": "minimalism, authorial design and high value",
+            "sujeitos_en": [
+                "authorial residential interior with natural light",
+                "architect reviewing plans at a work desk",
+                "material detail with wood and concrete"
+            ],
+            "evitar_en": "generic watermarked render, cluttered furniture, saturated colors"
+        },
+        "cuidados": "Portfólio real; não inventar prêmios ou publicações.",
+        "dores": [
+            {
+                "titulo": "Medo de a obra estourar o orçamento e o prazo",
+                "texto": "Projetos sem detalhamento executivo abrem espaço para retrabalhos, desperdício de material e atrasos."
+            },
+            {
+                "titulo": "Ambientes bonitos no 3D, mas pouco funcionais no dia a dia",
+                "texto": "Falta de estudo de iluminação, circulação e marcenaria transforma sonhos em espaços desconfortáveis."
+            },
+            {
+                "titulo": "Dores de cabeça para coordenar fornecedores e obra",
+                "texto": "Tentar tocar reforma sozinho consome tempo e gera decisões improvisadas no canteiro."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Improvisar na obra custa muito mais do que investir em um projeto completo",
+            "subtitulo": "Cada decisão bem resolvida no papel evita quebras, atrasos e compras erradas — garantindo fidelidade estética e valorização patrimonial do imóvel.",
+            "sem_especialista": [
+                "Retrabalhos constantes e estouro de verba",
+                "Marcenaria e iluminação incompatíveis",
+                "Desgaste diário com equipes e fornecedores"
+            ],
+            "com_especialista": [
+                "Projeto executivo completo e compatibilizado (CAU)",
+                "Curadoria de materiais alinhada ao seu orçamento",
+                "Acompanhamento técnico do briefing à entrega"
+            ],
+            "ponte_solucao": "Veja como estruturamos cada tipo de projeto arquitetônico e de interiores."
+        }
+    },
+    "imoveis": {
+        "label": "Imóveis e locação",
+        "aliases": [
+            "imovel",
+            "imóvel",
+            "imoveis",
+            "imóveis",
+            "imobiliaria",
+            "imobiliária",
+            "corretor",
+            "locacao",
+            "locação",
+            "aluguel",
+            "creci",
+            "apartamento",
+            "casa"
+        ],
+        "objetivo": "Gerar leads qualificados, busca intuitiva e destaque de oportunidades exclusivas.",
+        "objetivo_conversao": "Agendamento de visita ao imóvel, contato com corretor ou captação de proprietários.",
+        "compliance": "Exibir o CRECI (físico ou jurídico) em todas as peças e no rodapé. Preços, metragens e dados dos imóveis sempre verdadeiros.",
+        "tipografia": "sans",
+        "fonte_titulo": "Plus Jakarta Sans, DM Sans ou Outfit",
+        "fonte_corpo": "Inter ou Plus Jakarta Sans",
+        "cta_principal": "Falar com Corretor",
+        "cta_secundario": "Ver Imóveis",
+        "cta_final": "Agendar Visita",
+        "menus": [
+            "Imóveis em Destaque",
+            "Comprar",
+            "Alugar",
+            "Anunciar Imóvel"
+        ],
+        "paleta": "Azul-corporativo, verde-escuro, branco e laranja/amarelo pontual nos botões.",
+        "paleta_hex": [
+            "#0F766E",
+            "#1E293B",
+            "#F59E0B"
+        ],
+        "rotulos": {
+            "servicos": "Imóveis em Destaque",
+            "processo": "Como Agendar uma Visita",
+            "diferenciais": "Por que escolher",
+            "sobre": "Sobre a Imobiliária",
+            "prova": "Captação e Credenciais",
+            "faq": "Dúvidas Frequentes"
+        },
+        "secoes": [
+            "PUV (Hero) · Imóveis e locação: Proposta Única de Valor clara + subheadline + CTA principal (Falar com Corretor) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Imóveis e locação.",
+            "Uma decisão imobiliária apressada impacta seu patrimônio por anos: Com curadoria consultiva e assessoria documental completa (CRECI), você negocia com segurança, velocidade e clareza real de mercado.",
+            "Solução · Imóveis em Destaque: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Vitrine de Imóveis & Captação: Seleção de imóveis em destaque + canal direto para proprietários avaliarem e anunciarem.",
+            "Autoridade · Sobre a Imobiliária: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Prova Social · Negócios Concluídos: Avaliações reais de compradores, locatários e proprietários atendidos.",
+            "Dúvidas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "CTA Final · Falar com Consultor CRECI: Agendamento de visita ao imóvel, contato com corretor ou captação de proprietários.",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Imóveis e locação",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Falar com Corretor) + registro profissional quando aplicável.",
+                "midia": "Fachada ou vista no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Imóveis e locação.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Uma decisão imobiliária apressada impacta seu patrimônio por anos",
+                "texto": "Com curadoria consultiva e assessoria documental completa (CRECI), você negocia com segurança, velocidade e clareza real de mercado.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Imóveis em Destaque",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "titulo": "Vitrine de Imóveis & Captação",
+                "texto": "Seleção de imóveis em destaque + canal direto para proprietários avaliarem e anunciarem.",
+                "midia": "Fotos reais de fachadas, salas integradas e áreas de lazer.",
+                "etapa": "setor_extra"
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · Sobre a Imobiliária",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Fotos reais dos imóveis na vitrine"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Prova Social · Negócios Concluídos",
+                "texto": "Avaliações reais de compradores, locatários e proprietários atendidos.",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Dúvidas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "CTA Final · Falar com Consultor CRECI",
+                "texto": "Agendamento de visita ao imóvel, contato com corretor ou captação de proprietários.",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Escolha o imóvel",
+                "texto": "Filtre por comprar/alugar, tipo e bairro, ou fale com o corretor para receber opções."
+            },
+            {
+                "titulo": "Agende a visita",
+                "texto": "O corretor combina dia e horário, apresenta o imóvel e esclarece documentação e condições."
+            },
+            {
+                "titulo": "Proposta e documentação",
+                "texto": "A equipe apoia a proposta, a análise e o financiamento até a assinatura."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Assessoria jurídica",
+                "texto": "Apoio na documentação e nas etapas até a assinatura do contrato."
+            },
+            {
+                "titulo": "Financiamento",
+                "texto": "Simulação e contato com bancos para encontrar a melhor condição."
+            },
+            {
+                "titulo": "Locação sem fiador",
+                "texto": "Opções com seguro-fiança ou credenciamento, sujeitas à análise."
+            },
+            {
+                "titulo": "Visitas ágeis",
+                "texto": "Agendamento rápido com corretor que conhece a região e os imóveis."
+            }
+        ],
+        "faq": [
+            [
+                "Como agendar uma visita?",
+                "Basta chamar no WhatsApp ou preencher o formulário informando o imóvel de interesse. A visita é combinada no seu horário."
+            ],
+            [
+                "Preciso de fiador?",
+                "Existem opções de locação com e sem fiador, sujeitas à análise. O corretor explica as alternativas disponíveis."
+            ],
+            [
+                "Vocês ajudam com financiamento?",
+                "Sim. Apoiamos a simulação, a documentação e o contato com o banco até a aprovação."
+            ],
+            [
+                "Quais documentos preciso para alugar?",
+                "Documentos pessoais, comprovantes de renda e residência, além da documentação exigida pela análise escolhida."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "fachada de edifício moderno em luz dourada",
+                "sala de apartamento claro e mobiliado",
+                "corretor recebendo cliente em escritório"
+            ],
+            "slots": [
+                "Fachada ou vista no hero",
+                "Fotos reais dos imóveis na vitrine",
+                "Equipe ou interior decorado na seção Sobre"
+            ],
+            "clima": "confiança, oportunidade e clareza",
+            "evitar": "preços inventados, imóveis com marca d'água, pessoas tristes",
+            "clima_en": "confidence, opportunity and clarity",
+            "sujeitos_en": [
+                "modern building facade in golden light",
+                "bright furnished apartment living room",
+                "realtor welcoming a client at the office"
+            ],
+            "evitar_en": "invented prices, watermarked properties, unhappy people"
+        },
+        "cuidados": "CRECI real e dados dos imóveis sempre verdadeiros.",
+        "dores": [
+            {
+                "titulo": "Perder tempo visitando imóveis fora do seu perfil",
+                "texto": "Anúncios desatualizados, fotos enganosas e falta de curadoria tornam a busca cansativa."
+            },
+            {
+                "titulo": "Insegurança jurídica e documentação confusa",
+                "texto": "Comprar, vender ou alugar sem análise registral expõe você a ônus ocultos e atrasos na escritura."
+            },
+            {
+                "titulo": "Imóvel parado no mercado sem divulgação qualificada",
+                "texto": "Proprietários perdem valor quando o imóvel não recebe avaliação técnica e exposição profissional."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Uma decisão imobiliária apressada impacta seu patrimônio por anos",
+            "subtitulo": "Com curadoria consultiva e assessoria documental completa (CRECI), você negocia com segurança, velocidade e clareza real de mercado.",
+            "sem_especialista": [
+                "Visitas improdutivas e imóveis já vendidos",
+                "Riscos ocultos em matrícula e contratos",
+                "Negociação desequilibrada por falta de dados"
+            ],
+            "com_especialista": [
+                "Curadoria filtrada exatamente para o seu perfil",
+                "Auditoria documental do sinal à escritura",
+                "Avaliação técnica para compradores e proprietários"
+            ],
+            "ponte_solucao": "Conheça nossos serviços imobiliários e oportunidades selecionadas."
+        }
+    },
+    "fisioterapia": {
+        "label": "Fisioterapia, Pilates e reabilitação",
+        "aliases": [
+            "fisioterapia",
+            "fisioterapeuta",
+            "pilates",
+            "pilates clinico",
+            "reabilitacao",
+            "reabilitação",
+            "rpg",
+            "fisioterapia esportiva",
+            "crefito",
+            "clinica de fisioterapia",
+            "estudio de pilates"
+        ],
+        "objetivo": "Aliviar dor, recuperar movimento e melhorar a qualidade de vida com atendimento individualizado.",
+        "objetivo_conversao": "Agendamento de avaliação funcional ou aula experimental via WhatsApp.",
+        "compliance": "CREFITO do responsável técnico visível. Proibido prometer cura definitiva, garantir tempo exato de alta ou exibir antes/depois sensacionalista. Foco em avaliação funcional, plano individualizado e evolução acompanhada.",
+        "tipografia": "sans",
+        "fonte_titulo": "Plus Jakarta Sans, DM Sans ou Outfit",
+        "fonte_corpo": "Inter",
+        "cta_principal": "Agendar Avaliação",
+        "cta_secundario": "Conhecer Tratamentos",
+        "cta_final": "Agendar Avaliação",
+        "menus": [
+            "Tratamentos",
+            "Metodologia",
+            "A Clínica",
+            "Dúvidas"
+        ],
+        "paleta": "Azul-petróleo, verde-água, areia e branco.",
+        "paleta_hex": [
+            "#0F766E",
+            "#99F6E4",
+            "#F8FAFC"
+        ],
+        "rotulos": {
+            "servicos": "Especialidades e Tratamentos",
+            "processo": "Processo de Atendimento",
+            "diferenciais": "Diferenciais da Clínica",
+            "sobre": "Sobre o Fisioterapeuta",
+            "prova": "Estrutura e Cuidado",
+            "faq": "Dúvidas Frequentes"
+        },
+        "hero_titulo": "Fisioterapia Especializada e Pilates Clínico para Você se Mover Sem Dor",
+        "about_title": "Reabilitação com atenção individual",
+        "about_text": "Cada plano começa por uma avaliação funcional completa e é ajustado à sua evolução, com sessões individuais e acompanhamento próximo.",
+        "secoes": [
+            "PUV (Hero) · Fisioterapia, Pilates e reabilitação: Proposta Única de Valor clara + subheadline + CTA principal (Agendar Avaliação) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Fisioterapia, Pilates e reabilitação.",
+            "Compensar a dor sem tratar a causa gera novas sobrecargas no corpo: Quanto antes você inicia uma reabilitação ativa e individualizada (CREFITO), mais seguro e consistente é o retorno à sua rotina.",
+            "Solução · Especialidades e Tratamentos: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Autoridade · Sobre o Fisioterapeuta: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Prova Social · Pacientes em Movimento: Avaliações reais sobre atendimento individualizado, atenção técnica e estrutura.",
+            "Dúvidas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "CTA Final · Agendar Avaliação Funcional: Agendamento de avaliação funcional ou aula experimental via WhatsApp.",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Fisioterapia, Pilates e reabilitação",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Agendar Avaliação) + registro profissional quando aplicável.",
+                "midia": "Fisioterapeuta com paciente no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Fisioterapia, Pilates e reabilitação.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Compensar a dor sem tratar a causa gera novas sobrecargas no corpo",
+                "texto": "Quanto antes você inicia uma reabilitação ativa e individualizada (CREFITO), mais seguro e consistente é o retorno à sua rotina.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Especialidades e Tratamentos",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · Sobre o Fisioterapeuta",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Estúdio ou equipamentos na seção de tratamentos"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Prova Social · Pacientes em Movimento",
+                "texto": "Avaliações reais sobre atendimento individualizado, atenção técnica e estrutura.",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Dúvidas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "CTA Final · Agendar Avaliação Funcional",
+                "texto": "Agendamento de avaliação funcional ou aula experimental via WhatsApp.",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "servicos": [
+            {
+                "titulo": "Fisioterapia Ortopédica",
+                "texto": "Tratamento de dores articulares, musculares e lesões com avaliação funcional e plano individualizado."
+            },
+            {
+                "titulo": "Pilates Clínico",
+                "texto": "Exercícios terapêuticos no solo e em equipamentos para força, mobilidade e controle postural."
+            },
+            {
+                "titulo": "Reabilitação Pós-Operatória",
+                "texto": "Acompanhamento gradual para recuperar movimento e confiança após cirurgias."
+            },
+            {
+                "titulo": "RPG / Coluna",
+                "texto": "Reeducação postural para dores lombares, cervicais e desequilíbrios da coluna."
+            },
+            {
+                "titulo": "Fisioterapia Esportiva",
+                "texto": "Prevenção e recuperação de lesões para voltar à atividade com segurança."
+            },
+            {
+                "titulo": "Atendimento Domiciliar",
+                "texto": "Sessões em casa para quem tem dificuldade de locomoção ou prefere mais conforto."
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Avaliação funcional completa",
+                "texto": "Entendemos a dor, o histórico e os objetivos para identificar as limitações e o melhor caminho de reabilitação."
+            },
+            {
+                "titulo": "Plano terapêutico individualizado",
+                "texto": "O tratamento é montado para o seu corpo e a sua rotina, com sessões individuais e metas realistas."
+            },
+            {
+                "titulo": "Evolução e alta assistida",
+                "texto": "A evolução é acompanhada a cada sessão e a alta é construída com orientações para manter os ganhos."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Sessões individuais",
+                "texto": "Atendimento sem superlotação, com atenção dedicada ao seu movimento."
+            },
+            {
+                "titulo": "Equipamentos modernos",
+                "texto": "Estrutura para exercícios terapêuticos e Pilates clínico com segurança."
+            },
+            {
+                "titulo": "Acompanhamento contínuo",
+                "texto": "Reavaliações e ajustes ao longo do tratamento para respeitar a sua evolução."
+            },
+            {
+                "titulo": "Horários flexíveis",
+                "texto": "Agenda pensada para conciliar tratamento, trabalho e rotina."
+            }
+        ],
+        "faq": [
+            [
+                "Preciso de encaminhamento médico para iniciar?",
+                "Não é obrigatório para a avaliação inicial. Se houver indicação médica ou exames, eles ajudam a entender o caso e são considerados no plano."
+            ],
+            [
+                "Vocês atendem por convênio ou reembolso?",
+                "Os convênios e condições de reembolso são confirmados no agendamento. A equipe orienta a documentação necessária."
+            ],
+            [
+                "Qual a diferença entre Pilates comum e Pilates Clínico?",
+                "O Pilates clínico é conduzido por fisioterapeuta, com avaliação funcional e objetivos terapêuticos individuais, e não apenas condicionamento físico."
+            ],
+            [
+                "Quanto tempo dura cada sessão?",
+                "A duração é definida na avaliação, conforme o objetivo e o protocolo. A equipe informa o tempo estimado antes de iniciar."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "fisioterapeuta auxiliando paciente em exercício de mobilidade",
+                "estúdio de Pilates iluminado com equipamentos",
+                "retrato profissional do fisioterapeuta no consultório"
+            ],
+            "slots": [
+                "Fisioterapeuta com paciente no hero",
+                "Estúdio ou equipamentos na seção de tratamentos",
+                "Retrato do profissional na seção Sobre"
+            ],
+            "clima": "movimento, cuidado e confiança",
+            "evitar": "promessa de cura, antes e depois sensacionalista, pessoas em dor explícita",
+            "clima_en": "movement, care and confidence",
+            "sujeitos_en": [
+                "physiotherapist helping a patient with a mobility exercise",
+                "bright Pilates studio with equipment",
+                "professional portrait of the physiotherapist in the clinic"
+            ],
+            "evitar_en": "cure promises, sensational before-and-after, explicit pain"
+        },
+        "cuidados": "CREFITO real e linguagem sem promessa de cura ou prazo de alta.",
+        "dores": [
+            {
+                "titulo": "Dores recorrentes que limitam trabalho, sono e esporte",
+                "texto": "Conviver com dor lombar, cervical ou articular reduz sua disposição e autonomia diária."
+            },
+            {
+                "titulo": "Tratamentos passivos que só aliviam por poucos dias",
+                "texto": "Sessões genéricas sem investigar a biomecânica fazem a dor voltar repetidamente."
+            },
+            {
+                "titulo": "Medo de voltar a se movimentar e piorar a lesão",
+                "texto": "Sem orientação técnica progressiva, o corpo perde força e mobilidade com o tempo."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Compensar a dor sem tratar a causa gera novas sobrecargas no corpo",
+            "subtitulo": "Quanto antes você inicia uma reabilitação ativa e individualizada (CREFITO), mais seguro e consistente é o retorno à sua rotina.",
+            "sem_especialista": [
+                "Dependência de analgésicos e alívio temporário",
+                "Perda progressiva de força e mobilidade",
+                "Recaídas frequentes ao tentar voltar ao esporte"
+            ],
+            "com_especialista": [
+                "Avaliação biomecânica individualizada",
+                "Plano ativo combinando terapia manual e movimento",
+                "Acompanhamento direto por fisioterapeutas (CREFITO)"
+            ],
+            "ponte_solucao": "Conheça nossas especialidades em fisioterapia, reabilitação e Pilates clínico."
+        }
+    },
+    "nutricao": {
+        "label": "Nutrição e emagrecimento",
+        "aliases": [
+            "nutricao",
+            "nutrição",
+            "nutricionista",
+            "emagrecimento",
+            "reeducacao alimentar",
+            "reeducação alimentar",
+            "nutricao esportiva",
+            "crn",
+            "dieta",
+            "saude intestinal"
+        ],
+        "objetivo": "Promover saúde, constância e qualidade de vida com plano alimentar individualizado.",
+        "objetivo_conversao": "Agendamento de consulta nutricional presencial ou online.",
+        "compliance": "CRN visível. Proibido divulgar antes/depois de pacientes (mesmo com autorização, é vedado pelo Código de Ética do Nutricionista), prometer perda de peso em quilos/dias ou prescrever dietas genéricas.",
+        "tipografia": "sans",
+        "fonte_titulo": "DM Sans, Plus Jakarta Sans ou Outfit",
+        "fonte_corpo": "Inter",
+        "cta_principal": "Agendar Consulta",
+        "cta_secundario": "Como Funciona",
+        "cta_final": "Agendar Consulta",
+        "menus": [
+            "Áreas de Atuação",
+            "A Consulta",
+            "Sobre Mim",
+            "Dúvidas"
+        ],
+        "paleta": "Terracota, areia, off-white e verde suave.",
+        "paleta_hex": [
+            "#8B5E3C",
+            "#E7D8C9",
+            "#FAF7F2"
+        ],
+        "rotulos": {
+            "servicos": "Focos de Atendimento",
+            "processo": "Como Funciona o Acompanhamento",
+            "diferenciais": "Diferenciais",
+            "sobre": "Sobre a Nutricionista",
+            "prova": "Acompanhamento",
+            "faq": "Dúvidas Frequentes"
+        },
+        "hero_titulo": "Nutrição Personalizada para Emagrecimento Sustentável e Qualidade de Vida",
+        "about_title": "Nutrição que cabe na sua rotina",
+        "about_text": "O acompanhamento é construído a partir da sua rotina, preferências e orçamento, com ajustes contínuos e sem dietas genéricas.",
+        "secoes": [
+            "PUV (Hero) · Nutrição e emagrecimento: Proposta Única de Valor clara + subheadline + CTA principal (Agendar Consulta) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Nutrição e emagrecimento.",
+            "Recomeçar toda segunda-feira gera frustração e desgasta sua relação com a comida: Resultados duradouros não vêm de terrorismo nutricional, mas de um plano possível, baseado nos seus exames e adaptado à sua rotina real.",
+            "Solução · Focos de Atendimento: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Autoridade · Sobre a Nutricionista: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Prova Social · Experiência de Acompanhamento: Relatos reais sobre acolhimento, clareza do plano e atendimento nutricional (sem promessas irreais).",
+            "Dúvidas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "CTA Final · Agendar Consulta Nutricional: Agendamento de consulta nutricional presencial ou online.",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Nutrição e emagrecimento",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Agendar Consulta) + registro profissional quando aplicável.",
+                "midia": "Retrato do nutricionista no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Nutrição e emagrecimento.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Recomeçar toda segunda-feira gera frustração e desgasta sua relação com a comida",
+                "texto": "Resultados duradouros não vêm de terrorismo nutricional, mas de um plano possível, baseado nos seus exames e adaptado à sua rotina real.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Focos de Atendimento",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · Sobre a Nutricionista",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Consultório ou detalhe de atendimento na seção Sobre"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Prova Social · Experiência de Acompanhamento",
+                "texto": "Relatos reais sobre acolhimento, clareza do plano e atendimento nutricional (sem promessas irreais).",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Dúvidas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "CTA Final · Agendar Consulta Nutricional",
+                "texto": "Agendamento de consulta nutricional presencial ou online.",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "servicos": [
+            {
+                "titulo": "Emagrecimento Saudável",
+                "texto": "Plano alimentar individualizado, sem restrições extremas, com foco em constância e saúde."
+            },
+            {
+                "titulo": "Hipertrofia e Nutrição Esportiva",
+                "texto": "Estratégia alimentar para ganho de massa, performance e recuperação, respeitando a rotina."
+            },
+            {
+                "titulo": "Saúde Intestinal e Metabólica",
+                "texto": "Cuidado nutricional para desconfortos digestivos, exames alterados e condições metabólicas."
+            },
+            {
+                "titulo": "Reeducação Alimentar",
+                "texto": "Mudança gradual de hábitos, com cardápio adaptado à sua realidade e ao seu orçamento."
+            },
+            {
+                "titulo": "Saúde da Mulher e Gestação",
+                "texto": "Acompanhamento nutricional em fases como gestação, amamentação e climatério."
+            },
+            {
+                "titulo": "Nutrição na Infância",
+                "texto": "Orientação alimentar para crianças e adolescentes, com participação da família."
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Anamnese e rotina",
+                "texto": "Conversa sobre histórico, preferências, horários e objetivos para entender a sua realidade."
+            },
+            {
+                "titulo": "Avaliação física",
+                "texto": "Quando indicado, bioimpedância e medidas ajudam a acompanhar a evolução com dados."
+            },
+            {
+                "titulo": "Plano alimentar no app",
+                "texto": "O plano é entregue de forma prática, com orientações e opções que caibam no dia a dia."
+            },
+            {
+                "titulo": "Suporte e ajustes",
+                "texto": "Entre as consultas, o acompanhamento apoia dúvidas e ajustes para manter a constância."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Cardápio possível",
+                "texto": "Plano adaptado à sua realidade, preferências e orçamento, sem dietas genéricas."
+            },
+            {
+                "titulo": "Aplicativo de acompanhamento",
+                "texto": "Acesso prático ao plano e às orientações no celular."
+            },
+            {
+                "titulo": "Suporte entre consultas",
+                "texto": "Canal para dúvidas e ajustes durante o acompanhamento."
+            },
+            {
+                "titulo": "Consulta online e presencial",
+                "texto": "Escolha o formato que facilita a sua rotina, com o mesmo cuidado."
+            }
+        ],
+        "faq": [
+            [
+                "Vou precisar cortar tudo o que gosto de comer?",
+                "Não. O plano considera preferências e a sua rotina, com ajustes graduais e opções que façam sentido para você."
+            ],
+            [
+                "A consulta online tem o mesmo resultado da presencial?",
+                "A consulta online permite anamnese, orientação e acompanhamento com o mesmo cuidado. Quando necessário, são solicitados exames ou uma avaliação presencial."
+            ],
+            [
+                "O retorno está incluso no valor da consulta?",
+                "As condições de retorno são informadas no agendamento. A equipe explica o que está incluso antes de você decidir."
+            ],
+            [
+                "Preciso levar exames de sangue na primeira consulta?",
+                "Se você tiver exames recentes, eles ajudam na avaliação. Caso não tenha, o profissional orienta a necessidade durante a consulta."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "retrato leve do nutricionista em consultório claro",
+                "consultório acolhedor com mesa e balança de bioimpedância",
+                "alimentos frescos organizados em composição natural"
+            ],
+            "slots": [
+                "Retrato do nutricionista no hero",
+                "Consultório ou detalhe de atendimento na seção Sobre"
+            ],
+            "clima": "acolhimento, saúde e constância",
+            "evitar": "antes e depois, corpos idealizados, promessa de perda de peso em dias, terrorismo nutricional",
+            "clima_en": "warmth, health and consistency",
+            "sujeitos_en": [
+                "approachable nutritionist portrait in a bright office",
+                "cozy consultation room with a bioimpedance scale",
+                "fresh food arranged in a natural composition"
+            ],
+            "evitar_en": "before-and-after, idealized bodies, weight-loss-in-days promises, food fear"
+        },
+        "cuidados": "CRN real; sem antes/depois, sem promessa de quilos/dias e sem dieta genérica.",
+        "dores": [
+            {
+                "titulo": "Ciclo cansativo de dietas restritivas e efeito sanfona",
+                "texto": "Cortar tudo que você gosta funciona por semanas, mas nunca se sustenta na vida real."
+            },
+            {
+                "titulo": "Falta de energia, sono irregular e exames alterados",
+                "texto": "Alimentação desorganizada impacta disposição, foco, metabolismo e saúde a longo prazo."
+            },
+            {
+                "titulo": "Cardápios engessados que não cabem na sua rotina",
+                "texto": "Planos complexos demais acabam abandonados já na primeira semana corrida."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Recomeçar toda segunda-feira gera frustração e desgasta sua relação com a comida",
+            "subtitulo": "Resultados duradouros não vêm de terrorismo nutricional, mas de um plano possível, baseado nos seus exames e adaptado à sua rotina real.",
+            "sem_especialista": [
+                "Restrições extremas seguidas de recaída",
+                "Falta de orientação baseada em exames clínicos",
+                "Culpa alimentar e abandono rápido"
+            ],
+            "com_especialista": [
+                "Plano alimentar flexível para a sua rotina (CRN)",
+                "Estratégia baseada em exames e metas reais",
+                "Acompanhamento contínuo sem terrorismo nutricional"
+            ],
+            "ponte_solucao": "Veja os focos de atendimento nutricional pensados para saúde e constância."
+        }
+    },
+    "veterinaria": {
+        "label": "Veterinária e pet",
+        "aliases": [
+            "veterinaria",
+            "veterinária",
+            "veterinario",
+            "veterinário",
+            "pet",
+            "pet shop",
+            "petshop",
+            "clinica veterinaria",
+            "clínica veterinária",
+            "banho e tosa",
+            "crmv",
+            "animal",
+            "cao",
+            "cão",
+            "gato"
+        ],
+        "objetivo": "Cuidar da saúde e do bem-estar de cães e gatos com atendimento acolhedor e diagnóstico claro.",
+        "objetivo_conversao": "Agendamento de consulta veterinária, vacinação, banho/tosa ou plantão via WhatsApp.",
+        "compliance": "CRMV do médico veterinário responsável técnico visível. Proibido divulgar preços de consultas ou procedimentos clínicos veterinários como promoção.",
+        "tipografia": "sans",
+        "fonte_titulo": "Outfit, Plus Jakarta Sans ou DM Sans",
+        "fonte_corpo": "Plus Jakarta Sans",
+        "cta_principal": "Agendar Atendimento",
+        "cta_secundario": "Falar no WhatsApp",
+        "cta_final": "Agendar Horário",
+        "menus": [
+            "Serviços",
+            "Estrutura",
+            "Corpo Clínico",
+            "Localização"
+        ],
+        "paleta": "Azul-céu, amarelo suave, branco e verde.",
+        "paleta_hex": [
+            "#0EA5E9",
+            "#F59E0B",
+            "#FFFFFF"
+        ],
+        "rotulos": {
+            "servicos": "Serviços Principais",
+            "processo": "Como Funciona o Atendimento",
+            "diferenciais": "Diferenciais da Clínica",
+            "sobre": "Corpo Clínico",
+            "prova": "Estrutura e Cuidado",
+            "faq": "Dúvidas Frequentes"
+        },
+        "hero_titulo": "Cuidado Completo e Medicina Veterinária Moderna para o Seu Melhor Amigo",
+        "about_title": "Cuidado com carinho e precisão",
+        "about_text": "A clínica reúne atendimento acolhedor, diagnóstico claro e acompanhamento próximo para cães e gatos, com manejo cat friendly.",
+        "secoes": [
+            "PUV (Hero) · Veterinária e pet: Proposta Única de Valor clara + subheadline + CTA principal (Agendar Atendimento) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Veterinária e pet.",
+            "Na saúde pet, prevenção simples evita emergências angustiantes: Consultas preventivas, vacinação em dia e manejo gentil (Cat Friendly) garantem mais anos de qualidade de vida ao lado de quem você ama.",
+            "Solução · Serviços Principais: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Autoridade · Corpo Clínico: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Prova Social · Tutores que Confiam: Avaliações reais de tutores sobre carinho, manejo tranquilo e cuidado da equipe.",
+            "Dúvidas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "CTA Final · Agendar Consulta Veterinária: Agendamento de consulta veterinária, vacinação, banho/tosa ou plantão via WhatsApp.",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Veterinária e pet",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Agendar Atendimento) + registro profissional quando aplicável.",
+                "midia": "Veterinário com o pet no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Veterinária e pet.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Na saúde pet, prevenção simples evita emergências angustiantes",
+                "texto": "Consultas preventivas, vacinação em dia e manejo gentil (Cat Friendly) garantem mais anos de qualidade de vida ao lado de quem você ama.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Serviços Principais",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · Corpo Clínico",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Estrutura da clínica na seção de diferenciais"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Prova Social · Tutores que Confiam",
+                "texto": "Avaliações reais de tutores sobre carinho, manejo tranquilo e cuidado da equipe.",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Dúvidas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "CTA Final · Agendar Consulta Veterinária",
+                "texto": "Agendamento de consulta veterinária, vacinação, banho/tosa ou plantão via WhatsApp.",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "servicos": [
+            {
+                "titulo": "Consultas e Check-up",
+                "texto": "Avaliação clínica completa, orientação preventiva e acompanhamento da saúde do pet."
+            },
+            {
+                "titulo": "Vacinação",
+                "texto": "Protocolo vacinal para filhotes e adultos, com orientação sobre reforços."
+            },
+            {
+                "titulo": "Exames Laboratoriais e Imagem",
+                "texto": "Exames de sangue, ultrassom e outros recursos diagnósticos no local."
+            },
+            {
+                "titulo": "Cirurgias",
+                "texto": "Procedimentos com avaliação pré-operatória, centro cirúrgico equipado e acompanhamento."
+            },
+            {
+                "titulo": "Banho e Tosa",
+                "texto": "Cuidado estético com manejo tranquilo e atenção ao bem-estar do animal."
+            },
+            {
+                "titulo": "Plantão e Emergências",
+                "texto": "Orientação e atendimento conforme disponibilidade da clínica; confirme o plantão no WhatsApp."
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Agendamento rápido",
+                "texto": "Você chama no WhatsApp ou preenche o formulário e a equipe confirma o melhor horário."
+            },
+            {
+                "titulo": "Recepção acolhedora",
+                "texto": "A clínica organiza o atendimento em alas para cães e gatos, reduzindo o estresse do pet."
+            },
+            {
+                "titulo": "Diagnóstico e acompanhamento",
+                "texto": "O veterinário explica o diagnóstico e o plano, com orientações claras para casa."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Manejo cat friendly",
+                "texto": "Rotina e ambiente pensados para reduzir o estresse dos felinos."
+            },
+            {
+                "titulo": "Centro cirúrgico equipado",
+                "texto": "Estrutura para procedimentos com segurança e monitoramento."
+            },
+            {
+                "titulo": "Exames no local",
+                "texto": "Mais agilidade no diagnóstico e menos deslocamentos para o tutor."
+            },
+            {
+                "titulo": "Equipe que ama animais",
+                "texto": "Atendimento com paciência, carinho e comunicação clara com o tutor."
+            }
+        ],
+        "faq": [
+            [
+                "Vocês atendem emergências ou apenas hora marcada?",
+                "O atendimento de emergência depende da disponibilidade e do plantão da clínica. Chame no WhatsApp para confirmar antes de se deslocar."
+            ],
+            [
+                "Quais vacinas são necessárias para filhotes?",
+                "O protocolo varia com a idade e o histórico do filhote. O veterinário monta o calendário vacinal na consulta."
+            ],
+            [
+                "Vocês fazem exames de sangue e ultrassom na clínica?",
+                "A clínica realiza exames laboratoriais e de imagem conforme a estrutura disponível. A equipe confirma quais exames são feitos no local."
+            ],
+            [
+                "Como funciona o agendamento de banho e tosa?",
+                "O agendamento é feito pelo WhatsApp, com escolha de dia e horário e orientações sobre o serviço."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "veterinário examinando um cão com carinho",
+                "gato tranquilo em ambiente de clínica cat friendly",
+                "estrutura moderna de clínica veterinária"
+            ],
+            "slots": [
+                "Veterinário com o pet no hero",
+                "Estrutura da clínica na seção de diferenciais",
+                "Retrato da equipe na seção Corpo Clínico"
+            ],
+            "clima": "cuidado, confiança e carinho",
+            "evitar": "animais em sofrimento, procedimentos invasivos, preços promocionais",
+            "clima_en": "care, trust and affection",
+            "sujeitos_en": [
+                "veterinarian gently examining a dog",
+                "calm cat in a cat-friendly clinic",
+                "modern veterinary clinic interior"
+            ],
+            "evitar_en": "animals in distress, invasive procedures, promotional prices"
+        },
+        "cuidados": "CRMV real; sem preços de procedimentos clínicos como promoção.",
+        "dores": [
+            {
+                "titulo": "Estresse do pet a cada ida à clínica",
+                "texto": "Ambientes barulhentos e manejo apressado deixam cães e gatos assustados durante a consulta."
+            },
+            {
+                "titulo": "Dúvida sobre sinais silenciosos de dor ou doença",
+                "texto": "Pets escondem desconfortos e esperar sintomas graves torna o tratamento mais delicado."
+            },
+            {
+                "titulo": "Falta de clareza sobre exames e cuidados em casa",
+                "texto": "Tutores precisam de explicações calmas, objetivas e acompanhamento após a consulta."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Na saúde pet, prevenção simples evita emergências angustiantes",
+            "subtitulo": "Consultas preventivas, vacinação em dia e manejo gentil (Cat Friendly) garantem mais anos de qualidade de vida ao lado de quem você ama.",
+            "sem_especialista": [
+                "Diagnósticos tardios em doenças silenciosas",
+                "Consultas estressantes para cães e gatos",
+                "Falta de retorno claro para o tutor"
+            ],
+            "com_especialista": [
+                "Manejo gentil e salas preparadas (CRMV)",
+                "Exames integrados e diagnóstico ágil",
+                "Orientação transparente em cada fase do pet"
+            ],
+            "ponte_solucao": "Conheça os serviços veterinários pensados para o bem-estar do seu pet."
+        }
+    },
+    "contabilidade": {
+        "label": "Contabilidade consultiva",
+        "aliases": [
+            "contabilidade",
+            "contador",
+            "contadora",
+            "escritorio de contabilidade",
+            "crc",
+            "abertura de empresa",
+            "planejamento tributario",
+            "planejamento tributário",
+            "folha de pagamento",
+            "departamento pessoal",
+            "migracao de contabilidade"
+        ],
+        "objetivo": "Dar tranquilidade, previsibilidade e economia tributária legal para empresas.",
+        "objetivo_conversao": "Solicitação de proposta de honorários, abertura de empresa ou troca de contador.",
+        "compliance": "CRC visível. Proibido aliciar clientes de outros escritórios com promessas ilegais de sonegação ou isenção fiscal inexistente. Foco em planejamento tributário legal, rotina contábil e transparência.",
+        "tipografia": "serif",
+        "fonte_titulo": "Lora, Playfair Display ou Cormorant",
+        "fonte_corpo": "Inter",
+        "cta_principal": "Solicitar Proposta",
+        "cta_secundario": "Abrir Minha Empresa",
+        "cta_final": "Falar com Contador",
+        "menus": [
+            "Soluções",
+            "Como Funciona",
+            "Segmentos",
+            "Dúvidas"
+        ],
+        "paleta": "Azul-marinho, dourado sóbrio, cinza e branco.",
+        "paleta_hex": [
+            "#1E3A5F",
+            "#C8A46A",
+            "#F8FAFC"
+        ],
+        "rotulos": {
+            "servicos": "Soluções Contábeis",
+            "processo": "Como Funciona a Migração",
+            "diferenciais": "Diferenciais do Escritório",
+            "sobre": "Sobre o Escritório",
+            "prova": "Segmentos e Credenciais",
+            "faq": "Dúvidas Frequentes"
+        },
+        "hero_titulo": "Contabilidade Consultiva para Reduzir Impostos com Segurança e Focar no Crescimento",
+        "about_title": "Contabilidade próxima da sua realidade",
+        "about_text": "O escritório combina rotina contábil digital, planejamento tributário e atendimento humano para dar previsibilidade ao seu negócio.",
+        "secoes": [
+            "PUV (Hero) · Contabilidade consultiva: Proposta Única de Valor clara + subheadline + CTA principal (Solicitar Proposta) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Contabilidade consultiva.",
+            "Uma contabilidade passiva custa caro no caixa e expõe seu CNPJ a riscos: Com planejamento tributário legal (CRC) e rotina 100% digital, você ganha clareza de números, tranquilidade fiscal e economia dentro da lei.",
+            "Solução · Soluções Contábeis: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Autoridade · Sobre o Escritório: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Prova Social · Empresas Atendidas: Avaliações reais de empresários sobre agilidade, clareza e segurança fiscal.",
+            "Dúvidas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "CTA Final · Solicitar Diagnóstico Tributário: Solicitação de proposta de honorários, abertura de empresa ou troca de contador.",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Contabilidade consultiva",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Solicitar Proposta) + registro profissional quando aplicável.",
+                "midia": "Reunião ou retrato corporativo no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Contabilidade consultiva.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Uma contabilidade passiva custa caro no caixa e expõe seu CNPJ a riscos",
+                "texto": "Com planejamento tributário legal (CRC) e rotina 100% digital, você ganha clareza de números, tranquilidade fiscal e economia dentro da lei.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Soluções Contábeis",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · Sobre o Escritório",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Equipe/ambiente do escritório na seção de diferenciais"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Prova Social · Empresas Atendidas",
+                "texto": "Avaliações reais de empresários sobre agilidade, clareza e segurança fiscal.",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Dúvidas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "CTA Final · Solicitar Diagnóstico Tributário",
+                "texto": "Solicitação de proposta de honorários, abertura de empresa ou troca de contador.",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "servicos": [
+            {
+                "titulo": "Abertura de Empresa",
+                "texto": "Constituição do CNPJ, enquadramento e orientação para começar com a estrutura certa."
+            },
+            {
+                "titulo": "Contabilidade Completa",
+                "texto": "Rotina contábil, obrigações e relatórios para ME, EPP e Lucro Presumido."
+            },
+            {
+                "titulo": "Planejamento Tributário",
+                "texto": "Análise legal do regime e das operações para reduzir carga tributária com segurança."
+            },
+            {
+                "titulo": "Departamento Pessoal",
+                "texto": "Folha, admissões, rescisões e obrigações trabalhistas com acompanhamento."
+            },
+            {
+                "titulo": "Migração de Contabilidade",
+                "texto": "Transferência organizada do escritório atual, sem interromper a rotina da empresa."
+            },
+            {
+                "titulo": "Consultoria Financeira",
+                "texto": "Apoio na leitura de indicadores, fluxo de caixa e decisões de crescimento."
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Diagnóstico tributário",
+                "texto": "Entendemos o momento, o regime e as necessidades da empresa para propor o melhor caminho."
+            },
+            {
+                "titulo": "Transferência cuidada",
+                "texto": "O escritório organiza documentos e assume a rotina contábil com acompanhamento próximo."
+            },
+            {
+                "titulo": "Gestão mensal digital",
+                "texto": "Guias, relatórios e atendimento humano no WhatsApp para dar previsibilidade ao negócio."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Atendimento humano",
+                "texto": "Contato direto com contador, sem robôs ou filas intermináveis."
+            },
+            {
+                "titulo": "Planejamento tributário",
+                "texto": "Revisão anual legal para evitar impostos desnecessários."
+            },
+            {
+                "titulo": "Rotina digital",
+                "texto": "Plataforma para envio de documentos e acompanhamento de guias."
+            },
+            {
+                "titulo": "Visão por segmento",
+                "texto": "Experiência com médicos, infoprodutores, comércio e serviços."
+            }
+        ],
+        "faq": [
+            [
+                "Quanto tempo leva para abrir meu CNPJ?",
+                "O prazo depende do tipo de empresa, da atividade e dos órgãos envolvidos. O escritório informa a estimativa após o diagnóstico."
+            ],
+            [
+                "Posso trocar de contador a qualquer momento do ano?",
+                "Sim. A migração é organizada para preservar prazos e obrigações, com transferência de documentos e responsabilidades."
+            ],
+            [
+                "Vocês atendem empresas de todo o Brasil?",
+                "O atendimento pode ser remoto para empresas de outras cidades. A equipe confirma a viabilidade conforme a atividade e o regime."
+            ],
+            [
+                "Como envio minhas notas fiscais e documentos?",
+                "O envio é feito pela plataforma digital do escritório, com orientação da equipe sobre a rotina mensal."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "reunião consultiva de negócios em escritório moderno",
+                "retrato corporativo de contador",
+                "mesa de trabalho com relatórios e notebook"
+            ],
+            "slots": [
+                "Reunião ou retrato corporativo no hero",
+                "Equipe/ambiente do escritório na seção de diferenciais"
+            ],
+            "clima": "confiança, clareza e previsibilidade",
+            "evitar": "pilhas de dinheiro, promessa de sonegação, gráficos inventados",
+            "clima_en": "trust, clarity and predictability",
+            "sujeitos_en": [
+                "business consulting meeting in a modern office",
+                "corporate portrait of an accountant",
+                "desk with reports and a laptop"
+            ],
+            "evitar_en": "stacks of cash, tax evasion promises, invented charts"
+        },
+        "cuidados": "CRC real; sem promessa de sonegação ou isenção fiscal inexistente.",
+        "dores": [
+            {
+                "titulo": "Pagar mais imposto do que deveria por falta de planejamento",
+                "texto": "Enquadramento tributário desatualizado drena o caixa da empresa mês após mês."
+            },
+            {
+                "titulo": "Contabilidade reativa que só manda guia no dia do vencimento",
+                "texto": "Falta de previsibilidade fiscal e demora para responder dúvidas trava decisões comerciais."
+            },
+            {
+                "titulo": "Medo de trocar de contador e enfrentar burocracia",
+                "texto": "Muitos empresários permanecem insatisfeitos por receio de erros na migração do CNPJ."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Uma contabilidade passiva custa caro no caixa e expõe seu CNPJ a riscos",
+            "subtitulo": "Com planejamento tributário legal (CRC) e rotina 100% digital, você ganha clareza de números, tranquilidade fiscal e economia dentro da lei.",
+            "sem_especialista": [
+                "Impostos pagos acima do necessário",
+                "Guias em cima da hora e risco de multas",
+                "Zero visão gerencial sobre margem e lucro"
+            ],
+            "com_especialista": [
+                "Revisão tributária legal e Fator R / Simples",
+                "Atendimento humano próximo e rotina digital",
+                "Migração organizada sem interromper notas"
+            ],
+            "ponte_solucao": "Conheça nossas soluções contábeis e consultivas para empresas e prestadores."
+        }
+    },
+    "construcao": {
+        "label": "Construção, reformas e engenharia",
+        "aliases": [
+            "construcao",
+            "construção",
+            "construtora",
+            "reforma",
+            "reformas",
+            "engenharia",
+            "engenheiro civil",
+            "engenheira civil",
+            "obra",
+            "obras",
+            "crea",
+            "reforma de apartamento",
+            "reforma de casa",
+            "reforma comercial",
+            "reforma residencial",
+            "reforma de obra",
+            "gerenciamento de obras",
+            "fiscalizacao de obras"
+        ],
+        "objetivo": "Entregar obras e reformas com segurança, previsibilidade de prazo e gestão transparente de custos.",
+        "objetivo_conversao": "Solicitação de orçamento técnico ou visita técnica na obra.",
+        "compliance": "CREA (engenharia) ou CAU (arquitetura) do responsável técnico visível. Foco em segurança estrutural, cronograma e gestão de custos; não prometer prazo ou preço que não possa cumprir.",
+        "tipografia": "sans",
+        "fonte_titulo": "Plus Jakarta Sans, DM Sans ou Outfit",
+        "fonte_corpo": "Inter",
+        "cta_principal": "Solicitar Orçamento de Obra",
+        "cta_secundario": "Ver Obras Realizadas",
+        "cta_final": "Pedir Orçamento",
+        "menus": [
+            "Serviços",
+            "Obras",
+            "Metodologia",
+            "Contato"
+        ],
+        "paleta": "Marrom-terra, âmbar, concreto e branco.",
+        "paleta_hex": [
+            "#78350F",
+            "#D97706",
+            "#F8FAFC"
+        ],
+        "rotulos": {
+            "servicos": "Escopo de Serviços",
+            "processo": "Metodologia de Execução",
+            "diferenciais": "Diferenciais Técnicos",
+            "sobre": "Sobre a Construtora",
+            "prova": "Obras Realizadas",
+            "faq": "Dúvidas Frequentes"
+        },
+        "hero_titulo": "Construção e Reformas com Previsibilidade de Prazo e Gestão Transparente de Custos",
+        "about_title": "Obra organizada do início ao fim",
+        "about_text": "Cada etapa é planejada com cronograma físico-financeiro, relatórios de evolução e acompanhamento técnico para reduzir imprevistos.",
+        "secoes": [
+            "PUV (Hero) · Construção, reformas e engenharia: Proposta Única de Valor clara + subheadline + CTA principal (Solicitar Orçamento de Obra) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Construção, reformas e engenharia.",
+            "Economizar na gestão técnica da obra quase sempre sai mais caro no final: Engenharia de execução (CREA/CAU), orçamento aberto por etapas e acompanhamento semanal garantem prazo, segurança e acabamento fiel.",
+            "Solução · Escopo de Serviços: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Obras Realizadas: Entregas residenciais e comerciais executadas com controle de prazo e acabamento.",
+            "Autoridade · Sobre a Construtora: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Prova Social · Clientes de Obras Entregues: Relatos reais sobre cumprimento de cronograma, organização e qualidade final.",
+            "Dúvidas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "CTA Final · Solicitar Orçamento Técnico: Solicitação de orçamento técnico ou visita técnica na obra.",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Construção, reformas e engenharia",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Solicitar Orçamento de Obra) + registro profissional quando aplicável.",
+                "midia": "Obra concluída no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Construção, reformas e engenharia.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Economizar na gestão técnica da obra quase sempre sai mais caro no final",
+                "texto": "Engenharia de execução (CREA/CAU), orçamento aberto por etapas e acompanhamento semanal garantem prazo, segurança e acabamento fiel.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Escopo de Serviços",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "titulo": "Obras Realizadas",
+                "texto": "Entregas residenciais e comerciais executadas com controle de prazo e acabamento.",
+                "midia": "Fotos reais de obras concluídas e detalhes de acabamento.",
+                "etapa": "setor_extra"
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · Sobre a Construtora",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Obras entregues na seção de portfólio"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Prova Social · Clientes de Obras Entregues",
+                "texto": "Relatos reais sobre cumprimento de cronograma, organização e qualidade final.",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Dúvidas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "CTA Final · Solicitar Orçamento Técnico",
+                "texto": "Solicitação de orçamento técnico ou visita técnica na obra.",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "servicos": [
+            {
+                "titulo": "Construção Residencial e Comercial",
+                "texto": "Planejamento e execução de obras com cronograma, orçamento e acompanhamento técnico."
+            },
+            {
+                "titulo": "Reformas Corporativas e Lojas",
+                "texto": "Reformas para empresas com foco em prazo, funcionamento do negócio e acabamento."
+            },
+            {
+                "titulo": "Gerenciamento e Fiscalização",
+                "texto": "Controle de cronograma, custos, fornecedores e qualidade durante a obra."
+            },
+            {
+                "titulo": "Projetos Estruturais e Complementares",
+                "texto": "Soluções técnicas para estruturas, instalações e detalhamento executivo."
+            },
+            {
+                "titulo": "Laudos e Vistorias Técnicas",
+                "texto": "Inspeções e laudos para segurança, manutenção e regularização."
+            },
+            {
+                "titulo": "Regularização de Imóveis",
+                "texto": "Apoio técnico e documental para regularização e aprovação de projetos."
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Vistoria e orçamento detalhado",
+                "texto": "Visitamos o local, entendemos o escopo e organizamos um orçamento com memoriais e etapas."
+            },
+            {
+                "titulo": "Cronograma físico-financeiro",
+                "texto": "O plano de execução mostra prazos, custos e marcos para você acompanhar a evolução."
+            },
+            {
+                "titulo": "Execução com equipe própria",
+                "texto": "A obra segue com equipe coordenada e relatórios de evolução, reduzindo improvisos."
+            },
+            {
+                "titulo": "Entrega técnica com garantia",
+                "texto": "A entrega é conferida com você, com orientações e garantia conforme o escopo contratado."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Relatórios semanais",
+                "texto": "Você acompanha o avanço da obra com informações claras e registros."
+            },
+            {
+                "titulo": "Responsável técnico dedicado",
+                "texto": "Engenheiro ou arquiteto acompanha a execução e as decisões técnicas."
+            },
+            {
+                "titulo": "Normas técnicas",
+                "texto": "Execução alinhada às normas ABNT e às boas práticas de segurança."
+            },
+            {
+                "titulo": "Gestão de custos",
+                "texto": "Orçamento e cronograma físico-financeiro para reduzir surpresas."
+            }
+        ],
+        "faq": [
+            [
+                "Vocês fornecem o material ou apenas a mão de obra?",
+                "O modelo de contratação é definido no orçamento. A construtora pode fornecer material e mão de obra ou trabalhar apenas com a execução, conforme o escopo."
+            ],
+            [
+                "Como funciona o pagamento durante a obra?",
+                "O pagamento é atrelado às etapas e ao cronograma físico-financeiro aprovado, com condições descritas na proposta."
+            ],
+            [
+                "Vocês cuidam da aprovação na prefeitura e alvarás?",
+                "O apoio com documentação e aprovação pode fazer parte do escopo. A equipe confirma a responsabilidade de cada etapa na proposta."
+            ],
+            [
+                "Qual a garantia oferecida após a entrega?",
+                "A garantia varia conforme o serviço e o contrato. Os prazos e a cobertura são informados na proposta e no termo de entrega."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "fachada de obra residencial de alto padrão concluída",
+                "engenheiro com planta e tablet acompanhando a execução",
+                "interior de reforma corporativa acabada"
+            ],
+            "slots": [
+                "Obra concluída no hero",
+                "Obras entregues na seção de portfólio",
+                "Engenheiro acompanhando a execução na seção Sobre"
+            ],
+            "clima": "solidez, previsibilidade e acabamento",
+            "evitar": "obras em desordem, promessas de prazo impossíveis, renders com marca d’água",
+            "clima_en": "solidity, predictability and craftsmanship",
+            "sujeitos_en": [
+                "completed high-end residential facade",
+                "engineer with plans and a tablet on site",
+                "finished corporate renovation interior"
+            ],
+            "evitar_en": "messy construction sites, impossible deadline promises, watermarked renders"
+        },
+        "cuidados": "CREA/CAU real; sem promessa de prazo/preço impossível e com foco em segurança.",
+        "dores": [
+            {
+                "titulo": "Obras que atrasam meses e estouram o orçamento",
+                "texto": "Falta de cronograma físico-financeiro transforma reformas em fonte constante de imprevistos."
+            },
+            {
+                "titulo": "Falta de gestão técnica e acabamento abaixo do combinado",
+                "texto": "Equipes sem engenharia presente geram desperdício de material e retrabalho."
+            },
+            {
+                "titulo": "Comunicação falha sobre o que está acontecendo no canteiro",
+                "texto": "Ficar no escuro sobre compras, prazos e etapas gera desgaste diário."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Economizar na gestão técnica da obra quase sempre sai mais caro no final",
+            "subtitulo": "Engenharia de execução (CREA/CAU), orçamento aberto por etapas e acompanhamento semanal garantem prazo, segurança e acabamento fiel.",
+            "sem_especialista": [
+                "Estouro de custos e aditivos inesperados",
+                "Atrasos sem previsão real de entrega",
+                "Execução fora de norma técnica"
+            ],
+            "com_especialista": [
+                "Cronograma fechado e orçamento detalhado",
+                "Relatórios semanais de avanço com fotos",
+                "Conformidade técnica e entrega turnkey"
+            ],
+            "ponte_solucao": "Conheça o escopo de obras, reformas e engenharia que executamos."
+        }
+    },
+    "educacao": {
+        "label": "Educação, cursos e escolas",
+        "aliases": [
+            "educacao",
+            "educação",
+            "escola",
+            "escola de idiomas",
+            "curso",
+            "cursos",
+            "idiomas",
+            "ingles",
+            "inglês",
+            "colegio",
+            "colégio",
+            "ensino",
+            "matricula",
+            "matrícula",
+            "vestibular",
+            "aula experimental",
+            "profissionalizante",
+            "curso de ingles",
+            "curso de inglês"
+        ],
+        "objetivo": "Apresentar metodologia, infraestrutura e acolhimento para gerar visita ou matrícula.",
+        "objetivo_conversao": "Agendamento de visita à escola, aula experimental ou inscrição para vestibular/matrícula.",
+        "compliance": "Proibido usar provas sociais inventadas ou taxas de aprovação não comprovadas. Destacar metodologia, infraestrutura real e corpo docente. Informar credenciamento (MEC/Secretaria de Educação) quando aplicável.",
+        "tipografia": "sans",
+        "fonte_titulo": "Plus Jakarta Sans, DM Sans ou Outfit",
+        "fonte_corpo": "Inter",
+        "cta_principal": "Agendar Visita / Aula Experimental",
+        "cta_secundario": "Conhecer Cursos",
+        "cta_final": "Agendar Visita",
+        "menus": [
+            "Cursos / Ensino",
+            "Metodologia",
+            "Estrutura",
+            "Dúvidas"
+        ],
+        "paleta": "Azul-royal, amarelo suave, branco e cinza-claro.",
+        "paleta_hex": [
+            "#1D4ED8",
+            "#F59E0B",
+            "#F8FAFC"
+        ],
+        "rotulos": {
+            "servicos": "Cursos e Segmentos",
+            "processo": "Jornada do Aluno",
+            "diferenciais": "Infraestrutura e Diferenciais",
+            "sobre": "Sobre a Instituição",
+            "prova": "Estrutura Real",
+            "faq": "Dúvidas Frequentes"
+        },
+        "hero_titulo": "Ensino que Prepara para os Desafios Reais com Metodologia Ativa e Acolhimento",
+        "about_title": "Uma escola que acompanha cada aluno",
+        "about_text": "A instituição combina metodologia ativa, turmas reduzidas e acompanhamento pedagógico para apoiar o desenvolvimento acadêmico e humano.",
+        "secoes": [
+            "PUV (Hero) · Educação, cursos e escolas: Proposta Única de Valor clara + subheadline + CTA principal (Agendar Visita / Aula Experimental) + registro profissional quando aplicável.",
+            "Você se identifica com algum destes cenários?: Diagnóstico direto das 3 dores reais mais comuns do cliente de Educação, cursos e escolas.",
+            "Escolher a instituição certa define a base de confiança para os próximos anos: Metodologia estruturada, professores presentes e estrutura real transformam estudo em evolução consistente e prazerosa.",
+            "Solução · Cursos e Segmentos: Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+            "Autoridade · Sobre a Instituição: Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+            "Prova Social · Alunos e Famílias: Avaliações reais sobre acolhimento, metodologia e qualidade da equipe pedagógica.",
+            "Dúvidas Frequentes: Accordion respondendo as principais objeções reais antes do contato.",
+            "CTA Final · Agendar Visita ou Conhecer Grade: Agendamento de visita à escola, aula experimental ou inscrição para vestibular/matrícula.",
+            "Footer · Endereço, Contatos & Compliance: Dados de contato, endereço, horário, registro profissional e aviso legal do setor."
+        ],
+        "secoes_detalhadas": [
+            {
+                "etapa": "puv_hero",
+                "titulo": "PUV (Hero) · Educação, cursos e escolas",
+                "texto": "Proposta Única de Valor clara + subheadline + CTA principal (Agendar Visita / Aula Experimental) + registro profissional quando aplicável.",
+                "midia": "Alunos em sala/laboratório no hero"
+            },
+            {
+                "etapa": "dor",
+                "titulo": "Você se identifica com algum destes cenários?",
+                "texto": "Diagnóstico direto das 3 dores reais mais comuns do cliente de Educação, cursos e escolas.",
+                "midia": null
+            },
+            {
+                "etapa": "influenciar_dor",
+                "titulo": "Escolher a instituição certa define a base de confiança para os próximos anos",
+                "texto": "Metodologia estruturada, professores presentes e estrutura real transformam estudo em evolução consistente e prazerosa.",
+                "midia": null
+            },
+            {
+                "etapa": "solucao",
+                "titulo": "Solução · Cursos e Segmentos",
+                "texto": "Serviços principais extraídos do site (Sniffer) ou gerados automaticamente pelo playbook + processo em etapas.",
+                "midia": null
+            },
+            {
+                "etapa": "autoridade",
+                "titulo": "Autoridade · Sobre a Instituição",
+                "texto": "Experiência, diferenciais técnicos, estrutura real e registro de classe em conformidade.",
+                "midia": "Estrutura física real na seção de infraestrutura"
+            },
+            {
+                "etapa": "prova_social",
+                "titulo": "Prova Social · Alunos e Famílias",
+                "texto": "Avaliações reais sobre acolhimento, metodologia e qualidade da equipe pedagógica.",
+                "midia": null
+            },
+            {
+                "etapa": "faq",
+                "titulo": "Dúvidas Frequentes",
+                "texto": "Accordion respondendo as principais objeções reais antes do contato.",
+                "midia": null
+            },
+            {
+                "etapa": "cta",
+                "titulo": "CTA Final · Agendar Visita ou Conhecer Grade",
+                "texto": "Agendamento de visita à escola, aula experimental ou inscrição para vestibular/matrícula.",
+                "midia": null
+            },
+            {
+                "etapa": "footer",
+                "titulo": "Footer · Endereço, Contatos & Compliance",
+                "texto": "Dados de contato, endereço, horário, registro profissional e aviso legal do setor.",
+                "midia": null
+            }
+        ],
+        "servicos": [
+            {
+                "titulo": "Ensino Regular",
+                "texto": "Acompanhamento pedagógico e metodologia ativa para o desenvolvimento acadêmico e humano."
+            },
+            {
+                "titulo": "Cursos de Idiomas",
+                "texto": "Turmas por nível, com foco em conversação, leitura e uso real do idioma."
+            },
+            {
+                "titulo": "Cursos Profissionalizantes",
+                "texto": "Formação prática para o mercado, com conteúdo atualizado e orientação."
+            },
+            {
+                "titulo": "Preparatório / Vestibular",
+                "texto": "Organização de estudos, simulados e acompanhamento para os principais exames."
+            },
+            {
+                "titulo": "Reforço e Acompanhamento",
+                "texto": "Apoio pedagógico individualizado para dificuldades específicas."
+            },
+            {
+                "titulo": "Cursos para Empresas",
+                "texto": "Formação sob medida para equipes e necessidades corporativas."
+            }
+        ],
+        "processo": [
+            {
+                "titulo": "Visita ou aula experimental",
+                "texto": "Você conhece a estrutura, conversa com a equipe e experimenta a metodologia."
+            },
+            {
+                "titulo": "Nivelamento e orientação",
+                "texto": "A escola identifica o nível, o turno e o melhor caminho pedagógico para o aluno."
+            },
+            {
+                "titulo": "Início das aulas",
+                "texto": "O aluno começa com acompanhamento e canais claros de comunicação com a família."
+            }
+        ],
+        "diferenciais": [
+            {
+                "titulo": "Metodologia ativa",
+                "texto": "Participação do aluno e prática orientada, além da aula expositiva."
+            },
+            {
+                "titulo": "Turmas reduzidas",
+                "texto": "Mais atenção individual e acompanhamento próximo."
+            },
+            {
+                "titulo": "Estrutura real",
+                "texto": "Laboratórios, biblioteca e espaços de convivência apresentados com fotos reais."
+            },
+            {
+                "titulo": "Corpo docente qualificado",
+                "texto": "Professores com formação e experiência na área de atuação."
+            }
+        ],
+        "faq": [
+            [
+                "Como funciona o processo de matrícula e bolsas?",
+                "A secretaria explica documentos, prazos e critérios de bolsa ou desconto. As condições são confirmadas caso a caso, sem promessa de aprovação."
+            ],
+            [
+                "Posso agendar uma aula experimental gratuita?",
+                "A disponibilidade de aula experimental é confirmada pela escola. Você pode solicitar pelo WhatsApp ou formulário."
+            ],
+            [
+                "Quais são os horários e turnos disponíveis?",
+                "Os turnos variam por curso e turma. A secretaria informa as opções abertas no momento da visita."
+            ],
+            [
+                "O material didático está incluso na mensalidade?",
+                "O que está incluso é informado na proposta de matrícula. A escola detalha material, taxas e demais valores antes da contratação."
+            ]
+        ],
+        "imagens": {
+            "sujeitos": [
+                "alunos engajados em sala de aula moderna",
+                "biblioteca ou laboratório escolar iluminado",
+                "professor acompanhando aluno em atividade"
+            ],
+            "slots": [
+                "Alunos em sala/laboratório no hero",
+                "Estrutura física real na seção de infraestrutura"
+            ],
+            "clima": "aprendizado, acolhimento e futuro",
+            "evitar": "provas sociais inventadas, taxas de aprovação sem comprovação, salas vazias e genéricas",
+            "clima_en": "learning, warmth and future",
+            "sujeitos_en": [
+                "engaged students in a modern classroom",
+                "bright school library or laboratory",
+                "teacher supporting a student in an activity"
+            ],
+            "evitar_en": "invented social proof, unverified approval rates, empty generic classrooms"
+        },
+        "cuidados": "Sem provas sociais inventadas ou taxas de aprovação não comprovadas; destacar estrutura e corpo docente reais.",
+        "dores": [
+            {
+                "titulo": "Ensino genérico que não acompanha o ritmo do aluno",
+                "texto": "Turmas sem acompanhamento próximo deixam lacunas de aprendizado passarem despercebidas."
+            },
+            {
+                "titulo": "Distância entre teoria e aplicação prática",
+                "texto": "Conteúdo desconectado da realidade reduz o engajamento e a confiança para evoluir."
+            },
+            {
+                "titulo": "Pouca transparência na comunicação com alunos e famílias",
+                "texto": "Falta de feedback contínuo dificulta enxergar avanços e pontos de melhoria."
+            }
+        ],
+        "influenciar_dor": {
+            "titulo": "Escolher a instituição certa define a base de confiança para os próximos anos",
+            "subtitulo": "Metodologia estruturada, professores presentes e estrutura real transformam estudo em evolução consistente e prazerosa.",
+            "sem_especialista": [
+                "Aprendizado superficial e desmotivação",
+                "Falta de acompanhamento pedagógico próximo",
+                "Estrutura desconectada da prática"
+            ],
+            "com_especialista": [
+                "Metodologia ativa com prática orientada",
+                "Feedback contínuo e acolhimento real",
+                "Ambiente moderno preparado para aprender"
+            ],
+            "ponte_solucao": "Conheça os cursos, trilhas e segmentos da nossa instituição."
+        }
+    }
+}
