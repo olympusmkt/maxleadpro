@@ -294,22 +294,32 @@ class AiStudioController extends Controller
                 ],
             ]);
 
-            $this->runs->step($run, 'queue', 'Pedido enfileirado', 'Aguardando um worker da fila iniciar o agente.'.(config('queue.default') === 'sync' ? ' Driver sync: executa na própria requisição.' : ''), 'pending');
+            $runSync = config('queue.default') === 'sync' || app()->environment('local');
 
-            RunAiStudioChat::dispatch(
-                $run->id,
-                $validated['prompt'],
-                $files,
-                $skills,
-                $validated['model_key'] ?? null,
-                $validated['video_key'] ?? null
-            );
+            $this->runs->step($run, 'queue', 'Pedido enfileirado', $runSync ? 'Executando o agente diretamente nesta requisição.' : 'Aguardando um worker da fila iniciar o agente.', 'pending');
 
-            // Em ambiente síncrono (testes/desenvolvimento sem worker) o job já
-            // executou; devolvemos o resultado completo para facilitar o uso.
-            if (config('queue.default') === 'sync') {
+            if ($runSync) {
+                RunAiStudioChat::dispatchSync(
+                    $run->id,
+                    $validated['prompt'],
+                    $files,
+                    $skills,
+                    $validated['model_key'] ?? null,
+                    $validated['video_key'] ?? null
+                );
+
                 $finished = $run->fresh(['steps']);
-                $result = is_array($finished->result) ? $finished->result : [];
+                if ($finished && $finished->status === 'failed') {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => $finished->error ?: 'Falha na execução do agente.',
+                        'conversation_id' => $conversation->id,
+                        'run_id' => $finished->id,
+                        'run' => $this->runs->serializeRun($finished, false),
+                    ], 422);
+                }
+
+                $result = is_array($finished?->result) ? $finished->result : [];
 
                 return response()->json(array_merge($result, [
                     'status' => 'success',
@@ -320,6 +330,15 @@ class AiStudioController extends Controller
                     'run' => $this->runs->serializeRun($finished, false),
                 ]));
             }
+
+            RunAiStudioChat::dispatch(
+                $run->id,
+                $validated['prompt'],
+                $files,
+                $skills,
+                $validated['model_key'] ?? null,
+                $validated['video_key'] ?? null
+            );
 
             return response()->json([
                 'status' => 'success',

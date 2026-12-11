@@ -1422,13 +1422,34 @@ async function sendPrompt(overridePrompt = null) {
         if (res.run) renderRunPanel(res.run);
 
         if (res.queued && res.run_id) {
+            const startedAt = Date.now();
             await new Promise((resolve, reject) => {
                 stopRunPolling();
                 AI.runPollTimer = setInterval(async () => {
                     try {
+                        const elapsedSec = Math.round((Date.now() - startedAt) / 1000);
                         const statusRes = await apiFetch(AI.routes.runShow.replace('RUN', res.run_id));
                         const run = statusRes.run;
                         renderRunPanel(run);
+
+                        const lastStep = Array.isArray(run.steps) && run.steps.length ? run.steps[run.steps.length - 1] : null;
+                        if (run.status === 'queued') {
+                            setGenStepState(3, 'running', `3. Aguardando fila iniciar o agente (${elapsedSec}s)...`);
+                            if (elapsedSec > 35) {
+                                stopRunPolling();
+                                reject(new Error('O worker da fila não iniciou a tarefa em 35s. Verifique o serviço de fila.'));
+                                return;
+                            }
+                        } else if (run.status === 'running') {
+                            const label = lastStep?.title ? `${lastStep.title} (${elapsedSec}s)` : `Processando com IA (${elapsedSec}s)...`;
+                            setGenStepState(3, 'running', `3. ${label}`);
+                            if (elapsedSec > 180) {
+                                stopRunPolling();
+                                reject(new Error('Tempo limite excedido (180s) aguardando resposta da IA.'));
+                                return;
+                            }
+                        }
+
                         if (run.status === 'completed' || run.status === 'failed') {
                             stopRunPolling();
                             if (run.status === 'completed' && run.result) {
