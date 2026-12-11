@@ -15,6 +15,7 @@ Qualquer layout ou código que viole um destes itens é considerado **reprovado*
 4. **Zero quebra de `position: sticky`:** Proibido `overflow-x: hidden` em `html`, `body` ou ancestrais de elementos sticky/pinados. Usar sempre `overflow-x: clip`.
 5. **Zero estética "template Bootstrap":** Sem caixas pesadas repetitivas, sem ícones genéricos em círculos coloridos idênticos, sem gradientes neon aleatórios fora da paleta do setor/cliente.
 6. **Zero invenção de provas:** Nunca fabricar depoimentos, prêmios, números de clientes ou registros de classe (`OAB`, `CRO`, `CRP`, `CRM/RQE`, `CAU`, `CRECI`, `CRC`, `CREFITO`, `CRN`, `CRMV`, `CREA`).
+7. **Zero jargão de bastidor no frontend:** Nunca exibir ao visitante final rótulos internos de framework/roteiro como `"Cena 01"`, `"Capítulo 02"`, `"Ato 03"`, `"Passo"`, `"Diagnóstico de Dor"` ou nome técnico de estilo/template. A marcação estrutural fica exclusivamente nos atributos `data-section-type`, `data-section-order`, `data-sector` e comentários `<!-- AI-SECTION -->` para o backend e auditoria.
 
 ---
 
