@@ -58,7 +58,7 @@
             color: var(--cn-ink);
             font-family: 'Inter', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
-            overflow-x: hidden;
+            overflow-x: clip;
             padding-bottom: 18px;
         }
         img { max-width: 100%; display: block; }
@@ -800,8 +800,16 @@
             const hud = document.getElementById('cnSceneHud');
             const acts = document.querySelectorAll('[data-scene]');
 
-            // Revelação cinematográfica dos atos abaixo da dobra
-            const revealTargets = document.querySelectorAll('.cn-act .cn-wrap');
+            // Revelação cinematográfica dos atos abaixo da dobra (com fallback seguro para nunca ficar invisível)
+            const revealTargets = Array.from(document.querySelectorAll('.cn-act .cn-wrap'));
+            const revealVisible = () => {
+                const limit = window.innerHeight + 140;
+                revealTargets.forEach((el) => {
+                    if (el.getBoundingClientRect().top < limit) {
+                        el.classList.add('is-in');
+                    }
+                });
+            };
             if (!reduced && 'IntersectionObserver' in window) {
                 revealTargets.forEach((el) => el.classList.add('cn-act-reveal'));
                 const io = new IntersectionObserver((entries) => {
@@ -811,8 +819,11 @@
                             io.unobserve(entry.target);
                         }
                     });
-                }, { threshold: 0.12 });
+                }, { threshold: 0.01, rootMargin: '100px 0px' });
                 revealTargets.forEach((el) => io.observe(el));
+                revealVisible();
+                window.addEventListener('scroll', revealVisible, { passive: true });
+                setTimeout(() => revealTargets.forEach((el) => el.classList.add('is-in')), 1600);
             }
 
             const onScroll = () => {

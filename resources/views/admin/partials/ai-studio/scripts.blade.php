@@ -564,7 +564,7 @@ function chooseBaseModel(slug) {
 
     const meta = templateMeta(slug);
     if (meta.skill && !AI.skills.includes(meta.skill)) {
-        AI.skills = [...new Set([...AI.skills, meta.skill])];
+        AI.skills = [...new Set([meta.skill, ...AI.skills])].slice(0, 4);
         renderSkillChips();
     }
 
@@ -587,7 +587,7 @@ function chooseOfficialStyle(slug) {
     AI.officialStyle = slug;
     const meta = templateMeta(slug);
     if (meta.skill) {
-        AI.skills = [...new Set([meta.skill, ...AI.skills])];
+        AI.skills = [...new Set([meta.skill, ...AI.skills])].slice(0, 4);
     }
     renderSkillChips();
     syncPipelineSummary();
@@ -1412,7 +1412,7 @@ async function sendPrompt(overridePrompt = null) {
                 page_id: AI.mode === 'page' ? AI.pageId : null,
                 prompt: promptText,
                 files: AI.mode === 'app' ? AI.files : [],
-                skills: AI.skills,
+                skills: (AI.skills || []).slice(0, 4),
                 model_key: effectiveTemplateSlug(),
                 video_key: AI.videoKey || AI.defaultVideoKey,
             }),
@@ -1502,7 +1502,7 @@ async function loadConversation(id) {
         AI.conversationId = c.id;
         AI.messages = c.messages || [];
         AI.proposals = c.proposals || [];
-        AI.skills = c.skills || [];
+        AI.skills = [...new Set(c.skills || [])].slice(0, 4);
         if (c.mode) setMode(c.mode);
         if (c.page_id) setPage(c.page_id);
         renderSkillChips();
@@ -1713,6 +1713,7 @@ function submitManualCorrection(event) {
    Bootstrap
    ========================================================================= */
 document.addEventListener('DOMContentLoaded', () => {
+    AI.skills = [...new Set(AI.skills || [])].slice(0, 4);
     setVideoModel(AI.videoKey || AI.defaultVideoKey, true);
     renderClientCards();
     renderSkillChips();

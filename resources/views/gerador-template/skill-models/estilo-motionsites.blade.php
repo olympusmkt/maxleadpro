@@ -47,7 +47,7 @@
             color: var(--mt-ink);
             font-family: 'Space Grotesk', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
-            overflow-x: hidden;
+            overflow-x: clip;
             background-image:
                 radial-gradient(760px 440px at 14% 6%, rgba(59, 130, 246, 0.20), transparent 65%),
                 radial-gradient(660px 420px at 88% 20%, rgba(34, 211, 238, 0.13), transparent 65%),
@@ -763,7 +763,11 @@
             });
 
             if ('IntersectionObserver' in window) {
-                const cards = document.querySelectorAll('.mt-sec .mt-card3d');
+                const cards = Array.from(document.querySelectorAll('.mt-sec .mt-card3d'));
+                const revealCards = () => {
+                    const limit = window.innerHeight + 140;
+                    cards.forEach((el) => { if (el.getBoundingClientRect().top < limit) el.classList.add('is-in'); });
+                };
                 cards.forEach((el, idx) => {
                     el.classList.add('mt-reveal');
                     el.style.transitionDelay = ((idx % 3) * 75) + 'ms';
@@ -775,8 +779,11 @@
                             io.unobserve(entry.target);
                         }
                     });
-                }, { threshold: 0.12 });
+                }, { threshold: 0.01, rootMargin: '100px 0px' });
                 cards.forEach((el) => io.observe(el));
+                revealCards();
+                window.addEventListener('scroll', revealCards, { passive: true });
+                setTimeout(() => cards.forEach((el) => el.classList.add('is-in')), 1600);
             }
         })();
     </script>

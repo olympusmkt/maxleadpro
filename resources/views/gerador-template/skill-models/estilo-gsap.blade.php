@@ -62,7 +62,7 @@
             color: var(--gs-ink);
             font-family: 'Inter', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
         img { max-width: 100%; display: block; }
         .gs-wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1.25rem, 3vw, 2.2rem); }

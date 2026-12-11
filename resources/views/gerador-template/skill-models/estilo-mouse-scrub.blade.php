@@ -50,7 +50,7 @@
             background: #0A080C;
             color: #FFFFFF;
             -webkit-font-smoothing: antialiased;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
         img { max-width: 100%; display: block; }
         .ms-wrap { max-width: 1140px; margin: 0 auto; padding: 0 clamp(1.25rem, 3.2vw, 2.5rem); }

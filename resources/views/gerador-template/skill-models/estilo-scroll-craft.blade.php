@@ -54,7 +54,7 @@
             color: var(--sc-ink);
             font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
         img { max-width: 100%; display: block; }
         .sc-wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1.25rem, 3vw, 2.25rem); }
@@ -856,9 +856,13 @@
             const sMedia = document.getElementById('scStageMedia');
             let lastStageIdx = -1;
 
-            // Reveals dimensionais nas seções pós-storytelling (5 a 9)
+            // Reveals dimensionais nas seções pós-storytelling (com fallback seguro)
             if (!reduced && 'IntersectionObserver' in window) {
-                const postSecs = document.querySelectorAll('.sc-sec .sc-wrap');
+                const postSecs = Array.from(document.querySelectorAll('.sc-sec .sc-wrap'));
+                const revealPost = () => {
+                    const limit = window.innerHeight + 140;
+                    postSecs.forEach((el) => { if (el.getBoundingClientRect().top < limit) el.classList.add('is-in'); });
+                };
                 postSecs.forEach((el) => el.classList.add('sc-reveal'));
                 const io = new IntersectionObserver((entries) => {
                     entries.forEach((entry) => {
@@ -867,8 +871,11 @@
                             io.unobserve(entry.target);
                         }
                     });
-                }, { threshold: 0.14 });
+                }, { threshold: 0.01, rootMargin: '100px 0px' });
                 postSecs.forEach((el) => io.observe(el));
+                revealPost();
+                window.addEventListener('scroll', revealPost, { passive: true });
+                setTimeout(() => postSecs.forEach((el) => el.classList.add('is-in')), 1600);
             }
 
             const onScroll = () => {
