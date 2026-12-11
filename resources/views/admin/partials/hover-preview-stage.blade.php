@@ -275,30 +275,38 @@
         }
 
         function resolveCardPreview(card) {
-            const explicitUrl = card.dataset.previewUrl;
+            const explicitUrl = card.dataset.hoverPreviewUrl || card.dataset.previewUrl;
             const mockupLink = card.querySelector('.lib-mockup-link, a[href*="/mockup/"]');
-            const url = mockupLink ? mockupLink.href : explicitUrl;
-            const name = card.dataset.previewName || card.dataset.name || card.querySelector('.lib-card-name, .tpl-name')?.textContent?.trim() || 'Preview';
+            const url = explicitUrl || (mockupLink ? mockupLink.href : '');
+            const name = card.dataset.previewName || card.dataset.name || card.querySelector('.lib-card-name, .tpl-name, .ai-picker-name, strong')?.textContent?.trim() || 'Preview';
             return { url, name };
         }
 
         function bindFloatingHoverCards() {
-            document.querySelectorAll('.lib-card, #templateGrid .tpl-card').forEach((card) => {
+            document.querySelectorAll('.lib-card, #templateGrid .tpl-card, .ai-picker-item, .ai-model-hub-card, [data-hover-preview-url]').forEach((card) => {
                 if (card.dataset.hpFloatBound) return;
                 card.dataset.hpFloatBound = '1';
+
+                const delay = card.classList.contains('ai-picker-item') ? 130 : 210;
 
                 card.addEventListener('mouseenter', () => {
                     if (intentTimer) clearTimeout(intentTimer);
                     intentTimer = setTimeout(() => {
                         const { url, name } = resolveCardPreview(card);
                         if (url) showPopover(card, url, name);
-                    }, 220);
+                    }, delay);
                 });
 
                 card.addEventListener('mouseleave', hidePopover);
                 card.addEventListener('mousedown', hidePopover);
             });
         }
+
+        window.bindMlpHoverPreviews = () => {
+            bindInlineAutoScroll();
+            bindFloatingHoverCards();
+        };
+        window.mlpHideHoverPreview = hidePopover;
 
         window.addEventListener('scroll', hidePopover, { passive: true });
         document.addEventListener('DOMContentLoaded', () => {

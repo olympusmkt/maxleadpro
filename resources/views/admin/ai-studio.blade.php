@@ -329,6 +329,44 @@
     .ai-diag-steps-details summary::-webkit-details-marker { display: none; }
     .ai-diag-steps-details[open] summary { margin-bottom: 0.55rem; color: var(--accent); }
 
+    /* Seletor customizado de Modelos com Hover Live-Preview */
+    .ai-model-picker { position: relative; width: 100%; }
+    .ai-model-picker-btn {
+        width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+        padding: 0.48rem 0.65rem; border-radius: 9px;
+        background: rgba(11,9,7,0.55); border: 1px solid var(--border-color);
+        color: var(--text-primary); font-size: 0.74rem; font-weight: 600;
+        cursor: pointer; text-align: left; transition: border-color 0.16s ease;
+    }
+    .ai-model-picker-btn:hover, .ai-model-picker.open .ai-model-picker-btn { border-color: var(--accent); }
+    .ai-model-picker-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ai-model-picker-menu {
+        display: none; position: absolute; left: 0; right: 0; top: calc(100% + 5px); z-index: 1200;
+        background: #141210; border: 1px solid rgba(244,238,228,0.2); border-radius: 11px;
+        box-shadow: 0 22px 55px rgba(0,0,0,0.75); overflow: hidden;
+    }
+    .ai-model-picker.open .ai-model-picker-menu { display: block; }
+    .ai-picker-search {
+        width: 100%; border: 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+        background: rgba(255,255,255,0.03); color: var(--text-primary);
+        padding: 0.48rem 0.65rem; font-size: 0.72rem; outline: none;
+    }
+    .ai-picker-list { max-height: 310px; overflow-y: auto; padding: 0.3rem; }
+    .ai-picker-group {
+        font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+        color: var(--accent); padding: 0.42rem 0.45rem 0.2rem;
+    }
+    .ai-picker-item {
+        width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+        padding: 0.4rem 0.5rem; border: 0; border-radius: 7px; background: transparent;
+        color: var(--text-secondary); font-size: 0.72rem; text-align: left; cursor: pointer;
+        transition: background 0.12s ease, color 0.12s ease;
+    }
+    .ai-picker-item:hover { background: rgba(244,238,228,0.09); color: #FAF6F0; }
+    .ai-picker-item.active { background: rgba(200,121,74,0.18); color: #FAF6F0; font-weight: 600; }
+    .ai-picker-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ai-picker-hint { font-size: 0.58rem; opacity: 0.5; flex-shrink: 0; }
+
     .ai-log-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.55rem; margin-bottom: 0.85rem; }
     .ai-log-stat { border: 1px solid var(--border-color); border-radius: 12px; padding: 0.65rem 0.75rem; background: rgba(246,239,228,0.025); }
     .ai-log-stat span { display: block; font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; }
@@ -645,8 +683,87 @@
                 </div>
 
                 <div class="rail-section" id="modelSection">
-                    <span class="rail-label">Modelo do site</span>
-                    <select id="modelSelect" class="form-select" onchange="setModel(this.value)">
+                    <span class="rail-label">Modelo do site <small style="opacity:0.55; font-weight:400; text-transform:none;">(passe o mouse p/ preview)</small></span>
+                    @php
+                        $pickerOfficialSlugs = [
+                            'estilo-editorial',
+                            'estilo-cinematografico',
+                            'estilo-scroll-craft',
+                            'estilo-mouse-scrub',
+                            'estilo-motionsites',
+                            'estilo-gsap',
+                        ];
+                        $pickerOfficial = [];
+                        $pickerCustom = [];
+                        $pickerLegacy = [];
+                        foreach ($pickerOfficialSlugs as $oSlug) {
+                            if (isset($templates[$oSlug])) {
+                                $pickerOfficial[$oSlug] = $templates[$oSlug];
+                            }
+                        }
+                        foreach ($templates as $tKey => $tItem) {
+                            if (isset($pickerOfficial[$tKey])) continue;
+                            if (! empty($tItem['custom'])) {
+                                $pickerCustom[$tKey] = $tItem;
+                            } else {
+                                $pickerLegacy[$tKey] = $tItem;
+                            }
+                        }
+                    @endphp
+                    <div class="ai-model-picker" id="aiModelPicker">
+                        <button type="button" class="ai-model-picker-btn" id="aiModelPickerBtn" onclick="toggleModelPicker(event)">
+                            <span id="aiModelPickerLabel">Selecionar modelo...</span>
+                            <i class="fas fa-chevron-down" style="font-size:0.65rem; opacity:0.65;"></i>
+                        </button>
+                        <div class="ai-model-picker-menu" id="aiModelPickerMenu">
+                            <input type="text" class="ai-picker-search" id="aiModelPickerSearch" placeholder="Filtrar modelos..." oninput="filterModelPicker(this.value)">
+                            <div class="ai-picker-list" id="aiModelPickerList">
+                                @if(count($pickerOfficial) > 0)
+                                    <div class="ai-picker-group">6 Estilos Oficiais (Padrão)</div>
+                                    @foreach($pickerOfficial as $key => $tpl)
+                                        <button type="button" class="ai-picker-item"
+                                                data-slug="{{ $key }}"
+                                                data-search="{{ mb_strtolower(($tpl['name'] ?? '').' '.$key.' '.($tpl['badge'] ?? ''), 'UTF-8') }}"
+                                                data-hover-preview-url="{{ route('admin.page-generator.mockup', $key) }}"
+                                                data-preview-name="{{ $tpl['name'] }}"
+                                                onclick="chooseModelFromPicker('{{ $key }}')">
+                                            <span class="ai-picker-name">{{ $tpl['name'] }}</span>
+                                            <span class="ai-picker-hint"><i class="fas fa-eye"></i></span>
+                                        </button>
+                                    @endforeach
+                                @endif
+                                @if(count($pickerCustom) > 0)
+                                    <div class="ai-picker-group">Personalizados ({{ count($pickerCustom) }})</div>
+                                    @foreach($pickerCustom as $key => $tpl)
+                                        <button type="button" class="ai-picker-item"
+                                                data-slug="{{ $key }}"
+                                                data-search="{{ mb_strtolower(($tpl['name'] ?? '').' '.$key.' '.($tpl['badge'] ?? ''), 'UTF-8') }}"
+                                                data-hover-preview-url="{{ route('admin.page-generator.mockup', $key) }}"
+                                                data-preview-name="{{ $tpl['name'] }}"
+                                                onclick="chooseModelFromPicker('{{ $key }}')">
+                                            <span class="ai-picker-name">{{ $tpl['name'] }}</span>
+                                            <span class="ai-picker-hint"><i class="fas fa-eye"></i></span>
+                                        </button>
+                                    @endforeach
+                                @endif
+                                @if(count($pickerLegacy) > 0)
+                                    <div class="ai-picker-group">Outros / Legados ({{ count($pickerLegacy) }})</div>
+                                    @foreach($pickerLegacy as $key => $tpl)
+                                        <button type="button" class="ai-picker-item"
+                                                data-slug="{{ $key }}"
+                                                data-search="{{ mb_strtolower(($tpl['name'] ?? '').' '.$key.' '.($tpl['badge'] ?? ''), 'UTF-8') }}"
+                                                data-hover-preview-url="{{ route('admin.page-generator.mockup', $key) }}"
+                                                data-preview-name="{{ $tpl['name'] }}"
+                                                onclick="chooseModelFromPicker('{{ $key }}')">
+                                            <span class="ai-picker-name">{{ $tpl['name'] }}</span>
+                                            <span class="ai-picker-hint"><i class="fas fa-eye"></i></span>
+                                        </button>
+                                    @endforeach
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    <select id="modelSelect" class="form-select" style="display:none;" onchange="setModel(this.value)">
                         @foreach($templates as $key => $tpl)
                             <option value="{{ $key }}"
                                 data-name="{{ $tpl['name'] }}"
@@ -874,7 +991,7 @@
                         ? 'storage/app/templates/'.$key.'.blade.php'
                         : ($tpl['file'] ?? 'resources/views/gerador-template/'.$key.'.blade.php');
                 @endphp
-                <article class="ai-model-hub-card" data-model="{{ $key }}" data-skill="{{ $tpl['skill'] ?? '' }}">
+                <article class="ai-model-hub-card" data-model="{{ $key }}" data-skill="{{ $tpl['skill'] ?? '' }}" data-hover-preview-url="{{ route('admin.page-generator.mockup', $key) }}" data-preview-name="{{ $tpl['name'] ?? $key }}">
                     <div class="ai-model-hub-icon" style="color: {{ $tpl['accent'] ?? '#C8794A' }}; background: color-mix(in srgb, {{ $tpl['accent'] ?? '#C8794A' }} 14%, transparent); border-color: color-mix(in srgb, {{ $tpl['accent'] ?? '#C8794A' }} 30%, transparent);">
                         <i class="fas {{ $tpl['icon'] ?? 'fa-layer-group' }}"></i>
                     </div>
@@ -1883,6 +2000,48 @@
         syncModelToPage();
     }
 
+    function toggleModelPicker(e) {
+        if (e) e.stopPropagation();
+        const picker = document.getElementById('aiModelPicker');
+        if (!picker) return;
+        const willOpen = !picker.classList.contains('open');
+        picker.classList.toggle('open', willOpen);
+        if (willOpen) {
+            const search = document.getElementById('aiModelPickerSearch');
+            if (search) {
+                search.value = '';
+                filterModelPicker('');
+                setTimeout(() => search.focus(), 30);
+            }
+            if (typeof window.bindMlpHoverPreviews === 'function') window.bindMlpHoverPreviews();
+        } else if (typeof window.mlpHideHoverPreview === 'function') {
+            window.mlpHideHoverPreview();
+        }
+    }
+
+    function filterModelPicker(query) {
+        const q = String(query || '').trim().toLowerCase();
+        document.querySelectorAll('#aiModelPickerList .ai-picker-item').forEach(btn => {
+            const hay = btn.dataset.search || '';
+            btn.style.display = (!q || hay.includes(q)) ? '' : 'none';
+        });
+    }
+
+    function chooseModelFromPicker(slug) {
+        const picker = document.getElementById('aiModelPicker');
+        if (picker) picker.classList.remove('open');
+        if (typeof window.mlpHideHoverPreview === 'function') window.mlpHideHoverPreview();
+        setModel(slug, true);
+    }
+
+    document.addEventListener('click', (e) => {
+        const picker = document.getElementById('aiModelPicker');
+        if (picker && picker.classList.contains('open') && !picker.contains(e.target)) {
+            picker.classList.remove('open');
+            if (typeof window.mlpHideHoverPreview === 'function') window.mlpHideHoverPreview();
+        }
+    });
+
     function setModel(key, updateSelect = true) {
         const select = document.getElementById('modelSelect');
         if (!select) return;
@@ -1891,6 +2050,13 @@
         AI.model = select.value;
 
         const option = select.selectedOptions[0];
+        const pickerLabel = document.getElementById('aiModelPickerLabel');
+        if (pickerLabel && option) {
+            pickerLabel.textContent = option.dataset.name || option.textContent.trim();
+        }
+        document.querySelectorAll('#aiModelPickerList .ai-picker-item').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.slug === AI.model);
+        });
         const info = document.getElementById('modelInfo');
         if (info && option) {
             info.innerHTML = `<strong>${escapeHtml(option.dataset.name || option.textContent.trim())}
@@ -3457,4 +3623,5 @@
         }
     });
 </script>
+@include('admin.partials.hover-preview-stage')
 @endsection
