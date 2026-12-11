@@ -1,8 +1,9 @@
 {
-    "version": "2026.12.09",
+    "version": "2026.12.11",
     "origin": "storage/skills-cinematograficas (pacotes Labrego IA + skills complementares + referência de projeto cinematográfico)",
     "base_path": "resources/skills/cinematograficas",
     "defaults": {
+        "flagship_contract": "CONTRATO-FLAGSHIP-5K.md",
         "provider": "openrouter",
         "chat_base_url": "https://openrouter.ai/api/v1",
         "image_model": "black-forest-labs/flux-3-image-klein",
@@ -143,6 +144,7 @@
             "when_to_use": "Antes de escrever copy ou propor a estrutura de uma landing page de serviços; define as seções e a paleta conforme o setor do cliente.",
             "entry": "lp-por-setor/SKILL.md",
             "references": [
+                "CONTRATO-FLAGSHIP-5K.md",
                 "lp-por-setor/references/diretrizes-globais.md",
                 "lp-por-setor/references/estrutura-por-setor.md",
                 "lp-por-setor/references/estrutura-por-setor.json"
@@ -387,6 +389,7 @@
             "when_to_use": "Quando o pedido envolve site cinematográfico, scroll que 'toca' vídeo, hero com vídeo, frames WebP por rolagem ou vídeo/imagens geradas para uma landing.",
             "entry": "site-cinematografico/SKILL.md",
             "references": [
+                "CONTRATO-FLAGSHIP-5K.md",
                 "lp-por-setor/references/diretrizes-globais.md",
                 "site-cinematografico/references/direcao-de-arte.md",
                 "site-cinematografico/references/prompts.md",
@@ -455,6 +458,7 @@
             "when_to_use": "Quando o pedido for uma landing premium com rolagem como narrativa, hero em camadas, parallax ou experiência visual que fuja do layout padrão. Filtrar sempre pelo playbook do setor e pelo compliance.",
             "entry": "externa/scroll-craft/SKILL.md",
             "references": [
+                "CONTRATO-FLAGSHIP-5K.md",
                 "externa/scroll-craft/references/devices.md",
                 "externa/scroll-craft/references/feel.md",
                 "externa/scroll-craft/references/verify.md",
@@ -493,6 +497,7 @@
             "when_to_use": "Quando o pedido for hero/landing com impacto visual, biblioteca de vídeos de fundo, composição autoral ou revisão visual por captura de tela. Manter a ordem e os slots de foto do playbook.",
             "entry": "externa/motionsites-web-builder/SKILL.md",
             "references": [
+                "CONTRATO-FLAGSHIP-5K.md",
                 "externa/motionsites-web-builder/references/craft.md",
                 "externa/motionsites-web-builder/references/review.md",
                 "externa/motionsites-web-builder/references/assets.md",
@@ -534,6 +539,7 @@
             "when_to_use": "Somente como experimento ou template especial em nichos muito visuais. Não usar como padrão global em setores sóbrios/regulados, e nunca sem o playbook e o compliance do setor.",
             "entry": "externa/cinematic-scrub-landing/SKILL.md",
             "references": [
+                "CONTRATO-FLAGSHIP-5K.md",
                 "externa/cinematic-scrub-landing/references/GOLDEN_PROMPT.md",
                 "externa/cinematic-scrub-landing/SOURCE.md"
             ],
@@ -562,7 +568,9 @@
             ],
             "when_to_use": "Quando o projeto pede coreografia precisa de scroll com seções pinadas, trilhas horizontais e micro-animações cinematográficas.",
             "entry": "gsap-animacoes/SKILL.md",
-            "references": [],
+            "references": [
+                "CONTRATO-FLAGSHIP-5K.md"
+            ],
             "can_generate_media": false
         }
     ],

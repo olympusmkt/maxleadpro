@@ -88,8 +88,21 @@ O backend acrescenta essa direção automaticamente nos prompts quando ela ainda
 não estiver presente. Ao propor imagens, já escreva o prompt com a paleta e o
 clima do setor.
 
+## Contrato Flagship R$ 5.000+ (Estilo 01 · Editorial Monográfico Vivo)
+
+Quando aplicada ao **Estilo 01 (`estilo-editorial`)**, esta skill segue integralmente `../CONTRATO-FLAGSHIP-5K.md`:
+
+- **Direção de arte:** estética monográfica/revista de luxo (papel marfim `#F7F3EC`, tinta profunda `#141210` e acento do setor/cliente com contraste WCAG), tipografia display gigante em `clamp()`, metadados monoespaçados e fios hairlines (`1px`) no lugar de caixas pesadas.
+- **Coreografia real por scroll (`GSAP 3 + ScrollTrigger`):**
+  1. **Hero Editorial em Máscara:** título display revelado linha a linha por máscara + imagem protagonista com `clip-path` que expande suavemente no scroll (`scrub`).
+  2. **Leitura com Coluna Sticky em Dor & Consequência:** índice lateral fixo acompanhando o capítulo atual enquanto os argumentos sobem com ritmo assimétrico (nunca 3 cards genéricos).
+  3. **Índice Pautado Interativo em Solução/Serviços:** lista editorial numerada (`01`, `02`, `03`...) com linhas divisórias animadas no scroll e destaque visual reativo ao hover/foco (e acordeão fluido no mobile).
+  4. **Transição de Atmosfera em Autoridade & CTA Final:** contraste intencional (ato escuro profundo quebrando o ritmo claro) com reveal cinematográfico da foto de autoridade e linha de progresso.
+- **Proibido (Anti-2014):** cards retangulares repetitivos com sombra pesada, ícones genéricos em círculos coloridos e fade-in estático sem resposta contínua ao scroll.
+
 ## O que não fazer
 
 - Copiar a estrutura de outro setor só porque o layout é bonito.
 - Inventar depoimentos, prêmios, números de registro ou casos.
 - Usar "antes e depois" ou promessa de cura sem respaldo do conselho de classe.
+- Entregar blocos empilhados estáticos sem coreografia de scroll quando o alvo for a prateleira Flagship R$ 5.000+.

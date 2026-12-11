@@ -35,6 +35,16 @@ Esta é uma skill externa de referência. No MaxLeadPro:
 - Verificação visual com Playwright/headless é permitida, mas registre apenas o
   que foi realmente testado.
 
+### Contrato Flagship R$ 5.000+ (Estilo 03 · Scroll Craft Multi-Plano)
+
+Quando aplicada ao **Estilo 03 (`estilo-scroll-craft`)**, esta skill segue `../../CONTRATO-FLAGSHIP-5K.md`:
+
+- **Hero Dimensional em 3 Planos Parallax (`GSAP 3 + ScrollTrigger scrub`):** plano de fundo atmosférico, plano focal (foto/sujeito real do setor) e plano tipográfico frontal movendo-se em velocidades distintas no scroll, criando profundidade tátil real.
+- **Palco Split-Screen Pinado (Dor → Consequência → Solução):** no desktop, um lado permanece pinado exibindo o palco visual/métrica que faz morph (`clip-path` + `scale` + troca de capítulo) enquanto o visitante rola pela narrativa do outro lado.
+- **Rail Vertical Sincronizado:** indicador lateral discreto (`01` a `09`) mostrando o progresso real da jornada e permitindo navegação rápida entre capítulos.
+- **Mobile-First:** composição mobile dedicada (pilha fluida com micro-parallax suave e zero espremimento do split-screen).
+- **Proibido (Anti-2014):** hero plano de uma camada só, seções repetitivas sem mudança de ritmo visual ou `overflow-x: hidden` quebrando sticky/pin.
+
 # scroll-craft
 
 Scroll is the only input every visitor already knows how to use. This skill

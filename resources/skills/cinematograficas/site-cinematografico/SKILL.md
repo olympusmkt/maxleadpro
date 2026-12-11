@@ -95,6 +95,18 @@ Confira se o nome, o logo, o rodapé e os metadados usam a identidade definida p
 2. Suba localmente: `cd <projeto>/site && python3 -m http.server 4173` e abra http://localhost:4173. Se houver ferramenta de navegador, role a página inteira em desktop e em 390px de largura, tire prints e olhe: o vídeo anda com a rolagem, os textos aparecem nos momentos certos, nenhuma imagem com canto/borda, nada estoura a largura no celular, botão de WhatsApp abre o número certo.
 3. Formulário: explique ao usuário que o primeiro envio pelo FormSubmit manda um e-mail de ativação para o endereço de destino, e que ele precisa clicar em "Activate" uma vez. Se preferir Web3Forms, basta colocar a chave em `config.js`.
 
+## Contrato Flagship R$ 5.000+ (Estilo 02 · Widescreen Film-Stage)
+
+Quando aplicada ao **Estilo 02 (`estilo-cinematografico`)** no MaxLeadPro, esta skill segue `../CONTRATO-FLAGSHIP-5K.md`:
+
+- **Direção de arte:** cinema noir widescreen (`#050608`), letterbox dinâmico, luz volumétrica sutil na cor de acento do setor/cliente, tipografia editorial de créditos de filme e zero bordas quadradas em imagens.
+- **Coreografia real por scroll (`GSAP 3 + ScrollTrigger`):**
+  1. **Abertura Film-Stage Pinada (`scrub`):** barras letterbox superior/inferior que se abrem conforme o visitante rola, revelando o palco de vídeo/frames/imagem em escala contínua (`1.12 → 1.0`) com HUD de cena/timecode ao vivo.
+  2. **Cortes Cinematográficos entre Atos:** cada seção do playbook (`dor`, `influenciar_dor`, `solucao`, `autoridade`) entra como uma cena com iluminação direcional e máscara (`clip-path`) sincronizada ao scroll.
+  3. **Galeria / Soluções em Enquadramento Panorâmico:** serviços reais do Sniffer/Playbook apresentados em composição widescreen assimétrica com destaque de cena ativa (nunca 3 caixas genéricas empilhadas).
+  4. **Mobile-First & Reduced Motion:** no mobile, letterbox compacto e cenas fluidas sem travar rolagem; com `prefers-reduced-motion`, exibe quadro estático em alta nitidez sem movimento brusco.
+- **Proibido (Anti-2014):** hero estático sem expansão no scroll, imagens coladas como retângulos duros sobre fundo escuro, texto sem scrim de contraste ou fade-in genérico.
+
 ## Diretrizes globais e playbook do setor
 
 Antes de montar o site, consulte `lp-por-setor/references/diretrizes-globais.md`

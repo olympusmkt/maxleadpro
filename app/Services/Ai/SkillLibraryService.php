@@ -168,7 +168,23 @@ class SkillLibraryService
             $lines[] = 'Ordem recomendada das seções: '.implode(' → ', array_map('strval', $guide['ordem_recomendada'])).'.';
         }
 
+        $lines[] = 'CONTRATO FLAGSHIP R$ 5.000+ (ANTI-2014):';
+        $lines[] = '- Proibido empilhar blocos estáticos com 3 cards retangulares repetitivos e fade-in genérico; cada rolagem deve acionar coreografia real (GSAP 3 + ScrollTrigger pin/scrub, clip-path/scale de mídia, tipografia cinética, parallax multi-camada ou desenho SVG).';
+        $lines[] = '- Direção de arte nível Awwwards/Apple: tipografia display expressiva com clamp(), composição assimétrica, contraste WCAG rigoroso e overflow-x: clip (nunca hidden em ancestrais de sticky/pin).';
+        $lines[] = '- 60fps mobile-first (gsap.matchMedia) e respeito obrigatório a prefers-reduced-motion sem nunca deixar conteúdo preso em opacity: 0.';
+
         return implode("\n", $lines);
+    }
+
+    /**
+     * Conteúdo do contrato visual Flagship R$ 5.000+ (CONTRATO-FLAGSHIP-5K.md).
+     */
+    public function flagshipContract(): string
+    {
+        $relative = (string) ($this->defaults()['flagship_contract'] ?? 'CONTRATO-FLAGSHIP-5K.md');
+        $path = $this->resolvePath($relative);
+
+        return is_file($path) ? (string) File::get($path) : '';
     }
 
     /**

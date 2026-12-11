@@ -21,6 +21,16 @@ Esta é uma skill externa de referência. No MaxLeadPro:
 - Screenshots/Playwright são permitidos para revisão; registre o que foi
   realmente verificado.
 
+### Contrato Flagship R$ 5.000+ (Estilo 05 · MotionSites 3D Bento)
+
+Quando aplicada ao **Estilo 05 (`estilo-motionsites`)**, esta skill segue `../../CONTRATO-FLAGSHIP-5K.md`:
+
+- **Palco Obsidian de Precisão + Iluminação Reativa:** malha arquitetônica sutil e feixe de luz que acompanha o ponteiro no desktop, com hierarquia tipográfica display limpa e contraste cirúrgico.
+- **Bento Grid Assimétrico com Tilt 3D Real:** células de tamanhos distintos (hero cell 2x2, métricas, evidências) com perspectiva 3D suave no hover/ponteiro e entrada coreografada por `GSAP 3 + ScrollTrigger` (`scale` + `y` + `clip-path`).
+- **Seletor / Morph Interativo em Solução (Serviços):** painel interativo onde o visitante alterna os serviços reais do Sniffer/Playbook com transição animada de palco (sem parecer tabela ou 3 cards estáticos de 2014).
+- **Mobile-First:** desativa tilt 3D em dispositivos touch e converte o bento em ritmo vertical limpo com 60fps.
+- **Proibido (Anti-2014):** cards simétricos idênticos em grid 3x1 genérico, glow neon excessivo que destrói contraste ou falta de interação real no scroll.
+
 # MotionSites Web Builder
 
 AI websites look average because they start from a vague idea and no real media. This skill starts from a **real, finished design** that people already love and copy every day, then makes it the user's own. That is the whole trick: a great reference, real media, then a careful build and one honest look at the result.

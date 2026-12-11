@@ -21,6 +21,15 @@ Esta é uma skill externa **experimental**. No MaxLeadPro:
   invente provas nem use mídia de terceiros sem licença.
 - Não instale dependências nem faça chamadas pagas sem autorização.
 
+### Contrato Flagship R$ 5.000+ (Estilo 04 · Mouse-Scrub + Narrative Arc)
+
+Quando aplicada ao **Estilo 04 (`estilo-mouse-scrub`)**, esta skill segue `../../CONTRATO-FLAGSHIP-5K.md`:
+
+- **Backdrop Interativo Guiado pelo Cursor X/Y (Desktop) + Scroll-Scrub (Mobile):** o palco do hero responde continuamente ao movimento do ponteiro (scrub de vídeo/frames ou pan/tilt dimensional + feixe de luz + HUD de coordenadas/timecode), com fallback tátil por scroll no celular.
+- **Atos Opacos de Alto Contraste (Narrative Arc):** abaixo do hero, os blocos do playbook (`dor`, `influenciar_dor`, `solucao`, `autoridade`, `cta`) alternam atmosferas opacas com identidade tonal própria (claro editorial ↔ escuro profundo ↔ acento setorial) e transições em cortina (`clip-path`) + tipografia cinética via `GSAP 3 + ScrollTrigger`.
+- **Contraste & Compliance:** manter legibilidade WCAG absoluta em todos os atos e respeitar integralmente os 14 setores e conselhos de classe.
+- **Proibido (Anti-2014):** vazamento ilegível de vídeo sob texto sem scrim, atos idênticos repetidos sem contraste narrativo ou blocos estáticos sem resposta ao cursor/scroll.
+
 # Cinematic Scrub Landing Page — The Golden Template
 
 Build a premium, brand-aware landing page where the hero video responds to the mouse and the rest of the page walks the viewer through a 5-beat narrative arc. The user provides a video, optionally a logo + product photo + brand context — this skill handles palette extraction, typography selection, RTL/LTR, scaffolding, the all-keyframes video re-encode, the mouse-scrub effect, the section library, and verification.

@@ -536,4 +536,43 @@ class SkillModelStudioTest extends TestCase
             ->assertSee('Flagship R$ 5.000+')
             ->assertSee('Linha Básica · Giro');
     }
+
+    public function test_flagship_5k_anti_generic_contract_is_wired_to_skills_and_prompts(): void
+    {
+        $skills = app(\App\Services\Ai\SkillLibraryService::class);
+
+        $contract = $skills->flagshipContract();
+        $this->assertNotEmpty($contract);
+        $this->assertStringContainsString('Anti-2014', $contract);
+        $this->assertStringContainsString('GSAP 3 + ScrollTrigger', $contract);
+
+        $guidelines = $skills->globalGuidelinesForPrompt();
+        $this->assertStringContainsString('CONTRATO FLAGSHIP R$ 5.000+ (ANTI-2014)', $guidelines);
+        $this->assertStringContainsString('overflow-x: clip', $guidelines);
+
+        $manifest = $skills->manifest();
+        $this->assertSame('CONTRATO-FLAGSHIP-5K.md', $manifest['defaults']['flagship_contract'] ?? null);
+
+        $flagshipSkillIds = [
+            'lp-por-setor',
+            'site-cinematografico',
+            'scroll-craft',
+            'cinematic-scrub-landing',
+            'motionsites-web-builder',
+            'gsap-animacoes',
+        ];
+
+        $byId = [];
+        foreach ($manifest['skills'] ?? [] as $item) {
+            $byId[$item['id']] = $item;
+        }
+
+        foreach ($flagshipSkillIds as $id) {
+            $this->assertArrayHasKey($id, $byId);
+            $this->assertContains('CONTRATO-FLAGSHIP-5K.md', $byId[$id]['references'] ?? [], "Missing contract ref on skill {$id}");
+            $entryPath = resource_path('skills/cinematograficas/'.$byId[$id]['entry']);
+            $this->assertFileExists($entryPath);
+            $this->assertStringContainsString('Contrato Flagship R$ 5.000+', file_get_contents($entryPath), "Missing Flagship 5k+ contract block in {$id}");
+        }
+    }
 }
