@@ -37,8 +37,22 @@ Route::get('/lf-resolve', function () {
 // Auth Routes (provided by Breeze)
 require __DIR__ . '/auth.php';
 
+// Fallbacks amigáveis para evitar 404 em /admin ou /dashboard
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::redirect('/admin', '/admin/dashboard');
+    Route::redirect('/dashboard', '/admin/dashboard')->name('dashboard');
+});
+
 // Authenticated Admin Routes
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
+    // Keep-alive leve de sessão + renovação de CSRF para abas abertas
+    Route::get('/session/ping', function () {
+        return response()->json([
+            'ok' => true,
+            'csrf' => csrf_token(),
+        ]);
+    })->name('session.ping');
+
     // Executive Dashboard & Capture
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/capture', [AdminController::class, 'capture'])->name('capture');

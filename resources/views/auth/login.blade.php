@@ -28,7 +28,7 @@
         <!-- Remember Me -->
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;">
             <label for="remember_me" style="display: flex; align-items: center; cursor: pointer; color: var(--text-secondary); font-size: 0.9rem;">
-                <input id="remember_me" type="checkbox" name="remember" style="margin-right: 0.5rem; cursor: pointer; accent-color: var(--primary);">
+                <input id="remember_me" type="checkbox" name="remember" checked style="margin-right: 0.5rem; cursor: pointer; accent-color: var(--primary);">
                 Lembrar-me
             </label>
 

@@ -663,6 +663,54 @@
                 if (typeof closeUnifiedPanel === 'function') closeUnifiedPanel();
             }
         });
+
+        // Keep-alive automático de sessão e renovação de CSRF para abas abertas do admin
+        (function initAdminSessionKeepAlive() {
+            const pingUrl = @json(route('admin.session.ping'));
+            const loginUrl = @json(route('login'));
+            let lastPing = Date.now();
+
+            async function pingSession() {
+                try {
+                    const res = await fetch(pingUrl, {
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        credentials: 'same-origin',
+                    });
+
+                    if (res.status === 401 || res.status === 419 || res.redirected && res.url.includes('/login')) {
+                        if (typeof showToast === 'function') {
+                            showToast('Sua sessão expirou. Redirecionando para o login...', 'error');
+                        }
+                        setTimeout(() => { window.location.href = loginUrl; }, 900);
+                        return;
+                    }
+
+                    if (res.ok) {
+                        const data = await res.json().catch(() => null);
+                        if (data && data.csrf) {
+                            const meta = document.querySelector('meta[name="csrf-token"]');
+                            if (meta) meta.setAttribute('content', data.csrf);
+                            document.querySelectorAll('input[name="_token"]').forEach(el => {
+                                el.value = data.csrf;
+                            });
+                            if (typeof AI !== 'undefined' && AI) {
+                                AI.csrf = data.csrf;
+                            }
+                        }
+                        lastPing = Date.now();
+                    }
+                } catch (e) {
+                    // Ignora falhas momentâneas de rede
+                }
+            }
+
+            setInterval(pingSession, 10 * 60 * 1000);
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'visible' && (Date.now() - lastPing) > 5 * 60 * 1000) {
+                    pingSession();
+                }
+            });
+        })();
     </script>
     @yield('scripts')
 </body>

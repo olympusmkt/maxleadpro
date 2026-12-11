@@ -10,6 +10,7 @@ use App\Models\AiMediaJob;
 use App\Models\AiRun;
 use App\Models\CustomTemplate;
 use App\Models\GeneratedPage;
+use App\Models\Lead;
 use App\Services\Ai\AiClient;
 use App\Services\Ai\AiDiagnosticsService;
 use App\Services\Ai\AiRunLogger;
@@ -73,7 +74,7 @@ class AiStudioController extends Controller
             $presetFile ? [$presetFile] : []
         )));
 
-        $pageOptions = $pages->map(function ($p) {
+        $pageOptions = $pages->map(function ($p) use ($templates) {
             $meta = $templates[$p->template_name] ?? null;
             $isCustom = (bool) ($meta['custom'] ?? false);
             $gapReport = $this->gaps->report($p);
@@ -89,11 +90,19 @@ class AiStudioController extends Controller
                     : null)
                 : ($meta['file'] ?? 'resources/views/gerador-template/'.$p->template_name.'.blade.php');
 
+            $ts = $p->updated_at ?? $p->created_at;
+
             return [
                 'id' => $p->id,
+                'lead_id' => $p->lead_id,
                 'name' => $p->lead->name ?? ('Lead #'.$p->lead_id),
                 'niche' => $p->lead->niche ?? '',
                 'website' => $website !== '' ? $website : null,
+                'phone' => $p->lead->phone ?? null,
+                'email' => $p->lead->email ?? null,
+                'hero_title' => is_array($p->copy_data) ? ($p->copy_data['HERO_TITULO'] ?? null) : null,
+                'status' => $p->status ?? 'published',
+                'updated_human' => $ts ? $ts->diffForHumans() : '',
                 'template' => $p->template_name,
                 'template_name' => $meta['name'] ?? $p->template_name,
                 'accent' => $meta['accent'] ?? '#C8794A',
@@ -108,6 +117,32 @@ class AiStudioController extends Controller
                 'gap_completion' => $gapReport['completion'],
             ];
         })->values();
+
+        $leadsWithoutPage = Lead::whereDoesntHave('generatedPages')
+            ->orderByDesc('profile_score')
+            ->orderBy('name')
+            ->limit(150)
+            ->get()
+            ->map(function (Lead $lead) {
+                $website = trim((string) ($lead->website ?? ''));
+                if ($website !== '' && ! preg_match('~^https?://~i', $website)) {
+                    $website = 'https://'.ltrim($website, '/');
+                }
+
+                return [
+                    'id' => $lead->id,
+                    'name' => $lead->name ?: ('Lead #'.$lead->id),
+                    'niche' => $lead->niche ?? '',
+                    'website' => $website !== '' ? $website : null,
+                    'phone' => $lead->phone ?? null,
+                    'sector' => SectorLibraryService::slug($lead->niche ?? ''),
+                    'score' => (int) ($lead->profile_score ?? 0),
+                    'tier' => $lead->priority_tier ?? null,
+                    'generate_url' => route('admin.page-generator.sniff', $lead->id),
+                ];
+            })->values();
+
+        $playbookSectors = app(\App\Services\Ai\PlaybookSectionBuilder::class)->sectors();
 
         $modelHistory = collect();
 
@@ -158,6 +193,8 @@ class AiStudioController extends Controller
             'modelHistory' => $modelHistory,
             'pages' => $pages,
             'pageOptions' => $pageOptions,
+            'leadsWithoutPage' => $leadsWithoutPage,
+            'playbookSectors' => $playbookSectors,
             'templates' => $templates,
             'sectorCatalog' => $sectorCatalog,
             'skills' => $this->skills->catalog(),
