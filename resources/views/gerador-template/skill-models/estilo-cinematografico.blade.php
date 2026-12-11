@@ -465,7 +465,7 @@
         }
     </style>
 </head>
-<body class="skill-model" data-sector="{{ $pbSector['slug'] }}" data-style="estilo-cinematografico" data-flagship="5k">
+<body class="skill-model" data-sector="{{ $pbSector['slug'] }}" data-style="estilo-cinematografico" data-style-label="ESTILO CINEMATOGRÁFICO" data-flagship="5k">
     <a class="pb-skip-link" href="#conteudo-principal">Ir para o conteúdo principal</a>
 
     <div class="cn-bar-top" id="cnBarTop" aria-hidden="true"></div>
@@ -476,10 +476,6 @@
     <header class="cn-nav" id="cnNav">
         <a href="#inicio" class="cn-brand">{{ $brand }}</a>
         <div class="cn-nav-center">
-            <span class="cn-hud" id="cnSceneHud">
-                <span class="cn-hud-dot" aria-hidden="true"></span>
-                <span id="cnSceneLabel">CENA 01 / {{ str_pad((string) $totalScenes, 2, '0', STR_PAD_LEFT) }} · ABERTURA</span>
-            </span>
             <nav class="cn-links" aria-label="Navegação principal">
                 @foreach($navLinks as $link)
                     <a href="{{ $link['href'] }}">{{ $link['label'] }}</a>
@@ -507,7 +503,7 @@
             </div>
 
             <div class="cn-wrap cn-stage-content">
-                <span class="cn-kicker">ESTILO CINEMATOGRÁFICO · {{ mb_strtoupper($pbSector['label'], 'UTF-8') }}@if($councilBadge) · {{ $councilBadge }}@endif</span>
+                <span class="cn-kicker">{{ mb_strtoupper($pbSector['label'], 'UTF-8') }}@if($councilBadge) · {{ $councilBadge }}@endif</span>
                 <h1 class="cn-hero-title">
                     <span class="cn-mask"><span class="cn-mask-in">{{ $ctx['hero_title'] }}</span></span>
                 </h1>
@@ -527,9 +523,9 @@
             </div>
 
             <div class="cn-timecode-bar" aria-hidden="true">
-                <span>35MM · 2.39:1 ANAMORPHIC</span>
+                <span>{{ $brand }}</span>
                 <div class="cn-tc-rail"><div class="cn-tc-fill" id="cnTcFill"></div></div>
-                <span id="cnTimecode">TC 00:00:00:00</span>
+                <span>{{ $councilBadge ?: $pbSector['label'] }}</span>
             </div>
         </section>
         <!-- AI-SECTION:hero:end -->
@@ -538,7 +534,7 @@
             @continue($sec['type'] === 'hero')
             @php
                 $numStr = str_pad((string) $sec['order'], 2, '0', STR_PAD_LEFT);
-                $sceneTag = 'CENA '.$numStr.' / '.str_pad((string) $totalScenes, 2, '0', STR_PAD_LEFT).' · '.mb_strtoupper($sec['label'] ?? $sec['type'], 'UTF-8');
+                $sceneTag = $pbSector['label'];
             @endphp
 
             <!-- AI-SECTION:{{ $sec['id'] }}:start -->
@@ -555,7 +551,7 @@
                         <div class="cn-storyboard" id="cnStoryboard">
                             @foreach($sec['items'] as $idx => $pain)
                                 <article class="cn-take">
-                                    <span class="cn-take-code">TAKE {{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }} · DOR</span>
+                                    <span class="cn-take-code">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
                                     <h3>{{ $pain['titulo'] ?? ($pain['title'] ?? '') }}</h3>
                                     <p>{{ $pain['texto'] ?? ($pain['text'] ?? '') }}</p>
                                 </article>
@@ -582,7 +578,7 @@
                         <div class="cn-montage" id="cnMontage">
                             <span class="cn-montage-spine" id="cnMontageSpine" aria-hidden="true"></span>
                             <div class="cn-montage-col is-bad">
-                                <div class="cn-montage-label"><span>Corte 01 · Sem direção técnica</span><span>✕</span></div>
+                                <div class="cn-montage-label"><span>Sem acompanhamento especializado</span><span>✕</span></div>
                                 <ul>
                                     @foreach($sem as $row)
                                         <li><span style="color:#E87A7A;">✕</span><span>{{ $row }}</span></li>
@@ -590,7 +586,7 @@
                                 </ul>
                             </div>
                             <div class="cn-montage-col is-good">
-                                <div class="cn-montage-label"><span>Corte 02 · Com {{ $brand }}</span><span>✓</span></div>
+                                <div class="cn-montage-label"><span>Com {{ $brand }}</span><span>✓</span></div>
                                 <ul>
                                     @foreach($com as $row)
                                         <li><span style="color:var(--cn-gold);">✓</span><span>{{ $row }}</span></li>
@@ -601,7 +597,7 @@
                         @if(!empty($inf['ponte_solucao']))
                             <div class="cn-montage-bridge">
                                 <span>“{{ $inf['ponte_solucao'] }}”</span>
-                                <a href="#servicos">Próximo ato · Solução ↓</a>
+                                <a href="#servicos">Conhecer a solução ↓</a>
                             </div>
                         @endif
                     </div>
@@ -627,7 +623,7 @@
                                             data-scene-idx="{{ $idx }}"
                                             data-scene-title="{{ $item['title'] }}"
                                             data-scene-text="{{ $item['text'] }}">
-                                        <span class="cn-scene-idx">SC.{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                                        <span class="cn-scene-idx">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
                                         <div>
                                             <strong>{{ $item['title'] }}</strong>
                                             <p>{{ $item['text'] }}</p>
@@ -644,7 +640,7 @@
                                     @endif
                                     <div class="cn-monitor-overlay"></div>
                                     <div class="cn-monitor-hud">
-                                        <span id="cnMonitorCode">SCENE 01 · ACTIVE</span>
+                                        <span id="cnMonitorCode">{{ $brand }}</span>
                                         <span>{{ mb_strtoupper($pbSector['label'], 'UTF-8') }}</span>
                                     </div>
                                 </div>
@@ -665,7 +661,7 @@
                                 <div class="cn-process-grid">
                                     @foreach(array_slice($sec['extra']['processo'], 0, 3) as $idx => $step)
                                         <div class="cn-process-step">
-                                            <small>ATO 0{{ $idx + 1 }}</small>
+                                            <small>0{{ $idx + 1 }}</small>
                                             <h4>{{ $step['titulo'] ?? ($step['title'] ?? 'Etapa '.($idx + 1)) }}</h4>
                                             <p>{{ $step['texto'] ?? ($step['text'] ?? '') }}</p>
                                         </div>
@@ -906,7 +902,7 @@
                 <section id="{{ $sec['id'] }}" class="cn-finale" data-section-type="final_cta" data-section-order="{{ $sec['order'] }}" data-scene="{{ $sceneTag }}">
                     <div class="cn-wrap cn-finale-flex">
                         <div>
-                            <span class="cn-act-tag">{{ $numStr }} · Cena Final</span>
+                            <span class="cn-act-tag">{{ $brand }}</span>
                             <h2>{{ $pbSector['cta_final'] }}</h2>
                             <p>{{ $pbSector['objetivo_conversao'] ?: $sec['description'] }}</p>
                         </div>
@@ -964,7 +960,6 @@
                     btn.classList.add('is-active');
                     if (monTitle) monTitle.textContent = btn.dataset.sceneTitle || '';
                     if (monText) monText.textContent = btn.dataset.sceneText || '';
-                    if (monCode) monCode.textContent = `SCENE ${String(idx + 1).padStart(2, '0')} · ACTIVE`;
                     if (monImg) {
                         monImg.style.transform = 'scale(1.06)';
                         setTimeout(() => { monImg.style.transform = 'scale(1)'; }, 220);

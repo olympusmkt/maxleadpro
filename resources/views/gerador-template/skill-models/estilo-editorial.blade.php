@@ -571,7 +571,7 @@
         }
     </style>
 </head>
-<body class="skill-model" data-sector="{{ $pbSector['slug'] }}" data-style="estilo-editorial" data-flagship="5k">
+<body class="skill-model" data-sector="{{ $pbSector['slug'] }}" data-style="estilo-editorial" data-style-label="ESTILO EDITORIAL" data-flagship="5k">
     <a class="pb-skip-link" href="#conteudo-principal">Ir para o conteúdo principal</a>
 
     <!-- AI-SECTION:header:start -->
@@ -599,8 +599,8 @@
         <section id="topo" class="ed-hero" data-section-type="hero" data-section-order="1">
             <div class="ed-wrap">
                 <div class="ed-folio">
-                    <span><strong>ESTILO EDITORIAL</strong> · {{ $pbSector['label'] }}</span>
-                    <span>{{ $councilBadge ?: 'Padrão Monográfico · Flagship' }}</span>
+                    <span><strong>{{ $pbSector['label'] }}</strong> · {{ $brand }}</span>
+                    <span>{{ $councilBadge ?: $address }}</span>
                 </div>
 
                 <div class="ed-hero-grid">
@@ -630,7 +630,7 @@
                             @else
                                 <div class="ed-plate-fallback">{{ $brand }}</div>
                             @endif
-                            <span class="ed-plate-badge">01 · {{ $pbSector['label'] }}</span>
+                            <span class="ed-plate-badge">{{ $pbSector['label'] }}</span>
                         </div>
                         <figcaption>
                             <span>{{ $pbSector['label'] }}</span>
@@ -655,14 +655,13 @@
                 <section id="{{ $sec['id'] }}" class="ed-sec {{ $isAlt ? 'ed-sec-alt' : '' }}" data-section-type="dor" data-section-order="{{ $sec['order'] }}">
                     <div class="ed-wrap ed-sticky-split">
                         <div class="ed-sticky-col">
-                            <div class="ed-kicker">{{ $numStr }} · Diagnóstico de Cenário</div>
+                            <div class="ed-kicker">{{ $pbSector['label'] }}</div>
                             <h2>{{ $sec['title'] }}</h2>
                             <p class="ed-sec-lead">{{ $sec['description'] }}</p>
 
                             <div class="ed-chapter-meter" aria-hidden="true">
                                 <div class="ed-chapter-num" id="edPainCounter">01</div>
                                 <div class="ed-chapter-bar-wrap">
-                                    <span class="ed-chapter-label">Ponto crítico · 01 / {{ str_pad((string) $painCount, 2, '0', STR_PAD_LEFT) }}</span>
                                     <div class="ed-chapter-rail">
                                         <div class="ed-chapter-fill" id="edPainFill"></div>
                                     </div>

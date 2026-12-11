@@ -406,11 +406,11 @@
         }
     </style>
 </head>
-<body class="skill-model" data-sector="{{ $pbSector['slug'] }}" data-style="estilo-scroll-craft" data-flagship="5k">
+<body class="skill-model" data-sector="{{ $pbSector['slug'] }}" data-style="estilo-scroll-craft" data-style-label="ESTILO SCROLL CRAFT" data-flagship="5k">
     <a class="pb-skip-link" href="#conteudo-principal">Ir para o conteúdo principal</a>
 
     <!-- Rail Vertical Lateral -->
-    <nav class="sc-edge-rail" aria-label="Progresso dos capítulos">
+    <nav class="sc-edge-rail" aria-label="Navegação rápida">
         <a href="#inicio" class="sc-edge-dot active" data-rail-target="inicio" title="Início"></a>
         @foreach($pbSections as $sec)
             @continue($sec['type'] === 'hero')
@@ -441,7 +441,7 @@
             <div class="sc-hero-plane-bg" id="scPlaneBg" aria-hidden="true"></div>
             <div class="sc-wrap sc-hero-grid">
                 <div id="scPlaneText">
-                    <span class="sc-pill">ESTILO SCROLL CRAFT · {{ mb_strtoupper($pbSector['label'], 'UTF-8') }}</span>
+                    <span class="sc-pill">{{ mb_strtoupper($pbSector['label'], 'UTF-8') }}@if($councilBadge) · {{ $councilBadge }}@endif</span>
                     <h1>
                         <span class="sc-mask"><span class="sc-mask-in">{{ $ctx['hero_title'] }}</span></span>
                     </h1>
@@ -465,7 +465,7 @@
                         @if($heroImg)
                             <img src="{{ $heroImg }}" alt="{{ $brand }}" id="scHeroImg">
                         @endif
-                        <span class="sc-hero-frame-tag">DEPTH Z-01 · {{ $councilBadge ?: $pbSector['label'] }}</span>
+                        <span class="sc-hero-frame-tag">{{ $councilBadge ?: $pbSector['label'] }}</span>
                     </div>
                     <div class="sc-float-card" id="scPlaneFloat">
                         <small>Destaque Real</small>
@@ -486,8 +486,8 @@
                             <img src="{{ $heroImg }}" alt="{{ $brand }}" class="sc-stage-media" id="scStageMedia">
                         @endif
                         <div class="sc-stage-top">
-                            <span class="sc-stage-kicker" id="scStageKicker">CAPÍTULO 02 · DIAGNÓSTICO</span>
-                            <div class="sc-stage-num" id="scStageNum">02</div>
+                            <span class="sc-stage-kicker" id="scStageKicker">{{ $pbSector['label'] }}</span>
+                            <div class="sc-stage-num" id="scStageNum">01</div>
                         </div>
                         <div class="sc-stage-bot">
                             <h3 class="sc-stage-title" id="scStageTitle">{{ $firstStory['title'] }}</h3>
@@ -506,10 +506,10 @@
                             <!-- AI-SECTION:{{ $sec['id'] }}:start -->
                             @if($sec['type'] === 'dor')
                                 <section id="{{ $sec['id'] }}" class="sc-chapter" data-section-type="dor" data-section-order="{{ $sec['order'] }}"
-                                         data-stage-num="{{ $numStr }}" data-stage-kicker="CAPÍTULO {{ $numStr }} · DOR REAL"
+                                         data-stage-num="01" data-stage-kicker="{{ $pbSector['label'] }}"
                                          data-stage-title="{{ $sec['title'] }}" data-stage-desc="{{ $sec['description'] }}"
                                          data-stage-img="{{ $stageImg }}" data-stage-pct="{{ $pct }}">
-                                    <span class="sc-kicker">{{ $numStr }} · Diagnóstico</span>
+                                    <span class="sc-kicker">{{ $pbSector['label'] }}</span>
                                     <h2>{{ $sec['title'] }}</h2>
                                     <p class="sc-lead">{{ $sec['description'] }}</p>
                                     <div class="sc-pain-list">
@@ -532,10 +532,10 @@
                                     $com = is_array($inf['com_especialista'] ?? null) ? $inf['com_especialista'] : [];
                                 @endphp
                                 <section id="{{ $sec['id'] }}" class="sc-chapter" data-section-type="influenciar_dor" data-section-order="{{ $sec['order'] }}"
-                                         data-stage-num="{{ $numStr }}" data-stage-kicker="CAPÍTULO {{ $numStr }} · IMPACTO"
+                                         data-stage-num="02" data-stage-kicker="{{ $brand }}"
                                          data-stage-title="{{ $sec['title'] }}" data-stage-desc="{{ $sec['description'] }}"
                                          data-stage-img="{{ $stageImg }}" data-stage-pct="{{ $pct }}">
-                                    <span class="sc-kicker">{{ $numStr }} · O Custo de Adiar</span>
+                                    <span class="sc-kicker">{{ $brand }}</span>
                                     <h2>{{ $sec['title'] }}</h2>
                                     <p class="sc-lead">{{ $sec['description'] }}</p>
                                     <div class="sc-compare">
@@ -563,10 +563,10 @@
 
                             @elseif($sec['type'] === 'services_grid')
                                 <section id="{{ $sec['id'] }}" class="sc-chapter" data-section-type="services_grid" data-section-order="{{ $sec['order'] }}"
-                                         data-stage-num="{{ $numStr }}" data-stage-kicker="CAPÍTULO {{ $numStr }} · SOLUÇÃO"
+                                         data-stage-num="03" data-stage-kicker="{{ $pbSector['label'] }}"
                                          data-stage-title="{{ $sec['title'] }}" data-stage-desc="{{ $sec['description'] }}"
                                          data-stage-img="{{ $stageImg }}" data-stage-pct="{{ $pct }}">
-                                    <span class="sc-kicker">{{ $numStr }} · Solução &amp; Escopo</span>
+                                    <span class="sc-kicker">{{ $pbSector['label'] }}</span>
                                     <h2>{{ $sec['title'] }}</h2>
                                     <p class="sc-lead">{{ $sec['description'] }}</p>
                                     <div class="sc-service-list">
