@@ -1016,6 +1016,27 @@
                             </div>
                         </details>
 
+                        <details class="rail-details" id="modelHistorySection">
+                            <summary><i class="fas fa-layer-group"></i> Histórico de modelos <span id="modelHistoryCount" class="rail-count">{{ count($modelHistory ?? []) }}</span></summary>
+                            <div class="ai-conv-list" id="modelHistoryList" style="margin-top:0.45rem;">
+                                @forelse(($modelHistory ?? []) as $mh)
+                                    <div class="ai-conv ai-model-hist-item"
+                                         data-slug="{{ $mh['slug'] }}"
+                                         data-hover-preview-url="{{ $mh['preview_url'] }}"
+                                         data-preview-name="{{ $mh['name'] }}"
+                                         onclick="selectModelFromHistory('{{ $mh['slug'] }}', {{ $mh['page_id'] ? (int) $mh['page_id'] : 'null' }})">
+                                        <div style="min-width:0; flex:1;">
+                                            <span class="ai-conv-title" style="display:block;">{{ $mh['name'] }}</span>
+                                            <small style="display:block; font-size:0.56rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ $mh['context'] }}@if(!empty($mh['when'])) · {{ $mh['when'] }}@endif</small>
+                                        </div>
+                                        <span class="badge {{ $mh['kind'] === 'saved' ? 'badge-success' : 'badge-neutral' }}" style="font-size:0.52rem; flex-shrink:0;">{{ $mh['kind_label'] }}</span>
+                                    </div>
+                                @empty
+                                    <div class="rail-hint">Nenhum modelo usado ainda.</div>
+                                @endforelse
+                            </div>
+                        </details>
+
                         <details class="rail-details">
                             <summary><i class="fas fa-clock-rotate-left"></i> Histórico de conversas</summary>
                             <div class="ai-conv-list" id="conversationList" style="margin-top:0.45rem;">
@@ -2196,6 +2217,57 @@
         if (picker) picker.classList.remove('open');
         if (typeof window.mlpHideHoverPreview === 'function') window.mlpHideHoverPreview();
         setModel(slug, true);
+        recordModelHistoryEntry(slug, 'Selecionado');
+    }
+
+    function selectModelFromHistory(slug, pageId = null) {
+        if (typeof window.mlpHideHoverPreview === 'function') window.mlpHideHoverPreview();
+        if (pageId) {
+            const pageSelect = document.getElementById('pageSelect');
+            if (pageSelect && Array.from(pageSelect.options).some(o => Number(o.value) === Number(pageId))) {
+                pageSelect.value = String(pageId);
+                setPage(pageId);
+            }
+        }
+        setModel(slug, true);
+        toast('Modelo selecionado no Passo 2.', 'success');
+    }
+
+    function recordModelHistoryEntry(slug, kindLabel = 'Recente') {
+        const tpl = AI.templates && AI.templates[slug];
+        if (!tpl) return;
+        const list = document.getElementById('modelHistoryList');
+        const countEl = document.getElementById('modelHistoryCount');
+        if (!list) return;
+
+        const emptyHint = list.querySelector('.rail-hint');
+        if (emptyHint) emptyHint.remove();
+
+        const existing = list.querySelector(`.ai-model-hist-item[data-slug="${slug}"][data-local="1"]`);
+        if (existing) existing.remove();
+
+        const mockupBase = @json(route('admin.page-generator.mockup', 'SLUG'));
+        const previewUrl = mockupBase.replace('SLUG', encodeURIComponent(slug));
+        const page = AI.pages.find(p => p.id === AI.pageId);
+        const ctx = page ? page.name : 'AI Studio';
+
+        const row = document.createElement('div');
+        row.className = 'ai-conv ai-model-hist-item';
+        row.dataset.slug = slug;
+        row.dataset.local = '1';
+        row.dataset.hoverPreviewUrl = previewUrl;
+        row.dataset.previewName = tpl.name || slug;
+        row.onclick = () => selectModelFromHistory(slug, page ? page.id : null);
+        row.innerHTML = `
+            <div style="min-width:0; flex:1;">
+                <span class="ai-conv-title" style="display:block;">${escapeHtml(tpl.name || slug)}</span>
+                <small style="display:block; font-size:0.56rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(ctx)} · agora</small>
+            </div>
+            <span class="badge badge-info" style="font-size:0.52rem; flex-shrink:0;">${escapeHtml(kindLabel)}</span>
+        `;
+        list.prepend(row);
+        if (countEl) countEl.textContent = String(list.querySelectorAll('.ai-model-hist-item').length);
+        if (typeof window.bindMlpHoverPreviews === 'function') window.bindMlpHoverPreviews();
     }
 
     document.addEventListener('click', (e) => {

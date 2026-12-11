@@ -8,6 +8,7 @@ use App\Models\AiConversation;
 use App\Models\AiEditProposal;
 use App\Models\AiMediaJob;
 use App\Models\AiRun;
+use App\Models\CustomTemplate;
 use App\Models\GeneratedPage;
 use App\Services\Ai\AiClient;
 use App\Services\Ai\AiDiagnosticsService;
@@ -108,8 +109,52 @@ class AiStudioController extends Controller
             ];
         })->values();
 
+        $modelHistory = collect();
+
+        foreach (CustomTemplate::orderByDesc('updated_at')->limit(20)->get() as $ct) {
+            $ts = $ct->updated_at ?? $ct->created_at;
+            $modelHistory->push([
+                'slug' => $ct->slug,
+                'name' => $ct->name,
+                'kind' => 'saved',
+                'kind_label' => 'Salvo',
+                'context' => $ct->base_template ? 'base '.$ct->base_template : 'Personalizado',
+                'page_id' => null,
+                'preview_url' => route('admin.page-generator.mockup', $ct->slug),
+                'when' => $ts ? $ts->diffForHumans() : '',
+                'ts' => $ts ? $ts->getTimestamp() : 0,
+            ]);
+        }
+
+        foreach ($pages->take(25) as $p) {
+            $slug = (string) ($p->template_name ?? '');
+            if ($slug === '' || ! isset($templates[$slug])) {
+                continue;
+            }
+            $ts = $p->updated_at ?? $p->created_at;
+            $modelHistory->push([
+                'slug' => $slug,
+                'name' => $templates[$slug]['name'] ?? $slug,
+                'kind' => 'applied',
+                'kind_label' => 'Aplicado',
+                'context' => $p->lead->name ?? ('Página #'.$p->id),
+                'page_id' => $p->id,
+                'preview_url' => route('admin.page-generator.mockup', $slug),
+                'when' => $ts ? $ts->diffForHumans() : '',
+                'ts' => $ts ? $ts->getTimestamp() : 0,
+            ]);
+        }
+
+        $modelHistory = $modelHistory
+            ->sortByDesc('ts')
+            ->unique(fn ($item) => $item['kind'].':'.$item['slug'].':'.($item['page_id'] ?? ''))
+            ->take(25)
+            ->values()
+            ->all();
+
         return view('admin.ai-studio', [
             'conversations' => $conversations,
+            'modelHistory' => $modelHistory,
             'pages' => $pages,
             'pageOptions' => $pageOptions,
             'templates' => $templates,
