@@ -122,6 +122,15 @@
             text-align: center;
             max-width: 100%;
         }
+        /* No mobile, o CTA principal fica logo abaixo no hero e dentro do drawer: evita botão espremido em 2 linhas no header */
+        header:has(.mlp-mob-toggle.mlp-has-links) .ed-btn,
+        header:has(.mlp-mob-toggle.mlp-has-links) .cn-btn,
+        header:has(.mlp-mob-toggle.mlp-has-links) .sc-btn,
+        header:has(.mlp-mob-toggle.mlp-has-links) .ms-btn,
+        header:has(.mlp-mob-toggle.mlp-has-links) .mt-btn,
+        header:has(.mlp-mob-toggle.mlp-has-links) .gs-btn {
+            display: none !important;
+        }
         header, nav { max-width: 100%; }
         footer, .rodape, .ed-footer, .cn-footer, .sc-footer, .ms-footer, .mt-footer, .gs-footer {
             padding-bottom: max(3.8rem, env(safe-area-inset-bottom)) !important;
@@ -136,7 +145,7 @@
     const run = () => {
         const navSelectors = [
             'header .site-nav', 'header .nav-links', 'header .ed-nav', 'header .cn-links',
-            'header .sc-links', 'header .ms-nav', 'header .mt-links', 'header .gs-links',
+            'header .sc-links', 'header .ms-links', 'header .ms-nav', 'header .mt-links', 'header .gs-links',
             'header .menu', 'header .nav', 'nav .nav-links', 'nav .site-nav'
         ];
 

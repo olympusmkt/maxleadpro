@@ -130,6 +130,12 @@
             border: 1px solid var(--gs-line);
             will-change: clip-path, transform;
         }
+        .gs-hero-stage::after {
+            content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            background:
+                radial-gradient(ellipse 85% 75% at 50% 45%, transparent 45%, rgba(10,12,11,0.72) 100%),
+                linear-gradient(to top, rgba(10,12,11,0.92) 0%, rgba(10,12,11,0.18) 42%, rgba(10,12,11,0.35) 100%);
+        }
         .gs-hero-stage img {
             width: 100%; height: 118%; object-fit: cover;
             transform: translateY(-9%) scale(1.08);
@@ -342,7 +348,9 @@
                 </div>
 
                 <div class="gs-hero-stage" id="gsHeroStage">
-                    @if($heroImg)
+                    @if(!empty($ctx['hero_video_url']))
+                        <video src="{{ $ctx['hero_video_url'] }}" autoplay muted loop playsinline poster="{{ $ctx['hero_poster_url'] ?? ($heroImg ?: '') }}" id="gsHeroImg" style="width:100%;height:118%;object-fit:cover;transform:translateY(-9%) scale(1.08);filter:brightness(0.76) contrast(1.06);"></video>
+                    @elseif($heroImg)
                         <img src="{{ $heroImg }}" alt="{{ $brand }}" id="gsHeroImg">
                     @endif
                     <div class="gs-hero-stage-bar">

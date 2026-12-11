@@ -7,6 +7,7 @@ use App\Models\GeneratedPage;
 use App\Models\Lead;
 use App\Services\Ai\SkillLibraryService;
 use App\Services\Ai\SkillModelLibraryService;
+use App\Services\CommercialDeliveryService;
 use App\Services\LeadIntelligenceService;
 use App\Services\SectorLibraryService;
 use App\Services\TemplateGeneratorService;
@@ -313,6 +314,37 @@ class PageGeneratorController extends Controller
             'lead' => $lead,
             'copy' => $copyData,
         ]);
+    }
+
+    /**
+     * Exporta o HTML estático autônomo pronto para entrega/deploy em Vercel, Netlify ou domínio do cliente.
+     */
+    public function exportHtml(GeneratedPage $page, CommercialDeliveryService $delivery)
+    {
+        $pack = $delivery->buildPack($page);
+        $html = $delivery->renderStandaloneHtml($page);
+
+        return response($html, 200, [
+            'Content-Type' => 'text/html; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.$pack['export_filename'].'"',
+        ]);
+    }
+
+    /**
+     * Apresentação comercial diferenciando "Linha Básica · Giro de Caixa" vs "Flagship R$ 5.000+".
+     */
+    public function commercialPack(Request $request, GeneratedPage $page, CommercialDeliveryService $delivery)
+    {
+        $pack = $delivery->buildPack($page);
+
+        if ($request->expectsJson() || $request->query('format') === 'json') {
+            return response()->json([
+                'status' => 'success',
+                'pack' => $pack,
+            ]);
+        }
+
+        return view('admin.commercial-pack', compact('page', 'pack'));
     }
 
     /**

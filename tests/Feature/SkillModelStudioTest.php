@@ -664,4 +664,57 @@ class SkillModelStudioTest extends TestCase
         $this->assertStringContainsString('zero hard rectangular borders', strtolower($jobs[0]->prompt));
         $this->assertStringContainsString('single continuous cinematic camera glide', strtolower($jobs[1]->prompt));
     }
+
+    public function test_commercial_pack_and_static_html_export_differentiate_basic_and_flagship(): void
+    {
+        $this->actingAs($this->adminUser());
+
+        $lead = Lead::create([
+            'name' => 'Clínica Solaris',
+            'niche' => 'Odontologia',
+            'phone' => '(11) 98888-7777',
+            'search_query' => 'odontologia',
+            'place_id' => 'commercial-pack-'.uniqid(),
+        ]);
+
+        $flagshipPage = GeneratedPage::create([
+            'lead_id' => $lead->id,
+            'template_name' => 'estilo-editorial',
+            'copy_data' => ['NOME_EMPRESA' => 'Clínica Solaris', 'HERO_TITULO' => 'Sorriso de alta estética'],
+            'status' => 'published',
+        ]);
+
+        $basicPage = GeneratedPage::create([
+            'lead_id' => $lead->id,
+            'template_name' => 'template-base',
+            'copy_data' => ['NOME_EMPRESA' => 'Clínica Solaris', 'HERO_TITULO' => 'Agende sua avaliação'],
+            'status' => 'published',
+        ]);
+
+        // Flagship JSON & HTML presentation
+        $this->getJson('/admin/page-generator/'.$flagshipPage->id.'/commercial-pack')
+            ->assertOk()
+            ->assertJsonPath('pack.is_flagship', true)
+            ->assertJsonPath('pack.tier.key', 'flagship')
+            ->assertJsonPath('pack.suggested_range', 'R$ 5.000 a R$ 12.000');
+
+        $this->get('/admin/page-generator/'.$flagshipPage->id.'/commercial-pack')
+            ->assertOk()
+            ->assertSee('Flagship R$ 5.000+')
+            ->assertSee('Linha Básica · Giro de Caixa')
+            ->assertSee('Clínica Solaris');
+
+        // Basic JSON presentation
+        $this->getJson('/admin/page-generator/'.$basicPage->id.'/commercial-pack')
+            ->assertOk()
+            ->assertJsonPath('pack.is_flagship', false)
+            ->assertJsonPath('pack.tier.key', 'basic')
+            ->assertJsonPath('pack.suggested_range', 'R$ 1.200 a R$ 2.500');
+
+        // Static HTML Export
+        $export = $this->get('/admin/page-generator/'.$flagshipPage->id.'/export-html');
+        $export->assertOk();
+        $this->assertStringContainsString('attachment; filename="clinica-solaris-flagship.html"', (string) $export->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('Clínica Solaris', $export->getContent());
+    }
 }

@@ -98,8 +98,10 @@
         }
         .cn-brand {
             font-family: var(--font-display);
-            font-size: 1.4rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+            font-size: clamp(1.05rem, 1.8vw, 1.35rem); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
             color: var(--cn-ink); text-decoration: none; white-space: nowrap;
+            min-width: 0; max-width: clamp(180px, 34vw, 340px);
+            overflow: hidden; text-overflow: ellipsis;
         }
         .cn-nav-center { display: flex; align-items: center; gap: 1.6rem; }
         .cn-hud {
@@ -458,7 +460,7 @@
                 grid-template-columns: 1fr;
             }
             .cn-montage-spine { display: none; }
-            .cn-scene-monitor { position: static; }
+            .cn-scene-monitor { position: relative; top: auto; }
             .cn-hero-metrics { grid-template-columns: 1fr; gap: 0.9rem; }
             .cn-diff-grid { grid-template-columns: 1fr; }
             .cn-timecode-bar { bottom: 18px; }
@@ -490,10 +492,10 @@
         <!-- AI-SECTION:hero:start -->
         <section id="inicio" class="cn-stage" data-section-type="hero" data-section-order="1" data-scene="CENA 01 / {{ str_pad((string) $totalScenes, 2, '0', STR_PAD_LEFT) }} · ABERTURA">
             <div class="cn-stage-media-wrap" aria-hidden="true">
-                @if($heroVideo)
-                    <video class="cn-reel-video" id="cnReelMedia" src="{{ $heroVideo }}" autoplay muted loop playsinline poster="{{ $heroImg ?: '' }}"></video>
-                @elseif(!empty($heroFrames))
-                    <img class="cn-reel-media" id="cnReelFrame" src="{{ $heroFrames[0] }}" alt="{{ $brand }}">
+                @if(count($heroFrames) > 1)
+                    <img class="cn-reel-media" id="cnReelFrame" src="{{ $heroFrames[0] }}" alt="{{ $brand }}" data-frames-count="{{ count($heroFrames) }}">
+                @elseif($heroVideo)
+                    <video class="cn-reel-video" id="cnReelMedia" src="{{ $heroVideo }}" autoplay muted loop playsinline poster="{{ $ctx['hero_poster_url'] ?? ($heroImg ?: '') }}"></video>
                 @elseif(count($reelScenes) > 0)
                     @foreach($reelScenes as $idx => $sceneUrl)
                         <div class="cn-reel-scene {{ $idx === 0 ? 'is-active' : '' }}" data-reel-idx="{{ $idx }}" style="background-image:url('{{ $sceneUrl }}');"></div>
@@ -887,7 +889,7 @@
                 <section id="{{ $sec['id'] }}" class="cn-finale" data-section-type="map_location" data-section-order="{{ $sec['order'] }}" data-scene="{{ $sceneTag }}">
                     <div class="cn-wrap cn-finale-flex">
                         <div>
-                            <span class="cn-act-tag">{{ $numStr }} · Localização &amp; Agendamento</span>
+                            <span class="cn-act-tag">{{ $pbSector['label'] }} · Localização</span>
                             <h2>{{ $sec['title'] }}</h2>
                             <p>{{ $address }} · {{ $phone }}<br>{{ $sec['description'] }}</p>
                         </div>

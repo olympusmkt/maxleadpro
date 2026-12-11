@@ -307,6 +307,12 @@
                             <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openDockPreview('{{ $previewUrl }}', '{{ addslashes($page->lead->name ?? 'Preview') }} — {{ $tplInfo['name'] }}')">
                                 <i class="fas fa-eye"></i> Preview
                             </button>
+                            <a href="{{ route('admin.page-generator.commercial-pack', $page->id) }}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" title="Apresentação Comercial (Linha Básica vs Flagship R$ 5.000+) + WhatsApp">
+                                <i class="fas fa-briefcase" style="color:{{ ($tplInfo['tier'] ?? '') === 'flagship' ? '#F5C36A' : '#38BDF8' }};"></i> Proposta
+                            </a>
+                            <a href="{{ route('admin.page-generator.export-html', $page->id) }}" class="btn btn-secondary btn-sm" title="Exportar HTML estático pronto para deploy">
+                                <i class="fas fa-download"></i>
+                            </a>
                             <button type="button" class="btn btn-secondary btn-sm" onclick='openEditVarsModal({{ $page->id }}, @json($page->lead->name ?? "Página"), @json($copy), @json($page->template_name))' title="Editar Variáveis Extraídas">
                                 <i class="fas fa-sliders"></i> Variáveis
                             </button>

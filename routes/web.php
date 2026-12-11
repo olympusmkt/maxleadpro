@@ -114,6 +114,8 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('/page-generator/generated', [PageGeneratorController::class, 'generatedPages'])->name('page-generator.generated');
     Route::get('/page-generator/mockup/{template_name}', [PageGeneratorController::class, 'mockup'])->name('page-generator.mockup');
     Route::get('/page-generator/preview/{page}', [PageGeneratorController::class, 'preview'])->name('page-generator.preview');
+    Route::get('/page-generator/{page}/export-html', [PageGeneratorController::class, 'exportHtml'])->name('page-generator.export-html');
+    Route::get('/page-generator/{page}/commercial-pack', [PageGeneratorController::class, 'commercialPack'])->name('page-generator.commercial-pack');
     Route::post('/page-generator/batch-sniff', [PageGeneratorController::class, 'batchSniff'])->name('page-generator.batchSniff');
     Route::post('/page-generator/batch-manual', [PageGeneratorController::class, 'batchManual'])->name('page-generator.batchManual');
     Route::post('/page-generator/sniff-url', [PageGeneratorController::class, 'sniffManualUrl'])->name('page-generator.sniffUrl');
