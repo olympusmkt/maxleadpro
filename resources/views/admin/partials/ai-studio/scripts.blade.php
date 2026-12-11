@@ -194,18 +194,16 @@ function setMode(mode) {
     if (appWs) appWs.style.display = mode === 'app' ? 'grid' : 'none';
 
     // Move o bloco de chat entre Etapa 4 (modo página) e Workspace de Código (modo app)
-    const chatContainer = document.getElementById('aiThread')?.parentElement;
-    const step4Body = document.querySelector('#stepView4 .ais-panel-body');
+    const chatRoot = document.getElementById('aiChatRoot');
+    const s4Chat = document.getElementById('s4ChatPanel');
     const appMount = document.getElementById('appModeChatMount');
-    if (chatContainer && step4Body && appMount) {
+    if (chatRoot && s4Chat && appMount) {
         if (mode === 'app') {
             appMount.innerHTML = '';
-            appMount.appendChild(chatContainer);
+            appMount.appendChild(chatRoot);
             renderFiles();
         } else {
-            const drawer = step4Body.querySelector('.ais-drawer');
-            if (drawer) step4Body.insertBefore(chatContainer, drawer);
-            else step4Body.appendChild(chatContainer);
+            s4Chat.appendChild(chatRoot);
         }
     }
 
@@ -220,6 +218,14 @@ function setMode(mode) {
 /* =========================================================================
    4-Step Navigation & Pipeline Sync
    ========================================================================= */
+function setStep4Tab(tab) {
+    document.querySelectorAll('[data-s4-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.s4Tab === tab);
+    });
+    document.getElementById('s4GeneratePanel')?.classList.toggle('active', tab === 'generate');
+    document.getElementById('s4ChatPanel')?.classList.toggle('active', tab === 'chat');
+}
+
 function goToStep(step) {
     AI.step = Math.max(1, Math.min(4, Number(step) || 1));
 
@@ -245,27 +251,19 @@ function syncPipelineSummary() {
     // Step 1
     const hasTarget = !!(page || lead);
     document.getElementById('stepTab1')?.classList.toggle('is-done', hasTarget && AI.step !== 1);
-    document.getElementById('stepNum1').innerHTML = hasTarget ? '<i class="fas fa-check"></i>' : '1';
-    document.getElementById('stepVal1').textContent = page ? page.name : (lead ? lead.name : 'Selecionar cliente...');
-    document.getElementById('stepSub1').textContent = page
-        ? `${page.niche || 'Setor geral'} · ${page.template_name}`
-        : (lead ? `${lead.niche || 'Novo lead'} · Nova página` : 'Escolha uma página existente ou lead');
+    const sn1 = document.getElementById('stepNum1'); if (sn1) sn1.innerHTML = hasTarget ? '<i class="fas fa-check"></i>' : '1';
+    const sv1 = document.getElementById('stepVal1'); if (sv1) sv1.textContent = page ? page.name : (lead ? lead.name : 'Selecionar...');
 
     // Step 2
     document.getElementById('stepTab2')?.classList.toggle('is-done', !!AI.baseModel && AI.step > 2);
-    document.getElementById('stepVal2').textContent = baseMeta.name || AI.baseModel;
-    document.getElementById('stepSub2').textContent = baseMeta.category || 'Modelo base';
+    const sv2 = document.getElementById('stepVal2'); if (sv2) sv2.textContent = baseMeta.name || AI.baseModel;
 
     // Step 3
     document.getElementById('stepTab3')?.classList.toggle('is-done', (!!styleMeta || AI.skills.length > 0) && AI.step > 3);
-    document.getElementById('stepVal3').textContent = styleMeta ? styleMeta.name : 'Usar Modelo Base';
-    document.getElementById('stepSub3').textContent = AI.skills.length > 0
-        ? `${AI.skills.length} skill(s) ativa(s) para IA`
-        : 'Opcional · escolha estilo oficial ou skills';
+    const sv3 = document.getElementById('stepVal3'); if (sv3) sv3.textContent = styleMeta ? styleMeta.name : 'Usar Modelo Base';
 
     // Step 4
-    document.getElementById('stepVal4').textContent = hasTarget ? 'Pronto para gerar' : 'Aguardando cliente';
-    document.getElementById('stepSub4').textContent = effMeta.name || effSlug;
+    const sv4 = document.getElementById('stepVal4'); if (sv4) sv4.textContent = hasTarget ? (effMeta.name || effSlug) : 'Aguardando cliente';
 
     // Step 4 Plan Card
     const planClientVal = document.getElementById('planClientVal');
@@ -314,25 +312,25 @@ function syncPipelineSummary() {
     }
 
     // Highlight active cards
-    document.querySelectorAll('.ais-model-card[data-bm-slug]').forEach(card => {
+    document.querySelectorAll('#aisBaseModelGrid .ais-visual-card[data-bm-slug]').forEach(card => {
         const slug = card.dataset.bmSlug;
         const isSel = slug === AI.baseModel;
         const isCurrent = page && page.template === slug;
         card.classList.toggle('is-selected', isSel);
         const st = card.querySelector('[data-bm-status]');
         if (st) {
-            st.textContent = isSel ? '✓ Selecionado' : (isCurrent ? 'Em uso na página' : 'Selecionar');
+            st.textContent = isSel ? '✓ Selecionado' : (isCurrent ? 'Em uso' : 'Prévia');
             st.style.color = isSel ? '#E7B26A' : (isCurrent ? '#9BC79E' : '');
         }
     });
 
-    document.querySelectorAll('.ais-style-card[data-style-slug]').forEach(card => {
+    document.querySelectorAll('#aisStyleGrid .ais-visual-card[data-style-slug]').forEach(card => {
         const slug = card.dataset.styleSlug;
         const isSel = slug === AI.officialStyle;
         card.classList.toggle('is-selected', isSel);
         const st = card.querySelector('[data-st-status]');
         if (st) {
-            st.textContent = isSel ? '✓ Estilo ativo' : 'Ver prévia';
+            st.textContent = isSel ? '✓ Estilo ativo' : 'Prévia';
             st.style.color = isSel ? '#E7B26A' : '';
         }
     });
@@ -547,7 +545,7 @@ function setBaseModelFilter(kind) {
 
 function filterBaseModels() {
     const q = (document.getElementById('baseModelSearch')?.value || '').trim().toLowerCase();
-    document.querySelectorAll('#aisBaseModelGrid .ais-model-card').forEach(card => {
+    document.querySelectorAll('#aisBaseModelGrid .ais-visual-card').forEach(card => {
         const matchKind = AI.baseModelFilter === 'all' || card.dataset.bmKind === AI.baseModelFilter;
         const matchText = !q || (card.dataset.bmSearch || '').includes(q);
         card.style.display = (matchKind && matchText) ? '' : 'none';
@@ -857,6 +855,11 @@ function refreshStagePreview(forceReload = false) {
     const loading = document.getElementById('aisStageLoading');
 
     if (statusEl) statusEl.innerHTML = `<i class="fas fa-eye" style="color:#E7B26A; margin-right:5px;"></i> ${target.label}`;
+    const barEl = document.getElementById('stageStatusBar');
+    if (barEl) {
+        const isSaved = AI.stageSource === 'current_page' || (AI.step === 1 && !!currentPage()) || (AI.step === 4 && currentPage() && currentPage().template === effectiveTemplateSlug());
+        barEl.classList.toggle('is-live-saved', !!isSaved);
+    }
     if (extEl) {
         extEl.style.display = target.external ? 'inline-flex' : 'none';
         if (target.external) extEl.href = target.external;
@@ -1505,7 +1508,7 @@ async function loadConversation(id) {
         renderSkillChips();
         renderMessages();
         renderProposals();
-        if (AI.mode === 'page') goToStep(4);
+        if (AI.mode === 'page') { goToStep(4); setStep4Tab('chat'); }
     } catch (e) { toast(e.message, 'error'); }
 }
 
