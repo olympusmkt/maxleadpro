@@ -987,7 +987,7 @@
                                 <span style="color:var(--ed-muted);">{{ $phone }} · {{ $email }}</span>
                             </p>
                         </div>
-                        <form class="ed-form" onsubmit="event.preventDefault(); window.open('{{ $waLink }}', '_blank', 'noopener');">
+                        <form class="ed-form" onsubmit="return window.__pbSubmitBriefing ? window.__pbSubmitBriefing(event, this, '{{ $waLink }}') : (event.preventDefault(), window.open('{{ $waLink }}', '_blank', 'noopener'));">
                             <input type="text" placeholder="Seu nome completo" aria-label="Seu nome completo" required>
                             <input type="text" placeholder="Tipo de projeto (Residencial, Reforma, Interiores, Comercial)" aria-label="Tipo de projeto" required>
                             <input type="text" placeholder="Metragem aproximada e bairro/cidade" aria-label="Metragem e localização">
@@ -1021,7 +1021,9 @@
                         </div>
                         <div style="display:flex; gap:0.9rem; flex-wrap:wrap;">
                             <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="ed-btn ed-btn-accent ed-magnetic">{{ $pbSector['cta_principal'] }}</a>
-                            <a href="tel:{{ preg_replace('/\D+/', '', $phone) }}" class="ed-btn ed-btn-ghost-dark">{{ $phone }}</a>
+                            @if(preg_replace('/\D+/', '', (string) $phone) !== '')
+                                <a href="tel:{{ preg_replace('/\D+/', '', (string) $phone) }}" class="ed-btn ed-btn-ghost-dark">{{ $phone }}</a>
+                            @endif
                         </div>
                     </div>
                 </section>

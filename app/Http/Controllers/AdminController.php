@@ -485,26 +485,35 @@ class AdminController extends Controller
                 'Status Funil', 'Contrato', 'Ticket (R$)', 'Endereço', 'Capturado em',
             ]);
 
+            $csvSafe = static function ($value): string {
+                $str = (string) ($value ?? '');
+                if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                    return "'".$str;
+                }
+
+                return $str;
+            };
+
             foreach ($leads as $lead) {
                 fputcsv($file, [
                     $lead->id,
                     'Tier ' . ($lead->priority_tier ?: 'C'),
                     $lead->profile_score,
                     $lead->aqc,
-                    $lead->awareness_meta['label'] ?? $lead->awareness_level,
-                    $lead->name,
-                    $lead->niche ?: 'N/A',
-                    $lead->ddd ?: '-',
-                    $lead->phone ?: 'N/A',
-                    $lead->email ?: 'N/A',
-                    $lead->website ?: 'N/A',
-                    $lead->website_type,
+                    $csvSafe($lead->awareness_meta['label'] ?? $lead->awareness_level),
+                    $csvSafe($lead->name),
+                    $csvSafe($lead->niche ?: 'N/A'),
+                    $csvSafe($lead->ddd ?: '-'),
+                    $csvSafe($lead->phone ?: 'N/A'),
+                    $csvSafe($lead->email ?: 'N/A'),
+                    $csvSafe($lead->website ?: 'N/A'),
+                    $csvSafe($lead->website_type),
                     $lead->rating,
                     $lead->reviews_count,
-                    $lead->prospecting_status,
-                    $lead->contract_status,
+                    $csvSafe($lead->prospecting_status),
+                    $csvSafe($lead->contract_status),
                     number_format((float) $lead->ticket_value, 2, ',', '.'),
-                    $lead->address ?: 'N/A',
+                    $csvSafe($lead->address ?: 'N/A'),
                     $lead->created_at->format('d/m/Y H:i'),
                 ]);
             }

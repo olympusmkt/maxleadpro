@@ -61,7 +61,14 @@
         padding: 8vh 6vw; opacity: 0; transform: translateY(14px);
         transition: opacity .5s ease, transform .5s ease; pointer-events: none;
     }
+    .cine-moment:first-of-type { opacity: 1; transform: translateY(0); pointer-events: auto; }
     .cine-moment.ativo { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    @media (prefers-reduced-motion: reduce) {
+        .cine-hero { height: auto !important; }
+        .cine-sticky { position: relative !important; height: auto !important; min-height: 540px; }
+        .cine-moment { position: relative !important; opacity: 1 !important; transform: none !important; pointer-events: auto !important; padding: 32px 6vw !important; }
+        .cine-hint { display: none !important; }
+    }
     .cine-moment--right { justify-content: flex-end; }
     .cine-moment--center { justify-content: center; text-align: center; }
     .cine-panel {
@@ -220,7 +227,7 @@
     window.addEventListener('resize', resize);
     resize();
     if (reduced) {
-        setMoments(0);
+        moments.forEach((m) => m.classList.add('ativo'));
     } else {
         requestAnimationFrame(tick);
     }

@@ -27,6 +27,11 @@ class MediaKitService
     public function sectorFor(GeneratedPage $page): string
     {
         $page->loadMissing('lead');
+        $copy = is_array($page->copy_data) ? $page->copy_data : [];
+        $playbookSlug = Str::slug((string) ($copy['SECTOR_PLAYBOOK_SLUG'] ?? ''));
+        if ($playbookSlug !== '') {
+            return $playbookSlug;
+        }
 
         return SectorLibraryService::slug($page->lead?->niche ?? 'generico');
     }
@@ -66,6 +71,7 @@ class MediaKitService
         $changes = [];
         $scraped = array_values(array_filter((array) ($copy['scraped_images'] ?? [])));
         $isClient = ($copy['IMAGE_SOURCE'] ?? '') === 'client' || ! empty($scraped);
+        $preservedClientSlots = false;
 
         foreach (self::MEDIA_KEYS as $legacy => $canonical) {
             $value = $slots[$legacy] ?? $slots[$canonical] ?? null;
@@ -83,6 +89,7 @@ class MediaKitService
                 && (empty($scraped) || (is_string($current) && in_array($current, $scraped, true)));
 
             if ($protectedSlot) {
+                $preservedClientSlots = true;
                 continue;
             }
 
@@ -115,7 +122,7 @@ class MediaKitService
             $copy['MEDIA_HERO_POSTER'] = $poster;
         }
 
-        $copy['IMAGE_SOURCE'] = 'kit';
+        $copy['IMAGE_SOURCE'] = $preservedClientSlots ? 'client' : 'kit';
         $copy['MEDIA_SOURCE'] = 'kit';
         $copy['MEDIA_KIT_ID'] = $kit->id;
         $copy['MEDIA_KIT_SLUG'] = $kit->slug;

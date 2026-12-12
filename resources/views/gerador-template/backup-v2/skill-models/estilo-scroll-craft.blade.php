@@ -32,7 +32,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $brand }} — {{ $pbSector['label'] }} · Scroll Craft</title>
+    <title>{{ $brand }} — {{ $pbSector['label'] }}</title>
     <meta name="description" content="{{ $ctx['hero_subtitle'] }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -776,7 +776,7 @@
                             <p class="sc-lead">{{ $sec['description'] }}</p>
                             <p style="font-size:0.92rem; color:var(--sc-ink);"><strong>{{ $address }}</strong><br><span style="color:var(--sc-muted);">{{ $phone }} · {{ $email }}</span></p>
                         </div>
-                        <form class="sc-form" onsubmit="event.preventDefault(); window.open('{{ $waLink }}', '_blank', 'noopener');">
+                        <form class="sc-form" onsubmit="return window.__pbSubmitBriefing ? window.__pbSubmitBriefing(event, this, '{{ $waLink }}') : (event.preventDefault(), window.open('{{ $waLink }}', '_blank', 'noopener'));">
                             <input type="text" placeholder="Seu nome completo" aria-label="Seu nome completo" required>
                             <input type="text" placeholder="Tipo de projeto (Residencial, Reforma, Interiores, Comercial)" aria-label="Tipo de projeto" required>
                             <input type="text" placeholder="Metragem aproximada e bairro/cidade" aria-label="Metragem e localização">
@@ -810,7 +810,9 @@
                         </div>
                         <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
                             <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="sc-btn sc-btn-light">{{ $pbSector['cta_principal'] }} →</a>
-                            <a href="tel:{{ preg_replace('/\D+/', '', $phone) }}" class="sc-btn sc-btn-ghost" style="color:#fff; border-color:rgba(255,255,255,0.34);">{{ $phone }}</a>
+                            @if(preg_replace('/\D+/', '', (string) $phone) !== '')
+                                <a href="tel:{{ preg_replace('/\D+/', '', (string) $phone) }}" class="sc-btn sc-btn-ghost" style="color:#fff; border-color:rgba(255,255,255,0.34);">{{ $phone }}</a>
+                            @endif
                         </div>
                     </div>
                 </section>

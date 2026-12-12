@@ -109,8 +109,7 @@ class GoogleMapsService
             }
         }
 
-        $response = Http::withoutVerifying()
-            ->timeout(20)
+        $response = Http::timeout(20)
             ->withHeaders([
                 'X-Goog-Api-Key' => $this->apiKey,
                 'X-Goog-FieldMask' => 'places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,nextPageToken',
@@ -158,7 +157,7 @@ class GoogleMapsService
         if ($location) $params['location'] = $location;
         if ($radius) $params['radius'] = $radius;
 
-        $response = Http::withoutVerifying()->timeout(20)->get('https://maps.googleapis.com/maps/api/place/textsearch/json', $params);
+        $response = Http::timeout(20)->get('https://maps.googleapis.com/maps/api/place/textsearch/json', $params);
 
         if (!$response->successful()) {
             throw new \Exception('Erro de conexão HTTP com a API do Google Places.');
@@ -198,8 +197,7 @@ class GoogleMapsService
 
         if ($this->useNewApi) {
             try {
-                $response = Http::withoutVerifying()
-                    ->timeout(15)
+                $response = Http::timeout(15)
                     ->withHeaders([
                         'X-Goog-Api-Key' => $this->apiKey,
                         'X-Goog-FieldMask' => 'id,displayName,formattedAddress,nationalPhoneNumber,internationalPhoneNumber,websiteUri,rating,userRatingCount',
@@ -228,7 +226,7 @@ class GoogleMapsService
         }
 
         try {
-            $response = Http::withoutVerifying()->timeout(15)->get('https://maps.googleapis.com/maps/api/place/details/json', [
+            $response = Http::timeout(15)->get('https://maps.googleapis.com/maps/api/place/details/json', [
                 'place_id' => $placeId,
                 'fields' => 'name,formatted_phone_number,formatted_address,website,place_id,rating,user_ratings_total',
                 'language' => 'pt-BR',

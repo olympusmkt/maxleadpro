@@ -2,7 +2,12 @@
 .gitignore
 .env
 .env.*
+.env-*
 !.env.example
+fix*.py
+rewrite_blade.py
+transform_blade.py
+storage/app/tmp
 node_modules
 vendor
 maxleadpro.zip

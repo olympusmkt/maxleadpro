@@ -24,6 +24,9 @@ class CommercialDeliveryService
         $tiers = TemplateGeneratorService::tiers();
 
         $tierKey = (string) ($tpl['tier'] ?? '');
+        if ($tierKey === 'custom' && str_starts_with((string) ($tpl['base_template'] ?? ''), 'estilo-')) {
+            $tierKey = 'flagship';
+        }
         if ($tierKey === '') {
             $tierKey = str_starts_with((string) $page->template_name, 'estilo-')
                 ? 'flagship'
@@ -174,7 +177,7 @@ class CommercialDeliveryService
             $html = view('gerador-template.template-base', $data)->render();
         }
 
-        // Converte caminhos relativos /storage/ e /images/ em URLs absolutas para funcionar fora do servidor local
+        // Converte caminhos relativos /storage/ e /images/ em URLs absolutas (inclusive dentro de @json/@js)
         $appUrl = rtrim((string) config('app.url', ''), '/');
         if ($appUrl !== '') {
             $html = preg_replace(
@@ -185,6 +188,17 @@ class CommercialDeliveryService
             $html = preg_replace(
                 '/url\((["\']?)\/(storage|images)\//i',
                 'url($1'.$appUrl.'/$2/',
+                $html
+            ) ?? $html;
+            $escapedBase = str_replace('/', '\\/', $appUrl);
+            $html = str_replace(
+                ['"\\/storage\\/', '"\\/images\\/'],
+                ['"'.$escapedBase.'\\/storage\\/', '"'.$escapedBase.'\\/images\\/'],
+                $html
+            );
+            $html = preg_replace(
+                '/"\/(storage|images)\//i',
+                '"'.$appUrl.'/$1/',
                 $html
             ) ?? $html;
         }

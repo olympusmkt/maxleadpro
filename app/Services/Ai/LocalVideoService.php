@@ -93,26 +93,54 @@ class LocalVideoService
         $value = trim($urlOrPath);
 
         if (str_starts_with($value, '/storage/')) {
-            return Storage::disk('public')->path(Str::after($value, '/storage/'));
+            $relative = ltrim(Str::after($value, '/storage/'), '/');
+            $candidate = Storage::disk('public')->path($relative);
+            $resolved = \App\Support\SafeUrlValidator::resolveWithinRoot($candidate, Storage::disk('public')->path(''));
+            if ($resolved === null) {
+                throw new RuntimeException('Caminho de mídia local inválido ou fora da pasta pública.');
+            }
+
+            return $resolved;
         }
 
         if (str_starts_with($value, '/')) {
-            $public = public_path(ltrim($value, '/'));
+            $candidate = public_path(ltrim($value, '/'));
+            $resolved = \App\Support\SafeUrlValidator::resolveWithinRoot($candidate, public_path());
+            if ($resolved === null) {
+                throw new RuntimeException('Arquivo público inválido ou fora do webroot permitido.');
+            }
 
-            return is_file($public) ? $public : $value;
+            return $resolved;
         }
 
         if (filter_var($value, FILTER_VALIDATE_URL)) {
-            $bytes = @file_get_contents($value);
-            if ($bytes === false) {
-                throw new RuntimeException('Não foi possível baixar a imagem para o vídeo local.');
+            \App\Support\SafeUrlValidator::assertExternalUrl($value);
+
+            $response = \Illuminate\Support\Facades\Http::connectTimeout(10)
+                ->timeout(30)
+                ->withOptions(['allow_redirects' => ['max' => 3]])
+                ->get($value);
+
+            if (! $response->successful() || $response->body() === '' || strlen($response->body()) > 25_000_000) {
+                throw new RuntimeException('Não foi possível baixar a imagem segura para o vídeo local.');
             }
+
             $tmp = tempnam(sys_get_temp_dir(), 'cine').'.jpg';
-            file_put_contents($tmp, $bytes);
+            file_put_contents($tmp, $response->body());
 
             return $tmp;
         }
 
-        return $value;
+        $ext = strtolower(pathinfo($value, PATHINFO_EXTENSION));
+        if (in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'avif'], true)) {
+            foreach ([storage_path('app'), sys_get_temp_dir()] as $allowedRoot) {
+                $resolved = \App\Support\SafeUrlValidator::resolveWithinRoot($value, $allowedRoot);
+                if ($resolved !== null) {
+                    return $resolved;
+                }
+            }
+        }
+
+        throw new RuntimeException('Origem de imagem não permitida para o vídeo local.');
     }
 }

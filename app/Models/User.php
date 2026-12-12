@@ -42,9 +42,36 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        if (!$this->current_tenant_id) return false;
-        
+        if (! $this->current_tenant_id) {
+            return false;
+        }
+
         $tenant = $this->tenants()->where('tenant_id', $this->current_tenant_id)->first();
+
         return $tenant && $tenant->pivot->role === 'admin';
+    }
+
+    /**
+     * Super-Admin da plataforma (ações globais: settings.json, FileEditApplier,
+     * diagnósticos globais, acervo global de setores).
+     * Se SUPER_ADMIN_EMAILS estiver definido, exige match exato do e-mail.
+     * Caso contrário, restringe a admins do tenant primário (#1) ou ambiente de teste.
+     */
+    public function isSuperAdmin(): bool
+    {
+        if (! $this->isAdmin()) {
+            return false;
+        }
+
+        $allowlist = (array) config('services.platform.super_admin_emails', []);
+        if ($allowlist !== []) {
+            return in_array(strtolower((string) $this->email), $allowlist, true);
+        }
+
+        if (app()->runningUnitTests()) {
+            return true;
+        }
+
+        return (int) $this->current_tenant_id === 1;
     }
 }

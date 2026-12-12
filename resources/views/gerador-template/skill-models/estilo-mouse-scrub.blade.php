@@ -662,7 +662,7 @@
                             <p class="ms-lead">{{ $sec['description'] }}</p>
                             <p style="margin-top:1.4rem; font-size:0.93rem; color:var(--ms-ink);"><strong>{{ $address }}</strong><br><span style="color:var(--ms-muted);">{{ $phone }} · {{ $email }}</span></p>
                         </div>
-                        <form class="ms-form" onsubmit="event.preventDefault(); window.open('{{ $waLink }}', '_blank', 'noopener');">
+                        <form class="ms-form" onsubmit="return window.__pbSubmitBriefing ? window.__pbSubmitBriefing(event, this, '{{ $waLink }}') : (event.preventDefault(), window.open('{{ $waLink }}', '_blank', 'noopener'));">
                             <input type="text" placeholder="Seu nome completo" aria-label="Seu nome completo" required>
                             <input type="text" placeholder="Tipo de projeto (Residencial, Reforma, Interiores, Comercial)" aria-label="Tipo de projeto" required>
                             <input type="text" placeholder="Metragem aproximada e bairro/cidade" aria-label="Metragem e localização">
@@ -694,7 +694,9 @@
                         </div>
                         <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
                             <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="ms-btn">{{ $pbSector['cta_principal'] }} →</a>
-                            <a href="tel:{{ preg_replace('/\D+/', '', $phone) }}" class="ms-btn ms-btn-outline-light">{{ $phone }}</a>
+                            @if(preg_replace('/\D+/', '', (string) $phone) !== '')
+                                <a href="tel:{{ preg_replace('/\D+/', '', (string) $phone) }}" class="ms-btn ms-btn-outline-light">{{ $phone }}</a>
+                            @endif
                         </div>
                     </div>
                 </section>

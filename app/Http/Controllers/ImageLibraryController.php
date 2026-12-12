@@ -95,7 +95,7 @@ class ImageLibraryController extends Controller
 
     public function uploadSector(Request $request)
     {
-        $this->ensureAdmin($request);
+        abort_unless($request->user()?->isSuperAdmin(), 403, 'Somente super-administradores podem alterar o acervo global de setores.');
 
         $validated = $request->validate([
             'sector' => ['required', 'string', 'max:120'],
@@ -142,7 +142,7 @@ class ImageLibraryController extends Controller
 
     public function deleteSector(Request $request)
     {
-        $this->ensureAdmin($request);
+        abort_unless($request->user()?->isSuperAdmin(), 403, 'Somente super-administradores podem remover imagens do acervo global de setores.');
 
         $validated = $request->validate([
             'sector' => ['required', 'string', 'max:120'],

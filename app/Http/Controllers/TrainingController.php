@@ -66,11 +66,14 @@ class TrainingController extends Controller
         }
         $questions = $questionsQuery->get();
 
-        // Difficulties summary for leadership
-        $difficulties = TrainingProgress::with('user')
+        // Difficulties summary for leadership (operators see only own flags)
+        $difficultiesQuery = TrainingProgress::with('user')
             ->where('difficulty_flagged', true)
-            ->orderByDesc('updated_at')
-            ->get();
+            ->orderByDesc('updated_at');
+        if (! $user->isAdmin()) {
+            $difficultiesQuery->where('user_id', $user->id);
+        }
+        $difficulties = $difficultiesQuery->get();
 
         // Determine recommended next step for guided resume
         $nextStepSlug = $allSteps[0]['slug'] ?? null;
@@ -306,6 +309,8 @@ class TrainingController extends Controller
      */
     public function answerQuestion(Request $request, TrainingQuestion $question)
     {
+        abort_unless($request->user()?->isAdmin(), 403, 'Somente administradores podem responder dúvidas.');
+
         $validated = $request->validate([
             'answer' => 'required|string|min:3|max:3000',
         ]);

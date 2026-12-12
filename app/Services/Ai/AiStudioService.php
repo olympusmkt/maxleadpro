@@ -427,10 +427,16 @@ PROMPT;
             }
         }
 
-        // Modelo premium cinematográfico: garante sempre o kit completo, mesmo
-        // que a IA responda plano parcial ou vazio.
+        // Modelo cinematográfico ou qualquer dos 6 Estilos Flagship (estilo-*):
+        // garante o kit completo quando houver plano de mídia (ou no template-cinematic).
         $effectiveModel = $conversation->context['model_key'] ?? null;
-        if ($conversation->mode === 'page' && $conversation->page && $effectiveModel === 'template-cinematic') {
+        $activeTemplate = (string) ($effectiveModel ?: ($conversation->page->template_name ?? ''));
+        $isFlagshipStyle = str_starts_with($activeTemplate, 'estilo-');
+        if (
+            $conversation->mode === 'page'
+            && $conversation->page
+            && ($activeTemplate === 'template-cinematic' || ($isFlagshipStyle && is_array($mediaPlan) && ! empty($mediaPlan)))
+        ) {
             $mediaPlan = $this->ensureCinematicPlan(
                 $conversation->page,
                 is_array($mediaPlan) ? $mediaPlan : []
@@ -792,7 +798,7 @@ PROMPT;
             'VIDEO_HERO_URL', 'VIDEO_HERO_POSTER', 'MEDIA_NOTES',
             'MEDIA_HERO_IMAGE', 'MEDIA_ABOUT_IMAGE', 'MEDIA_SERVICES_IMAGE', 'MEDIA_CTA_IMAGE',
             'MEDIA_GALLERY_IMAGES', 'MEDIA_HERO_VIDEO_URL', 'MEDIA_HERO_POSTER',
-            'MEDIA_HERO_FRAMES', 'MEDIA_SOURCE', 'MEDIA_PROFILE', 'MEDIA_COST_TOTAL',
+            'MEDIA_SOURCE', 'MEDIA_PROFILE', 'MEDIA_COST_TOTAL',
             'MEDIA_MODEL_IMAGE', 'MEDIA_MODEL_VIDEO', 'MEDIA_STYLE', 'IMAGE_SOURCE',
             'MEDIA_KIT_ID', 'MEDIA_KIT_SLUG', 'MEDIA_KIT_NAME',
         ] as $extraKey) {

@@ -98,6 +98,7 @@ class PlaybookSectionBuilder
             return $fromCopy;
         }
 
+        $nicheText = Str::lower(Str::ascii(trim((string) ($copyData['NICHO_EMPRESA'] ?? ''))));
         $haystack = Str::lower(Str::ascii(trim(implode(' ', array_filter([
             (string) ($copyData['NICHO_EMPRESA'] ?? ''),
             (string) ($copyData['NOME_EMPRESA'] ?? ''),
@@ -106,22 +107,58 @@ class PlaybookSectionBuilder
         ])))));
 
         if ($haystack !== '') {
+            $exclusions = [
+                'estetica' => ['automotiv', 'carro', 'veicul', 'funilaria', 'martelinho'],
+                'imoveis' => ['carnes', 'acougue', 'veicul', 'carro', 'automov', 'fantasia', 'festa'],
+                'saude' => ['financeir', 'animal', 'pet', 'veterinar', 'agencia', 'marketing', 'software', 'vendas'],
+                'psicologia' => ['fisioterap', 'capilar', 'pilates', 'massoterap', 'ozonioterap'],
+            ];
+
+            $bestSlug = null;
+            $bestScore = 0;
+
             foreach ($all as $slug => $guide) {
+                $excluded = false;
+                foreach ($exclusions[$slug] ?? [] as $blocked) {
+                    if (str_contains($haystack, $blocked)) {
+                        $excluded = true;
+                        break;
+                    }
+                }
+                if ($excluded) {
+                    continue;
+                }
+
                 $aliases = array_merge([$slug, (string) ($guide['label'] ?? '')], (array) ($guide['aliases'] ?? []));
                 foreach ($aliases as $alias) {
                     $needle = Str::lower(Str::ascii(trim((string) $alias)));
                     if ($needle === '') {
                         continue;
                     }
-                    // Aliases curtos (ex: "cao", "vet", "pet", "spa", "oab") exigem fronteira de palavra
-                    // para evitar falsos positivos como "cao" dentro de "recuperacao".
-                    $matched = mb_strlen($needle) <= 4
-                        ? (bool) preg_match('/(?<![a-z0-9])'.preg_quote($needle, '/').'(?![a-z0-9])/u', $haystack)
-                        : str_contains($haystack, $needle);
-                    if ($matched) {
-                        return $slug;
+
+                    // Fronteira de palavra obrigatória para todos os aliases (elimina falsos positivos).
+                    $pattern = '/(?<![a-z0-9])'.preg_quote($needle, '/').'(?![a-z0-9])/u';
+                    if (preg_match($pattern, $haystack) !== 1) {
+                        continue;
+                    }
+
+                    $score = mb_strlen($needle) * 2;
+                    if ($nicheText !== '' && preg_match($pattern, $nicheText) === 1) {
+                        $score += 20;
+                    }
+                    if ($slug === 'arquitetura' && in_array($needle, ['obra', 'obras', 'reforma', 'reformas'], true) && ! str_contains($haystack, 'arquitet') && ! str_contains($haystack, 'interiores')) {
+                        $score = max(1, (int) floor($score / 3));
+                    }
+
+                    if ($score > $bestScore) {
+                        $bestScore = $score;
+                        $bestSlug = $slug;
                     }
                 }
+            }
+
+            if ($bestSlug !== null) {
+                return $bestSlug;
             }
         }
 
@@ -194,10 +231,12 @@ class PlaybookSectionBuilder
         $secondary = $palette[1] ?? '#1E293B';
         $highlight = $palette[2] ?? $accent;
 
-        // Se o cliente não sobrescreveu cor própria ou estamos em modo playbook, priorizamos a paleta do setor
+        // Prioriza a cor real do lead/Sniffer (PRIMARY_COLOR) em cascata com chaves legadas antes do fallback do setor.
+        $clientPrimary = trim((string) ($copyData['PRIMARY_COLOR'] ?? ''));
+        $legacyPalettePrimary = trim((string) ($copyData['SECTOR_PALETTE_HEX'][0] ?? ''));
         $primaryColor = ! empty($forcedSector)
             ? $accent
-            : ((string) ($copyData['SECTOR_PALETTE_HEX'][0] ?? '') ?: $accent);
+            : ($clientPrimary !== '' ? $clientPrimary : ($legacyPalettePrimary !== '' ? $legacyPalettePrimary : $accent));
 
         $tipografia = (string) ($guide['tipografia'] ?? 'sans');
         $rotulos = is_array($guide['rotulos'] ?? null) ? $guide['rotulos'] : [];
@@ -220,7 +259,7 @@ class PlaybookSectionBuilder
                 continue;
             }
             $title = trim((string) ($raw['titulo'] ?? ''));
-            $title = trim((string) preg_replace('/^Solu[cç][aã]o\s*[·•:\-]\s*/iu', '', $title));
+            $title = trim((string) preg_replace('/^(Solu[cç][aã]o|CTA\s+Final)\s*[·•:\-]\s*/iu', '', $title));
             if ($isNeutralFallback && Str::lower(Str::ascii($title)) === 'areas de atuacao') {
                 $title = 'Soluções Principais';
             }
@@ -258,6 +297,21 @@ class PlaybookSectionBuilder
 
         // Garante que existe CTA final mesmo quando o último item do JSON é "Footer"
         $hasFinalCta = collect($builtSections)->contains(fn ($s) => in_array($s['type'], ['final_cta', 'briefing_form', 'map_location'], true));
+        $customCtaTitle = trim((string) ($copyData['CTA_FINAL_TITULO'] ?? ''));
+        $customCtaSub = trim((string) ($copyData['CTA_FINAL_SUBTITULO'] ?? ''));
+        if ($hasFinalCta && ($customCtaTitle !== '' || $customCtaSub !== '')) {
+            foreach ($builtSections as &$secRef) {
+                if ($secRef['type'] === 'final_cta') {
+                    if ($customCtaTitle !== '') {
+                        $secRef['title'] = $customCtaTitle;
+                    }
+                    if ($customCtaSub !== '') {
+                        $secRef['description'] = $customCtaSub;
+                    }
+                }
+            }
+            unset($secRef);
+        }
         if (! $hasFinalCta) {
             $order++;
             $ctaFallback = [
@@ -265,8 +319,8 @@ class PlaybookSectionBuilder
                 'id' => 'contato',
                 'etapa' => 'cta',
                 'type' => 'final_cta',
-                'title' => (string) ($guide['cta_final'] ?? 'Fale com nossa equipe'),
-                'description' => (string) ($guide['objetivo_conversao'] ?? ''),
+                'title' => $customCtaTitle !== '' ? $customCtaTitle : (string) ($guide['cta_final'] ?? 'Fale com nossa equipe'),
+                'description' => $customCtaSub !== '' ? $customCtaSub : (string) ($guide['objetivo_conversao'] ?? ''),
                 'has_media' => false,
                 'media_hint' => null,
                 'items' => [],
@@ -302,9 +356,9 @@ class PlaybookSectionBuilder
                 'accent' => $primaryColor,
                 'secondary' => $secondary,
                 'highlight' => $highlight,
-                'cta_principal' => (string) ($guide['cta_principal'] ?? 'Falar no WhatsApp'),
-                'cta_secundario' => (string) ($guide['cta_secundario'] ?? 'Ver Serviços'),
-                'cta_final' => (string) ($guide['cta_final'] ?? 'Solicitar Atendimento'),
+                'cta_principal' => trim((string) ($copyData['HERO_BTN_1'] ?? '')) ?: (string) ($guide['cta_principal'] ?? 'Falar no WhatsApp'),
+                'cta_secundario' => trim((string) ($copyData['HERO_BTN_2'] ?? '')) ?: (string) ($guide['cta_secundario'] ?? 'Ver Serviços'),
+                'cta_final' => trim((string) ($copyData['CTA_FINAL_BTN'] ?? '')) ?: (string) ($guide['cta_final'] ?? 'Solicitar Atendimento'),
                 'rotulos' => $rotulos,
                 'council' => $council,
                 'allow_testimonials' => $allowTestimonials,
@@ -521,23 +575,15 @@ class PlaybookSectionBuilder
                 ['title' => 'Conflitos nos relacionamentos', 'text' => 'Compreensão de padrões afetivos, comunicação e limites saudáveis no dia a dia.'],
                 ['title' => 'Autoconhecimento e equilíbrio', 'text' => 'Acompanhamento contínuo para fortalecer autoestima, escolhas e bem-estar emocional.'],
             ],
-            'process_steps' => ! empty($copyData['SECTOR_PROCESS']) && is_array($copyData['SECTOR_PROCESS'])
-                ? $copyData['SECTOR_PROCESS']
-                : (is_array($guide['processo'] ?? null) ? $guide['processo'] : []),
+            'process_steps' => $this->extractProcessSteps($copyData, $guide),
             'differentials' => ! empty($copyData['SECTOR_DIFFERENTIALS']) && is_array($copyData['SECTOR_DIFFERENTIALS'])
                 ? $copyData['SECTOR_DIFFERENTIALS']
                 : (! empty($copyData['SECTOR_DIFFERENTIATORS']) && is_array($copyData['SECTOR_DIFFERENTIATORS'])
                     ? $copyData['SECTOR_DIFFERENTIATORS']
                     : (is_array($guide['diferenciais'] ?? null) ? $guide['diferenciais'] : [])),
-            'faq_accordion' => ! empty($copyData['SECTOR_FAQ']) && is_array($copyData['SECTOR_FAQ'])
-                ? $copyData['SECTOR_FAQ']
-                : (is_array($guide['faq'] ?? null) ? $guide['faq'] : []),
+            'faq_accordion' => $this->extractFaqItems($copyData, $guide),
             'portfolio_gallery' => $this->extractPortfolio($slug, $copyData),
-            'property_showcase' => [
-                ['title' => 'Apartamento Garden · 3 Suítes', 'meta' => '142 m² · 2 vagas · Alto Padrão', 'tag' => 'Venda', 'image' => $copyData['HERO_IMAGE'] ?? null],
-                ['title' => 'Cobertura Duplex Vista Parque', 'meta' => '210 m² · 3 vagas · Terraço Gourmet', 'tag' => 'Exclusivo', 'image' => $copyData['ABOUT_IMAGE'] ?? null],
-                ['title' => 'Casa em Condomínio Fechado', 'meta' => '280 m² · 4 suítes · Área de Lazer', 'tag' => 'Pronto', 'image' => $copyData['SERVICES_IMAGE'] ?? null],
-            ],
+            'property_showcase' => $this->extractPropertyShowcase($slug, $copyData),
             'insurances_convenios' => [
                 ['title' => 'Atendimento Particular e Reembolso', 'text' => 'Emissão completa de documentação e nota fiscal para solicitação de reembolso junto ao seu plano.'],
                 ['title' => 'Exames Integrados na Consulta', 'text' => 'Agilidade no diagnóstico com estrutura moderna e resultados acompanhados pela mesma equipe.'],
@@ -548,11 +594,7 @@ class PlaybookSectionBuilder
                 ['title' => 'Atendimento online tem a mesma validade e sigilo?', 'text' => 'Sim. Reuniões por vídeo seguem integralmente o sigilo profissional previsto no Estatuto da Advocacia.'],
                 ['title' => 'Como funciona a consultoria preventiva?', 'text' => 'Revisar contratos e riscos antes de um conflito reduz exposição patrimonial e traz previsibilidade.'],
             ],
-            'testimonials' => [
-                ['author' => 'Avaliação verificada · Google', 'text' => 'Atendimento pontual, equipe atenciosa e explicações claras em todas as etapas. Recomendo com confiança.'],
-                ['author' => 'Cliente atendido · Google', 'text' => 'Estrutura impecável e acompanhamento próximo do início ao fim. Fez toda diferença na nossa escolha.'],
-                ['author' => 'Avaliação verificada · Google', 'text' => 'Profissionalismo e transparência desde o primeiro contato no WhatsApp.'],
-            ],
+            'testimonials' => $this->extractTestimonials($slug, $guide, $copyData),
             default => [],
         };
     }
@@ -667,25 +709,26 @@ class PlaybookSectionBuilder
                 : '#contato';
         }
 
-        $isMockup = trim((string) ($copyData['NOME_EMPRESA'] ?? '')) === ''
-            || trim((string) ($copyData['NOME_EMPRESA'] ?? '')) === trim((string) ($preset['name'] ?? ''));
+        $isMockup = $this->isMockupCopy($slug, $copyData);
 
-        $councilNumber = trim((string) (
-            $copyData['REGISTRO_PROFISSIONAL']
-            ?? $copyData['REGISTRO_CONSELHO']
-            ?? ($isMockup ? ($preset['council_number'] ?? '') : '')
-        ));
+        $regProf = trim((string) ($copyData['REGISTRO_PROFISSIONAL'] ?? ''));
+        $regCons = trim((string) ($copyData['REGISTRO_CONSELHO'] ?? ''));
+        $councilNumber = $regProf !== ''
+            ? $regProf
+            : ($regCons !== '' ? $regCons : ($isMockup ? trim((string) ($preset['council_number'] ?? '')) : ''));
         $councilBadge = $councilNumber !== ''
             ? $councilNumber
             : ($council['label'] ?? '');
 
         $ratingValue = trim((string) ($copyData['HERO_BADGE_TITULO'] ?? ($copyData['METRIC_1_VAL'] ?? '')));
         $reviewsLabel = trim((string) ($copyData['HERO_BADGE_SUBTITULO'] ?? ($copyData['METRIC_1_LBL'] ?? '')));
-        if ($ratingValue === '' && ! empty($preset['rating'])) {
-            $ratingValue = number_format((float) $preset['rating'], 1, ',', '').' ★';
-        }
-        if ($reviewsLabel === '' && ! empty($preset['reviews_count'])) {
-            $reviewsLabel = $preset['reviews_count'].'+ avaliações verificadas';
+        if ($isMockup) {
+            if ($ratingValue === '' && ! empty($preset['rating'])) {
+                $ratingValue = number_format((float) $preset['rating'], 1, ',', '').' ★';
+            }
+            if ($reviewsLabel === '' && ! empty($preset['reviews_count'])) {
+                $reviewsLabel = $preset['reviews_count'].'+ avaliações verificadas';
+            }
         }
 
         $heroImage = $copyData['MEDIA_HERO_IMAGE'] ?? $copyData['HERO_IMAGE'] ?? $copyData['MEDIA_HERO_POSTER'] ?? $copyData['VIDEO_HERO_POSTER'] ?? null;
@@ -722,7 +765,7 @@ class PlaybookSectionBuilder
 
         $proofHighlights = $allowTestimonials
             ? [
-                ['value' => $ratingValue ?: '4,9 ★', 'label' => $reviewsLabel ?: 'Avaliação verificada'],
+                ['value' => $ratingValue !== '' ? $ratingValue : ($isMockup ? '4,9 ★' : 'Atendimento'), 'label' => $reviewsLabel !== '' ? $reviewsLabel : ($isMockup ? 'Avaliação verificada' : 'Consultivo e dedicado')],
                 ['value' => $council['sigla'] ?: 'Registro', 'label' => $councilBadge ?: 'Atuação regularizada'],
                 ['value' => '100%', 'label' => 'Atendimento personalizado'],
             ]
@@ -758,8 +801,8 @@ class PlaybookSectionBuilder
             'sobre_texto_2' => $sobreTexto2,
             'council_number' => $councilNumber,
             'council_badge' => $councilBadge,
-            'rating_value' => $allowTestimonials ? ($ratingValue ?: '4,9 ★') : '',
-            'reviews_label' => $allowTestimonials ? ($reviewsLabel ?: 'Avaliações verificadas') : '',
+            'rating_value' => $allowTestimonials ? ($ratingValue !== '' ? $ratingValue : ($isMockup ? '4,9 ★' : '')) : '',
+            'reviews_label' => $allowTestimonials ? ($reviewsLabel !== '' ? $reviewsLabel : ($isMockup ? 'Avaliações verificadas' : '')) : '',
             'proof_highlights' => $proofHighlights,
         ];
     }
@@ -803,29 +846,172 @@ class PlaybookSectionBuilder
         return [];
     }
 
+    protected function isMockupCopy(string $slug, array $copyData): bool
+    {
+        $preset = $this->sectorMockupPresets()[$slug] ?? [];
+        $brand = trim((string) ($copyData['NOME_EMPRESA'] ?? ''));
+
+        return $brand === '' || $brand === trim((string) ($preset['name'] ?? ''));
+    }
+
+    protected function extractProcessSteps(array $copyData, array $guide): array
+    {
+        $custom = [];
+        for ($i = 1; $i <= 4; $i++) {
+            $t = trim((string) ($copyData["PROCESSO_PASSO_{$i}_TITULO"] ?? ''));
+            $d = trim((string) ($copyData["PROCESSO_PASSO_{$i}_TEXTO"] ?? ''));
+            if ($t !== '' || $d !== '') {
+                $custom[] = ['titulo' => $t ?: "Etapa {$i}", 'texto' => $d];
+            }
+        }
+        if ($custom !== []) {
+            return $custom;
+        }
+
+        return ! empty($copyData['SECTOR_PROCESS']) && is_array($copyData['SECTOR_PROCESS'])
+            ? $copyData['SECTOR_PROCESS']
+            : (is_array($guide['processo'] ?? null) ? $guide['processo'] : []);
+    }
+
+    protected function extractFaqItems(array $copyData, array $guide): array
+    {
+        $custom = [];
+        for ($i = 1; $i <= 4; $i++) {
+            $q = trim((string) ($copyData["FAQ_{$i}_PERGUNTA"] ?? ''));
+            $a = trim((string) ($copyData["FAQ_{$i}_RESPOSTA"] ?? ''));
+            if ($q !== '' && $a !== '') {
+                $custom[] = ['pergunta' => $q, 'resposta' => $a];
+            }
+        }
+        if ($custom !== []) {
+            return $custom;
+        }
+
+        return ! empty($copyData['SECTOR_FAQ']) && is_array($copyData['SECTOR_FAQ'])
+            ? $copyData['SECTOR_FAQ']
+            : (is_array($guide['faq'] ?? null) ? $guide['faq'] : []);
+    }
+
+    protected function extractTestimonials(string $slug, array $guide, array $copyData): array
+    {
+        $real = [];
+        for ($i = 1; $i <= 3; $i++) {
+            $txt = trim((string) ($copyData["DEPOIMENTO_{$i}_TEXTO"] ?? ''));
+            if ($txt !== '') {
+                $author = trim((string) ($copyData["DEPOIMENTO_{$i}_AUTOR"] ?? '')) ?: 'Cliente atendido';
+                $real[] = ['author' => $author, 'text' => $txt];
+            }
+        }
+        if ($real !== []) {
+            return $real;
+        }
+
+        if ($this->isMockupCopy($slug, $copyData)) {
+            return [
+                ['author' => 'Avaliação de demonstração · Google', 'text' => 'Atendimento pontual, equipe atenciosa e explicações claras em todas as etapas.'],
+                ['author' => 'Avaliação de demonstração · Google', 'text' => 'Estrutura impecável e acompanhamento próximo do início ao fim.'],
+                ['author' => 'Avaliação de demonstração · Google', 'text' => 'Profissionalismo e transparência desde o primeiro contato no WhatsApp.'],
+            ];
+        }
+
+        // Para leads reais sem depoimentos cadastrados: nunca inventar avaliações;
+        // apresenta diferenciais reais do atendimento para manter o layout íntegro.
+        $diffs = is_array($guide['diferenciais'] ?? null) ? $guide['diferenciais'] : [];
+        $fallback = [];
+        foreach (array_slice($diffs, 0, 3) as $d) {
+            if (is_array($d)) {
+                $fallback[] = [
+                    'author' => (string) ($d['titulo'] ?? 'Diferencial'),
+                    'text' => (string) ($d['texto'] ?? ''),
+                ];
+            }
+        }
+
+        return $fallback !== [] ? $fallback : [
+            ['author' => 'Compromisso Técnico', 'text' => 'Atendimento consultivo com transparência de escopo, prazos e orientações em cada etapa.'],
+            ['author' => 'Acompanhamento Próximo', 'text' => 'Comunicação direta pelo WhatsApp com equipe dedicada do primeiro contato à entrega.'],
+            ['author' => 'Foco em Resultado', 'text' => 'Soluções planejadas sob medida para a realidade e os objetivos de cada cliente.'],
+        ];
+    }
+
+    protected function extractPropertyShowcase(string $slug, array $copyData): array
+    {
+        $imgs = array_values(array_filter([
+            $copyData['MEDIA_HERO_IMAGE'] ?? $copyData['HERO_IMAGE'] ?? null,
+            $copyData['MEDIA_ABOUT_IMAGE'] ?? $copyData['ABOUT_IMAGE'] ?? null,
+            $copyData['MEDIA_SERVICES_IMAGE'] ?? $copyData['SERVICES_IMAGE'] ?? null,
+        ]));
+
+        if ($this->isMockupCopy($slug, $copyData)) {
+            return [
+                ['title' => 'Apartamento Garden · 3 Suítes', 'meta' => '142 m² · 2 vagas · Alto Padrão', 'tag' => 'Venda', 'image' => $imgs[0] ?? null],
+                ['title' => 'Cobertura Duplex Vista Parque', 'meta' => '210 m² · 3 vagas · Terraço Gourmet', 'tag' => 'Exclusivo', 'image' => $imgs[1] ?? ($imgs[0] ?? null)],
+                ['title' => 'Casa em Condomínio Fechado', 'meta' => '280 m² · 4 suítes · Área de Lazer', 'tag' => 'Pronto', 'image' => $imgs[2] ?? ($imgs[0] ?? null)],
+            ];
+        }
+
+        $items = [];
+        for ($i = 1; $i <= 3; $i++) {
+            $t = trim((string) ($copyData["SERVICO_CARD_{$i}_TITULO"] ?? ''));
+            $d = trim((string) ($copyData["SERVICO_CARD_{$i}_TEXTO"] ?? ''));
+            if ($t !== '') {
+                $items[] = [
+                    'title' => $t,
+                    'meta' => $d ?: 'Consulte disponibilidade e condições',
+                    'tag' => 'Consultoria',
+                    'image' => $imgs[($i - 1) % max(count($imgs), 1)] ?? null,
+                ];
+            }
+        }
+
+        return $items !== [] ? $items : [
+            ['title' => 'Compra e Venda Assistida', 'meta' => 'Curadoria de imóveis selecionados conforme seu perfil', 'tag' => 'Venda', 'image' => $imgs[0] ?? null],
+            ['title' => 'Locação Segura e Transparente', 'meta' => 'Análise documental e suporte em todas as etapas', 'tag' => 'Locação', 'image' => $imgs[1] ?? ($imgs[0] ?? null)],
+            ['title' => 'Avaliação e Captação', 'meta' => 'Estudo de mercado atualizado para valorizar seu patrimônio', 'tag' => 'Avaliação', 'image' => $imgs[2] ?? ($imgs[0] ?? null)],
+        ];
+    }
+
     protected function extractPortfolio(string $slug, array $copyData): array
     {
         $imgs = array_values(array_filter([
-            $copyData['HERO_IMAGE'] ?? null,
-            $copyData['ABOUT_IMAGE'] ?? null,
-            $copyData['SERVICES_IMAGE'] ?? null,
+            $copyData['MEDIA_HERO_IMAGE'] ?? $copyData['HERO_IMAGE'] ?? null,
+            $copyData['MEDIA_ABOUT_IMAGE'] ?? $copyData['ABOUT_IMAGE'] ?? null,
+            $copyData['MEDIA_SERVICES_IMAGE'] ?? $copyData['SERVICES_IMAGE'] ?? null,
         ]));
+
+        if (! $this->isMockupCopy($slug, $copyData)) {
+            $items = [];
+            for ($i = 1; $i <= 3; $i++) {
+                $t = trim((string) ($copyData["SERVICO_CARD_{$i}_TITULO"] ?? ''));
+                $d = trim((string) ($copyData["SERVICO_CARD_{$i}_TEXTO"] ?? ''));
+                if ($t !== '') {
+                    $items[] = [
+                        'title' => $t,
+                        'meta' => Str::limit($d ?: 'Atendimento especializado', 64),
+                        'image' => $imgs[($i - 1) % max(count($imgs), 1)] ?? null,
+                    ];
+                }
+            }
+            if ($items !== []) {
+                return $items;
+            }
+        }
 
         $labels = match ($slug) {
             'arquitetura' => [
-                ['title' => 'Residência Jardins · 320 m²', 'meta' => 'Arquitetura & Interiores'],
-                ['title' => 'Apartamento Minimalista · 148 m²', 'meta' => 'Reforma Completa'],
-                ['title' => 'Escritório Corporativo · 240 m²', 'meta' => 'Arquitetura Comercial'],
+                ['title' => 'Projetos Residenciais', 'meta' => 'Arquitetura & Interiores'],
+                ['title' => 'Reformas Planejadas', 'meta' => 'Acompanhamento Técnico'],
+                ['title' => 'Ambientes Corporativos', 'meta' => 'Arquitetura Comercial'],
             ],
             'construcao' => [
-                ['title' => 'Reforma Alto Padrão · Prazo 90 dias', 'meta' => 'Execução Turnkey'],
-                ['title' => 'Ampliação Residencial & Estrutura', 'meta' => 'Engenharia Civil'],
-                ['title' => 'Retrofit Comercial Completo', 'meta' => 'Gestão de Obra'],
+                ['title' => 'Execução de Obras', 'meta' => 'Engenharia e Gestão'],
+                ['title' => 'Ampliações e Reformas', 'meta' => 'Acompanhamento de Cronograma'],
+                ['title' => 'Retrofit Comercial', 'meta' => 'Planejamento Turnkey'],
             ],
             'beleza' => [
-                ['title' => 'Iluminado Natural & Tratamento', 'meta' => 'Coloração Editorial'],
-                ['title' => 'Corte Visagismo & Finalização', 'meta' => 'Design Capilar'],
-                ['title' => 'Produção Noivas & Eventos', 'meta' => 'Beleza Completa'],
+                ['title' => 'Coloração & Tratamento', 'meta' => 'Cuidado Capilar'],
+                ['title' => 'Corte & Visagismo', 'meta' => 'Design Personalizado'],
+                ['title' => 'Produção para Eventos', 'meta' => 'Beleza Completa'],
             ],
             default => [
                 ['title' => 'Ambiente Preparado & Biossegurança', 'meta' => 'Estrutura Clínica'],

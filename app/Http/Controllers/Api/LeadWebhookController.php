@@ -16,10 +16,17 @@ class LeadWebhookController extends Controller
     public function ingest(Request $request): JsonResponse
     {
         // 1. Security Authentication Token
-        $token = $request->header('X-Webhook-Token') ?? $request->input('webhook_token');
-        $expectedToken = config('services.webhook.secret', env('WEBHOOK_SECRET_TOKEN', 'insane_webhook_secret_key_2026'));
+        $token = (string) ($request->header('X-Webhook-Token') ?? $request->input('webhook_token', ''));
+        $expectedToken = (string) config('services.webhook.secret', '');
 
-        if (! empty($expectedToken) && $token !== $expectedToken) {
+        if ($expectedToken === '') {
+            return response()->json([
+                'success' => false,
+                'error' => 'Webhook secret not configured.',
+            ], 503);
+        }
+
+        if ($token === '' || ! hash_equals($expectedToken, $token)) {
             return response()->json([
                 'success' => false,
                 'error' => 'Unauthorized webhook token.',
@@ -56,13 +63,16 @@ class LeadWebhookController extends Controller
 
         $ddd = strlen($national) >= 10 ? substr($national, 0, 2) : '34';
 
-        // 4. Deduplication or Creation
-        $lead = Lead::where(function ($q) use ($cleanPhone, $validated) {
-            $q->where('phone', 'like', "%{$cleanPhone}%");
-            if (! empty($validated['email'])) {
-                $q->orWhere('email', $validated['email']);
-            }
-        })->first();
+        // 4. Deduplication or Creation (isolado estritamente ao tenant do webhook)
+        $targetTenantId = max(1, (int) config('services.webhook.tenant_id', 1));
+        $lead = Lead::withoutGlobalScopes()
+            ->where('tenant_id', $targetTenantId)
+            ->where(function ($q) use ($cleanPhone, $validated) {
+                $q->where('phone', 'like', "%{$cleanPhone}%");
+                if (! empty($validated['email'])) {
+                    $q->orWhere('email', $validated['email']);
+                }
+            })->first();
 
         $utmSource = $validated['utm_source'] ?? 'direto';
         $utmCampaign = $validated['utm_campaign'] ?? 'organico';
@@ -91,7 +101,7 @@ class LeadWebhookController extends Controller
             ]);
         } else {
             $lead = Lead::create([
-                'tenant_id' => 1,
+                'tenant_id' => $targetTenantId,
                 'search_query' => 'Inbound insanemarketing.online',
                 'place_id' => 'inbound_' . time() . '_' . mt_rand(1000, 9999),
                 'name' => trim($validated['name']),

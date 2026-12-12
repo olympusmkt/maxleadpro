@@ -484,7 +484,7 @@ class AiStudioMediaTest extends TestCase
         $fast = $profiles->estimate($items, 'economy', 'veo-3.1-fast');
 
         $this->assertSame(0.0, (float) $local['lines'][1]['estimated_cost_usd']);
-        $this->assertNull($local['lines'][1]['model']);
+        $this->assertSame('local-kenburns', $local['lines'][1]['model']);
         $this->assertSame('google/veo-3.1-lite', $lite['lines'][1]['model']);
         $this->assertSame('google/veo-3.1-fast', $fast['lines'][1]['model']);
         $this->assertGreaterThan($local['total_brl'], $lite['total_brl']);

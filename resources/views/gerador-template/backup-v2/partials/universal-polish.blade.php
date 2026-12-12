@@ -7,6 +7,14 @@
     img, svg, video, canvas, iframe {
         max-width: 100%;
     }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
     .mlp-mob-toggle {
         display: none;
         align-items: center;
@@ -225,5 +233,40 @@
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
     else run();
+
+    // Helper global para formulários de briefing: injeta os dados preenchidos na mensagem do WhatsApp
+    window.__pbSubmitBriefing = function (event, form, baseWaLink) {
+        event.preventDefault();
+        const values = [];
+        form.querySelectorAll('input, textarea, select').forEach((el) => {
+            const val = (el.value || '').trim();
+            if (!val) return;
+            const label = (el.getAttribute('placeholder') || el.name || 'Campo').replace(/[:*]+$/, '').trim();
+            values.push(label + ': ' + val);
+        });
+        let target = baseWaLink || '#contato';
+        if (target.startsWith('http')) {
+            try {
+                const u = new URL(target);
+                const msg = values.length
+                    ? 'Olá! Segue meu briefing pelo site:\n' + values.join('\n')
+                    : (u.searchParams.get('text') || 'Olá! Gostaria de solicitar atendimento.');
+                u.searchParams.set('text', msg);
+                target = u.toString();
+            } catch (_) {}
+            window.open(target, '_blank', 'noopener');
+        } else {
+            window.location.hash = target;
+        }
+        return false;
+    };
+
+    // Fallback global contra imagens quebradas (hotlink/CORS de fotos raspadas)
+    document.addEventListener('error', function (e) {
+        const img = e.target;
+        if (!img || img.tagName !== 'IMG' || img.dataset.mlpFallbackApplied) return;
+        img.dataset.mlpFallbackApplied = '1';
+        img.src = '/images/setores/generico-hero.jpg';
+    }, true);
 })();
 </script>

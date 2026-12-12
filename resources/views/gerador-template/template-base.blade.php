@@ -6,9 +6,9 @@
     $brandName = $c['NOME_EMPRESA'] ?? ($lead->name ?? 'Sua Empresa');
     $niche = $c['NICHO_EMPRESA'] ?? ($lead->niche ?? 'Serviços Especializados');
     $logoUrl = $c['LOGO_URL'] ?? null;
-    $heroImg = $c['HERO_IMAGE'] ?? ($c['scraped_images'][1] ?? ($c['scraped_images'][0] ?? '/images/setores/generico-hero.jpg'));
-    $aboutImg = $c['ABOUT_IMAGE'] ?? ($c['scraped_images'][2] ?? $heroImg);
-    $servicesImg = $c['SERVICES_IMAGE'] ?? ($c['scraped_images'][3] ?? $aboutImg);
+    $heroImg = $c['MEDIA_HERO_IMAGE'] ?? $c['HERO_IMAGE'] ?? ($c['scraped_images'][1] ?? ($c['scraped_images'][0] ?? '/images/setores/generico-hero.jpg'));
+    $aboutImg = $c['MEDIA_ABOUT_IMAGE'] ?? $c['ABOUT_IMAGE'] ?? ($c['scraped_images'][2] ?? $heroImg);
+    $servicesImg = $c['MEDIA_SERVICES_IMAGE'] ?? $c['SERVICES_IMAGE'] ?? ($c['scraped_images'][3] ?? $aboutImg);
     $whatsapp = $c['WHATSAPP_LINK'] ?? '#contato';
     $forceCinematic = ! empty($c['FORCE_CINEMATIC']);
     $headingFont = ($c['SECTOR_TYPOGRAPHY'] ?? 'sans') === 'serif'
@@ -467,6 +467,7 @@
             </div>
             <div class="cards-grid">
                 @for($i = 1; $i <= 3; $i++)
+                    @continue(empty($c["DEPOIMENTO_{$i}_TEXTO"]))
                     <div class="testi-card">
                         <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
                         <p class="testi-quote">{{ $c["DEPOIMENTO_{$i}_TEXTO"] ?? '' }}</p>

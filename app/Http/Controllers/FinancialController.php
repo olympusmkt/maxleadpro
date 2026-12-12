@@ -88,8 +88,12 @@ class FinancialController extends Controller
         }
         $request->merge(['ticket_value' => $ticket]);
 
+        $tenantId = auth()->user()?->current_tenant_id;
         $request->validate([
-            'lead_id' => 'required|exists:leads,id',
+            'lead_id' => [
+                'required',
+                \Illuminate\Validation\Rule::exists('leads', 'id')->where('tenant_id', $tenantId),
+            ],
             'ticket_value' => 'required|numeric|min:0',
             'contract_status' => 'required|in:sem_contrato,ativo,cancelado,expirado',
             'contract_started_at' => 'nullable|date',
@@ -127,9 +131,10 @@ class FinancialController extends Controller
 
         if ($request->hasFile('contract_file')) {
             if ($lead->contract_file) {
+                Storage::disk('local')->delete($lead->contract_file);
                 Storage::disk('public')->delete($lead->contract_file);
             }
-            $lead->contract_file = $request->file('contract_file')->store('contracts', 'public');
+            $lead->contract_file = $request->file('contract_file')->store('contracts', 'local');
         }
 
         $lead->save();
@@ -203,6 +208,7 @@ class FinancialController extends Controller
     public function clearFinancial(Lead $lead)
     {
         if ($lead->contract_file) {
+            Storage::disk('local')->delete($lead->contract_file);
             Storage::disk('public')->delete($lead->contract_file);
         }
 
@@ -219,5 +225,23 @@ class FinancialController extends Controller
         ]);
 
         return redirect()->back()->with('success', "Contrato e dados financeiros de '{$lead->name}' removidos.");
+    }
+
+    /**
+     * Download autenticado e isolado por tenant do contrato armazenado em disco privado.
+     */
+    public function contractDownload(Lead $lead)
+    {
+        abort_unless(! empty($lead->contract_file), 404, 'Contrato não encontrado.');
+
+        if (Storage::disk('local')->exists($lead->contract_file)) {
+            return Storage::disk('local')->download($lead->contract_file);
+        }
+
+        if (Storage::disk('public')->exists($lead->contract_file)) {
+            return Storage::disk('public')->download($lead->contract_file);
+        }
+
+        abort(404, 'Arquivo de contrato indisponível.');
     }
 }

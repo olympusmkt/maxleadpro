@@ -85,6 +85,11 @@ class UserController extends Controller
 
         $tenantId = auth()->user()->current_tenant_id;
         $user->tenants()->detach($tenantId);
+
+        if ((int) $user->current_tenant_id === (int) $tenantId) {
+            $fallbackTenantId = $user->tenants()->value('tenants.id');
+            $user->update(['current_tenant_id' => $fallbackTenantId]);
+        }
         
         return redirect()->back()->with('success', 'Acesso do usuário removido desta agência.');
     }

@@ -36,7 +36,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $brand }} — {{ $pbSector['label'] }} · Cinematográfico</title>
+    <title>{{ $brand }} — {{ $pbSector['label'] }}</title>
     <meta name="description" content="{{ $ctx['hero_subtitle'] }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,6 +79,9 @@
         }
         .cn-bar-top { top: 0; transform-origin: top center; border-bottom: 1px solid rgba(255,255,255,0.06); }
         .cn-bar-bot { bottom: 0; transform-origin: bottom center; border-top: 1px solid rgba(255,255,255,0.06); }
+        @media (prefers-reduced-motion: reduce) {
+            .cn-bar-top, .cn-bar-bot { height: 8px !important; }
+        }
 
         /* Subtle 35mm Film Grain */
         .cn-grain {
@@ -90,7 +93,7 @@
 
         /* Floating Director Header */
         .cn-nav {
-            position: fixed; top: 14px; left: 0; right: 0; z-index: 55;
+            position: fixed; top: 14px; left: 0; right: 0; z-index: 70;
             padding: 0.9rem clamp(1.25rem, 3.5vw, 2.75rem);
             display: flex; align-items: center; justify-content: space-between; gap: 1rem;
             background: linear-gradient(to bottom, rgba(4,5,7,0.92) 45%, transparent);
@@ -876,7 +879,7 @@
                                 <span style="color:var(--cn-muted);">{{ $phone }} · {{ $email }}</span>
                             </p>
                         </div>
-                        <form class="cn-form" onsubmit="event.preventDefault(); window.open('{{ $waLink }}', '_blank', 'noopener');">
+                        <form class="cn-form" onsubmit="return window.__pbSubmitBriefing ? window.__pbSubmitBriefing(event, this, '{{ $waLink }}') : (event.preventDefault(), window.open('{{ $waLink }}', '_blank', 'noopener'));">
                             <input type="text" placeholder="Seu nome completo" aria-label="Seu nome completo" required>
                             <input type="text" placeholder="Tipo de projeto (Residencial, Reforma, Interiores, Comercial)" aria-label="Tipo de projeto" required>
                             <input type="text" placeholder="Metragem aproximada e bairro/cidade" aria-label="Metragem e localização">
@@ -910,7 +913,9 @@
                         </div>
                         <div style="display:flex; gap:0.9rem; flex-wrap:wrap;">
                             <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="cn-btn cn-btn-solid">{{ $pbSector['cta_principal'] }} →</a>
-                            <a href="tel:{{ preg_replace('/\D+/', '', $phone) }}" class="cn-btn">{{ $phone }}</a>
+                            @if(preg_replace('/\D+/', '', (string) $phone) !== '')
+                                <a href="tel:{{ preg_replace('/\D+/', '', (string) $phone) }}" class="cn-btn">{{ $phone }}</a>
+                            @endif
                         </div>
                     </div>
                 </section>
@@ -987,18 +992,26 @@
                     const barTop = document.getElementById('cnBarTop');
                     const barBot = document.getElementById('cnBarBot');
                     const tcFill = document.getElementById('cnTcFill');
-                    const tcLabel = document.getElementById('cnTimecode');
                     const frameImg = document.getElementById('cnReelFrame');
-                    const videoEl = document.getElementById('cnReelMedia');
                     const sceneEls = document.querySelectorAll('.cn-reel-scene');
+
+                    // Pré-carrega frames em background para scrub fluido sem piscar
+                    if (heroFrames.length > 1) {
+                        window.addEventListener('load', () => {
+                            let idx = 1;
+                            const preloadBatch = () => {
+                                for (let k = 0; k < 6 && idx < heroFrames.length; k++, idx++) {
+                                    const im = new Image();
+                                    im.src = heroFrames[idx];
+                                }
+                                if (idx < heroFrames.length) setTimeout(preloadBatch, 60);
+                            };
+                            preloadBatch();
+                        }, { once: true });
+                    }
 
                     const updateMediaProgress = (p) => {
                         if (tcFill) gsap.set(tcFill, { scaleX: Math.max(0.04, p) });
-                        if (tcLabel) {
-                            const totalSec = Math.floor(p * 24);
-                            const ff = Math.floor((p * 24 - totalSec) * 24);
-                            tcLabel.textContent = `TC 00:00:${String(totalSec).padStart(2, '0')}:${String(ff).padStart(2, '0')}`;
-                        }
                         if (frameImg && heroFrames.length > 1) {
                             const fIdx = Math.min(heroFrames.length - 1, Math.floor(p * heroFrames.length));
                             if (frameImg.dataset.lastIdx !== String(fIdx)) {
@@ -1038,19 +1051,7 @@
                         });
                     });
 
-                    // 3. Live Director Scene HUD
-                    const hudLabel = document.getElementById('cnSceneLabel');
-                    document.querySelectorAll('[data-scene]').forEach((sec) => {
-                        ScrollTrigger.create({
-                            trigger: sec,
-                            start: 'top 52%',
-                            end: 'bottom 48%',
-                            onEnter: () => { if (hudLabel) hudLabel.textContent = sec.dataset.scene; },
-                            onEnterBack: () => { if (hudLabel) hudLabel.textContent = sec.dataset.scene; },
-                        });
-                    });
-
-                    // 4. Storyboard Takes Curtain Reveal
+                    // 3. Storyboard Takes Curtain Reveal
                     gsap.utils.toArray('#cnStoryboard .cn-take').forEach((take) => {
                         gsap.from(take, {
                             clipPath: 'inset(0 12% 0 0)',

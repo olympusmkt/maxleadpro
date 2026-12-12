@@ -14,8 +14,8 @@ class InsaneTrackerClient
 
     public function __construct()
     {
-        $this->trackerUrl = rtrim(config('services.insane_tracker.url', env('INSANE_TRACKER_URL', 'http://127.0.0.1:8000')), '/');
-        $this->publicKey = config('services.insane_tracker.public_key', env('INSANE_TRACKER_PUBLIC_KEY', 'it_pub_insanemarketing_live'));
+        $this->trackerUrl = rtrim((string) config('services.insane_tracker.url', ''), '/');
+        $this->publicKey = config('services.insane_tracker.public_key');
     }
 
     /**
@@ -28,12 +28,12 @@ class InsaneTrackerClient
      */
     public function dispatchLeadEvent(Lead $lead, string $eventName, array $extraCustomData = []): array
     {
-        if (empty($this->publicKey)) {
-            Log::warning('InsaneTrackerClient: INSANE_TRACKER_PUBLIC_KEY not set.');
+        if (empty($this->publicKey) || empty($this->trackerUrl)) {
+            Log::warning('InsaneTrackerClient: INSANE_TRACKER_URL or INSANE_TRACKER_PUBLIC_KEY not set.');
             return [
                 'success' => false,
                 'status' => 'skipped',
-                'message' => 'Public key not configured',
+                'message' => 'Tracker URL or public key not configured',
             ];
         }
 

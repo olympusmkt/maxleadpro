@@ -198,11 +198,13 @@
     <!-- AI-SECTION:pedido:end -->
 
     <!-- AI-SECTION:depoimentos:start -->
+    @if(!empty($c['DEPOIMENTO_1_TEXTO']))
     <section class="section" style="padding-top:0;">
         <div class="container">
             <div class="section-head"><span class="eyebrow">Quem prova, volta</span><h2>O que dizem sobre o {{ $brandName }}</h2></div>
             <div class="testimonials">
                 @for($i = 1; $i <= 3; $i++)
+                    @continue(empty($c["DEPOIMENTO_{$i}_TEXTO"]))
                     <article class="testi">
                         <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
                         <p>{{ $c["DEPOIMENTO_{$i}_TEXTO"] ?? '' }}</p>
@@ -213,6 +215,7 @@
             </div>
         </div>
     </section>
+    @endif
     <!-- AI-SECTION:depoimentos:end -->
 
     <!-- AI-SECTION:contato:start -->

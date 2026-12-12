@@ -247,6 +247,7 @@
             <div class="section-head"><span class="eyebrow">Depoimentos</span><h2>{{ $c['DEPOIMENTOS_TITULO'] ?? 'Quem confia, recomenda' }}</h2></div>
             <div class="testimonials">
                 @for($i = 1; $i <= 3; $i++)
+                    @continue(empty($c["DEPOIMENTO_{$i}_TEXTO"]))
                     <article class="testi">
                         <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
                         <p>{{ $c["DEPOIMENTO_{$i}_TEXTO"] ?? '' }}</p>

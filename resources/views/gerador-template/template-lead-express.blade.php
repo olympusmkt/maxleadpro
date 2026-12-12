@@ -194,6 +194,7 @@
             <div class="section-head"><span class="eyebrow">Quem já resolveu</span><h2>{{ $c['DEPOIMENTOS_TITULO'] ?? 'O que dizem sobre nós' }}</h2></div>
             <div class="testimonials">
                 @for($i = 1; $i <= 3; $i++)
+                    @continue(empty($c["DEPOIMENTO_{$i}_TEXTO"]))
                     <article class="testi">
                         <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
                         <p>{{ $c["DEPOIMENTO_{$i}_TEXTO"] ?? '' }}</p>
@@ -250,9 +251,16 @@
             const name = document.getElementById('expressName').value.trim();
             const phone = document.getElementById('expressPhone').value.trim();
             const base = @json($whatsapp);
-            const sep = base.includes('?') ? '&' : '?';
-            const text = encodeURIComponent('Olá! Meu nome é ' + name + ' e meu WhatsApp é ' + phone + '. Gostaria de um atendimento.');
-            window.open(base + sep + 'text=' + text, '_blank', 'noopener');
+            const msg = 'Olá! Meu nome é ' + name + ' e meu WhatsApp é ' + phone + '. Gostaria de um atendimento.';
+            if (typeof base === 'string' && base.startsWith('http')) {
+                try {
+                    const u = new URL(base);
+                    u.searchParams.set('text', msg);
+                    window.open(u.toString(), '_blank', 'noopener');
+                    return false;
+                } catch (_) {}
+            }
+            window.location.hash = '#contato';
             return false;
         }
     </script>

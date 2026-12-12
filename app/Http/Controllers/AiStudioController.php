@@ -382,7 +382,7 @@ class AiStudioController extends Controller
 
     public function diagnostics(Request $request)
     {
-        $this->ensureAdmin($request);
+        $this->ensureSuperAdmin($request);
 
         return response()->json([
             'status' => 'success',
@@ -395,7 +395,7 @@ class AiStudioController extends Controller
 
     public function startDiagnostic(Request $request)
     {
-        $this->ensureAdmin($request);
+        $this->ensureSuperAdmin($request);
 
         $validated = $request->validate([
             'error_hashes' => 'nullable|array|max:30',
@@ -579,7 +579,7 @@ class AiStudioController extends Controller
 
     public function manualCorrect(Request $request, AiEditProposal $proposal)
     {
-        $this->ensureAdmin($request);
+        $this->ensureSuperAdmin($request);
 
         $validated = $request->validate([
             'ops' => 'required|array|min:1|max:12',
@@ -652,7 +652,7 @@ class AiStudioController extends Controller
     public function applyProposal(Request $request, AiEditProposal $proposal)
     {
         if ($proposal->kind === 'files') {
-            $this->ensureAdmin($request);
+            $this->ensureSuperAdmin($request);
         }
 
         if ($proposal->kind === 'media') {
@@ -858,7 +858,7 @@ class AiStudioController extends Controller
     public function undoProposal(Request $request, AiEditProposal $proposal)
     {
         if ($proposal->kind === 'files') {
-            $this->ensureAdmin($request);
+            $this->ensureSuperAdmin($request);
         }
 
         try {
@@ -876,7 +876,7 @@ class AiStudioController extends Controller
 
     public function saveSettings(Request $request)
     {
-        $this->ensureAdmin($request);
+        $this->ensureSuperAdmin($request);
 
         $validated = $request->validate([
             'deepseek_api_key' => 'nullable|string|max:500',
@@ -1121,30 +1121,36 @@ class AiStudioController extends Controller
         }
 
         $value = trim($value);
+        $publicDiskRoot = \Illuminate\Support\Facades\Storage::disk('public')->path('');
 
         if (str_starts_with($value, '/storage/')) {
-            $abs = \Illuminate\Support\Facades\Storage::disk('public')->path(Str::after($value, '/storage/'));
+            $candidate = \Illuminate\Support\Facades\Storage::disk('public')->path(ltrim(Str::after($value, '/storage/'), '/'));
 
-            return is_file($abs) ? $abs : null;
+            return \App\Support\SafeUrlValidator::resolveWithinRoot($candidate, $publicDiskRoot);
         }
 
         if (str_starts_with($value, '/')) {
-            $abs = public_path(ltrim($value, '/'));
+            $candidate = public_path(ltrim($value, '/'));
 
-            return is_file($abs) ? $abs : null;
+            return \App\Support\SafeUrlValidator::resolveWithinRoot($candidate, public_path());
         }
 
         if (filter_var($value, FILTER_VALIDATE_URL)) {
             return null;
         }
 
-        $abs = \Illuminate\Support\Facades\Storage::disk('public')->path($value);
+        $candidate = \Illuminate\Support\Facades\Storage::disk('public')->path(ltrim($value, '/'));
 
-        return is_file($abs) ? $abs : null;
+        return \App\Support\SafeUrlValidator::resolveWithinRoot($candidate, $publicDiskRoot);
     }
 
     protected function ensureAdmin(Request $request): void
     {
         abort_unless($request->user()?->isAdmin(), 403, 'Somente administradores podem executar esta ação.');
+    }
+
+    protected function ensureSuperAdmin(Request $request): void
+    {
+        abort_unless($request->user()?->isSuperAdmin(), 403, 'Somente super-administradores da plataforma podem executar esta ação.');
     }
 }

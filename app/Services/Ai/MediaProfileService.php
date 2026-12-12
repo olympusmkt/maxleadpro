@@ -253,7 +253,7 @@ class MediaProfileService
             if ($videoKey !== null) {
                 $option = $this->videoOption($videoKey);
                 $mode = $option['mode'];
-                $model = $option['model'];
+                $model = $mode === 'local' ? 'local-kenburns' : $option['model'];
                 $resolution = $option['resolution'];
                 $duration = (int) $option['duration'];
             } else {

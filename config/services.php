@@ -103,4 +103,35 @@ return [
         'video_duration' => (int) env('AI_MEDIA_VIDEO_DURATION', 8),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Plataforma, Segurança e Permissões Globais
+    |--------------------------------------------------------------------------
+    */
+    'platform' => [
+        'allow_public_register' => filter_var(env('PLATFORM_ALLOW_PUBLIC_REGISTER', false), FILTER_VALIDATE_BOOL),
+        'super_admin_emails' => array_values(array_filter(array_map(
+            fn ($v) => strtolower(trim($v)),
+            explode(',', (string) env('SUPER_ADMIN_EMAILS', ''))
+        ))),
+        'trusted_proxies' => env('TRUSTED_PROXIES', '127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16'),
+    ],
+
+    'ai_studio' => [
+        'allow_code_edit' => filter_var(
+            env('AI_STUDIO_ALLOW_CODE_EDIT', env('APP_ENV', 'production') !== 'production'),
+            FILTER_VALIDATE_BOOL
+        ),
+    ],
+
+    'webhook' => [
+        'secret' => env('WEBHOOK_SECRET_TOKEN'),
+        'tenant_id' => (int) env('WEBHOOK_TENANT_ID', 1),
+    ],
+
+    'insane_tracker' => [
+        'url' => env('INSANE_TRACKER_URL'),
+        'public_key' => env('INSANE_TRACKER_PUBLIC_KEY'),
+    ],
+
 ];

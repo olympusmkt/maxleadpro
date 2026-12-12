@@ -22,9 +22,13 @@ class EmailScraperService
             return $this->generateMockEmail($url, $leadName);
         }
 
+        if (! \App\Support\SafeUrlValidator::isSafeExternalUrl($url)) {
+            return null;
+        }
+
         try {
             // Fetch HTML with a short timeout to prevent slow executions
-            $response = Http::withoutVerifying()->timeout(5)->connectTimeout(3)->get($url);
+            $response = Http::withOptions(['allow_redirects' => ['max' => 3]])->timeout(5)->connectTimeout(3)->get($url);
 
             if ($response->successful()) {
                 $html = $response->body();

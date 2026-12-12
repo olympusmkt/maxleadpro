@@ -70,12 +70,16 @@ class WebSnifferService
             }
         }
 
+        if (! \App\Support\SafeUrlValidator::isSafeExternalUrl($url)) {
+            return $this->getEmptyData($url);
+        }
+
         try {
-            $response = Http::withoutVerifying()
-                ->withHeaders([
+            $response = Http::withHeaders([
                     'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
                     'Accept-Language' => 'pt-BR,pt;q=0.9,en;q=0.8',
                 ])
+                ->withOptions(['allow_redirects' => ['max' => 3]])
                 ->timeout(15)
                 ->get($url);
 
@@ -649,8 +653,11 @@ class WebSnifferService
                 return;
             }
             $cssUrl = $this->resolveUrl($href, $baseOrigin, $baseOrigin.'/');
+            if (! \App\Support\SafeUrlValidator::isSafeExternalUrl($cssUrl)) {
+                return;
+            }
             try {
-                $res = Http::withoutVerifying()->timeout(4)->get($cssUrl);
+                $res = Http::withOptions(['allow_redirects' => ['max' => 2]])->timeout(4)->get($cssUrl);
                 if ($res->successful() && strlen($res->body()) < 400000) {
                     $cssBlob .= "\n".$res->body();
                     $fetched++;

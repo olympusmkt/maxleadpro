@@ -659,7 +659,7 @@
                             <p class="mt-lead">{{ $sec['description'] }}</p>
                             <p style="margin-top:1.4rem; font-size:0.92rem; color:#FFFFFF;"><strong>{{ $address }}</strong><br><span style="color:var(--mt-muted);">{{ $phone }} · {{ $email }}</span></p>
                         </div>
-                        <form class="mt-bento-card mt-form" onsubmit="event.preventDefault(); window.open('{{ $waLink }}', '_blank', 'noopener');">
+                        <form class="mt-bento-card mt-form" onsubmit="return window.__pbSubmitBriefing ? window.__pbSubmitBriefing(event, this, '{{ $waLink }}') : (event.preventDefault(), window.open('{{ $waLink }}', '_blank', 'noopener'));">
                             <input type="text" placeholder="Seu nome completo" aria-label="Seu nome completo" required>
                             <input type="text" placeholder="Tipo de projeto (Residencial, Reforma, Interiores, Comercial)" aria-label="Tipo de projeto" required>
                             <input type="text" placeholder="Metragem aproximada e bairro/cidade" aria-label="Metragem e localização">
@@ -694,7 +694,9 @@
                             </div>
                             <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
                                 <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="mt-btn">{{ $pbSector['cta_principal'] }} →</a>
-                                <a href="tel:{{ preg_replace('/\D+/', '', $phone) }}" class="mt-btn mt-btn-ghost">{{ $phone }}</a>
+                                @if(preg_replace('/\D+/', '', (string) $phone) !== '')
+                                    <a href="tel:{{ preg_replace('/\D+/', '', (string) $phone) }}" class="mt-btn mt-btn-ghost">{{ $phone }}</a>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -776,13 +778,24 @@
                         .from('.mt-hero-fade', { y: 20, opacity: 0, duration: 0.7, stagger: 0.1 }, '-=0.5')
                         .from('#mtHeroVisual', { clipPath: 'inset(10% 0% 0% 0%)', opacity: 0, duration: 0.9 }, '-=0.65');
 
-                    const heroImg = document.getElementById('mtHeroImg');
-                    if (heroImg) {
-                        gsap.to(heroImg, {
-                            yPercent: 10, scale: 1.0, ease: 'none',
-                            scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true },
-                        });
-                    }
+                    const mm = gsap.matchMedia();
+                    mm.add('(min-width: 960px)', () => {
+                        const heroImg = document.getElementById('mtHeroImg');
+                        if (heroImg) {
+                            gsap.to(heroImg, {
+                                yPercent: 10, scale: 1.0, ease: 'none',
+                                scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true },
+                            });
+                        }
+
+                        const aboutImg = document.getElementById('mtAboutImg');
+                        if (aboutImg) {
+                            gsap.to(aboutImg, {
+                                yPercent: 10, scale: 1.0, ease: 'none',
+                                scrollTrigger: { trigger: '#mtAboutMedia', start: 'top bottom', end: 'bottom top', scrub: true },
+                            });
+                        }
+                    });
 
                     const procLine = document.getElementById('mtProcessLine');
                     if (procLine && typeof procLine.getTotalLength === 'function') {
@@ -795,17 +808,10 @@
                     }
 
                     const aboutMedia = document.getElementById('mtAboutMedia');
-                    const aboutImg = document.getElementById('mtAboutImg');
                     if (aboutMedia) {
                         gsap.from(aboutMedia, {
                             clipPath: 'inset(12% 0% 0% 0%)', opacity: 0, duration: 0.9, ease: 'power3.out',
                             scrollTrigger: { trigger: aboutMedia, start: 'top 82%', once: true },
-                        });
-                    }
-                    if (aboutImg) {
-                        gsap.to(aboutImg, {
-                            yPercent: 10, scale: 1.0, ease: 'none',
-                            scrollTrigger: { trigger: '#mtAboutMedia', start: 'top bottom', end: 'bottom top', scrub: true },
                         });
                     }
 

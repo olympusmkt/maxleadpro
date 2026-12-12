@@ -39,9 +39,9 @@ services:
     container_name: maxleadpro-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: maxleadpro
-      POSTGRES_USER: maxleadpro
-      POSTGRES_PASSWORD: maxleadpro_secret
+      POSTGRES_DB: ${DB_DATABASE:-maxleadpro}
+      POSTGRES_USER: ${DB_USERNAME:-maxleadpro}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env}
     volumes:
       - ./database/postgres_data:/var/lib/postgresql/data
     networks:

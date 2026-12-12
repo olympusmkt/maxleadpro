@@ -20,6 +20,8 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
+        abort_unless((bool) config('services.platform.allow_public_register', false), 403, 'O cadastro público está desabilitado. Solicite acesso ao administrador.');
+
         return view('auth.register');
     }
 
@@ -30,6 +32,8 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        abort_unless((bool) config('services.platform.allow_public_register', false), 403, 'O cadastro público está desabilitado. Solicite acesso ao administrador.');
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],

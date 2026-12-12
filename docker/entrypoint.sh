@@ -26,30 +26,41 @@ if [ "${DB_CONNECTION}" = "sqlite" ] || [ -z "${DB_CONNECTION}" ]; then
     chmod 666 /var/www/html/database/database.sqlite
 fi
 
-# Set ownership and full read/write permissions for web server (www-data)
-# As pastas de código abaixo são graváveis para o AI Studio aplicar edições
-# de template aprovadas pelo admin (com backup, diff e rollback).
+# Set ownership and permissions for web server (www-data)
 chown -R www-data:www-data \
     /var/www/html/storage \
     /var/www/html/bootstrap/cache \
     /var/www/html/database \
-    /var/www/html/app \
-    /var/www/html/resources \
-    /var/www/html/routes \
-    /var/www/html/config \
-    /var/www/html/public/css \
-    /var/www/html/public/js
+    /var/www/html/resources/views/gerador-template
 chmod -R 775 \
     /var/www/html/storage \
     /var/www/html/bootstrap/cache \
     /var/www/html/database \
-    /var/www/html/app \
-    /var/www/html/resources \
-    /var/www/html/routes \
-    /var/www/html/config \
-    /var/www/html/public/css \
-    /var/www/html/public/js
-chmod 777 /var/www/html/database
+    /var/www/html/resources/views/gerador-template
+
+# Somente libera escrita em pastas de código se AI_STUDIO_ALLOW_CODE_EDIT=true
+if [ "${AI_STUDIO_ALLOW_CODE_EDIT:-false}" = "true" ]; then
+    chown -R www-data:www-data \
+        /var/www/html/app \
+        /var/www/html/resources \
+        /var/www/html/routes \
+        /var/www/html/config \
+        /var/www/html/public/css \
+        /var/www/html/public/js
+    chmod -R 775 \
+        /var/www/html/app \
+        /var/www/html/resources \
+        /var/www/html/routes \
+        /var/www/html/config \
+        /var/www/html/public/css \
+        /var/www/html/public/js
+fi
+
+# Protege arquivo de chaves do AI Studio (somente dono www-data)
+if [ -f /var/www/html/storage/app/ai/settings.json ]; then
+    chown www-data:www-data /var/www/html/storage/app/ai/settings.json
+    chmod 600 /var/www/html/storage/app/ai/settings.json
+fi
 
 echo "==> Creating storage link..."
 php artisan storage:link --force || true

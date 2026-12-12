@@ -7,9 +7,12 @@
     $phone = $c['TELEFONE'] ?? '(11) 99999-0000';
     $email = $c['EMAIL'] ?? 'contato@empresa.com.br';
     $address = $c['ENDERECO'] ?? 'Atendimento presencial e online';
-    $councilBadge = $c['REGISTRO_CONSELHO'] ?? ($pbSector['council']['label'] ?? '');
-    $aboutImg = $c['ABOUT_IMAGE'] ?? ($c['HERO_IMAGE'] ?? null);
-    $servicesImg = $c['SERVICES_IMAGE'] ?? ($c['HERO_IMAGE'] ?? null);
+    $regProf = trim((string) ($c['REGISTRO_PROFISSIONAL'] ?? ''));
+    $regCons = trim((string) ($c['REGISTRO_CONSELHO'] ?? ''));
+    $councilBadge = $regProf !== '' ? $regProf : ($regCons !== '' ? $regCons : ($pbSector['council']['label'] ?? ''));
+    $aboutImg = $c['MEDIA_ABOUT_IMAGE'] ?? ($c['ABOUT_IMAGE'] ?? ($c['MEDIA_HERO_IMAGE'] ?? ($c['HERO_IMAGE'] ?? null)));
+    $servicesImg = $c['MEDIA_SERVICES_IMAGE'] ?? ($c['SERVICES_IMAGE'] ?? ($c['MEDIA_HERO_IMAGE'] ?? ($c['HERO_IMAGE'] ?? null)));
+    $phoneDigits = preg_replace('/\D+/', '', (string) $phone);
     $isDark = ($pbTheme ?? 'light') === 'dark';
 @endphp
 
@@ -20,7 +23,7 @@
         <div class="pb-wrap">
             @if($sec['type'] === 'dor')
                 <div class="pb-head">
-                    <span class="pb-kicker">{{ str_pad((string) $sec['order'], 2, '0', STR_PAD_LEFT) }} · O Cenário Atual (Dor)</span>
+                    <span class="pb-kicker">{{ str_pad((string) $sec['order'], 2, '0', STR_PAD_LEFT) }} · Desafios Comuns</span>
                     <h2>{{ $sec['title'] }}</h2>
                     <p>{{ $sec['description'] }}</p>
                 </div>
@@ -261,7 +264,7 @@
                         <span class="pb-kicker">{{ str_pad((string) $sec['order'], 2, '0', STR_PAD_LEFT) }} · Autoridade & Diferenciais</span>
                         <h2>{{ $sec['title'] }}</h2>
                         <p class="pb-lead">{{ $c['SOBRE_TITULO'] ?? $brandName }}</p>
-                        <p>{{ $c['SOBRE_TEXTO'] ?? $sec['description'] }}</p>
+                        <p>{{ trim((string) ($c['SOBRE_PARAGRAFO'] ?? '')) ?: (trim((string) ($c['SOBRE_TEXTO'] ?? '')) ?: $sec['description']) }}</p>
                         @if(!empty($sec['extra']['diferenciais']))
                             <div class="pb-diff-mini">
                                 @foreach(array_slice($sec['extra']['diferenciais'], 0, 4) as $diff)
@@ -342,7 +345,7 @@
                         <p>{{ $sec['description'] }}</p>
                         <p style="margin-top:0.8rem;"><strong>{{ $address }}</strong><br>{{ $phone }} · {{ $email }}</p>
                     </div>
-                    <form class="pb-form" onsubmit="event.preventDefault(); window.open('{{ $waLink }}', '_blank');">
+                    <form class="pb-form" onsubmit="return window.__pbSubmitBriefing ? window.__pbSubmitBriefing(event, this, '{{ $waLink }}') : (event.preventDefault(), window.open('{{ $waLink }}', '_blank', 'noopener'));">
                         <input type="text" placeholder="Seu nome" required>
                         <input type="text" placeholder="Tipo de projeto (Residencial, Reforma, Comercial)" required>
                         <input type="text" placeholder="Metragem aproximada e cidade/bairro">
@@ -373,7 +376,9 @@
                     </div>
                     <div class="pb-cta-actions">
                         <a href="{{ $waLink }}" class="pb-btn pb-btn-primary">{{ $pbSector['cta_principal'] }}</a>
-                        <a href="tel:{{ preg_replace('/\D+/', '', $phone) }}" class="pb-btn pb-btn-ghost">{{ $phone }}</a>
+                        @if($phoneDigits !== '')
+                            <a href="tel:{{ $phoneDigits }}" class="pb-btn pb-btn-ghost">{{ $phone }}</a>
+                        @endif
                     </div>
                 </div>
             @endif

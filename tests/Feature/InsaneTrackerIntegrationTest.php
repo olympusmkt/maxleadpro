@@ -22,6 +22,12 @@ class InsaneTrackerIntegrationTest extends TestCase
             'name' => 'Default Tenant',
             'slug' => 'default',
         ]);
+        config([
+            'services.webhook.secret' => 'test_webhook_secret_token',
+            'services.webhook.tenant_id' => 1,
+            'services.insane_tracker.url' => 'http://127.0.0.1:8000',
+            'services.insane_tracker.public_key' => 'test_pub_key',
+        ]);
     }
 
     public function test_webhook_ingests_lead_with_attribution(): void
@@ -38,7 +44,7 @@ class InsaneTrackerIntegrationTest extends TestCase
             'utm_source' => 'meta_ads',
             'utm_medium' => 'cpc',
             'utm_campaign' => 'black_friday_2026',
-            'webhook_token' => 'insane_webhook_secret_key_2026',
+            'webhook_token' => 'test_webhook_secret_token',
         ];
 
         $response = $this->postJson('/api/leads/webhook', $payload);

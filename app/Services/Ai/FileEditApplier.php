@@ -84,8 +84,20 @@ class FileEditApplier
         return $normalized;
     }
 
+    /**
+     * Indica se a edição de arquivos de código está liberada no ambiente atual.
+     */
+    public function isCodeEditingEnabled(): bool
+    {
+        return (bool) config('services.ai_studio.allow_code_edit', false);
+    }
+
     public function isAllowed(string $path): bool
     {
+        if (str_contains($path, "\0")) {
+            return false;
+        }
+
         try {
             $path = $this->normalizePath($path);
         } catch (\Throwable $e) {
@@ -94,13 +106,11 @@ class FileEditApplier
 
         $lower = strtolower($path);
 
-        // Templates salvos pelo operador ficam em storage/app/templates e
-        // podem ser editados (apenas arquivos .blade.php).
-        if (str_starts_with($lower, 'storage/app/templates/')) {
-            return str_ends_with($lower, '.blade.php');
-        }
-
+        // Sempre bloqueia padrões negados ANTES de qualquer exceção (exceto o prefixo 'storage/' quando for storage/app/templates/*.blade.php)
         foreach (self::DENIED_PATTERNS as $denied) {
+            if ($denied === 'storage/' && str_starts_with($lower, 'storage/app/templates/') && str_ends_with($lower, '.blade.php')) {
+                continue;
+            }
             if ($denied === '..' || $denied === "\0") {
                 if (str_contains($path, $denied)) {
                     return false;
@@ -111,6 +121,16 @@ class FileEditApplier
             if (str_contains($lower, strtolower($denied))) {
                 return false;
             }
+        }
+
+        // Templates salvos pelo operador ficam em storage/app/templates e
+        // podem ser editados (apenas arquivos .blade.php).
+        if (str_starts_with($lower, 'storage/app/templates/')) {
+            return str_ends_with($lower, '.blade.php');
+        }
+
+        if (! $this->isCodeEditingEnabled()) {
+            return false;
         }
 
         foreach (self::ALLOWED_PREFIXES as $prefix) {
@@ -124,7 +144,31 @@ class FileEditApplier
 
     public function absolutePath(string $relative): string
     {
-        return base_path($this->normalizePath($relative));
+        $normalized = $this->normalizePath($relative);
+        $candidate = base_path($normalized);
+
+        $realBase = realpath(base_path());
+        if ($realBase === false) {
+            throw new RuntimeException('Base path inválido.');
+        }
+
+        // Verifica o ancestral existente mais próximo para bloquear travessia por symlink.
+        $probe = $candidate;
+        while (! file_exists($probe)) {
+            $parent = dirname($probe);
+            if ($parent === $probe) {
+                break;
+            }
+            $probe = $parent;
+        }
+
+        $realProbe = realpath($probe);
+        $basePrefix = rtrim($realBase, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;
+        if ($realProbe === false || ($realProbe !== $realBase && ! str_starts_with($realProbe, $basePrefix))) {
+            throw new RuntimeException("Caminho fora do diretório permitido (symlink bloqueado): {$relative}");
+        }
+
+        return $candidate;
     }
 
     public function read(string $relative, int $maxBytes = 90_000): ?string

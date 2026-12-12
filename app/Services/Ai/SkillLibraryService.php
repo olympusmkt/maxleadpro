@@ -199,10 +199,29 @@ class SkillLibraryService
             return null;
         }
 
+        $exclusions = [
+            'estetica' => ['automotiv', 'carro', 'veicul', 'funilaria', 'martelinho'],
+            'imoveis' => ['carnes', 'acougue', 'veicul', 'carro', 'automov', 'fantasia', 'festa'],
+            'saude' => ['financeir', 'animal', 'pet', 'veterinar', 'agencia', 'marketing', 'software', 'vendas'],
+            'psicologia' => ['fisioterap', 'capilar', 'pilates', 'massoterap', 'ozonioterap'],
+        ];
+
         $best = null;
         $bestScore = 0;
 
         foreach ($this->sectorCatalog() as $slug => $sector) {
+            // Rejeita setores com termos de exclusão evidentes
+            $excluded = false;
+            foreach ($exclusions[$slug] ?? [] as $blocked) {
+                if (str_contains($needle, $blocked)) {
+                    $excluded = true;
+                    break;
+                }
+            }
+            if ($excluded) {
+                continue;
+            }
+
             $aliases = array_merge(
                 [$slug, (string) ($sector['label'] ?? '')],
                 array_map('strval', (array) ($sector['aliases'] ?? []))
@@ -214,13 +233,16 @@ class SkillLibraryService
                     continue;
                 }
 
-                // Prioriza o apelido mais específico: "consultório de
-                // fisioterapia" deve casar com fisioterapia, não com saúde;
-                // "reforma de apartamento" com construção, não com arquitetura.
+                // Fronteira de palavra obrigatória para evitar falsos positivos como "cao" em "recuperacao".
+                $pattern = '/(?<![a-z0-9])'.preg_quote($alias, '/').'(?![a-z0-9])/u';
                 $score = 0;
-                if (str_contains($needle, $alias)) {
+                if (preg_match($pattern, $needle) === 1) {
                     $score = mb_strlen($alias) * 2;
-                } elseif (str_contains($alias, $needle)) {
+                    // "reforma"/"obra" sem menção a arquitetura deve pontuar mais em construcao do que arquitetura
+                    if ($slug === 'arquitetura' && in_array($alias, ['obra', 'obras', 'reforma', 'reformas'], true) && ! str_contains($needle, 'arquitet') && ! str_contains($needle, 'interiores')) {
+                        $score = max(1, (int) floor($score / 2));
+                    }
+                } elseif (mb_strlen($needle) >= 5 && str_contains($alias, $needle)) {
                     $score = mb_strlen($needle);
                 }
 

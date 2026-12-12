@@ -197,6 +197,7 @@
             <h2 style="text-align:center; font-size:clamp(1.6rem,2.8vw,2.2rem);">{{ $c['DEPOIMENTOS_TITULO'] ?? 'Avaliações de Clientes' }}</h2>
             <div class="cards">
                 @for($i = 1; $i <= 3; $i++)
+                    @continue(empty($c["DEPOIMENTO_{$i}_TEXTO"]))
                     <div class="card">
                         <div style="color:#F59E0B; margin-bottom:10px;"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
                         <p style="font-style:italic; margin-bottom:14px;">{{ $c["DEPOIMENTO_{$i}_TEXTO"] ?? '' }}</p>

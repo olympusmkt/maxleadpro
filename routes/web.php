@@ -62,9 +62,9 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::post('/leads/manual', [AdminController::class, 'storeManual'])->name('leads.store-manual');
     Route::post('/leads/recalculate', [AdminController::class, 'recalculateIntelligence'])->name('leads.recalculate');
     Route::post('/leads/merge-duplicates', [AdminController::class, 'mergeDuplicates'])->name('leads.merge-duplicates');
-    Route::post('/leads/extract', [AdminController::class, 'extract'])->name('extract');
-    Route::post('/leads/ajax-search', [AdminController::class, 'ajaxSearch'])->name('leads.ajax-search');
-    Route::post('/leads/ajax-process', [AdminController::class, 'ajaxProcessPlace'])->name('leads.ajax-process');
+    Route::post('/leads/extract', [AdminController::class, 'extract'])->middleware('throttle:20,1')->name('extract');
+    Route::post('/leads/ajax-search', [AdminController::class, 'ajaxSearch'])->middleware('throttle:30,1')->name('leads.ajax-search');
+    Route::post('/leads/ajax-process', [AdminController::class, 'ajaxProcessPlace'])->middleware('throttle:60,1')->name('leads.ajax-process');
     Route::delete('/leads/{lead}', [AdminController::class, 'destroy'])->name('leads.destroy');
     Route::post('/leads/bulk-destroy', [AdminController::class, 'bulkDestroy'])->name('leads.bulk-destroy');
     Route::post('/leads/destroy-query', [AdminController::class, 'destroyQuery'])->name('leads.destroy-query');
@@ -93,6 +93,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::post('/financial/update', [FinancialController::class, 'updateFinancial'])->name('financial.update');
     Route::post('/financial/{lead}/clear', [FinancialController::class, 'clearFinancial'])->name('financial.clear');
     Route::get('/financial/{lead}/contract-preview', [FinancialController::class, 'contractPreview'])->name('financial.contract-preview');
+    Route::get('/financial/{lead}/contract-download', [FinancialController::class, 'contractDownload'])->name('financial.contract-download');
 
     // Biblioteca de Modelos (prontos + personalizados)
     Route::get('/templates', [PageGeneratorController::class, 'templatesLibrary'])->name('templates');
@@ -116,12 +117,12 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('/page-generator/preview/{page}', [PageGeneratorController::class, 'preview'])->name('page-generator.preview');
     Route::get('/page-generator/{page}/export-html', [PageGeneratorController::class, 'exportHtml'])->name('page-generator.export-html');
     Route::get('/page-generator/{page}/commercial-pack', [PageGeneratorController::class, 'commercialPack'])->name('page-generator.commercial-pack');
-    Route::post('/page-generator/batch-sniff', [PageGeneratorController::class, 'batchSniff'])->name('page-generator.batchSniff');
+    Route::post('/page-generator/batch-sniff', [PageGeneratorController::class, 'batchSniff'])->middleware('throttle:15,1')->name('page-generator.batchSniff');
     Route::post('/page-generator/batch-manual', [PageGeneratorController::class, 'batchManual'])->name('page-generator.batchManual');
-    Route::post('/page-generator/sniff-url', [PageGeneratorController::class, 'sniffManualUrl'])->name('page-generator.sniffUrl');
+    Route::post('/page-generator/sniff-url', [PageGeneratorController::class, 'sniffManualUrl'])->middleware('throttle:20,1')->name('page-generator.sniffUrl');
     Route::post('/page-generator/refresh-sector-images', [PageGeneratorController::class, 'refreshSectorImages'])->name('page-generator.refresh-sector-images');
-    Route::post('/page-generator/{page}/refresh-client-images', [PageGeneratorController::class, 'refreshClientImages'])->name('page-generator.refresh-client-images');
-    Route::post('/page-generator/{lead}/sniff', [PageGeneratorController::class, 'sniffAndGenerate'])->name('page-generator.sniff');
+    Route::post('/page-generator/{page}/refresh-client-images', [PageGeneratorController::class, 'refreshClientImages'])->middleware('throttle:20,1')->name('page-generator.refresh-client-images');
+    Route::post('/page-generator/{lead}/sniff', [PageGeneratorController::class, 'sniffAndGenerate'])->middleware('throttle:20,1')->name('page-generator.sniff');
     Route::post('/page-generator/{lead}/manual', [PageGeneratorController::class, 'markForManual'])->name('page-generator.manual');
     Route::post('/page-generator/{page}/update-copy', [PageGeneratorController::class, 'updateCopy'])->name('page-generator.update-copy');
     Route::post('/page-generator/{page}/save-template', [PageGeneratorController::class, 'saveAsTemplate'])->name('page-generator.save-template');
@@ -134,20 +135,20 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('/ai-studio/runs', [AiStudioController::class, 'runs'])->name('ai-studio.runs');
     Route::get('/ai-studio/runs/{run}', [AiStudioController::class, 'runStatus'])->name('ai-studio.runs.show');
     Route::get('/ai-studio/diagnostics', [AiStudioController::class, 'diagnostics'])->name('ai-studio.diagnostics');
-    Route::post('/ai-studio/diagnostics', [AiStudioController::class, 'startDiagnostic'])->name('ai-studio.diagnostics.start');
+    Route::post('/ai-studio/diagnostics', [AiStudioController::class, 'startDiagnostic'])->middleware('throttle:10,1')->name('ai-studio.diagnostics.start');
     Route::post('/ai-studio/templates/variation', [AiStudioController::class, 'createTemplateVariation'])->name('ai-studio.templates.variation');
     Route::post('/ai-studio/skills/model', [AiStudioController::class, 'createSkillModel'])->name('ai-studio.skills.model');
     Route::get('/ai-studio/models-compare', [AiStudioController::class, 'compareSkillModels'])->name('ai-studio.models-compare');
     Route::post('/ai-studio/proposals/{proposal}/manual', [AiStudioController::class, 'manualCorrect'])->name('ai-studio.proposals.manual');
     Route::get('/ai-studio/conversation/{conversation}', [AiStudioController::class, 'conversation'])->name('ai-studio.conversation');
     Route::delete('/ai-studio/conversation/{conversation}', [AiStudioController::class, 'destroyConversation'])->name('ai-studio.conversation.destroy');
-    Route::post('/ai-studio/proposals/{proposal}/apply', [AiStudioController::class, 'applyProposal'])->name('ai-studio.proposals.apply');
-    Route::post('/ai-studio/proposals/{proposal}/correct', [AiStudioController::class, 'correctProposal'])->name('ai-studio.proposals.correct');
+    Route::post('/ai-studio/proposals/{proposal}/apply', [AiStudioController::class, 'applyProposal'])->middleware('throttle:20,1')->name('ai-studio.proposals.apply');
+    Route::post('/ai-studio/proposals/{proposal}/correct', [AiStudioController::class, 'correctProposal'])->middleware('throttle:15,1')->name('ai-studio.proposals.correct');
     Route::post('/ai-studio/proposals/{proposal}/reject', [AiStudioController::class, 'rejectProposal'])->name('ai-studio.proposals.reject');
     Route::post('/ai-studio/proposals/{proposal}/undo', [AiStudioController::class, 'undoProposal'])->name('ai-studio.proposals.undo');
     Route::post('/ai-studio/settings', [AiStudioController::class, 'saveSettings'])->name('ai-studio.settings');
-    Route::post('/ai-studio/test', [AiStudioController::class, 'testConnection'])->name('ai-studio.test');
-    Route::post('/ai-studio/test-media', [AiStudioController::class, 'testMedia'])->name('ai-studio.test-media');
+    Route::post('/ai-studio/test', [AiStudioController::class, 'testConnection'])->middleware('throttle:10,1')->name('ai-studio.test');
+    Route::post('/ai-studio/test-media', [AiStudioController::class, 'testMedia'])->middleware('throttle:10,1')->name('ai-studio.test-media');
     Route::get('/ai-studio/assets', [AiStudioController::class, 'assets'])->name('ai-studio.assets');
     Route::get('/ai-studio/gaps/{page}', [AiStudioController::class, 'gaps'])->name('ai-studio.gaps');
     Route::post('/ai-studio/gaps/{page}', [AiStudioController::class, 'fillGaps'])->name('ai-studio.gaps.fill');
@@ -156,7 +157,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::post('/ai-studio/kit/{page}/apply', [AiStudioController::class, 'applyKit'])->name('ai-studio.kit.apply');
     Route::post('/ai-studio/kit/{page}/save', [AiStudioController::class, 'saveKit'])->name('ai-studio.kit.save');
     Route::get('/ai-studio/media/{job}', [AiStudioController::class, 'refreshMedia'])->name('ai-studio.media.refresh');
-    Route::post('/ai-studio/media/{job}/retry', [AiStudioController::class, 'retryMedia'])->name('ai-studio.media.retry');
+    Route::post('/ai-studio/media/{job}/retry', [AiStudioController::class, 'retryMedia'])->middleware('throttle:15,1')->name('ai-studio.media.retry');
     Route::post('/ai-studio/media/{job}/attach', [AiStudioController::class, 'attachMedia'])->name('ai-studio.media.attach');
 
     // Treinamento Insano + MaxLeadPro 1.0 (LMS Gamificado)
@@ -175,4 +176,4 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
 });
 
 // Inbound Lead Webhook from Landing Page (insanemarketing.online)
-Route::post('/api/leads/webhook', [LeadWebhookController::class, 'ingest'])->name('api.leads.webhook');
+Route::post('/api/leads/webhook', [LeadWebhookController::class, 'ingest'])->middleware('throttle:60,1')->name('api.leads.webhook');

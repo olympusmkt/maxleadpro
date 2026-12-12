@@ -670,9 +670,18 @@ class MediaGenerationService
     protected function download(string $url, array $config): string
     {
         $absolute = $this->absolute($url, $config['base_url']);
+        $isApiHost = \App\Support\SafeUrlValidator::isSameOriginHost($absolute, (string) ($config['base_url'] ?? ''));
+
+        if (! $isApiHost) {
+            \App\Support\SafeUrlValidator::assertExternalUrl($absolute);
+        }
 
         try {
-            $response = $this->client($config)->timeout(600)->get($absolute);
+            $http = $isApiHost
+                ? $this->client($config)->timeout(600)
+                : Http::connectTimeout(15)->timeout(60)->withOptions(['allow_redirects' => ['max' => 3]]);
+
+            $response = $http->get($absolute);
         } catch (ConnectionException $e) {
             throw new RuntimeException('Falha ao baixar a mídia gerada: '.$e->getMessage());
         }
